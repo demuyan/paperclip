@@ -33,8 +33,8 @@ export function InstanceGeneralSettings({ embedded = false }: { embedded?: boole
   useEffect(() => {
     if (embedded) return;
     setBreadcrumbs([
-      { label: "Settings", href: "/company/settings" },
-      { label: "General" },
+      { label: "設定", href: "/company/settings" },
+      { label: "全般" },
     ]);
   }, [embedded, setBreadcrumbs]);
 
@@ -72,7 +72,7 @@ export function InstanceGeneralSettings({ embedded = false }: { embedded?: boole
   });
 
   if (isWaitingForSettings) {
-    return <div className="text-sm text-muted-foreground">Loading general settings...</div>;
+    return <div className="text-sm text-muted-foreground">全般設定を読み込み中...</div>;
   }
 
   if (generalView.kind === "error") {
@@ -80,7 +80,7 @@ export function InstanceGeneralSettings({ embedded = false }: { embedded?: boole
       <QueryErrorState
         size={embedded ? "panel" : "page"}
         error={generalQuery.error}
-        action="load general settings"
+        action="全般設定を読み込む"
         onRetry={generalView.retry}
         retrying={generalView.isFetching}
       />
@@ -97,13 +97,11 @@ export function InstanceGeneralSettings({ embedded = false }: { embedded?: boole
   const showFeedbackDataSharing = !hiddenSettings.has("instance.general.feedbackDataSharingPreference");
   const showSignOut = !hiddenSettings.has("instance.general.signOut");
   const visibleTopics = [
-    ...(showCensorUsernameInLogs ? ["log display"] : []),
-    ...(showBackupRetention ? ["backup retention"] : []),
-    ...(showFeedbackDataSharing ? ["data sharing"] : []),
+    ...(showCensorUsernameInLogs ? ["ログ表示"] : []),
+    ...(showBackupRetention ? ["バックアップ保持"] : []),
+    ...(showFeedbackDataSharing ? ["データ共有"] : []),
   ];
-  const topicSummary = visibleTopics.length > 2
-    ? `${visibleTopics.slice(0, -1).join(", ")}, and ${visibleTopics[visibleTopics.length - 1]}`
-    : visibleTopics.join(" and ");
+  const topicSummary = visibleTopics.join("・");
   const visibleActionError = signOutMutation.error
     ? describeError(signOutMutation.error).body
     : actionError;
@@ -114,11 +112,10 @@ export function InstanceGeneralSettings({ embedded = false }: { embedded?: boole
         <div className="space-y-2">
           <div className="flex items-center gap-2">
             <SlidersHorizontal className="h-5 w-5 text-muted-foreground" />
-            <h1 className="text-lg font-semibold">General</h1>
+            <h1 className="text-lg font-semibold">全般</h1>
           </div>
           <p className="text-sm text-muted-foreground">
-            Configure instance-wide preferences
-            {visibleTopics.length > 0 ? <> including {topicSummary}</> : null}.
+            {visibleTopics.length > 0 ? `${topicSummary} などの` : ""}インスタンス全体の設定を行います。
           </p>
         </div>
       ) : null}
@@ -133,7 +130,7 @@ export function InstanceGeneralSettings({ embedded = false }: { embedded?: boole
       <section>
         <div className="space-y-3">
           <div className="flex items-center gap-2">
-            <h2 className="text-sm font-semibold">Deployment and auth</h2>
+            <h2 className="text-sm font-semibold">デプロイと認証</h2>
             <ModeBadge
               deploymentMode={healthQuery.data?.deploymentMode}
               deploymentExposure={healthQuery.data?.deploymentExposure}
@@ -141,23 +138,23 @@ export function InstanceGeneralSettings({ embedded = false }: { embedded?: boole
           </div>
           <div className="text-sm text-muted-foreground">
             {healthQuery.data?.deploymentMode === "local_trusted"
-              ? "Local trusted mode is optimized for a local operator. Browser requests run as the local user and no sign-in is required."
+              ? "ローカルトラストモードはローカル運用向けに最適化されています。ブラウザーからのリクエストはローカルユーザーとして実行され、サインインは不要です。"
               : healthQuery.data?.deploymentExposure === "public"
-                ? "Authenticated public mode requires sign-in for user access and is intended for public URLs."
-                : "Authenticated private mode requires sign-in and is intended for LAN, VPN, or other private-network deployments."}
+                ? "認証付きパブリックモードではユーザーアクセスにサインインが必要であり、公開 URL 向けです。"
+                : "認証付きプライベートモードではサインインが必要であり、LAN や VPN などのプライベートネットワーク向けです。"}
           </div>
           <div className="grid gap-3 md:grid-cols-3">
             <StatusBox
-              label="Auth readiness"
-              value={healthQuery.data?.authReady ? "Ready" : "Not ready"}
+              label="認証準備状況"
+              value={healthQuery.data?.authReady ? "準備完了" : "未準備"}
             />
             <StatusBox
-              label="Bootstrap status"
-              value={healthQuery.data?.bootstrapStatus === "bootstrap_pending" ? "Setup required" : "Ready"}
+              label="ブートストラップ状態"
+              value={healthQuery.data?.bootstrapStatus === "bootstrap_pending" ? "セットアップが必要" : "準備完了"}
             />
             <StatusBox
-              label="Bootstrap invite"
-              value={healthQuery.data?.bootstrapInviteActive ? "Active" : "None"}
+              label="ブートストラップ招待"
+              value={healthQuery.data?.bootstrapInviteActive ? "有効" : "なし"}
             />
           </div>
         </div>
@@ -168,18 +165,16 @@ export function InstanceGeneralSettings({ embedded = false }: { embedded?: boole
       <section>
         <div className="flex items-start justify-between gap-4">
           <div className="space-y-1.5">
-            <h2 className="text-sm font-semibold">Censor username in logs</h2>
+            <h2 className="text-sm font-semibold">ログ内のユーザー名をマスク</h2>
             <p className="max-w-2xl text-sm text-muted-foreground">
-              Hide the username segment in home-directory paths and similar operator-visible log output. Standalone
-              username mentions outside of paths are not yet masked in the live transcript view. This is off by
-              default.
+              ホームディレクトリのパスやオペレーターに表示されるログ出力内のユーザー名部分を非表示にします。パス外の単独のユーザー名言及はライブトランスクリプトビューではまだマスクされません。デフォルトではオフです。
             </p>
           </div>
           <ToggleSwitch
             checked={censorUsernameInLogs}
             onCheckedChange={() => updateGeneralMutation.mutate({ censorUsernameInLogs: !censorUsernameInLogs })}
             disabled={updateGeneralMutation.isPending || signOutMutation.isPending}
-            aria-label="Toggle username log censoring"
+            aria-label="ログのユーザー名マスクを切り替え"
           />
         </div>
       </section>
@@ -189,16 +184,14 @@ export function InstanceGeneralSettings({ embedded = false }: { embedded?: boole
       <section>
         <div className="space-y-5">
           <div className="space-y-1.5">
-            <h2 className="text-sm font-semibold">Backup retention</h2>
+            <h2 className="text-sm font-semibold">バックアップ保持期間</h2>
             <p className="max-w-2xl text-sm text-muted-foreground">
-              Configure how long automatic database backups are retained. Backups run roughly
-              every hour and are compressed with gzip. Within the daily window all backups are
-              kept; beyond that, one backup per week and one per month are preserved.
+              自動データベースバックアップの保持期間を設定します。バックアップはおおよそ1時間ごとに実行され、gzip で圧縮されます。日次ウィンドウ内はすべてのバックアップが保持され、それを超えると週次1件・月次1件が保存されます。
             </p>
           </div>
 
           <div className="space-y-1.5">
-            <h3 className="text-xs font-medium text-muted-foreground uppercase tracking-wide">Daily</h3>
+            <h3 className="text-xs font-medium text-muted-foreground uppercase tracking-wide">日次</h3>
             <div className="flex flex-wrap gap-2">
               {DAILY_RETENTION_PRESETS.map((days) => {
                 const active = backupRetention.dailyDays === days;
@@ -219,7 +212,7 @@ export function InstanceGeneralSettings({ embedded = false }: { embedded?: boole
                       })
                     }
                   >
-                    <div className="text-sm font-medium">{days} days</div>
+                    <div className="text-sm font-medium">{days} 日</div>
                   </button>
                 );
               })}
@@ -227,11 +220,11 @@ export function InstanceGeneralSettings({ embedded = false }: { embedded?: boole
           </div>
 
           <div className="space-y-1.5">
-            <h3 className="text-xs font-medium text-muted-foreground uppercase tracking-wide">Weekly</h3>
+            <h3 className="text-xs font-medium text-muted-foreground uppercase tracking-wide">週次</h3>
             <div className="flex flex-wrap gap-2">
               {WEEKLY_RETENTION_PRESETS.map((weeks) => {
                 const active = backupRetention.weeklyWeeks === weeks;
-                const label = weeks === 1 ? "1 week" : `${weeks} weeks`;
+                const label = `${weeks} 週間`;
                 return (
                   <button
                     key={weeks}
@@ -257,11 +250,11 @@ export function InstanceGeneralSettings({ embedded = false }: { embedded?: boole
           </div>
 
           <div className="space-y-1.5">
-            <h3 className="text-xs font-medium text-muted-foreground uppercase tracking-wide">Monthly</h3>
+            <h3 className="text-xs font-medium text-muted-foreground uppercase tracking-wide">月次</h3>
             <div className="flex flex-wrap gap-2">
               {MONTHLY_RETENTION_PRESETS.map((months) => {
                 const active = backupRetention.monthlyMonths === months;
-                const label = months === 1 ? "1 month" : `${months} months`;
+                const label = `${months} か月`;
                 return (
                   <button
                     key={months}
@@ -293,10 +286,9 @@ export function InstanceGeneralSettings({ embedded = false }: { embedded?: boole
       <section>
         <div className="space-y-4">
           <div className="space-y-1.5">
-            <h2 className="text-sm font-semibold">AI feedback sharing</h2>
+            <h2 className="text-sm font-semibold">AI フィードバック共有</h2>
             <p className="max-w-2xl text-sm text-muted-foreground">
-              Control whether thumbs up and thumbs down votes can send the voted AI output to
-              Paperclip Labs. Votes are always saved locally.
+              高評価・低評価の投票時に、対象となる AI 出力を Paperclip Labs に送信するかどうかを設定します。投票自体は常にローカルに保存されます。
             </p>
             {FEEDBACK_TERMS_URL ? (
               <a
@@ -305,27 +297,26 @@ export function InstanceGeneralSettings({ embedded = false }: { embedded?: boole
                 rel="noreferrer"
                 className="inline-flex text-sm text-muted-foreground underline underline-offset-4 hover:text-foreground"
               >
-                Read our terms of service
+                利用規約を読む
               </a>
             ) : null}
           </div>
           {feedbackDataSharingPreference === "prompt" ? (
             <div className="rounded-lg bg-accent/20 px-3 py-2 text-sm text-muted-foreground">
-              No default is saved yet. The next thumbs up or thumbs down choice will ask once and
-              then save the answer here.
+              デフォルト設定はまだ保存されていません。次に高評価または低評価を選択した際に一度確認し、回答がここに保存されます。
             </div>
           ) : null}
           <div className="flex flex-wrap gap-2">
             {[
               {
                 value: "allowed",
-                label: "Always allow",
-                description: "Share voted AI outputs automatically.",
+                label: "常に許可",
+                description: "投票した AI 出力を自動的に共有します。",
               },
               {
                 value: "not_allowed",
-                label: "Don't allow",
-                description: "Keep voted AI outputs local only.",
+                label: "許可しない",
+                description: "投票した AI 出力をローカルのみに保持します。",
               },
             ].map((option) => {
               const active = feedbackDataSharingPreference === option.value;
@@ -372,9 +363,9 @@ export function InstanceGeneralSettings({ embedded = false }: { embedded?: boole
       <section>
         <div className="flex items-start justify-between gap-4">
           <div className="space-y-1.5">
-            <h2 className="text-sm font-semibold">Sign out</h2>
+            <h2 className="text-sm font-semibold">サインアウト</h2>
             <p className="max-w-2xl text-sm text-muted-foreground">
-              Sign out of this Paperclip instance. You will be redirected to the login page.
+              この Paperclip インスタンスからサインアウトします。ログインページにリダイレクトされます。
             </p>
           </div>
           <Button
@@ -387,7 +378,7 @@ export function InstanceGeneralSettings({ embedded = false }: { embedded?: boole
             }}
           >
             <LogOut className="size-4" />
-            {signOutMutation.isPending ? "Signing out..." : "Sign out"}
+            {signOutMutation.isPending ? "サインアウト中..." : "サインアウト"}
           </Button>
         </div>
       </section>

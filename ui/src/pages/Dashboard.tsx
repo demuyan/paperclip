@@ -6,6 +6,7 @@ import { AgentIdentity } from "../components/AgentIdentity";
 import { TaskSummaryList } from "../components/TaskSummaryList";
 import { useDesignSandbox } from "../context/DesignSandboxContext";
 import { useEffect, useMemo, useRef, useState } from "react";
+import { useTranslation } from "@/i18n";
 import { useAgentlessOnboardingAutoOpen } from "../hooks/useAgentlessOnboardingAutoOpen";
 import { Link } from "@/lib/router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
@@ -163,6 +164,7 @@ export function derivePausedAgentBanner(agents: Agent[] | undefined): PausedAgen
 }
 
 export function Dashboard() {
+  const { t } = useTranslation();
   const designSandbox = useDesignSandbox();
   const { selectedCompanyId, companies } = useCompany();
   const { openOnboarding } = useDialogActions();
@@ -211,8 +213,8 @@ export function Dashboard() {
   useAgentlessOnboardingAutoOpen();
 
   useEffect(() => {
-    setBreadcrumbs([{ label: "Dashboard" }]);
-  }, [setBreadcrumbs]);
+    setBreadcrumbs([{ label: t("nav.dashboard") }]);
+  }, [setBreadcrumbs, t]);
 
   const dashboardQueryKey = queryKeys.dashboard(selectedCompanyId!);
   const sharedDashboard = useSharedPollingQuery({
@@ -508,14 +510,14 @@ export function Dashboard() {
       return (
         <EmptyState
           icon={LayoutDashboard}
-          message="Welcome to Paperclip. Set up your first organization and agent to get started."
-          action="Get Started"
+          message="Paperclip へようこそ。最初の組織とエージェントを設定して始めましょう。"
+          action="はじめる"
           onAction={openOnboarding}
         />
       );
     }
     return (
-      <EmptyState icon={LayoutDashboard} message="Create or select an organization to view the dashboard." />
+      <EmptyState icon={LayoutDashboard} message="ダッシュボードを表示するには組織を作成または選択してください。" />
     );
   }
 
@@ -529,7 +531,7 @@ export function Dashboard() {
       <QueryErrorState
         size="page"
         error={dashboardView.error}
-        action="load the dashboard"
+        action="ダッシュボードを読み込む"
         onRetry={dashboardView.retry}
         retrying={dashboardView.isFetching}
       />
@@ -553,7 +555,7 @@ export function Dashboard() {
         <InlineBanner
           tone="warning"
           icon={PauseCircle}
-          title={`${pausedImportedCount} imported agent${pausedImportedCount === 1 ? " is" : "s are"} paused and will not run.`}
+          title={`インポートされた ${pausedImportedCount} 体のエージェントが一時停止中のため実行されません。`}
           actions={
             <Button
               size="sm"
@@ -561,24 +563,24 @@ export function Dashboard() {
               disabled={resumeImportedAgents.isPending}
               data-testid="dashboard-resume-imported-agents"
             >
-              {resumeImportedAgents.isPending ? "Resuming…" : "Resume all"}
+              {resumeImportedAgents.isPending ? "再開中…" : "すべて再開"}
             </Button>
           }
         >
-          Agents from an organization import arrive paused as a safety default. Resume them so assigned tasks can start.
+          組織インポートで追加されたエージェントは安全のため初期状態で一時停止されます。割り当てたタスクを開始するには再開してください。
         </InlineBanner>
       ) : pausedBanner?.kind === "all-paused" ? (
         <InlineBanner
           tone="warning"
           icon={PauseCircle}
-          title="All agents in this organization are paused — nothing will run."
+          title="この組織のすべてのエージェントが一時停止中のため、タスクは実行されません。"
           actions={
             <Button variant="ghost" size="sm" asChild>
-              <Link to="/agents">Review agents</Link>
+              <Link to="/agents">エージェントを確認</Link>
             </Button>
           }
         >
-          Resume at least one agent to let assigned tasks start.
+          割り当てたタスクを開始するには、少なくとも1体のエージェントを再開してください。
         </InlineBanner>
       ) : null}
 
@@ -587,14 +589,14 @@ export function Dashboard() {
           <div className="flex items-center gap-2.5">
             <Bot className={uiStyle("h-4 w-4 text-amber-600 dark:text-amber-400 shrink-0", "h-4 w-4 text-warning shrink-0")} />
             <p className={uiStyle("text-sm text-amber-900 dark:text-amber-100", "text-sm text-warning")}>
-              You have no agents.
+              エージェントがまだいません。
             </p>
           </div>
           <button
             onClick={() => openOnboarding({ initialStep: 3, companyId: selectedCompanyId! })}
             className={`text-sm font-medium ${uiStyle("text-amber-700 hover:text-amber-900 dark:text-amber-300 dark:hover:text-amber-100", "text-warning hover:text-foreground")} underline underline-offset-2 shrink-0`}
           >
-            Create one here
+            ここから作成
           </button>
         </div>
       )}
@@ -609,15 +611,15 @@ export function Dashboard() {
                 <PauseCircle className={uiStyle("mt-0.5 h-4 w-4 shrink-0 text-red-700 dark:text-red-300", "mt-0.5 h-4 w-4 shrink-0 text-destructive")} />
                 <div>
                   <p className={uiStyle("text-sm font-medium text-red-950 dark:text-red-50", "text-sm font-medium text-destructive")}>
-                    {data.budgets.activeIncidents} active budget incident{data.budgets.activeIncidents === 1 ? "" : "s"}
+                    アクティブな予算インシデント {data.budgets.activeIncidents} 件
                   </p>
                   <p className={uiStyle("text-xs text-red-900/70 dark:text-red-100/70", "text-xs text-destructive")}>
-                    {data.budgets.pausedAgents} agents paused · {data.budgets.pausedProjects} projects paused · {data.budgets.pendingApprovals} pending budget approvals
+                    停止中エージェント {data.budgets.pausedAgents} · 停止中プロジェクト {data.budgets.pausedProjects} · 承認待ち予算 {data.budgets.pendingApprovals}
                   </p>
                 </div>
               </div>
               <Link to="/costs" className={`text-sm underline underline-offset-2 ${uiStyle("text-red-900 dark:text-red-100", "text-destructive")}`}>
-                Open budgets
+                予算を開く
               </Link>
             </div>
           ) : null}
@@ -627,13 +629,13 @@ export function Dashboard() {
               appearance={designSandbox ? "card" : "plain"}
               icon={Bot}
               value={data.agents.active + data.agents.running + data.agents.paused + data.agents.error}
-              label="Agents Enabled"
+              label="有効なエージェント"
               to="/agents"
               description={
                 <span>
-                  {data.agents.running} running{", "}
-                  {data.agents.paused} paused{", "}
-                  {data.agents.error} errors
+                  実行中 {data.agents.running}{" · "}
+                  一時停止 {data.agents.paused}{" · "}
+                  エラー {data.agents.error}
                 </span>
               }
             />
@@ -641,12 +643,12 @@ export function Dashboard() {
               appearance={designSandbox ? "card" : "plain"}
               icon={CircleDot}
               value={data.tasks.inProgress}
-              label="Tasks In Progress"
+              label="進行中のタスク"
               to="/issues"
               description={
                 <span>
-                  {data.tasks.open} open{", "}
-                  {data.tasks.blocked} blocked
+                  オープン {data.tasks.open}{" · "}
+                  ブロック中 {data.tasks.blocked}
                 </span>
               }
             />
@@ -654,13 +656,13 @@ export function Dashboard() {
               appearance={designSandbox ? "card" : "plain"}
               icon={DollarSign}
               value={formatCents(data.costs.monthSpendCents)}
-              label="Month Spend"
+              label="今月の利用額"
               to="/costs"
               description={
                 <span>
                   {data.costs.monthBudgetCents > 0
-                    ? `${data.costs.monthUtilizationPercent}% of ${formatCents(data.costs.monthBudgetCents)} budget`
-                    : "Unlimited budget"}
+                    ? `予算 ${formatCents(data.costs.monthBudgetCents)} の ${data.costs.monthUtilizationPercent}%`
+                    : "予算上限なし"}
                 </span>
               }
             />
@@ -668,32 +670,32 @@ export function Dashboard() {
               appearance={designSandbox ? "card" : "plain"}
               icon={ShieldCheck}
               value={data.pendingApprovals + data.budgets.pendingApprovals}
-              label="Pending Approvals"
+              label="承認待ち"
               to="/approvals"
               description={
                 <span>
                   {data.budgets.pendingApprovals > 0
-                    ? `${data.budgets.pendingApprovals} budget overrides awaiting review`
-                    : "Awaiting review"}
+                    ? `予算上限の承認待ち ${data.budgets.pendingApprovals} 件`
+                    : "レビュー待ち"}
                 </span>
               }
             />
           </div>
 
           <div className={cn("grid grid-cols-1 gap-4 sm:grid-cols-2", SHOW_TASK_PRIORITY_UI ? "lg:grid-cols-4" : "lg:grid-cols-3")}>
-            <ChartCard title="Run Activity" subtitle="Last 14 days">
+            <ChartCard title="実行アクティビティ" subtitle="過去14日間">
               <RunActivityChart activity={data.runActivity} />
             </ChartCard>
             {/* PAP-411: "Tasks by Priority" chart hidden behind SHOW_TASK_PRIORITY_UI. */}
             {SHOW_TASK_PRIORITY_UI && (
-              <ChartCard title="Tasks by Priority" subtitle="Last 14 days">
+              <ChartCard title="優先度別タスク" subtitle="過去14日間">
                 <PriorityChart issues={issues ?? []} />
               </ChartCard>
             )}
-            <ChartCard title="Tasks by Status" subtitle="Last 14 days">
+            <ChartCard title="ステータス別タスク" subtitle="過去14日間">
               <IssueStatusChart issues={issues ?? []} />
             </ChartCard>
-            <ChartCard title="Success Rate" subtitle="Last 14 days">
+            <ChartCard title="成功率" subtitle="過去14日間">
               <SuccessRateChart activity={data.runActivity} />
             </ChartCard>
           </div>
@@ -711,7 +713,7 @@ export function Dashboard() {
             {recentActivity.length > 0 && (
               <div className="min-w-0">
                 <h3 className="text-sm font-semibold text-muted-foreground uppercase tracking-wide mb-3">
-                  Recent Activity
+                  最近のアクティビティ
                 </h3>
                 <Card className="@container block py-0 divide-y divide-border overflow-hidden">
                   {designSandbox && !uiRefresh ? <ActivityList events={recentActivity} agentMap={agentMap} userProfileMap={userProfileMap} entityNameMap={entityNameMap} entityTitleMap={entityTitleMap} rowClassName={event => animatedActivityIds.has(event.id) ? "activity-row-enter" : undefined} /> : recentActivity.map((event) => (
@@ -733,11 +735,11 @@ export function Dashboard() {
             {/* Recent Tasks */}
             <div className="min-w-0">
               <h3 className="text-sm font-semibold text-muted-foreground uppercase tracking-wide mb-3">
-                Recent Tasks
+                最近のタスク
               </h3>
               {recentIssues.length === 0 ? (
                 <Card className="block p-4">
-                  <p className="text-sm text-muted-foreground">No tasks yet.</p>
+                  <p className="text-sm text-muted-foreground">タスクがまだありません。</p>
                 </Card>
               ) : (
                 uiRefresh ? (

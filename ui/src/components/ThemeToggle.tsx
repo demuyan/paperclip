@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { ChevronRight, Contrast, Monitor, Moon, Sun } from "lucide-react";
+import { useTranslation } from "@/i18n";
 
 import { Button } from "@/components/ui/button";
 import {
@@ -21,9 +22,9 @@ interface ThemeToggleProps {
 }
 
 const options = [
-  { value: "light", label: "Light mode", icon: Sun },
-  { value: "dark", label: "Dark mode", icon: Moon },
-  { value: "system", label: "System", icon: Monitor },
+  { value: "light", labelKey: "theme.light", icon: Sun },
+  { value: "dark", labelKey: "theme.dark", icon: Moon },
+  { value: "system", labelKey: "theme.system", icon: Monitor },
 ] as const;
 
 function menuOffsets(compact: boolean, refreshed: boolean, mobile: boolean) {
@@ -56,6 +57,7 @@ function isOnSubmenuPath(x: number, y: number, row: DOMRect, menu: DOMRect) {
 }
 
 function AppearanceMenu({ className, variant, onAfterToggle }: ThemeToggleProps) {
+  const { t } = useTranslation();
   const { preference, setTheme } = useTheme();
   const { isMobile } = useSidebar();
   const refreshed = useFlyoutAppearance() === "refreshed";
@@ -110,7 +112,7 @@ function AppearanceMenu({ className, variant, onAfterToggle }: ThemeToggleProps)
     <DropdownMenu modal={false} open={open} onOpenChange={setOpen}>
       <DropdownMenuTrigger
         ref={trigger}
-        aria-label="Appearance"
+        aria-label={t("theme.appearance")}
         className={cn(
           "flex w-full items-center text-left text-foreground transition-colors hover:bg-accent data-[state=open]:bg-accent",
           compact
@@ -141,10 +143,13 @@ function AppearanceMenu({ className, variant, onAfterToggle }: ThemeToggleProps)
           <Contrast className="size-4" />
         </span>
         <span className="min-w-0 flex-1">
-          <span className={compact ? undefined : "block text-sm font-medium"}>Appearance</span>
+          <span className={compact ? undefined : "block text-sm font-medium"}>{t("theme.appearance")}</span>
           {!compact && (
             <span className="block text-xs text-muted-foreground">
-              {options.find(option => option.value === preference)?.label}
+              {(() => {
+                const match = options.find((option) => option.value === preference);
+                return match ? t(match.labelKey) : undefined;
+              })()}
             </span>
           )}
         </span>
@@ -152,7 +157,7 @@ function AppearanceMenu({ className, variant, onAfterToggle }: ThemeToggleProps)
       </DropdownMenuTrigger>
       <DropdownMenuContent
         ref={content}
-        aria-label="Appearance"
+        aria-label={t("theme.appearance")}
         side={isMobile ? "top" : "right"}
         align="start"
         {...(open && menuOffsets(compact, refreshed, isMobile))}
@@ -174,7 +179,7 @@ function AppearanceMenu({ className, variant, onAfterToggle }: ThemeToggleProps)
           className="flex flex-col gap-0.5 p-2.5"
           value={preference}
         >
-          {options.map(({ value, label, icon: Icon }) => (
+          {options.map(({ value, labelKey, icon: Icon }) => (
             <DropdownMenuRadioItem
               key={value}
               value={value}
@@ -188,7 +193,7 @@ function AppearanceMenu({ className, variant, onAfterToggle }: ThemeToggleProps)
               <span className="flex size-5 shrink-0 items-center justify-center text-muted-foreground">
                 <Icon className="size-4" />
               </span>
-              {label}
+              {t(labelKey)}
             </DropdownMenuRadioItem>
           ))}
         </DropdownMenuRadioGroup>
@@ -198,13 +203,14 @@ function AppearanceMenu({ className, variant, onAfterToggle }: ThemeToggleProps)
 }
 
 export function ThemeToggle({ className, variant = "icon", onAfterToggle }: ThemeToggleProps) {
+  const { t } = useTranslation();
   const { theme, toggleTheme } = useTheme();
   if (variant !== "icon") {
     return <AppearanceMenu className={className} variant={variant} onAfterToggle={onAfterToggle} />;
   }
 
   const isDark = theme === "dark";
-  const label = isDark ? "Switch to light mode" : "Switch to dark mode";
+  const label = isDark ? t("theme.light") : t("theme.dark");
   const Icon = isDark ? Sun : Moon;
   return (
     <Button

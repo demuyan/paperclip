@@ -48,8 +48,8 @@ export function ProfileSettings() {
 
   useEffect(() => {
     setBreadcrumbs([
-      { label: "Settings", href: "/company/settings" },
-      { label: "Profile" },
+      { label: "設定", href: "/company/settings" },
+      { label: "プロフィール" },
     ]);
   }, [setBreadcrumbs]);
 
@@ -83,7 +83,7 @@ export function ProfileSettings() {
   }
 
   function resolveProfileName() {
-    return name.trim() || sessionQuery.data?.user.name || "User";
+    return name.trim() || sessionQuery.data?.user.name || "ユーザー";
   }
 
   const updateMutation = useAccountBoundMutation({
@@ -101,7 +101,7 @@ export function ProfileSettings() {
   const uploadAvatarMutation = useAccountBoundMutation({
     mutationFn: async (file: File, { assertCurrentAccount }) => {
       if (!selectedCompanyId) {
-        throw new Error("Select an organization before uploading a profile avatar.");
+        throw new Error("プロフィールアバターをアップロードする前に組織を選択してください。");
       }
 
       const asset = await assetsApi.uploadImage(
@@ -134,7 +134,7 @@ export function ProfileSettings() {
   });
 
   if (isWaitingForSession) {
-    return <div className="text-sm text-muted-foreground">Loading profile...</div>;
+    return <div className="text-sm text-muted-foreground">プロフィールを読み込み中...</div>;
   }
 
   if (sessionView.kind === "error") {
@@ -142,7 +142,7 @@ export function ProfileSettings() {
       <QueryErrorState
         size="page"
         error={sessionQuery.error}
-        action="load your profile"
+        action="プロフィールを読み込む"
         onRetry={sessionView.retry}
         retrying={sessionView.isFetching}
       />
@@ -150,26 +150,26 @@ export function ProfileSettings() {
   }
 
   if (!sessionQuery.data) {
-    return <div className="text-sm text-destructive">Failed to load profile.</div>;
+    return <div className="text-sm text-destructive">プロフィールの読み込みに失敗しました。</div>;
   }
 
-  const currentName = name.trim() || sessionQuery.data.user.name || "User";
+  const currentName = name.trim() || sessionQuery.data.user.name || "ユーザー";
   const currentImage = image.trim() || null;
   const initials = deriveInitials(currentName);
   const isSavingProfile = updateMutation.isPending || uploadAvatarMutation.isPending || removeAvatarMutation.isPending;
   const uploadHint = selectedCompany
-    ? `Stored in Paperclip file storage for ${selectedCompany.name}.`
-    : "Select an organization to upload an avatar into Paperclip storage.";
+    ? `${selectedCompany.name} の Paperclip ファイルストレージに保存されます。`
+    : "Paperclip ストレージにアバターをアップロードするには組織を選択してください。";
 
   return (
     <div className="min-w-0 max-w-6xl space-y-6">
       <div className="space-y-2">
         <div className="flex items-center gap-2">
           <UserRoundPen className="h-5 w-5 text-muted-foreground" />
-          <h1 className="text-lg font-semibold">Profile</h1>
+          <h1 className="text-lg font-semibold">プロフィール</h1>
         </div>
         <p className="text-sm text-muted-foreground">
-          Control how your account appears across the app.
+          アプリ全体でのアカウント表示を設定します。
         </p>
       </div>
 
@@ -220,75 +220,75 @@ export function ProfileSettings() {
                     onClick={() => avatarInputRef.current?.click()}
                     disabled={!selectedCompanyId || isSavingProfile}
                   >
-                    {uploadAvatarMutation.isPending ? <LoaderCircle className="size-4 animate-spin" /> : <Camera className="size-4" />}
-                    {currentImage ? "Change photo" : "Upload photo"}
-                  </Button>
-                  {currentImage ? (
-                    <Button
-                      type="button"
-                      variant="outline"
-                      onClick={() => removeAvatarMutation.mutate()}
-                      disabled={isSavingProfile}
-                    >
-                      {removeAvatarMutation.isPending ? <LoaderCircle className="size-4 animate-spin" /> : <Trash2 className="size-4" />}
-                      Remove
+                      {uploadAvatarMutation.isPending ? <LoaderCircle className="size-4 animate-spin" /> : <Camera className="size-4" />}
+                      {currentImage ? "写真を変更" : "写真をアップロード"}
                     </Button>
-                  ) : null}
+                    {currentImage ? (
+                      <Button
+                        type="button"
+                        variant="outline"
+                        onClick={() => removeAvatarMutation.mutate()}
+                        disabled={isSavingProfile}
+                      >
+                        {removeAvatarMutation.isPending ? <LoaderCircle className="size-4 animate-spin" /> : <Trash2 className="size-4" />}
+                        削除
+                      </Button>
+                    ) : null}
+                  </div>
                 </div>
-              </div>
 
-              <div className="min-w-0 flex-1 space-y-2 pb-1">
-                <div>
-                  <h2 className="truncate text-2xl font-semibold text-foreground">{currentName}</h2>
-                  <p className="truncate text-sm text-muted-foreground">{sessionQuery.data.user.email ?? "No email"}</p>
+                <div className="min-w-0 flex-1 space-y-2 pb-1">
+                  <div>
+                    <h2 className="truncate text-2xl font-semibold text-foreground">{currentName}</h2>
+                    <p className="truncate text-sm text-muted-foreground">{sessionQuery.data.user.email ?? "メールアドレスなし"}</p>
+                  </div>
+                  <p className="max-w-2xl text-sm leading-6 text-muted-foreground">
+                    アバターをクリックして新しい画像をアップロードできます。{uploadHint}
+                  </p>
                 </div>
-                <p className="max-w-2xl text-sm leading-6 text-muted-foreground">
-                  Click the avatar to upload a new image. {uploadHint}
-                </p>
               </div>
             </div>
-          </div>
-        </Card>
+          </Card>
 
-        <form
-          className="grid min-w-0 gap-6 md:grid-cols-2"
-          onSubmit={(event) => {
-            event.preventDefault();
-            updateMutation.mutate({ name: resolveProfileName(), image: image.trim() || null });
-          }}
-        >
-          <div className="min-w-0 space-y-2">
-            <Label htmlFor="profile-name">Display name</Label>
-            <Input
-              id="profile-name"
-              value={name}
-              onChange={(event) => setName(event.target.value)}
-              maxLength={120}
-              placeholder="Display name"
-            />
-            <p className="text-xs text-muted-foreground">
-              Shown in the sidebar account footer and comment author surfaces.
-            </p>
-          </div>
+          <form
+            className="grid min-w-0 gap-6 md:grid-cols-2"
+            onSubmit={(event) => {
+              event.preventDefault();
+              updateMutation.mutate({ name: resolveProfileName(), image: image.trim() || null });
+            }}
+          >
+            <div className="min-w-0 space-y-2">
+              <Label htmlFor="profile-name">表示名</Label>
+              <Input
+                id="profile-name"
+                value={name}
+                onChange={(event) => setName(event.target.value)}
+                maxLength={120}
+                placeholder="表示名"
+              />
+              <p className="text-xs text-muted-foreground">
+                サイドバーのアカウントフッターやコメントの作成者表示に使用されます。
+              </p>
+            </div>
 
-          <div className="min-w-0 space-y-2">
-            <Label htmlFor="profile-email">Email</Label>
-            <Input
-              id="profile-email"
-              value={sessionQuery.data.user.email ?? ""}
-              readOnly
-              disabled
-            />
-            <p className="text-xs text-muted-foreground">
-              Email is managed by your auth session and is read-only here.
-            </p>
-          </div>
+            <div className="min-w-0 space-y-2">
+              <Label htmlFor="profile-email">メールアドレス</Label>
+              <Input
+                id="profile-email"
+                value={sessionQuery.data.user.email ?? ""}
+                readOnly
+                disabled
+              />
+              <p className="text-xs text-muted-foreground">
+                メールアドレスは認証セッションで管理されており、ここでは読み取り専用です。
+              </p>
+            </div>
 
-          <div className="md:col-span-2 flex justify-end">
-            <Button type="submit" disabled={isSavingProfile || !name.trim()}>
-              {updateMutation.isPending ? <LoaderCircle className="size-4 animate-spin" /> : <Save className="size-4" />}
-              {updateMutation.isPending ? "Saving..." : "Save profile"}
-            </Button>
+            <div className="md:col-span-2 flex justify-end">
+              <Button type="submit" disabled={isSavingProfile || !name.trim()}>
+                {updateMutation.isPending ? <LoaderCircle className="size-4 animate-spin" /> : <Save className="size-4" />}
+                {updateMutation.isPending ? "保存中..." : "プロフィールを保存"}
+              </Button>
           </div>
         </form>
 

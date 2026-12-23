@@ -1,4 +1,5 @@
 import type { IssueBlockerAttention } from "@paperclipai/shared";
+import { t } from "@/i18n";
 
 /**
  * Everything a task status surface needs to pick its glyph and label. Every
@@ -24,49 +25,52 @@ export interface TaskStatusPresentation {
 }
 
 export function taskStatusLabel(status: string): string {
+  const key = `status.${status}`;
+  const translated = t(key, { defaultValue: "" });
+  if (translated) return translated;
   return status.replace(/_/g, " ").replace(/\b\w/g, (c) => c.toUpperCase());
 }
 
 function blockedAttentionLabel(blockerAttention: IssueBlockerAttention | null | undefined) {
-  if (!blockerAttention || blockerAttention.state === "none") return "Blocked";
+  if (!blockerAttention || blockerAttention.state === "none") return taskStatusLabel("blocked");
 
   if (blockerAttention.reason === "active_child") {
     const count = blockerAttention.coveredBlockerCount;
     if (count === 1 && blockerAttention.sampleBlockerIdentifier) {
-      return `Blocked · waiting on active sub-task ${blockerAttention.sampleBlockerIdentifier}`;
+      return `ブロック中 · 進行中のサブタスク ${blockerAttention.sampleBlockerIdentifier} を待機中`;
     }
-    if (count === 1) return "Blocked · waiting on 1 active sub-task";
-    return `Blocked · waiting on ${count} active sub-tasks`;
+    if (count === 1) return "ブロック中 · 進行中のサブタスク 1 件を待機中";
+    return `ブロック中 · 進行中のサブタスク ${count} 件を待機中`;
   }
 
   if (blockerAttention.reason === "active_dependency") {
     const count = blockerAttention.coveredBlockerCount;
     if (count === 1 && blockerAttention.sampleBlockerIdentifier) {
-      return `Blocked · covered by active dependency ${blockerAttention.sampleBlockerIdentifier}`;
+      return `ブロック中 · 進行中の依存タスク ${blockerAttention.sampleBlockerIdentifier} でカバー済み`;
     }
-    if (count === 1) return "Blocked · covered by 1 active dependency";
-    return `Blocked · covered by ${count} active dependencies`;
+    if (count === 1) return "ブロック中 · 進行中の依存タスク 1 件でカバー済み";
+    return `ブロック中 · 進行中の依存タスク ${count} 件でカバー済み`;
   }
 
   if (blockerAttention.reason === "stalled_review") {
     const count = blockerAttention.stalledBlockerCount;
     const leaf = blockerAttention.sampleStalledBlockerIdentifier ?? blockerAttention.sampleBlockerIdentifier;
-    if (count === 1 && leaf) return `Blocked · review stalled on ${leaf}`;
-    if (count === 1) return "Blocked · review stalled with no clear next step";
-    return `Blocked · ${count} reviews stalled with no clear next step`;
+    if (count === 1 && leaf) return `ブロック中 · ${leaf} でレビューが停滞中`;
+    if (count === 1) return "ブロック中 · 次のステップが不明でレビューが停滞中";
+    return `ブロック中 · 次のステップが不明なレビュー停滞が ${count} 件`;
   }
 
   if (blockerAttention.reason === "attention_required") {
     const count = blockerAttention.attentionBlockerCount || blockerAttention.unresolvedBlockerCount;
-    const attentionCopy = `${count} ${count === 1 ? "blocker needs" : "blockers need"} attention`;
+    const attentionCopy = `要対応のブロッカー ${count} 件`;
     const coveredCount = blockerAttention.coveredBlockerCount;
     if (coveredCount > 0) {
-      return `Blocked · ${attentionCopy}; ${coveredCount} covered by active work`;
+      return `ブロック中 · ${attentionCopy}（進行中の作業で ${coveredCount} 件カバー済み）`;
     }
-    return `Blocked · ${attentionCopy}`;
+    return `ブロック中 · ${attentionCopy}`;
   }
 
-  return "Blocked";
+  return taskStatusLabel("blocked");
 }
 
 /**

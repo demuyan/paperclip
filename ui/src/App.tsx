@@ -603,15 +603,15 @@ export function OnboardingRoutePage() {
   }
 
   const title = matchedCompany
-    ? `Add another agent to ${matchedCompany.name}`
+    ? t("app.onboardingRoute.addAgentTitle", { company: matchedCompany.name, defaultValue: `Add another agent to ${matchedCompany.name}` })
     : companies.length > 0
-      ? "Create another organization"
-      : "Create your first organization";
+      ? t("app.onboardingRoute.createAnotherTitle", { defaultValue: "Create another organization" })
+      : t("app.onboardingRoute.createFirstTitle", { defaultValue: "Create your first organization" });
   const description = matchedCompany
-    ? "Run onboarding again to add an agent and a starter task for this organization."
+    ? t("app.onboardingRoute.addAgentDescription", { defaultValue: "Run onboarding again to add an agent and a starter task for this organization." })
     : companies.length > 0
-      ? "Run onboarding again to create another organization and seed its first agent."
-      : "Get started by creating an organization and your first agent.";
+      ? t("app.onboardingRoute.createAnotherDescription", { defaultValue: "Run onboarding again to create another organization and seed its first agent." })
+      : t("app.onboardingRoute.createFirstDescription", { defaultValue: "Get started by creating an organization and your first agent." });
 
   return (
     <div className="mx-auto max-w-xl py-10">

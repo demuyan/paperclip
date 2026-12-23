@@ -249,7 +249,7 @@ export function CompanySettings() {
       // still makes sense (another active company, the Cloud portfolio, or
       // the companies list), with a toast naming what happened.
       const archived = companies.find((company) => company.id === companyId);
-      const archivedName = archived?.name ?? "Organization";
+      const archivedName = archived?.name ?? "組織";
       const departure = resolveCompanyArchiveDeparture({
         archivedCompanyId: companyId,
         companies,
@@ -264,8 +264,8 @@ export function CompanySettings() {
       }
       if (departure.kind === "company") {
         toastActions?.pushToast({
-          title: `${archivedName} is archived`,
-          body: `Switched to ${departure.company.name}.`,
+          title: `${archivedName} をアーカイブしました`,
+          body: `${departure.company.name} に切り替えました。`,
           tone: "info",
           dedupeKey: `company-archive-departure:${companyId}`,
         });
@@ -273,8 +273,8 @@ export function CompanySettings() {
         navigate(`/${departure.company.issuePrefix}/dashboard`, { replace: true });
       } else {
         toastActions?.pushToast({
-          title: `${archivedName} is archived`,
-          body: "You can unarchive it from this list.",
+          title: `${archivedName} をアーカイブしました`,
+          body: "この一覧からアーカイブを解除できます。",
           tone: "info",
           dedupeKey: `company-archive-departure:${companyId}`,
         });
@@ -291,15 +291,15 @@ export function CompanySettings() {
 
   useEffect(() => {
     setBreadcrumbs([
-      { label: selectedCompany?.name ?? "Company", href: "/dashboard" },
-      { label: "Settings" }
+      { label: selectedCompany?.name ?? "組織", href: "/dashboard" },
+      { label: "設定" }
     ]);
   }, [setBreadcrumbs, selectedCompany?.name]);
 
   if (!selectedCompany) {
     return (
       <div className="text-sm text-muted-foreground">
-        No organization selected. Select an organization from the switcher above.
+        組織が選択されていません。上のスイッチャーから組織を選択してください。
       </div>
     );
   }
@@ -315,18 +315,18 @@ export function CompanySettings() {
     <div className="max-w-6xl space-y-8">
       <div className="flex items-center gap-2">
         <SlidersHorizontal className="h-5 w-5 text-muted-foreground" />
-        <h1 className="text-lg font-semibold">General</h1>
+        <h1 className="text-lg font-semibold">全般</h1>
       </div>
 
       {/* General */}
       <div className="max-w-2xl space-y-4">
         <div className="text-xs font-medium text-muted-foreground uppercase tracking-wide">
-          General
+          全般
         </div>
         <div className="space-y-3">
-          <Field label="Organization name" hint="The display name for your organization.">
+          <Field label="組織名" hint="組織の表示名です。">
             <input
-              aria-label={uiRefresh ? "Organization name" : undefined}
+              aria-label={uiRefresh ? "組織名" : undefined}
               className={`w-full rounded-md border ${uiStyle("border-border outline-none", "field-outline")} bg-transparent px-2.5 py-1.5 text-sm`}
               type="text"
               value={companyName}
@@ -334,21 +334,20 @@ export function CompanySettings() {
             />
             {isCloudManaged && (
               <p className="mt-1 text-xs text-muted-foreground">
-                Renaming can change this company's task ID prefix. Existing task IDs are
-                renumbered and old task links stop resolving.
+                名前を変更すると、この組織のタスク ID プレフィックスが変更される場合があります。既存のタスク ID は振り直され、古いタスクへのリンクは機能しなくなります。
               </p>
             )}
           </Field>
           <Field
-            label="Description"
-            hint="Optional description shown in the organization profile."
+            label="説明"
+            hint="組織プロフィールに表示される任意の説明です。"
           >
             <input
-              aria-label={uiRefresh ? "Description" : undefined}
+              aria-label={uiRefresh ? "説明" : undefined}
               className={`w-full rounded-md border ${uiStyle("border-border outline-none", "field-outline")} bg-transparent px-2.5 py-1.5 text-sm`}
               type="text"
               value={description}
-              placeholder="Optional organization description"
+              placeholder="組織の説明（任意）"
               onChange={(e) => setDescription(e.target.value)}
             />
           </Field>
@@ -358,7 +357,7 @@ export function CompanySettings() {
       {/* Appearance */}
       <div className="max-w-2xl space-y-4">
         <div className="text-xs font-medium text-muted-foreground uppercase tracking-wide">
-          Appearance
+          外観
         </div>
         <div className="space-y-3">
           <div className="flex flex-wrap items-start gap-4">
@@ -371,15 +370,15 @@ export function CompanySettings() {
             </div>
             <div className="min-w-0 flex-1 space-y-3">
               <Field
-                label="Logo"
-                hint="Upload a PNG, JPEG, WEBP, GIF, or SVG logo image."
+                label="ロゴ"
+                hint="PNG、JPEG、WEBP、GIF、または SVG 形式のロゴ画像をアップロードできます。"
               >
                 <div className="space-y-2">
                   <input
                     type="file"
                     accept="image/png,image/jpeg,image/webp,image/gif,image/svg+xml"
                     onChange={handleLogoFileChange}
-                    aria-label={uiRefresh ? "Logo" : undefined}
+                    aria-label={uiRefresh ? "ロゴ" : undefined}
                     className={`w-full rounded-md border ${uiStyle("border-border outline-none", "field-outline")} bg-transparent px-2.5 py-1.5 text-sm file:mr-4 file:rounded-md file:border-0 file:bg-muted file:px-2.5 file:py-1 file:text-xs`}
                   />
                   {logoUrl && (
@@ -390,7 +389,7 @@ export function CompanySettings() {
                         onClick={handleClearLogo}
                         disabled={clearLogoMutation.isPending}
                       >
-                        {clearLogoMutation.isPending ? "Removing..." : "Remove logo"}
+                        {clearLogoMutation.isPending ? "削除中..." : "ロゴを削除"}
                       </Button>
                     </div>
                   )}
@@ -405,7 +404,7 @@ export function CompanySettings() {
                     </span>
                   )}
                   {logoUploadMutation.isPending && (
-                    <span className="text-xs text-muted-foreground">Uploading logo...</span>
+                    <span className="text-xs text-muted-foreground">ロゴをアップロード中...</span>
                   )}
                 </div>
               </Field>
@@ -422,10 +421,10 @@ export function CompanySettings() {
             onClick={handleSaveGeneral}
             disabled={generalMutation.isPending || !companyName.trim()}
           >
-            {generalMutation.isPending ? "Saving..." : "Save changes"}
+            {generalMutation.isPending ? "保存中..." : "変更を保存"}
           </Button>
           {generalMutation.isSuccess && (
-            <span className="text-xs text-muted-foreground">Saved</span>
+            <span className="text-xs text-muted-foreground">保存しました</span>
           )}
           {generalMutation.error && (
             <span className="text-xs text-destructive">
@@ -438,12 +437,12 @@ export function CompanySettings() {
       {/* Hiring */}
       <div className="max-w-2xl space-y-4" data-testid="company-settings-team-section">
         <div className="text-xs font-medium text-muted-foreground uppercase tracking-wide">
-          Hiring
+          採用
         </div>
         <div>
           <ToggleField
-            label="Require approval for new hires"
-            hint="An authorized user must approve each hire before the agent can run."
+            label="新規採用に承認を必須にする"
+            hint="エージェントが実行できるようになる前に、権限のあるユーザーによる承認が必要になります。"
             checked={!!selectedCompany.requireBoardApprovalForNewAgents}
             onChange={(v) => settingsMutation.mutate(v)}
             toggleTestId="company-settings-team-approval-toggle"
@@ -455,33 +454,33 @@ export function CompanySettings() {
       <div className="max-w-2xl space-y-4" data-testid="company-settings-decisions-section">
         <div className="space-y-1">
           <div className="text-xs font-medium text-muted-foreground uppercase tracking-wide">
-            Decisions
+            決定事項
           </div>
           <p className="text-xs text-muted-foreground">
-            Each owner saves as soon as you choose it.
+            各担当者は選択するとすぐに保存されます。
           </p>
         </div>
         {membersView.kind === "error" ? <QueryErrorState error={membersView.error} onRetry={membersView.retry} /> : null}
         <DecisionOwnerField
-          label="Default decision owner"
-          hint="When a card needs a person but has no explicit owner, it goes to this user's For you list. Leave as Unassigned to keep ownerless cards in the claimable pool."
+          label="デフォルトの決定担当者"
+          hint="担当者が明示されていないカードに人の判断が必要な場合、このユーザーの「自分宛」リストに送られます。未割り当てのままにすると、誰でも引き受け可能なプールに残ります。"
           testId="company-settings-default-decision-owner"
-          unsetLabel="Unassigned (no default owner)"
+          unsetLabel="未割り当て（デフォルト担当者なし）"
           savedUserId={selectedCompany.defaultDecisionOwnerUserId ?? null}
           memberOptions={memberOptions}
           membersLoading={membersQuery.isLoading}
-          fallbackError="Couldn't save the default decision owner."
+          fallbackError="デフォルトの決定担当者を保存できませんでした。"
           save={saveDefaultDecisionOwner}
         />
         <DecisionOwnerField
-          label="Budget owner"
-          hint="A budget hard stop also goes to this user's For you list, with Raise limit and Keep paused. The Company view still shows it to every operator."
+          label="予算担当者"
+          hint="予算のハードストップもこのユーザーの「自分宛」リストに送られ、「上限を引き上げる」「一時停止を維持」を選択できます。組織ビューではすべてのオペレーターに表示されます。"
           testId="company-settings-budget-owner"
-          unsetLabel="No budget owner (Company view only)"
+          unsetLabel="予算担当者なし（組織ビューのみ）"
           savedUserId={selectedCompany.budgetOwnerUserId ?? null}
           memberOptions={memberOptions}
           membersLoading={membersQuery.isLoading}
-          fallbackError="Couldn't save the budget owner."
+          fallbackError="予算担当者を保存できませんでした。"
           save={saveBudgetOwner}
         />
       </div>
@@ -537,16 +536,15 @@ export function CompanySettings() {
       {/* Danger Zone */}
       <div className="space-y-4">
         <div className="text-xs font-medium text-destructive uppercase tracking-wide">
-          Danger Zone
+          危険な操作
         </div>
         <div className="space-y-3 bg-destructive/5 px-4 py-4">
           <p className="text-sm text-muted-foreground">
-            Archive this organization to hide it from the sidebar. This persists in
-            the database.
+            この組織をアーカイブしてサイドバーから非表示にします。データベースには保持されます。
           </p>
           {lifecycleAccess.isKnown && !canArchive && (
             <p className="text-sm text-muted-foreground">
-              Only an organization owner or admin can archive this organization.
+              この組織をアーカイブできるのは組織のオーナーまたは管理者のみです。
             </p>
           )}
           <div className="flex items-center gap-2">
@@ -561,17 +559,17 @@ export function CompanySettings() {
               onClick={() => {
                 if (!selectedCompanyId) return;
                 const confirmed = window.confirm(
-                  `Archive organization "${selectedCompany.name}"? It will be hidden from the sidebar.`
+                  `組織「${selectedCompany.name}」をアーカイブしますか？サイドバーから非表示になります。`
                 );
                 if (!confirmed) return;
                 archiveMutation.mutate({ companyId: selectedCompanyId });
               }}
             >
               {archiveMutation.isPending
-                ? "Archiving..."
+                ? "アーカイブ中..."
                 : selectedCompany.status === "archived"
-                ? "Already archived"
-                : "Archive organization"}
+                ? "アーカイブ済み"
+                : "組織をアーカイブ"}
             </Button>
             {archiveMutation.error && (
               <span className="text-xs text-destructive">
@@ -652,7 +650,7 @@ function DecisionOwnerField({
         </p>
       ) : (
         <p role="status" className="min-h-4 text-xs text-muted-foreground">
-          {mutation.isPending ? "Saving…" : mutation.isSuccess ? "Saved" : null}
+          {mutation.isPending ? "保存中…" : mutation.isSuccess ? "保存しました" : null}
         </p>
       )}
     </div>

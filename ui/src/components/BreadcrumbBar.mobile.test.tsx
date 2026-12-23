@@ -115,7 +115,7 @@ describe("BreadcrumbBar mobile behavior", () => {
       );
     });
 
-    const toggle = container.querySelector<HTMLButtonElement>('button[aria-label="Show properties"]');
+    const toggle = container.querySelector<HTMLButtonElement>('button[aria-label="プロパティを表示"]');
     expect(toggle).not.toBeNull();
     act(() => {
       toggle!.click();
@@ -143,7 +143,7 @@ describe("BreadcrumbBar mobile behavior", () => {
       );
     });
 
-    const toggle = container.querySelector<HTMLButtonElement>('button[aria-label="Hide properties"]');
+    const toggle = container.querySelector<HTMLButtonElement>('button[aria-label="プロパティを隠す"]');
     expect(toggle).not.toBeNull();
     act(() => {
       toggle!.click();

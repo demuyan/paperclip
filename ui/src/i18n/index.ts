@@ -6,7 +6,7 @@ import { DEFAULT_LOCALE, i18nextResources, supportedLocales } from "./locales";
 const i18nextOptions: InitOptions = {
   resources: i18nextResources,
   lng: DEFAULT_LOCALE,
-  fallbackLng: DEFAULT_LOCALE,
+  fallbackLng: "en",
   supportedLngs: supportedLocales,
   defaultNS: "translation",
   interpolation: { escapeValue: false },
@@ -14,8 +14,24 @@ const i18nextOptions: InitOptions = {
   initAsync: false,
 };
 
-void i18n.use(initReactI18next).init(i18nextOptions).catch((error: unknown) => {
-  console.error("Failed to initialize i18next", error);
+function syncDocumentLang(lang: string | undefined) {
+  if (typeof document !== "undefined" && lang) {
+    document.documentElement.lang = lang;
+  }
+}
+
+void i18n
+  .use(initReactI18next)
+  .init(i18nextOptions)
+  .then(() => {
+    syncDocumentLang(i18n.language);
+  })
+  .catch((error: unknown) => {
+    console.error("Failed to initialize i18next", error);
+  });
+
+i18n.on("languageChanged", (lang) => {
+  syncDocumentLang(lang);
 });
 
 export function t(key: string, options: TOptions = {}) {

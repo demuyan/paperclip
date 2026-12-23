@@ -144,11 +144,11 @@ describe("Projects", () => {
 
     const text = container.textContent ?? "";
     expect(text).toContain("Paperclip");
-    expect(text).toContain("217 tasks");
+    expect(text).toContain("217 タスク");
     expect(text).toContain("My private tasks");
-    expect(text).toContain("1 task");
+    expect(text).toContain("1 タスク");
     expect(text).toContain("Backlog project");
-    expect(text).toContain("3 tasks");
+    expect(text).toContain("3 タスク");
     expect(text).not.toContain("planned");
     expect(text).not.toContain("in progress");
     expect(text).not.toMatch(/\bbacklog\b/);

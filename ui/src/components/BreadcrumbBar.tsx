@@ -1,5 +1,6 @@
 import { uiStyle } from "@/lib/ui-refresh";
 import { Link } from "@/lib/router";
+import { useTranslation } from "@/i18n";
 import { ChevronRight, Menu, PanelRightClose, PanelRightOpen } from "lucide-react";
 import { useBreadcrumbs } from "../context/BreadcrumbContext";
 import { useSidebar } from "../context/SidebarContext";
@@ -68,6 +69,7 @@ export function BreadcrumbBar({ taskDetailLayout = false, showPropertiesToggle =
   showPropertiesToggle?: boolean;
   toolbarAction?: ReactNode;
 }) {
+  const { t } = useTranslation();
   const coordinatorEnabled = useCoordinatorPresentation();
   const {
     breadcrumbs,
@@ -87,8 +89,8 @@ export function BreadcrumbBar({ taskDetailLayout = false, showPropertiesToggle =
       size="icon-sm"
       className="ml-1 size-9 shrink-0 text-muted-foreground md:ml-5"
       onClick={toggleTaskPanel}
-      aria-label={taskPanelOpen ? "Hide properties" : "Show properties"}
-      title={taskPanelOpen ? "Hide properties" : "Show properties"}
+      aria-label={taskPanelOpen ? t("breadcrumb.hideProperties") : t("breadcrumb.showProperties")}
+      title={taskPanelOpen ? t("breadcrumb.hideProperties") : t("breadcrumb.showProperties")}
     >
       {taskPanelOpen ? <PanelRightClose className="h-4 w-4" /> : <PanelRightOpen className="h-4 w-4" />}
     </Button>

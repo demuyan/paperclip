@@ -1,6 +1,7 @@
 import { uiStyle } from "@/lib/ui-refresh";
 import { describeError } from "../api/errors";
 import { useEffect, useState } from "react";
+import { useTranslation } from "@/i18n";
 import { useNavigate, useLocation } from "@/lib/router";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { approvalsApi } from "../api/approvals";
@@ -21,6 +22,7 @@ import { Badge } from "@/components/ui/badge";
 type StatusFilter = "pending" | "all";
 
 export function Approvals() {
+  const { t } = useTranslation();
   const { selectedCompanyId, loading: companiesLoading } = useCompany();
   const { setBreadcrumbs } = useBreadcrumbs();
   const queryClient = useQueryClient();
@@ -31,7 +33,7 @@ export function Approvals() {
   const [actionError, setActionError] = useState<string | null>(null);
 
   useEffect(() => {
-    setBreadcrumbs([{ label: "Approvals" }]);
+    setBreadcrumbs([{ label: "承認" }]);
   }, [setBreadcrumbs]);
 
   const approvalsQuery = useQuery({
@@ -61,7 +63,7 @@ export function Approvals() {
       navigate(`/approvals/${id}?resolved=approved`);
     },
     onError: (err) => {
-      setActionError(describeError(err, { action: "approve this request" }).body);
+      setActionError(describeError(err, { action: "このリクエストを承認" }).body);
     },
   });
 
@@ -72,7 +74,7 @@ export function Approvals() {
       queryClient.invalidateQueries({ queryKey: queryKeys.approvals.list(selectedCompanyId!) });
     },
     onError: (err) => {
-      setActionError(describeError(err, { action: "reject this request" }).body);
+      setActionError(describeError(err, { action: "このリクエストを却下" }).body);
     },
   });
 
@@ -87,7 +89,7 @@ export function Approvals() {
   ).length;
 
   if (!selectedCompanyId) {
-    return <p className="text-sm text-muted-foreground">Select an organization first.</p>;
+    return <p className="text-sm text-muted-foreground">まず組織を選択してください。</p>;
   }
 
   // Keep loaded approvals on screen through a failed refetch; only a real
@@ -100,7 +102,7 @@ export function Approvals() {
       <QueryErrorState
         size="page"
         error={approvalsView.error}
-        action="load approvals"
+        action="承認一覧を読み込む"
         onRetry={approvalsView.retry}
         retrying={approvalsView.isFetching}
       />
@@ -115,7 +117,7 @@ export function Approvals() {
             value={statusFilter}
             onValueChange={(v) => navigate(`/approvals/${v}`)}
             items={[
-              { value: "pending", label: <>Pending{pendingCount > 0 && (
+              { value: "pending", label: <>保留中{pendingCount > 0 && (
                 <Badge variant="ghost" className={cn(
                   "ml-1.5 px-1.5 text-(length:--text-nano)",
                   uiStyle("bg-yellow-500/20 text-yellow-500", "bg-warning-surface text-warning")
@@ -123,7 +125,7 @@ export function Approvals() {
                   {pendingCount}
                 </Badge>
               )}</> },
-              { value: "all", label: "All" },
+              { value: "all", label: t("common.all") },
             ]}
           />
         </Tabs>
@@ -135,7 +137,7 @@ export function Approvals() {
         <div className="flex flex-col items-center justify-center py-16 text-center">
           <ShieldCheck className="h-8 w-8 text-muted-foreground/30 mb-3" />
           <p className="text-sm text-muted-foreground">
-            {statusFilter === "pending" ? "No pending approvals." : "No approvals yet."}
+            {statusFilter === "pending" ? "保留中の承認はありません。" : "承認はまだありません。"}
           </p>
         </div>
       )}

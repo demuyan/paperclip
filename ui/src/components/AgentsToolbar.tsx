@@ -18,12 +18,12 @@ export interface AgentsToolbarProps {
 
 /** Shared roster search, view controls and actions for the page and stories. */
 export function AgentsToolbar({ query, onQueryChange, view, onViewChange, hideViewToggle, onNewAgent, filters, orgControlsRef, orgActions }: AgentsToolbarProps) {
-  return <div data-canonical-toolbar="agents" role="toolbar" aria-label="Agents controls" className="flex flex-wrap items-center gap-3">
+  return <div data-canonical-toolbar="agents" role="toolbar" aria-label="エージェント操作" className="flex flex-wrap items-center gap-3">
     <div className="design-toolbar-controls flex w-full flex-wrap items-center gap-4">
-      <ToolbarSearch query={query} onQueryChange={onQueryChange} label="Search agents" placeholder="Search agents…" />
-      {!hideViewToggle && <div className="design-view-toggle" role="group" aria-label="Agent view">
-          <Button type="button" size="icon-sm" variant={view === "list" ? "secondary" : "ghost"} className="design-toolbar-icon" onClick={() => onViewChange("list")} title="List view" aria-label="List view" aria-pressed={view === "list"}><List aria-hidden /></Button>
-          <Button type="button" size="icon-sm" variant={view === "org" ? "secondary" : "ghost"} className="design-toolbar-icon" onClick={() => onViewChange("org")} title="Org chart view" aria-label="Org chart view" aria-pressed={view === "org"}><Network aria-hidden /></Button>
+      <ToolbarSearch query={query} onQueryChange={onQueryChange} label="エージェントを検索" placeholder="エージェントを検索…" />
+      {!hideViewToggle && <div className="design-view-toggle" role="group" aria-label="エージェント表示">
+          <Button type="button" size="icon-sm" variant={view === "list" ? "secondary" : "ghost"} className="design-toolbar-icon" onClick={() => onViewChange("list")} title="リスト表示" aria-label="リスト表示" aria-pressed={view === "list"}><List aria-hidden /></Button>
+          <Button type="button" size="icon-sm" variant={view === "org" ? "secondary" : "ghost"} className="design-toolbar-icon" onClick={() => onViewChange("org")} title="組織図表示" aria-label="組織図表示" aria-pressed={view === "org"}><Network aria-hidden /></Button>
       </div>}
       {filters}
       <div className="design-toolbar-actions">
@@ -33,7 +33,7 @@ export function AgentsToolbar({ query, onQueryChange, view, onViewChange, hideVi
             <div className="min-w-0 overflow-hidden"><OrgChartControls {...orgActions} /></div>
           </div>
         )}
-        <Button size="sm" variant="outline" data-toolbar-primary onClick={onNewAgent}><Plus aria-hidden />New Agent</Button>
+        <Button size="sm" variant="outline" data-toolbar-primary onClick={onNewAgent}><Plus aria-hidden />新規エージェント</Button>
       </div>
     </div>
   </div>;

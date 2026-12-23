@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
+import { useTranslation } from "@/i18n";
 import { NavLink } from "@/lib/router";
 import { useSidebar } from "@/context/SidebarContext";
 import { usePrefersReducedMotion } from "@/hooks/usePrefersReducedMotion";
@@ -305,6 +306,7 @@ export function SidebarConnectApps({
   paused = false,
   className,
 }: SidebarConnectAppsProps) {
+  const { t } = useTranslation();
   const { isMobile, setSidebarOpen } = useSidebar();
   const prefersReducedMotion = usePrefersReducedMotion();
   const documentVisible = useDocumentVisible();
@@ -421,7 +423,7 @@ export function SidebarConnectApps({
             )
           }
         >
-          <span className="min-w-0 truncate">Connect apps</span>
+          <span className="min-w-0 truncate">{t("nav.connectApps")}</span>
           <span
             ref={stackRef}
             className="sidebar-connect-apps-stack"

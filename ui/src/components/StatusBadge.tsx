@@ -1,6 +1,7 @@
 import { uiRefresh } from "@/lib/ui-refresh";
 import type { CSSProperties } from "react";
-import { resolveTaskStatusPresentation, type TaskStatusPresentationInput } from "../lib/task-status-presentation";
+import { useTranslation } from "@/i18n";
+import { resolveTaskStatusPresentation, taskStatusLabel, type TaskStatusPresentationInput } from "../lib/task-status-presentation";
 import { cn } from "../lib/utils";
 import {
   agentStatusColor,
@@ -41,7 +42,7 @@ export function StatusBadge({ status, label, className }: { status: string; labe
         className
       )}
     >
-      {label ?? status.replace(/[_-]/g, " ")}
+      {label ?? taskStatusLabel(status)}
     </span>
   );
 }
@@ -52,8 +53,10 @@ export function StatusBadge({ status, label, className }: { status: string; labe
  * renders as "idle" (alias for dead code).
  */
 export function AgentStatusBadge({ status }: { status: string }) {
+  const { t } = useTranslation();
   const cssVar = agentStatusVar[status] ?? agentStatusVarDefault;
-  const label = status === "active" ? "idle" : status;
+  const normalized = status === "active" ? "idle" : status;
+  const translated = t(`status.${normalized}`, { defaultValue: normalized.replace(/_/g, " ") });
   return (
     <span
       className={cn(
@@ -62,7 +65,7 @@ export function AgentStatusBadge({ status }: { status: string }) {
       )}
       style={scStyle(cssVar)}
     >
-      {label.replace(/_/g, " ")}
+      {translated}
     </span>
   );
 }

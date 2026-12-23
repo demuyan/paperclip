@@ -1,5 +1,7 @@
 import { uiRefresh } from "@/lib/ui-refresh";
 import { useRef, useState } from "react";
+import { useTranslation } from "@/i18n";
+import { taskStatusLabel } from "@/lib/task-status-presentation";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { GOAL_STATUSES, GOAL_LEVELS } from "@paperclipai/shared";
 import { useDialog } from "../context/DialogContext";
@@ -30,13 +32,14 @@ import { LazyMarkdownEditor as MarkdownEditor, type MarkdownEditorRef } from "./
 import { StatusBadge } from "./StatusBadge";
 
 const levelLabels: Record<string, string> = {
-  company: "Organization",
-  team: "Team",
-  agent: "Agent",
-  task: "Task",
+  company: "組織",
+  team: "チーム",
+  agent: "エージェント",
+  task: "タスク",
 };
 
 export function NewGoalDialog() {
+  const { t } = useTranslation();
   const { newGoalOpen, newGoalDefaults, closeNewGoal } = useDialog();
   const { selectedCompanyId, selectedCompany } = useCompany();
   const queryClient = useQueryClient();
@@ -72,7 +75,7 @@ export function NewGoalDialog() {
 
   const uploadDescriptionImage = useMutation({
     mutationFn: async (file: File) => {
-      if (!selectedCompanyId) throw new Error("No organization selected");
+      if (!selectedCompanyId) throw new Error("組織が選択されていません");
       return assetsApi.uploadImage(selectedCompanyId, file, "goals/drafts");
     },
   });
@@ -130,14 +133,14 @@ export function NewGoalDialog() {
               </span>
             )}
             <span className="text-muted-foreground/60">&rsaquo;</span>
-            <span>{newGoalDefaults.parentId ? "New sub-goal" : "New goal"}</span>
+            <span>{newGoalDefaults.parentId ? "新規サブ目標" : "新規目標"}</span>
           </div>
           <div className="flex items-center gap-1">
             <Button
               variant="ghost"
               size="icon-xs"
               className="text-muted-foreground"
-              aria-label={uiRefresh ? (expanded ? "Restore dialog" : "Expand dialog") : undefined}
+              aria-label={uiRefresh ? (expanded ? "ダイアログを元のサイズに戻す" : "ダイアログを拡大") : undefined}
               onClick={() => setExpanded(!expanded)}
             >
               {expanded ? <Minimize2 className="h-3.5 w-3.5" /> : <Maximize2 className="h-3.5 w-3.5" />}
@@ -146,7 +149,7 @@ export function NewGoalDialog() {
               variant="ghost"
               size="icon-xs"
               className="text-muted-foreground"
-              aria-label={uiRefresh ? "Close" : undefined}
+              aria-label={uiRefresh ? t("common.close") : undefined}
               onClick={() => { reset(); closeNewGoal(); }}
             >
               {uiRefresh ? <X className="h-3.5 w-3.5" /> : <span className="text-lg leading-none">&times;</span>}
@@ -158,7 +161,7 @@ export function NewGoalDialog() {
         <div className="px-4 pt-4 pb-2 shrink-0">
           <input
             className="w-full text-lg font-semibold bg-transparent outline-none placeholder:text-muted-foreground/50"
-            placeholder="Goal title"
+            placeholder="目標のタイトル"
             value={title}
             onChange={(e) => setTitle(e.target.value)}
             onKeyDown={(e) => {
@@ -177,7 +180,7 @@ export function NewGoalDialog() {
             ref={descriptionEditorRef}
             value={description}
             onChange={setDescription}
-            placeholder="Add description..."
+            placeholder="説明を追加..."
             bordered={false}
             contentClassName={cn("text-sm text-muted-foreground", expanded ? "min-h-(--sz-220px)" : "min-h-(--sz-120px)")}
             imageUploadHandler={async (file) => {
@@ -201,12 +204,12 @@ export function NewGoalDialog() {
                 <button
                   key={s}
                   className={cn(
-                    "flex items-center gap-2 w-full px-2 py-1.5 text-xs rounded hover:bg-accent/50 capitalize",
+                    "flex items-center gap-2 w-full px-2 py-1.5 text-xs rounded hover:bg-accent/50",
                     s === status && "bg-accent"
                   )}
                   onClick={() => { setStatus(s); setStatusOpen(false); }}
                 >
-                  {s}
+                  {taskStatusLabel(s)}
                 </button>
               ))}
             </PopoverContent>
@@ -241,7 +244,7 @@ export function NewGoalDialog() {
             <PopoverTrigger asChild>
               <button className="inline-flex items-center gap-1.5 rounded-md border border-border px-2 py-1 text-xs hover:bg-accent/50 transition-colors">
                 <Target className="h-3 w-3 text-muted-foreground" />
-                {currentParent ? currentParent.title : "Parent goal"}
+                {currentParent ? currentParent.title : "親目標"}
               </button>
             </PopoverTrigger>
             <PopoverContent className="w-48 p-1" align="start">
@@ -252,7 +255,7 @@ export function NewGoalDialog() {
                 )}
                 onClick={() => { setParentId(""); setParentOpen(false); }}
               >
-                No parent
+                親目標なし
               </button>
               {(goals ?? []).map((g) => (
                 <button
@@ -277,7 +280,7 @@ export function NewGoalDialog() {
             disabled={!title.trim() || createGoal.isPending}
             onClick={handleSubmit}
           >
-            {createGoal.isPending ? "Creating…" : newGoalDefaults.parentId ? "Create sub-goal" : "Create goal"}
+            {createGoal.isPending ? t("common.creating") : newGoalDefaults.parentId ? "サブ目標を作成" : "目標を作成"}
           </Button>
         </div>
       </DialogContent>
