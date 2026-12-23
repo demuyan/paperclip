@@ -57,32 +57,32 @@ export function SlackTestMessageButton({ endpointId }: { endpointId: string }) {
   return <div className="space-y-2">
       <Button variant="outline" disabled={send.isPending || sent || Boolean(pendingConnection && !invitationExpired)} onClick={startTest}>
         {send.isPending ? <Loader2 className="size-4 animate-spin" /> : sent ? <Check className="size-4" /> : <Send className="size-4" />}
-        {send.isPending ? "Sending…" : sent ? "Test message sent" : invitationExpired ? "Request a new invitation" : pendingConnection ? "Waiting for Slack connection…" : "Send me a test message"}
+        {send.isPending ? "送信中…" : sent ? "テストメッセージを送信しました" : invitationExpired ? "新しい招待をリクエスト" : pendingConnection ? "Slack 接続を待機中…" : "自分にテストメッセージを送信"}
       </Button>
-    {pendingConnection && <p role="status" className="text-sm text-muted-foreground">{invitationExpired ? "The Slack invitation expired." : "Open the invitation in Slack to connect your account."}</p>}
+    {pendingConnection && <p role="status" className="text-sm text-muted-foreground">{invitationExpired ? "Slack の招待の有効期限が切れました。" : "Slack で招待を開いてアカウントを接続してください。"}</p>}
     {send.error && <div role="alert" className="max-w-sm text-sm text-destructive">
-      {describeError(send.error).body} <button className="underline" onClick={reset}>Dismiss</button>
+      {describeError(send.error).body} <button className="underline" onClick={reset}>閉じる</button>
     </div>}
     <Dialog open={accounts !== null} onOpenChange={(open) => { if (!open && !send.isPending) setAccounts(null); }}>
       <DialogContent className={ANALYTICS_MASK_CLASS}>
         <DialogHeader>
-          <DialogTitle>Connect your Slack account</DialogTitle>
-          <DialogDescription>Choose your account. Messages to this agent will use your Paperclip permissions.</DialogDescription>
+          <DialogTitle>Slack アカウントを接続</DialogTitle>
+          <DialogDescription>アカウントを選択してください。このエージェントへのメッセージにはあなたの Paperclip 権限が使用されます。</DialogDescription>
         </DialogHeader>
-        <Input aria-label="Find your Slack account" placeholder="Find your name" value={search} onChange={event => setSearch(event.target.value)} />
-        <div className="max-h-64 space-y-1 overflow-y-auto" role="radiogroup" aria-label="Your Slack account">
+        <Input aria-label="Slack アカウントを検索" placeholder="名前を検索" value={search} onChange={event => setSearch(event.target.value)} />
+        <div className="max-h-64 space-y-1 overflow-y-auto" role="radiogroup" aria-label="あなたの Slack アカウント">
           {accounts?.filter(account => `${account.name} ${account.id}`.toLowerCase().includes(search.toLowerCase())).map(account =>
             <label key={account.id} className="flex cursor-pointer items-center gap-3 rounded-md border border-border p-3 text-sm">
               <input type="radio" name="slack-account" value={account.id} checked={selected === account.id} onChange={() => setSelected(account.id)} />
               <span className={ANALYTICS_MASK_CLASS}>{account.name} <span className="text-muted-foreground">({account.id})</span></span>
             </label>)}
-          {accounts?.length === 0 && <p className="text-sm text-muted-foreground">No available accounts found in this Slack workspace.</p>}
+          {accounts?.length === 0 && <p className="text-sm text-muted-foreground">この Slack ワークスペースで利用可能なアカウントが見つかりませんでした。</p>}
         </div>
-        {nextCursor && <Button variant="ghost" disabled={send.isPending} onClick={() => send.mutate({ accountCursor: nextCursor })}>Load more Slack accounts</Button>}
+        {nextCursor && <Button variant="ghost" disabled={send.isPending} onClick={() => send.mutate({ accountCursor: nextCursor })}>さらに Slack アカウントを読み込む</Button>}
         {send.error && <p role="alert" className="text-sm text-destructive">{describeError(send.error).body}</p>}
         <div className="flex items-center justify-between gap-3">
-          <Button variant="ghost" disabled={send.isPending} onClick={() => setAccounts(null)}>Cancel</Button>
-          <Button disabled={!selected || send.isPending} onClick={() => send.mutate({ slackUserId: selected })}>{send.isPending ? "Sending invitation…" : "Send connection invitation"}</Button>
+          <Button variant="ghost" disabled={send.isPending} onClick={() => setAccounts(null)}>キャンセル</Button>
+          <Button disabled={!selected || send.isPending} onClick={() => send.mutate({ slackUserId: selected })}>{send.isPending ? "招待を送信中…" : "接続の招待を送信"}</Button>
         </div>
       </DialogContent>
     </Dialog>

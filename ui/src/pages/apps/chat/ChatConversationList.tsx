@@ -40,19 +40,19 @@ export function ChatConversationList({
     return (
       <EmptyState
         icon={MessageSquare}
-        message="No conversations yet"
+        message="会話はまだありません"
         description={
           provider === "speko"
-            ? "Open an assigned task and choose Talk to agent."
+            ? "割り当てられたタスクを開き、「エージェントと話す」を選択してください。"
             : provider === "agentmail"
-            ? "Send an email to this agent’s address to start one."
-            : "Mention the agent in an enabled destination to start one."
+            ? "このエージェントのアドレスにメールを送信して会話を開始してください。"
+            : "有効な送信先でエージェントにメンションして会話を開始してください。"
         }
       />
     );
   return (
     <ul
-      aria-label="Conversations"
+      aria-label="会話"
       className="divide-y divide-border border-y border-border"
     >
       {rows.map((row) => (
@@ -75,11 +75,11 @@ export function ChatConversationList({
                   className="break-words font-medium hover:underline"
                   to={`/issues/${row.issueId}`}
                 >
-                  {row.issueTitle ?? row.issueIdentifier ?? "Paperclip task"}
+                  {row.issueTitle ?? row.issueIdentifier ?? "Paperclip タスク"}
                 </Link>
               ) : (
                 <span className="font-medium">
-                  {row.issueTitle ?? "Waiting for task"}
+                  {row.issueTitle ?? "タスク待機中"}
                 </span>
               )}
             </div>
@@ -101,7 +101,7 @@ export function ChatConversationList({
                   {formatDateTime(row.updatedAt)}
                 </time>
               )}
-              {row.state === "completed" && <span>Completed</span>}
+              {row.state === "completed" && <span>完了</span>}
             </div>
           </div>
           {row.state !== "active" && row.state !== "completed" && (

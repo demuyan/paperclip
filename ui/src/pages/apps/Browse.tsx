@@ -169,7 +169,7 @@ function createChatPluginRow(slug: string, definition?: AppGalleryDisplayEntry):
     key: appGalleryPluginKey(slug),
     slug,
     name: definition ? appDefinitionName(definition) : slug,
-    description: definition ? appDefinitionDescription(definition) : "Manage saved chat connections.",
+    description: definition ? appDefinitionDescription(definition) : "保存済みのチャット接続を管理します。",
     brandKey: slug,
     entry: null,
     applications: [],
@@ -247,9 +247,9 @@ function shouldAutoSyncAggregatorForPlugin(pluginKey: string | undefined): boole
 
 /** Hand-picked for the "New and noteworthy" shelf; the catalog has no added-on date to sort by. */
 const PLUGIN_ADD_OPTIONS: PluginsAddOption[] = [
-  { id: "mcp", title: "MCP server URL", description: "A custom or self-hosted MCP server.", href: "/apps/byo" },
-  { id: "config", title: "Paste a config", description: "Connect from an existing setup snippet.", href: "/apps/advanced/paste-config" },
-  { id: "assistant", title: "Assistant connection", description: "Use Paperclip from Codex, Claude or OpenCode.", href: "/apps/assistant-connection" },
+  { id: "mcp", title: "MCPサーバーURL", description: "カスタムまたはセルフホストのMCPサーバー。", href: "/apps/byo" },
+  { id: "config", title: "設定を貼り付け", description: "既存の設定スニペットから接続します。", href: "/apps/advanced/paste-config" },
+  { id: "assistant", title: "アシスタント接続", description: "Codex、Claude、またはOpenCodeからPaperclipを利用します。", href: "/apps/assistant-connection" },
 ];
 
 /** How many plugins a category block shows on the browse page before "See all". */
@@ -348,35 +348,35 @@ function additionalConnectionHref(
 
 function connectionState(connection: ToolConnection): ConnectionState {
   if (isRetiredComposioConnection(connection)) {
-    return { kind: "attention", label: "Retired", message: RETIRED_COMPOSIO_MESSAGE };
+    return { kind: "attention", label: "廃止", message: RETIRED_COMPOSIO_MESSAGE };
   }
   if (connection.status === "draft") {
     return {
       kind: "draft",
-      label: "Setup incomplete",
-      message: "Finish setup before agents can use this account.",
+      label: "設定未完了",
+      message: "エージェントがこのアカウントを使えるように設定を完了してください。",
     };
   }
   if (connection.enabled === false || connection.status === "disabled") {
     return {
       kind: "paused",
-      label: "Paused",
-      message: "Agents can’t use this account right now.",
+      label: "一時停止",
+      message: "現在エージェントはこのアカウントを使用できません。",
     };
   }
   if ((connection.connectionPurpose === "ai" && (connection.healthStatus !== "ok" || aiSubscriptionNeedsIsolatedLogin(connection.config))) || isToolConnectionAttentionHealth(connection.healthStatus)) {
     return {
       kind: "attention",
-      label: "Needs attention",
+      label: "要対応",
       message:
         connection.healthMessage ??
         connection.lastError ??
         (connection.authKind === "oauth"
-          ? "Sign in again to restore access."
-          : "Replace the credential to restore access."),
+          ? "アクセスを回復するには再度サインインしてください。"
+          : "アクセスを回復するには認証情報を置き換えてください。"),
     };
   }
-  return { kind: "connected", label: "Connected", message: null };
+  return { kind: "connected", label: "接続済み", message: null };
 }
 
 type UpstreamAppSnapshot = NonNullable<ConnectorRowModel["upstreamApps"]>[number];
@@ -390,11 +390,11 @@ function upstreamAccountState(connection: ToolConnection, snapshot: UpstreamAppS
   const gatewayState = connectionState(connection);
   return gatewayState.kind !== "connected" ? gatewayState
     : snapshot.freshness === "stale" || snapshot.errorAt || Date.now() - new Date(snapshot.checkedAt).getTime() > 5 * 60_000
-      ? { kind: "attention", label: "Not verified", message: "Last known account · Refresh to verify" }
-    : account.status === "UNVERIFIED" ? { kind: "attention", label: "Not verified", message: "Account found upstream · Authorization not verified" }
-    : account.status === "ACTIVE" ? { kind: "connected", label: "Connected", message: null }
-    : account.status === "INITIATED" ? { kind: "draft", label: "Waiting for sign-in", message: "Finish connecting this account." }
-    : { kind: "attention", label: "Needs sign-in", message: "Sign in again to restore access." };
+      ? { kind: "attention", label: "未確認", message: "前回の既知アカウント · 更新して確認してください" }
+    : account.status === "UNVERIFIED" ? { kind: "attention", label: "未確認", message: "上流でアカウントが見つかりました · 認可は未確認です" }
+    : account.status === "ACTIVE" ? { kind: "connected", label: "接続済み", message: null }
+    : account.status === "INITIATED" ? { kind: "draft", label: "サインイン待ち", message: "このアカウントの接続を完了してください。" }
+    : { kind: "attention", label: "サインインが必要", message: "アクセスを回復するには再度サインインしてください。" };
 }
 
 export function pendingFirstSignInOnlyApplicationIds(
@@ -446,9 +446,9 @@ export function pluginTileState(row: ConnectorRowModel, connectionById?: Readonl
 
 /** Why a chat connection is asking for the user, or null when it is fine. */
 export function chatEndpointAttention(endpoint: Pick<ChatEndpoint, "status" | "setup">): string | null {
-  if (endpoint.status === "revoked") return "Access revoked";
-  if (endpoint.status === "attention") return "Needs attention";
-  return chatEndpointNeedsSetup(endpoint as ChatEndpoint) ? "Setup not finished" : null;
+  if (endpoint.status === "revoked") return "アクセスが取り消されました";
+  if (endpoint.status === "attention") return "要対応";
+  return chatEndpointNeedsSetup(endpoint as ChatEndpoint) ? "設定未完了" : null;
 }
 
 function connectorAction(
@@ -460,17 +460,17 @@ function connectorAction(
   href: string | null;
   title?: string;
 } {
-  if (row.entry?.aiConnectionRouter) return { label: "Add connection pool", href: row.entry.availability?.available === false ? null : connectHrefFor(row.entry), title: row.entry.availability?.reason };
-  if (row.aggregatorApp && isInstalled(row)) return { label: "Manage", href: null };
+  if (row.entry?.aiConnectionRouter) return { label: "接続プールを追加", href: row.entry.availability?.available === false ? null : connectHrefFor(row.entry), title: row.entry.availability?.reason };
+  if (row.aggregatorApp && isInstalled(row)) return { label: "管理", href: null };
   const applicationId = row.applications[0]?.id ?? null;
   const chatHref = (row.slug === "agentmail" || chatConnectorsEnabled)
     ? chatConnectHref(row.slug, agentId)
     : null;
   if (row.connections.length > 0 || row.chatEndpoints.length > 0) {
-    if (chatHref) return { label: "Add connection", href: chatHref };
+    if (chatHref) return { label: "接続を追加", href: chatHref };
     if (row.entry && applicationId) {
       return {
-        label: "Add account",
+        label: "アカウントを追加",
         href: row.entry.availability?.available === false ? null : additionalConnectionHref(row.entry, applicationId),
         ...(row.entry.availability?.available === false && row.entry.availability.reason
           ? { title: row.entry.availability.reason }
@@ -478,31 +478,31 @@ function connectorAction(
       };
     }
     return {
-      label: "Add account",
+      label: "アカウントを追加",
       href: applicationId ? `/apps/app/${applicationId}/permissions` : null,
     };
   }
 
   if (row.entry?.availability?.available === false) {
     return {
-      label: "Unavailable",
+      label: "利用不可",
       href: null,
       title:
         row.entry.availability.reason ??
-        "This connector is unavailable on this instance.",
+        "このコネクタはこのインスタンスでは利用できません。",
     };
   }
-  if (chatHref) return { label: "Connect", href: chatHref };
+  if (chatHref) return { label: "接続", href: chatHref };
   // AI accounts share the Connect action across subscription and key methods.
   // Tool connectors retain their capability-specific setup verbs.
   if (row.entry) {
     return {
-      label: row.entry.methods?.every(method => method.purpose === "ai") ? "Connect" : connectionSetupVerbForApp(row.entry),
+      label: row.entry.methods?.every(method => method.purpose === "ai") ? "接続" : connectionSetupVerbForApp(row.entry),
       href: connectHrefFor(row.entry),
     };
   }
   return {
-    label: "Connect",
+    label: "接続",
     href: applicationId ? `/apps/app/${applicationId}/permissions` : null,
   };
 }
@@ -703,7 +703,7 @@ export function Browse({ renderAccountDetails = (connection) => connection.conne
           await chatEndpointsApi.setup(target.id, { action: "remove" });
         }
       } else if (target.pool) {
-        if (!target.poolRevision) throw new Error("Open the confirmation again before removing this pool.");
+        if (!target.poolRevision) throw new Error("このプールを削除する前に確認ダイアログをもう一度開いてください。");
         await aiConnectionPoolsApi.remove(selectedCompanyId!, target.id, target.poolRevision);
       } else {
         return toolsApi.archiveConnection(target.id, { deleteStoredContent });
@@ -725,13 +725,13 @@ export function Browse({ renderAccountDetails = (connection) => connection.conne
         queryKey: queryKeys.apps.attention(selectedCompanyId!),
       });
       const body =
-          target.pool ? "The connections in the pool are kept." : target.kind === "chat"
-            ? `${target.providerName} is disconnected. Existing Paperclip tasks remain available.`
+          target.pool ? "プール内の接続は保持されます。" : target.kind === "chat"
+            ? `${target.providerName} を切断しました。既存のPaperclipタスクは引き続き利用できます。`
             : target.remainingConnectionCount > 0
-            ? `${target.providerName} still has ${target.remainingConnectionCount} active ${target.remainingConnectionCount === 1 ? "connection" : "connections"} available to agents.`
-            : `${target.providerName} is no longer available to agents through this connection. Its saved credentials were deleted.`;
+            ? `${target.providerName} にはエージェントが利用できる有効な接続が他に ${target.remainingConnectionCount} 件残っています。`
+            : `${target.providerName} はこの接続経由でエージェントから利用できなくなりました。保存されていた認証情報は削除されました。`;
       pushToast(connectionRemovalToast({
-        title: (deleteStoredContent || target.googleWorkspace) && !target.pool && target.kind !== "chat" ? "Connection removed. Deleting its saved data." : "Connection removed",
+        title: (deleteStoredContent || target.googleWorkspace) && !target.pool && target.kind !== "chat" ? "接続を削除しました。保存データを削除しています。" : "接続を削除しました",
         body,
         providerAccess: removed?.removal?.providerAccess,
       }));
@@ -739,7 +739,7 @@ export function Browse({ renderAccountDetails = (connection) => connection.conne
     },
     onError: (error) =>
       pushToast({
-        title: "Couldn't remove the connection",
+        title: "接続を削除できませんでした",
         body: describeError(error).body,
         tone: "error",
       }),
@@ -750,12 +750,12 @@ export function Browse({ renderAccountDetails = (connection) => connection.conne
     if (!target.pool) { setConnectionToRemove(target); return; }
     try {
       const pool = (await aiConnectionPoolsApi.list(selectedCompanyId!)).find(pool => pool.id === target.id);
-      if (!pool) throw new Error("This connection pool is no longer available.");
+      if (!pool) throw new Error("この接続プールはすでに利用できません。");
       // Capture the revision when presenting the confirmation. Never replace
       // it at submission time: concurrent edits must invalidate this consent.
       setConnectionToRemove({ ...target, accountName: pool.name, poolRevision: pool.revision });
     } catch (error) {
-      pushToast({ title: "Couldn't open the connection pool", body: describeError(error).body, tone: "error" });
+      pushToast({ title: "接続プールを開けませんでした", body: describeError(error).body, tone: "error" });
     }
   }
 
@@ -814,7 +814,7 @@ export function Browse({ renderAccountDetails = (connection) => connection.conne
     );
     const rowsBySlug = new Map<string, ConnectorRowModel>();
     if (tailscaleConnections.canManage) rowsBySlug.set("tailscale", { key: "network:tailscale", slug: "tailscale", name: "Tailscale",
-      description: "Connect your tailnet to use its machines in SSH environments.", brandKey: "tailscale", entry: null,
+      description: "tailnetを接続して、SSH環境でそのマシンを使用できるようにします。", brandKey: "tailscale", entry: null,
       applications: [], connections: [], chatEndpoints: [], networkConnections: tailscaleConnections.data ?? [] });
     for (const entry of gallery) {
       const slug = appDefinitionSlug(entry);
@@ -907,7 +907,7 @@ export function Browse({ renderAccountDetails = (connection) => connection.conne
         name: application.name,
         description:
           application.description ??
-          "A custom connector configured for this organization.",
+          "この組織用に設定されたカスタムコネクタです。",
         brandKey: applicationSlug ?? application.name,
         entry: null,
         applications: [application],
@@ -995,7 +995,7 @@ export function Browse({ renderAccountDetails = (connection) => connection.conne
       ![app.name, app.slug, ...app.aliases].some((alias) => nativeIdentities.has(aggregatorAppIdentity(alias))))
       .map((app) => ({
         key: `aggregator:${app.slug}`, slug: app.slug, name: app.name,
-        description: `Connect through ${app.routes.map((route) => AGGREGATOR_NAMES[route.provider]).join(" or ")}.`,
+        description: `${app.routes.map((route) => AGGREGATOR_NAMES[route.provider]).join(" または ")} 経由で接続します。`,
         brandKey: app.slug, logoUrl: app.routes[0]?.logoUrl, entry: null,
         applications: [], connections: [], chatEndpoints: [], aggregatorApp: app,
         upstreamApps: upstreamAppsBySlug.get(app.slug) ?? [], upstreamCatalogApp: app,
@@ -1047,9 +1047,9 @@ export function Browse({ renderAccountDetails = (connection) => connection.conne
     : null;
   const openRowName = openRow?.name ?? null;
   useEffect(() => {
-    setBreadcrumbs(pluginKey ? [{ label: "Plugins", href: "/apps" }, { label: openRowName ?? "Plugin" }]
-      : categoryId ? [{ label: "Plugins", href: "/apps" }, { label: PLUGIN_CATEGORIES[categoryId].label }]
-      : [{ label: "Plugins" }]);
+    setBreadcrumbs(pluginKey ? [{ label: "プラグイン", href: "/apps" }, { label: openRowName ?? "プラグイン" }]
+      : categoryId ? [{ label: "プラグイン", href: "/apps" }, { label: PLUGIN_CATEGORIES[categoryId].label }]
+      : [{ label: "プラグイン" }]);
     return () => setBreadcrumbs([]);
   }, [setBreadcrumbs, pluginKey, openRowName, categoryId]);
   useEffect(() => { setQuery(""); setPage(1); }, [categoryId]);
@@ -1169,7 +1169,7 @@ export function Browse({ renderAccountDetails = (connection) => connection.conne
     const waitingForAggregatorGateways = Boolean(row.aggregatorApp) && !connectionsReady;
     return {
       label: action.label,
-      title: waitingForAggregatorGateways ? "Loading saved connections…" : action.title,
+      title: waitingForAggregatorGateways ? "保存済みの接続を読み込み中…" : action.title,
       disabled: waitingForAggregatorGateways || (!action.href && !row.aggregatorApp),
       oneClickHref: !isInstalled(row) && !row.aggregatorApp && action.href?.startsWith("/apps/connect?source=") && isOneClickOAuthApp(row.entry) ? action.href : null,
       onSelect: () => {
@@ -1198,7 +1198,7 @@ export function Browse({ renderAccountDetails = (connection) => connection.conne
         logoUrl={row.logoUrl}
         darkLogoUrl={row.darkLogoUrl}
         state={state}
-        statusLabel={state === "attention" ? "Needs attention" : "Connected"}
+        statusLabel={state === "attention" ? "要対応" : "接続済み"}
         onOpen={() => navigate(row.networkConnections ? "/apps/tailscale" : appPluginHref(row.key))}
         action={tileAction(connectActionFor(row))}
       />
@@ -1223,7 +1223,7 @@ export function Browse({ renderAccountDetails = (connection) => connection.conne
   usePageContentReady(!selectedCompanyId || (!galleryLoading && (!loading || galleryView.kind === "error")), null, { enabled: Boolean(selectedCompanyId) });
 
   if (!selectedCompanyId) {
-    return <div className="p-6 text-sm text-muted-foreground">Select an organization to manage connectors.</div>;
+    return <div className="p-6 text-sm text-muted-foreground">コネクタを管理するには組織を選択してください。</div>;
   }
 
   return (
@@ -1232,7 +1232,7 @@ export function Browse({ renderAccountDetails = (connection) => connection.conne
         <div className="flex flex-col gap-2">
           <Button type="button" variant="ghost" size="sm" className="-ml-3 h-8 self-start text-muted-foreground" onClick={() => navigate("/apps")}>
             <ArrowLeft aria-hidden />
-            Plugins
+            プラグイン
           </Button>
           <p className="text-2xl leading-8 font-semibold tracking-tight text-foreground">
             {PLUGIN_CATEGORIES[categoryId].label}
@@ -1246,7 +1246,7 @@ export function Browse({ renderAccountDetails = (connection) => connection.conne
       {loadFailure ? (
         <QueryErrorState
           error={loadFailure.error}
-          action="load every connector"
+          action="すべてのコネクタを読み込む"
           onRetry={() => {
             loadFailure.retry();
             void galleryQuery.refetch();
@@ -1258,23 +1258,23 @@ export function Browse({ renderAccountDetails = (connection) => connection.conne
         />
       ) : null}
 
-      {refreshAggregator.error ? <p role="alert" className="text-sm text-destructive">Couldn’t refresh the gateway. Last known accounts are shown.</p> : null}
-      {aiDefaultsView.kind === "error" && <QueryErrorState size="inline" error={aiDefaultsView.error} action="load AI account defaults"
+      {refreshAggregator.error ? <p role="alert" className="text-sm text-destructive">ゲートウェイを更新できませんでした。最後に確認されたアカウントを表示しています。</p> : null}
+      {aiDefaultsView.kind === "error" && <QueryErrorState size="inline" error={aiDefaultsView.error} action="AIアカウントのデフォルト設定を読み込む"
         onRetry={aiDefaultsView.retry} retrying={aiDefaultsView.isFetching} />}
       {aiDefaults.error && aiDefaults.failedProvider && <AiDefaultError provider={AI_PROVIDERS[aiDefaults.failedProvider].name}
         pending={aiDefaults.pending(aiDefaults.failedProvider)} onRetry={aiDefaults.retry} />}
 
       {loading ? (
-        <div className="space-y-3" aria-label="Loading connectors">
+        <div className="space-y-3" aria-label="コネクタを読み込み中">
           {Array.from({ length: 6 }).map((_, index) => (
             <Skeleton key={index} className="h-24 w-full rounded-xl" />
           ))}
         </div>
       ) : nothingMatches && !pluginKey ? (
         <div className="flex flex-col items-start gap-3 rounded-xl border border-dashed border-border bg-card px-4 py-6 text-sm text-muted-foreground">
-          <p className="flex items-center gap-2"><Link2 className="h-4 w-4" />No connectors match “{query.trim()}”.</p>
+          <p className="flex items-center gap-2"><Link2 className="h-4 w-4" />「{query.trim()}」に一致するコネクタがありません。</p>
           <div className="flex flex-wrap gap-2">
-            <Button variant="outline" size="sm" onClick={() => changeQuery("")}>Clear search</Button>
+            <Button variant="outline" size="sm" onClick={() => changeQuery("")}>検索をクリア</Button>
             <RequestPluginDialog searchedName={query} />
           </div>
         </div>
@@ -1284,11 +1284,11 @@ export function Browse({ renderAccountDetails = (connection) => connection.conne
             <div className="flex flex-col gap-4">
               <Button type="button" variant="ghost" size="sm" className="-ml-3 h-8 self-start text-muted-foreground" onClick={() => navigate("/apps")}>
                 <ArrowLeft aria-hidden />
-                Plugins
+                プラグイン
               </Button>
               <PluginPageHeader
                 name={openRow.name}
-                kind={`Connector · ${PLUGIN_CATEGORIES[rowCategory(openRow)].label}`}
+                kind={`コネクタ · ${PLUGIN_CATEGORIES[rowCategory(openRow)].label}`}
                 description={openRow.description}
                 brandKey={openRow.brandKey}
                 logoUrl={openRow.logoUrl}
@@ -1299,13 +1299,13 @@ export function Browse({ renderAccountDetails = (connection) => connection.conne
               />
             </div>
             {openRow.networkConnections ? (
-              <div role="list" aria-label="Connector list"><TailscaleConnectorCard onNavigate={navigate} /></div>
+              <div role="list" aria-label="コネクタ一覧"><TailscaleConnectorCard onNavigate={navigate} /></div>
             ) : isInstalled(openRow) ? (
               <section aria-labelledby="plugin-accounts-title" className="flex flex-col gap-2">
                 <h2 id="plugin-accounts-title" className="flex items-baseline gap-2 px-4 text-sm text-muted-foreground">
-                  Accounts <span className="tabular-nums">{openRow.connections.length + openRow.chatEndpoints.length || null}</span>
+                  アカウント <span className="tabular-nums">{openRow.connections.length + openRow.chatEndpoints.length || null}</span>
                 </h2>
-                <div role="list" aria-label="Connector list">{renderConnectorCard(openRow, "page")}</div>
+                <div role="list" aria-label="コネクタ一覧">{renderConnectorCard(openRow, "page")}</div>
               </section>
             ) : null}
             {openRow.networkConnections ? null : <PluginConnector name={openRow.name} host={pluginHost(openRow.entry?.methods)} signIn={pluginSignIn(openRow.entry?.methods)} />}
@@ -1325,13 +1325,13 @@ export function Browse({ renderAccountDetails = (connection) => connection.conne
           </div>
         ) : pluginKey ? (
           <div className="flex flex-col items-start gap-3 rounded-2xl bg-muted/50 px-4 py-6 text-sm text-muted-foreground">
-            <p>This plugin isn’t in the catalog anymore.</p>
-            <Button variant="outline" size="sm" onClick={() => navigate("/apps")}>Back to Plugins</Button>
+            <p>このプラグインはカタログに掲載されなくなりました。</p>
+            <Button variant="outline" size="sm" onClick={() => navigate("/apps")}>プラグインに戻る</Button>
           </div>
         ) : marketplace ? (
-          <div className={cn("flex flex-col gap-10", ANALYTICS_MASK_CLASS)} role="list" aria-label="Connector list">
-            {featuredRows.length > 0 ? <PluginShelf id="plugins-most-used" title="Most used">{featuredRows.map(renderTile)}</PluginShelf> : null}
-            {noteworthyRows.length > 0 ? <PluginShelf id="plugins-noteworthy" title="New and noteworthy">{noteworthyRows.map(renderTile)}</PluginShelf> : null}
+          <div className={cn("flex flex-col gap-10", ANALYTICS_MASK_CLASS)} role="list" aria-label="コネクタ一覧">
+            {featuredRows.length > 0 ? <PluginShelf id="plugins-most-used" title="よく使われるプラグイン">{featuredRows.map(renderTile)}</PluginShelf> : null}
+            {noteworthyRows.length > 0 ? <PluginShelf id="plugins-noteworthy" title="注目の新着">{noteworthyRows.map(renderTile)}</PluginShelf> : null}
             {categoryGroups.map((group) => (
               group.rows.length > 0 ? <PluginShelf key={group.id} id={pluginCategorySectionId(group.id)} title={PLUGIN_CATEGORIES[group.id].label} count={group.total}
                 onSeeAll={group.total > group.rows.length ? () => openCategory(group.id) : undefined}>{group.rows.map(renderTile)}</PluginShelf> : null
@@ -1339,7 +1339,7 @@ export function Browse({ renderAccountDetails = (connection) => connection.conne
             <PluginCategories categories={categoryGroups.map((group) => group.id)} onOpen={openCategory} />
           </div>
         ) : (
-          <div className={cn("flex flex-col gap-3", ANALYTICS_MASK_CLASS)} role="list" aria-label="Connector list">
+          <div className={cn("flex flex-col gap-3", ANALYTICS_MASK_CLASS)} role="list" aria-label="コネクタ一覧">
             <div className={PLUGIN_GRID}>
               {showAssistantConnection && !categoryId ? <AssistantConnectionTile onNavigate={navigate} /> : null}
               {paginatedRows.map(renderTile)}
@@ -1348,14 +1348,14 @@ export function Browse({ renderAccountDetails = (connection) => connection.conne
         )
       )}
 
-      {accountLoadErrors.length ? <p role="alert" className="text-sm text-destructive">Couldn’t load {Array.from(new Set(accountLoadErrors)).join(" or ")} accounts. Use Refresh in the connection’s menu to try again.</p> : null}
+      {accountLoadErrors.length ? <p role="alert" className="text-sm text-destructive">{Array.from(new Set(accountLoadErrors)).join("・")} のアカウントを読み込めませんでした。接続メニューの「更新」からもう一度お試しください。</p> : null}
 
-      {!loading && !pluginKey && !marketplace && catalogRows.length > 0 ? <nav aria-label="Connector catalog pages" className="flex flex-wrap items-center justify-between gap-3 text-sm">
-        <p className="text-muted-foreground" role="status">{pageStart + 1}–{Math.min(pageStart + CATALOG_PAGE_SIZE, catalogRows.length)} of {catalogRows.length.toLocaleString()} connectors</p>
+      {!loading && !pluginKey && !marketplace && catalogRows.length > 0 ? <nav aria-label="コネクタカタログページ" className="flex flex-wrap items-center justify-between gap-3 text-sm">
+        <p className="text-muted-foreground" role="status">{catalogRows.length.toLocaleString()}件中 {pageStart + 1}〜{Math.min(pageStart + CATALOG_PAGE_SIZE, catalogRows.length)}件を表示</p>
         <div className="flex items-center gap-2">
-          <Button variant="outline" size="sm" disabled={currentPage === 1} onClick={() => { setPage(currentPage - 1); catalogTop.current?.scrollIntoView?.({ block: "start" }); }}>Previous</Button>
-          <span className="text-xs text-muted-foreground">Page {currentPage} of {pageCount}</span>
-          <Button variant="outline" size="sm" disabled={currentPage === pageCount} onClick={() => { setPage(currentPage + 1); catalogTop.current?.scrollIntoView?.({ block: "start" }); }}>Next</Button>
+          <Button variant="outline" size="sm" disabled={currentPage === 1} onClick={() => { setPage(currentPage - 1); catalogTop.current?.scrollIntoView?.({ block: "start" }); }}>前へ</Button>
+          <span className="text-xs text-muted-foreground">{currentPage} / {pageCount} ページ</span>
+          <Button variant="outline" size="sm" disabled={currentPage === pageCount} onClick={() => { setPage(currentPage + 1); catalogTop.current?.scrollIntoView?.({ block: "start" }); }}>次へ</Button>
         </div>
       </nav> : null}
 
@@ -1377,17 +1377,17 @@ export function Browse({ renderAccountDetails = (connection) => connection.conne
         <AlertDialogContent className={ANALYTICS_MASK_CLASS}>
           <AlertDialogHeader>
             <AlertDialogTitle className={ANALYTICS_MASK_CLASS}>
-              Remove {connectionToRemove?.accountName ?? "this"} connection?
+              {connectionToRemove?.accountName ?? "この"}接続を削除しますか？
             </AlertDialogTitle>
             <AlertDialogDescription>
-              {connectionToRemove?.pool ? "The connections in this pool are kept." : connectionToRemove && Object.values(AGGREGATOR_NAMES).includes(connectionToRemove.providerName as "Composio")
-                ? `This removes the saved ${connectionToRemove.providerName} connection from Paperclip and agents lose access through it. Your apps and accounts remain connected in ${connectionToRemove.providerName}.`
+              {connectionToRemove?.pool ? "このプール内の接続は保持されます。" : connectionToRemove && Object.values(AGGREGATOR_NAMES).includes(connectionToRemove.providerName as "Composio")
+                ? `保存済みの ${connectionToRemove.providerName} 接続をPaperclipから削除し、エージェントはこの接続経由でアクセスできなくなります。アプリとアカウントの接続自体は ${connectionToRemove.providerName} 側に残ります。`
                 : connectionToRemove?.kind === "chat"
-                ? `This connection will stop receiving new work from ${connectionToRemove.providerName}. Existing Paperclip tasks and conversation history remain available. This does not delete the app, bot, or account in ${connectionToRemove.providerName}.`
+                ? `この接続では ${connectionToRemove.providerName} からの新しい作業の受信を停止します。既存のPaperclipタスクや会話履歴は引き続き利用できます。${connectionToRemove.providerName} 側のアプリ、ボット、アカウントは削除されません。`
                 : connectionToRemove &&
                     connectionToRemove.remainingConnectionCount > 0
-                  ? `This connection's saved credentials are deleted and agents lose access through it immediately. They can still use ${connectionToRemove.providerName} through ${connectionToRemove.remainingConnectionCount} other active ${connectionToRemove.remainingConnectionCount === 1 ? "connection" : "connections"}.`
-                  : "The saved credentials are deleted and agents lose access immediately. Connecting it again later requires a new sign-in or key."}
+                  ? `この接続の保存済み認証情報は削除され、エージェントはこの接続経由で即座にアクセスできなくなります。${connectionToRemove.providerName} には他の有効な接続が ${connectionToRemove.remainingConnectionCount} 件あるため、エージェントは引き続き利用できます。`
+                  : "保存済みの認証情報は削除され、エージェントは即座にアクセスできなくなります。後で再接続するには新しいサインインまたはキーが必要です。"}
             </AlertDialogDescription>
           </AlertDialogHeader>
           {connectionToRemove?.googleWorkspace ? (
@@ -1401,9 +1401,9 @@ export function Browse({ renderAccountDetails = (connection) => connection.conne
                 onCheckedChange={(checked) => setDeleteStoredContent(checked === true)}
               />
               <span>
-                Also delete data read through this connection
+                この接続を通じて読み取ったデータも削除する
                 <span className="block text-xs text-muted-foreground">
-                  Permanently removes saved tool results and the transcripts of runs that used it. This cannot be undone.
+                  保存済みのツール結果およびこの接続を使用した実行のトランスクリプトを完全に削除します。この操作は取り消せません。
                 </span>
               </span>
             </label>
@@ -1413,7 +1413,7 @@ export function Browse({ renderAccountDetails = (connection) => connection.conne
           </p> : null}
           <AlertDialogFooter className="sm:justify-between">
             <AlertDialogCancel disabled={removeConnection.isPending}>
-              Cancel
+              キャンセル
             </AlertDialogCancel>
             <AlertDialogAction
               className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
@@ -1429,7 +1429,7 @@ export function Browse({ renderAccountDetails = (connection) => connection.conne
               ) : (
                 <Trash2 />
               )}
-              {removeConnection.isPending ? "Removing…" : "Remove connection"}
+              {removeConnection.isPending ? "削除中…" : "接続を削除"}
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>
@@ -1502,7 +1502,7 @@ export function ConnectorCard({
   const upstreamAccounts = (row.upstreamApps ?? []).flatMap(snapshot => {
     const connection = connectionById?.get(snapshot.connectionId);
     return connection ? snapshot.accounts.map((account, index) => ({ connection, account, snapshot,
-      name: account.alias || (snapshot.accounts.length > 1 ? `${row.name} account ${index + 1}` : `${row.name} account`) })) : [];
+      name: account.alias || (snapshot.accounts.length > 1 ? `${row.name} アカウント ${index + 1}` : `${row.name} アカウント`) })) : [];
   });
   const listedUpstreamAccounts = row.upstreamCatalogApp ? upstreamAccounts : [];
   const connectionCount = row.connections.length + listedUpstreamAccounts.length + row.chatEndpoints.length;
@@ -1545,7 +1545,7 @@ export function ConnectorCard({
               const providerName = AGGREGATOR_NAMES[route.provider];
               const managedSnapshot = row.upstreamApps?.find(app => (app.provider ?? "composio") === route.provider && app.accounts.length > 0);
               const managed = Boolean(managedSnapshot);
-              const label = `${managed ? "Manage" : "Connect"} ${row.name} through ${providerName}, a third-party service`;
+              const label = `${row.name} を ${providerName}（サードパーティサービス）経由で${managed ? "管理" : "接続"}`;
               return <Tooltip key={route.provider}><TooltipTrigger asChild>
                 <button type="button" aria-label={label} onClick={() => managed ? onManageAggregator?.(row.aggregatorApp!, managedSnapshot?.connectionId) : onConnectAggregator?.(row.aggregatorApp!)} className="rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
                   <AppLogo name={providerName} brandKey={route.provider} size={16} compact />
@@ -1554,7 +1554,7 @@ export function ConnectorCard({
             })}
           </div>
           <p className="mt-0.5 text-xs text-muted-foreground">
-            {row.aggregatorApp && row.upstreamApps?.some(app => app.accounts.length > 0) ? `Accounts managed in ${[...new Set(row.upstreamApps?.map(app => AGGREGATOR_NAMES[app.provider ?? "composio"]))].join(" and ")}.` : row.description}
+            {row.aggregatorApp && row.upstreamApps?.some(app => app.accounts.length > 0) ? `${[...new Set(row.upstreamApps?.map(app => AGGREGATOR_NAMES[app.provider ?? "composio"]))].join("・")} で管理されているアカウント。` : row.description}
           </p>
         </div>
         {setupEnabled && <Button
@@ -1574,8 +1574,8 @@ export function ConnectorCard({
         {collapsible ? (
           <CollapsibleTrigger className="flex w-full items-center gap-2 border-t border-border px-4 py-3 text-left text-sm text-muted-foreground hover:bg-accent/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring">
             <ChevronRight className={`h-4 w-4 shrink-0 transition-transform${expanded ? " rotate-90" : ""}`} aria-hidden="true" />
-            <span className="font-medium text-foreground">{connectionCount} connections</span>
-            {attentionCount > 0 ? <span className="text-destructive">· {attentionCount} {attentionCount === 1 ? "needs" : "need"} attention</span> : null}
+            <span className="font-medium text-foreground">{connectionCount}件の接続</span>
+            {attentionCount > 0 ? <span className="text-destructive">· {attentionCount}件の要対応</span> : null}
           </CollapsibleTrigger>
         ) : null}
         <CollapsibleContent className={variant === "page" ? "divide-y divide-border" : undefined}>
@@ -1629,12 +1629,12 @@ export function ConnectorCard({
               const managementUrl = aggregatorManagementUrl(provider, account.managementUrl ?? (typeof connection.config?.managementUrl === "string" ? connection.config?.managementUrl : null));
               const manage = () => onManageAggregator?.(row.upstreamCatalogApp!, connection.id);
               return <ConnectionAccountRowLayout key={`${connection.id}:${snapshot.toolkit}:${account.id}`} state={state} accountName={name}
-                source={<><AppLogo name={providerName} brandKey={provider} size={16} compact /><span>Managed by {providerName} ·</span><button type="button" className={cn("max-w-full truncate hover:underline", ANALYTICS_MASK_CLASS)} onClick={() => onNavigate(`/apps/${connection.id}/permissions`)}>“{connection.name}”</button></>}
-                onOpen={manage} openLabel={`Manage ${name}`}>
-                <DropdownMenu><DropdownMenuTrigger asChild><Button type="button" variant="ghost" size="icon-sm" aria-label={`Manage ${name} connection`}><MoreHorizontal className="h-4 w-4" /></Button></DropdownMenuTrigger>
+                source={<><AppLogo name={providerName} brandKey={provider} size={16} compact /><span>{providerName} で管理 ·</span><button type="button" className={cn("max-w-full truncate hover:underline", ANALYTICS_MASK_CLASS)} onClick={() => onNavigate(`/apps/${connection.id}/permissions`)}>「{connection.name}」</button></>}
+                onOpen={manage} openLabel={`${name} を管理`}>
+                <DropdownMenu><DropdownMenuTrigger asChild><Button type="button" variant="ghost" size="icon-sm" aria-label={`${name} 接続を管理`}><MoreHorizontal className="h-4 w-4" /></Button></DropdownMenuTrigger>
                   <DropdownMenuContent className={ANALYTICS_MASK_CLASS} align="end">
-                    {managementUrl ? <DropdownMenuItem asChild><a href={managementUrl} target="_blank" rel="noopener noreferrer">Open in {providerName}<ExternalLink className="size-4" /></a></DropdownMenuItem>
-                      : <DropdownMenuItem disabled title="Set the management URL on this gateway to open its console">Open in {providerName}<ExternalLink className="size-4" /></DropdownMenuItem>}
+                    {managementUrl ? <DropdownMenuItem asChild><a href={managementUrl} target="_blank" rel="noopener noreferrer">{providerName} で開く<ExternalLink className="size-4" /></a></DropdownMenuItem>
+                      : <DropdownMenuItem disabled title="コンソールを開くにはこのゲートウェイに管理URLを設定してください">{providerName} で開く<ExternalLink className="size-4" /></DropdownMenuItem>}
                   </DropdownMenuContent>
                 </DropdownMenu>
               </ConnectionAccountRowLayout>;
@@ -1649,7 +1649,7 @@ export function ConnectorCard({
                 >
                   <div className="flex min-w-0 flex-1 items-center gap-3">
                     <AgentAvatar agent={chatAgentById?.get(endpoint.assignedAgentId) ?? { id: endpoint.assignedAgentId, name: endpoint.assignedAgentName }}
-                      size={40} label={`${endpoint.assignedAgentName} avatar`} />
+                      size={40} label={`${endpoint.assignedAgentName} のアバター`} />
                     <div className="min-w-0">
                       <div className="flex min-w-0 items-center gap-1.5">
                         <button
@@ -1659,7 +1659,7 @@ export function ConnectorCard({
                             onNavigate(`/apps/chat/${endpoint.id}/settings`)
                           }
                         >
-                          {endpoint.assignedAgentName} · {endpoint.provider === "agentmail" ? "Email" : endpoint.provider === "github" ? "Code review bot" : "Chat"}
+                          {endpoint.assignedAgentName} · {endpoint.provider === "agentmail" ? "メール" : endpoint.provider === "github" ? "コードレビューボット" : "チャット"}
                         </button>
                         {chatEndpointAttention(endpoint) ? (
                           <span className="shrink-0 text-(--status-task-icon-todo)" title={chatEndpointAttention(endpoint) ?? undefined} data-testid="account-attention">
@@ -1671,7 +1671,7 @@ export function ConnectorCard({
                       <p className="truncate text-xs text-muted-foreground">
                         {endpoint.providerAccountLabel ??
                           endpoint.botLabel ??
-                          "Provider identity"}
+                          "プロバイダーID"}
                       </p>
                     </div>
                   </div>
@@ -1680,7 +1680,7 @@ export function ConnectorCard({
                       { createdByUserId: (endpoint.connectionId ? connectionById?.get(endpoint.connectionId)?.createdByUserId : null) ?? endpoint.sponsorUserId ?? null }, userProfileById,
                     )} />
                     {["paused", "attention", "revoked"].includes(endpoint.status) && <span className="text-xs text-muted-foreground">
-                      {endpoint.status === "attention" ? "Needs attention" : endpoint.status === "revoked" ? "Access revoked" : "Paused"}
+                      {endpoint.status === "attention" ? "要対応" : endpoint.status === "revoked" ? "アクセスが取り消されました" : "一時停止"}
                     </span>}
                     {chatEndpointNeedsSetup(endpoint) ? (
                       <Button
@@ -1688,7 +1688,7 @@ export function ConnectorCard({
                         variant="outline"
                         onClick={() => onNavigate(`/apps/chat/connect?provider=${endpoint.provider}&purpose=chat&resume=${endpoint.id}`)}
                       >
-                        Finish setup
+                        設定を完了
                       </Button>
                     ) : null}
                     <DropdownMenu>
@@ -1697,14 +1697,14 @@ export function ConnectorCard({
                           type="button"
                           variant="ghost"
                           size="icon-sm"
-                          aria-label={`Manage ${endpoint.assignedAgentName} ${row.name} connection`}
+                          aria-label={`${endpoint.assignedAgentName} ${row.name} 接続を管理`}
                         >
                           <MoreHorizontal className="h-4 w-4" />
                         </Button>
                       </DropdownMenuTrigger>
                       <DropdownMenuContent className={ANALYTICS_MASK_CLASS} align="end">
                         <DropdownMenuItem onSelect={() => onNavigate(`/apps/chat/${endpoint.id}/settings`)}>
-                          Manage
+                          管理
                         </DropdownMenuItem>
                         <DropdownMenuSeparator />
                         <DropdownMenuItem
@@ -1719,7 +1719,7 @@ export function ConnectorCard({
                           })}
                         >
                           <Trash2 />
-                          Remove connection
+                          接続を削除
                         </DropdownMenuItem>
                       </DropdownMenuContent>
                     </DropdownMenu>
@@ -1783,8 +1783,8 @@ function ConnectionAccountRow({
   return (
     <ConnectionAccountRowLayout state={state} accountName={accountName} owner={owner}
       afterName={account?.isDefault ? <AiDefaultCrown account={account} /> : undefined}
-      details={<>{details}{account?.isDefault && account.status !== "connected" && <p className="text-xs text-destructive">Default unavailable</p>}{discovery?.discovery.message || discovery?.sync.status === "error" ? <p className="text-xs text-muted-foreground" role="status">{discovery.discovery.message ?? discovery.sync.error}</p> : null}</>}
-      openLabel={`Open ${accountName} permissions`} onOpen={() => onNavigate(`/apps/${connection.id}/permissions`)}>
+      details={<>{details}{account?.isDefault && account.status !== "connected" && <p className="text-xs text-destructive">デフォルトは利用不可</p>}{discovery?.discovery.message || discovery?.sync.status === "error" ? <p className="text-xs text-muted-foreground" role="status">{discovery.discovery.message ?? discovery.sync.error}</p> : null}</>}
+      openLabel={`${accountName} の権限を開く`} onOpen={() => onNavigate(`/apps/${connection.id}/permissions`)}>
         {setupEnabled && (state.kind === "attention" || state.kind === "draft") ? (
           <Button
             type="button"
@@ -1794,13 +1794,13 @@ function ConnectionAccountRow({
           >
             {state.kind === "attention"
               ? connection.requiresReauthorization === false
-                ? "Retry access"
-                : "Reconnect"
-              : "Finish setup"}
+                ? "アクセスを再試行"
+                : "再接続"
+              : "設定を完了"}
           </Button>
         ) : state.kind === "draft" ? null : (
-          <Button type="button" size="sm" variant="ghost" className="text-muted-foreground" aria-label={`${accountName} settings`} onClick={() => onNavigate(`/apps/${connection.id}/permissions`)}>
-            Settings
+          <Button type="button" size="sm" variant="ghost" className="text-muted-foreground" aria-label={`${accountName} の設定`} onClick={() => onNavigate(`/apps/${connection.id}/permissions`)}>
+            設定
             <ChevronRight aria-hidden />
           </Button>
         )}
@@ -1810,7 +1810,7 @@ function ConnectionAccountRow({
               type="button"
               variant="ghost"
               size="icon-sm"
-              aria-label={`Manage ${accountName} connection`}
+              aria-label={`${accountName} 接続を管理`}
             >
               <MoreHorizontal className="h-4 w-4" />
             </Button>
@@ -1821,18 +1821,18 @@ function ConnectionAccountRow({
             <DropdownMenuItem
               onSelect={() => onNavigate(`/apps/${connection.id}/permissions`)}
             >
-              Permissions
+              権限
             </DropdownMenuItem>
             {onRefreshComposio ? <DropdownMenuItem disabled={refreshingComposio} onSelect={onRefreshComposio}>
               {refreshingComposio ? <Loader2 className="animate-spin" /> : null}
-              Refresh {isAppAggregator(row.slug) ? AGGREGATOR_NAMES[row.slug] : "Composio"}
+              {isAppAggregator(row.slug) ? AGGREGATOR_NAMES[row.slug] : "Composio"} を更新
             </DropdownMenuItem> : null}
-            {row.slug === "arcade" && onConfigureArcade ? <DropdownMenuItem onSelect={onConfigureArcade}>{discovery?.discovery.availability === "setup_required" ? "Set up account sync" : "Account sync settings"}</DropdownMenuItem> : null}
-            {row.slug === "executor" && onConfigureExecutor ? <DropdownMenuItem onSelect={onConfigureExecutor}>Console URL</DropdownMenuItem> : null}
+            {row.slug === "arcade" && onConfigureArcade ? <DropdownMenuItem onSelect={onConfigureArcade}>{discovery?.discovery.availability === "setup_required" ? "アカウント同期を設定" : "アカウント同期設定"}</DropdownMenuItem> : null}
+            {row.slug === "executor" && onConfigureExecutor ? <DropdownMenuItem onSelect={onConfigureExecutor}>コンソールURL</DropdownMenuItem> : null}
             <DropdownMenuSeparator />
             <DropdownMenuItem variant="destructive" onSelect={onRemove}>
               <Trash2 />
-              Remove connection
+              接続を削除
             </DropdownMenuItem>
           </DropdownMenuContent>
         </DropdownMenu>

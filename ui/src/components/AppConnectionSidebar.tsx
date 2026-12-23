@@ -66,7 +66,7 @@ function useAppDetailNavigation(props: AppDetailSidebarProps) {
     ? (connectionsQuery.data?.connections ?? []).filter((candidate) => candidate.applicationId === props.applicationId)
     : [];
   const previousConnection = latestArchivedConnection(appConnections);
-  const appName = connection ? humanizeConnectionDisplayName(connection) : application?.name ?? "App";
+  const appName = connection ? humanizeConnectionDisplayName(connection) : application?.name ?? "アプリ";
   const logoEntry = galleryEntryFor(
     (galleryQuery.data?.apps ?? []) as AppGalleryDisplayEntry[],
     connection,
@@ -93,12 +93,12 @@ function useAppDetailNavigation(props: AppDetailSidebarProps) {
     .map((tab) => ({
       key: tab.key,
       to: tabHref(props, tab.key),
-      label: poolPluginKey ? "Settings" : tab.label,
+      label: poolPluginKey ? "設定" : tab.label,
       icon: tab.icon,
       end: true,
       badge: tab.key === "review" && reviewCount > 0 ? reviewCount : undefined,
       badgeTone: "danger" as const,
-      badgeLabel: "needing review",
+      badgeLabel: "確認が必要",
     }));
 
   return {
@@ -125,7 +125,7 @@ export function AppDetailSidebar(props: AppDetailSidebarProps) {
           className="flex items-center gap-1.5 rounded-md px-2 py-1 text-xs text-muted-foreground transition-colors hover:bg-accent/50 hover:text-foreground"
         >
           <ChevronLeft className="h-3.5 w-3.5 shrink-0" />
-          <span className="truncate">All connectors</span>
+          <span className="truncate">すべてのコネクタ</span>
         </Link>
         <div className="flex min-w-0 items-center gap-2 px-2 py-1">
           <AppLogo
@@ -167,7 +167,7 @@ export function AppDetailMobileNav(props: AppDetailSidebarProps) {
   return (
     <MobileContextualNav
       surface="app-detail"
-      ariaLabel={`${appName} navigation`}
+      ariaLabel={`${appName} ナビゲーション`}
       groups={[{ key: "tabs", items: visibleTabs }]}
     />
   );

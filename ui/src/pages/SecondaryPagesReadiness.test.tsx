@@ -610,7 +610,7 @@ describe("Secondary pages content readiness", () => {
     await renderElement(<PluginSettings />);
 
     const statusTab = Array.from(container.querySelectorAll("button")).find((btn) =>
-      btn.textContent?.includes("Status"),
+      btn.textContent?.includes("ステータス"),
     );
     expect(statusTab).toBeDefined();
     await act(async () => {

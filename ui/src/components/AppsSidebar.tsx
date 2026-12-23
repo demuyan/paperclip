@@ -33,12 +33,12 @@ export function AppsSidebar() {
   return (
     <aside className="w-full h-full min-h-0 border-r border-border bg-background flex flex-col">
       <nav
-        aria-label="Plugins"
+        aria-label="プラグイン"
         data-slot="contextual-sidebar-nav"
         className={contextualSidebarStyles.nav}
       >
         <div data-slot="contextual-sidebar-group" className={contextualSidebarStyles.group}>
-          <SidebarNavItem to="/apps" label="All plugins" icon={Store} end />
+          <SidebarNavItem to="/apps" label="すべてのプラグイン" icon={Store} end />
         </div>
         {developerTabs.length > 0 ? (
           <div data-slot="contextual-sidebar-section" className={contextualSidebarStyles.section}>
@@ -46,13 +46,13 @@ export function AppsSidebar() {
               data-slot="contextual-sidebar-section-label"
               className={contextualSidebarStyles.sectionLabel}
             >
-              Developer
+              開発者
             </div>
             <p
               data-slot="contextual-sidebar-section-description"
               className={contextualSidebarStyles.sectionDescription}
             >
-              Advanced setup for developers.
+              開発者向けの高度な設定。
             </p>
             <div data-slot="contextual-sidebar-group" className={contextualSidebarStyles.group}>
               {developerTabs.map((tab) => (
@@ -84,11 +84,11 @@ export function AppsMobileNav() {
   return (
     <MobileContextualNav
       surface="apps"
-      ariaLabel="Plugins"
+      ariaLabel="プラグイン"
       groups={[
         {
           key: "plugins",
-          items: [{ key: "all-plugins", to: "/apps", label: "All plugins", icon: Store, end: true }],
+          items: [{ key: "all-plugins", to: "/apps", label: "すべてのプラグイン", icon: Store, end: true }],
         },
         {
           key: "developer",

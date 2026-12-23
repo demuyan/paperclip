@@ -20,38 +20,38 @@ import { queryKeys } from "@/lib/queryKeys";
 import { relativeTime } from "@/lib/utils";
 import { ANALYTICS_MASK_CLASS } from "@/lib/analytics/privacy";
 
-function plural(count: number, one: string, many: string) {
-  return `${count.toLocaleString()} ${count === 1 ? one : many}`;
+function countLabel(count: number, unit: string) {
+  return `${count.toLocaleString()}${unit}`;
 }
 
 export function storedContentSummary(content: ToolConnectionStoredContent, appName: string): string {
   const { toolCalls, approvals, appViews, runs } = content.stored;
   const parts = [
-    toolCalls > 0 ? plural(toolCalls, "tool call", "tool calls") : null,
-    approvals > 0 ? plural(approvals, "approval request", "approval requests") : null,
-    appViews > 0 ? plural(appViews, "app view", "app views") : null,
-    runs > 0 ? `the full transcripts of ${plural(runs, "run", "runs")}` : null,
+    toolCalls > 0 ? `${countLabel(toolCalls, "件")}のツール呼び出し` : null,
+    approvals > 0 ? `${countLabel(approvals, "件")}の承認リクエスト` : null,
+    appViews > 0 ? `${countLabel(appViews, "件")}のアプリビュー` : null,
+    runs > 0 ? `${countLabel(runs, "件")}の実行の全トランスクリプト` : null,
   ].filter((part): part is string => part !== null);
-  if (parts.length === 0) return `Paperclip found no saved data from ${appName}'s tool calls. You can still delete to check again.`;
-  const list = parts.length > 1 ? `${parts.slice(0, -1).join(", ")} and ${parts[parts.length - 1]}` : parts[0];
-  return `Paperclip will delete what it saved from ${list} that used ${appName}${runs > 0 ? " or received its results" : ""}.`;
+  if (parts.length === 0) return `Paperclip には ${appName} のツール呼び出しから保存されたデータが見つかりませんでした。再確認のために削除を実行することもできます。`;
+  const list = parts.join("・");
+  return `Paperclip は ${appName} を使用${runs > 0 ? "またはその結果を受信" : ""}した${list}から保存されたデータを削除します。`;
 }
 
 export function storedContentStatus(content: ToolConnectionStoredContent): string | null {
   const deletion = content.deletion;
   if (deletion?.status === "pending" && deletion.reason !== "requested") {
-    return "Access to this app ended, so Paperclip is deleting this data automatically. It waits for runs that are still working, and keeps trying until every step succeeds.";
+    return "このアプリへのアクセスが終了したため、Paperclip がこのデータを自動的に削除しています。現在実行中の処理が終わるのを待ち、すべてのステップが成功するまで再試行します。";
   }
   if (deletion?.status === "pending") {
     return deletion.retrying
-      ? "Deleting was interrupted. Paperclip keeps trying until it finishes."
-      : "Deleting now. You can close this window.";
+      ? "削除が中断されました。完了するまで Paperclip が再試行を続けます。"
+      : "削除中です。このウィンドウを閉じても問題ありません。";
   }
   if (deletion?.status === "completed" && deletion.completedAt) {
     const skipped = deletion.counts.runsInProgress;
     return skipped > 0
-      ? `Last deleted ${relativeTime(deletion.completedAt)}. ${plural(skipped, "run was", "runs were")} still working and kept their data.`
-      : `Last deleted ${relativeTime(deletion.completedAt)}.`;
+      ? `最終削除: ${relativeTime(deletion.completedAt)}。${countLabel(skipped, "件")}の実行が処理中だったため、そのデータは保持されました。`
+      : `最終削除: ${relativeTime(deletion.completedAt)}。`;
   }
   return null;
 }
@@ -61,13 +61,13 @@ export function StoredContentDeletionRow({ connectionId, appName }: { connection
   return (
     <div className="flex flex-wrap items-center justify-between gap-3 py-4">
       <div>
-        <p className="text-sm font-medium text-foreground">Delete data read through this app</p>
+        <p className="text-sm font-medium text-foreground">このアプリを通じて読み取ったデータを削除</p>
         <p className="text-xs text-muted-foreground">
-          Permanently removes the results and run transcripts Paperclip saved from this app's tool calls.
+          このアプリのツール呼び出しから Paperclip が保存した結果と実行トランスクリプトを完全に削除します。
         </p>
       </div>
       <Button variant="destructive" size="sm" onClick={() => setOpen(true)}>
-        Delete data
+        データを削除
       </Button>
       {open ? (
         <StoredContentDeletionDialog connectionId={connectionId} appName={appName} onClose={() => setOpen(false)} />
@@ -118,7 +118,7 @@ export function StoredContentDeletionDialog({
       queryClient.setQueryData(statusKey, result);
       setTracking(true);
     },
-    onError: (error) => pushToast({ title: "Couldn't delete the data", body: describeError(error).body, tone: "error" }),
+    onError: (error) => pushToast({ title: "データを削除できませんでした", body: describeError(error).body, tone: "error" }),
   });
   const content = query.data ? { ...query.data, deletion: latest } : undefined;
   const pending = deletion.isPending || latest?.status === "pending";
@@ -129,9 +129,9 @@ export function StoredContentDeletionDialog({
     <AlertDialog open onOpenChange={(next) => { if (!next) onClose(); }}>
       <AlertDialogContent className={ANALYTICS_MASK_CLASS}>
         <AlertDialogHeader>
-          <AlertDialogTitle>{`Delete data read through ${appName}?`}</AlertDialogTitle>
+          <AlertDialogTitle>{`${appName} を通じて読み取ったデータを削除しますか？`}</AlertDialogTitle>
           <AlertDialogDescription>
-            {content ? storedContentSummary(content, appName) : "Counting saved data…"}
+            {content ? storedContentSummary(content, appName) : "保存データを集計中…"}
           </AlertDialogDescription>
         </AlertDialogHeader>
         {query.error ? (
@@ -139,12 +139,12 @@ export function StoredContentDeletionDialog({
         ) : null}
         {content ? (
           <div className="space-y-2 text-sm text-muted-foreground">
-            <p>Whole transcripts are deleted, including other steps of those runs. Call times, sizes and outcomes stay in the activity history.</p>
-            <p className="font-medium text-foreground">This does not remove anything your agents wrote into tasks, such as comments, documents and files. Delete or edit those yourself.</p>
+            <p>それらの実行の他のステップを含め、トランスクリプト全体が削除されます。呼び出し時刻、サイズ、結果のステータスはアクティビティ履歴に残ります。</p>
+            <p className="font-medium text-foreground">コメント、ドキュメント、ファイルなど、エージェントがタスクに書き込んだ内容は削除されません。必要に応じてご自身で削除または編集してください。</p>
             {inProgress > 0 ? (
-              <p>{`${plural(inProgress, "run is", "runs are")} still working and will be skipped. Delete again after ${inProgress === 1 ? "it finishes" : "they finish"}.`}</p>
+              <p>{`${countLabel(inProgress, "件")}の実行がまだ処理中のためスキップされます。完了後に再度削除を実行してください。`}</p>
             ) : null}
-            <p className="font-medium text-foreground">This cannot be undone.</p>
+            <p className="font-medium text-foreground">この操作は元に戻せません。</p>
           </div>
         ) : null}
         {status ? (
@@ -154,7 +154,7 @@ export function StoredContentDeletionDialog({
           </p>
         ) : null}
         <AlertDialogFooter>
-          <AlertDialogCancel autoFocus>{pending ? "Close" : "Cancel"}</AlertDialogCancel>
+          <AlertDialogCancel autoFocus>{pending ? "閉じる" : "キャンセル"}</AlertDialogCancel>
           {content ? (
             <AlertDialogAction
               className={buttonVariants({ variant: "destructive" })}
@@ -165,7 +165,7 @@ export function StoredContentDeletionDialog({
               }}
             >
               {pending ? <Loader2 className="mr-1.5 h-3.5 w-3.5 animate-spin" /> : null}
-              Delete data
+              データを削除
             </AlertDialogAction>
           ) : null}
         </AlertDialogFooter>

@@ -41,7 +41,7 @@ export function GitHubConnectionComplete({
   });
   const repositoriesView = useQueryView(repositories);
   const avatar = agent ?? { id: endpoint.assignedAgentId, name: endpoint.assignedAgentName };
-  const mention = `${gitHubBotMention(endpoint) || "@your-bot"} review this pull request`;
+  const mention = `${gitHubBotMention(endpoint) || "@your-bot"} このプルリクエストをレビューして`;
   const count = repositories.data?.enabledCount;
   const incomplete = runtimeChecks?.filter((check) => !check.ok) ?? [];
   return (
@@ -58,7 +58,7 @@ export function GitHubConnectionComplete({
           <header className="space-y-5">
             <div className="flex items-center gap-3">
               <CheckCircle2 className="size-6 shrink-0 text-(--status-task-done)" />
-              <DialogTitle className="text-xl leading-normal">GitHub connected</DialogTitle>
+              <DialogTitle className="text-xl leading-normal">GitHub を接続しました</DialogTitle>
             </div>
             <div className="flex items-center gap-3">
               <AgentAvatar agent={avatar} size={48} />
@@ -79,14 +79,14 @@ export function GitHubConnectionComplete({
                   </>}
                 </p>
                 <Link to={`/apps/chat/${endpoint.id}/access`} className="inline-block text-xs text-muted-foreground underline underline-offset-4">
-                  {repositoriesView.kind === "error" ? "Repository access unavailable" : count === undefined ? "Repository access" : count === 0 ? "No repositories enabled" : `${count} ${count === 1 ? "repository" : "repositories"} enabled`}
+                  {repositoriesView.kind === "error" ? "リポジトリアクセスを利用できません" : count === undefined ? "リポジトリアクセス" : count === 0 ? "有効なリポジトリがありません" : `${count} 件のリポジトリが有効`}
                 </Link>
               </div>
             </div>
           </header>
           {incomplete.length > 0 && (
             <section className="space-y-2">
-              <h2 className="text-sm font-medium">Before your first review</h2>
+              <h2 className="text-sm font-medium">最初のレビューの前に</h2>
               {incomplete.map((check) => (
                 <p key={check.key} className="text-sm text-muted-foreground">{check.detail}</p>
               ))}
@@ -94,17 +94,17 @@ export function GitHubConnectionComplete({
           )}
           <section className="space-y-3">
             <div className="space-y-1">
-              <h2 className="text-base font-semibold">Try your bot</h2>
+              <h2 className="text-base font-semibold">ボットを試す</h2>
               <p className="text-sm text-muted-foreground">
                 {count === 0
-                  ? "Enable a repository in Access to try your bot."
-                  : "Post this on a pull request in an enabled repository."}
+                  ? "ボットを試すには、アクセス設定でリポジトリを有効にしてください。"
+                  : "有効なリポジトリのプルリクエストにこれを投稿してください。"}
               </p>
             </div>
             <CopyText
               text={mention}
-              ariaLabel="Copy mention"
-              title="Copy mention"
+              ariaLabel="メンションをコピー"
+              title="メンションをコピー"
               containerClassName="w-full"
               className="flex w-full items-center gap-3 rounded-md border border-border bg-muted/30 p-3 text-left outline-none focus-visible:ring-2 focus-visible:ring-ring"
             >
@@ -117,7 +117,7 @@ export function GitHubConnectionComplete({
             avatarUrl={agentAvatarUrl(resolveAgentAppearance(avatar.appearance, endpoint.assignedAgentId), 512, 1, "rest")}
           />
           <DialogFooter>
-            <Button onClick={onClose}>Done</Button>
+            <Button onClick={onClose}>完了</Button>
           </DialogFooter>
         </div>
       </DialogContent>

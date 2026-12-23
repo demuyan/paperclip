@@ -122,17 +122,17 @@ function ProjectTilePicker({
         <button
           type="button"
           className="shrink-0 rounded-lg cursor-pointer hover:ring-2 hover:ring-foreground/20 transition-(--tp-box-shadow)"
-          aria-label="Change project icon and color"
+          aria-label="プロジェクトのアイコンと色を変更"
         >
           <ProjectTile color={color} icon={icon} size="md" />
         </button>
       </PopoverTrigger>
       <PopoverContent className="w-72 p-3" align="start">
         {/* Icon search + grid */}
-        <p className="text-xs font-medium text-muted-foreground mb-2">Icon</p>
+        <p className="text-xs font-medium text-muted-foreground mb-2">アイコン</p>
         <Input
-          aria-label={uiRefresh ? "Search icons" : undefined}
-          placeholder="Search icons..."
+          aria-label={uiRefresh ? "アイコンを検索" : undefined}
+          placeholder="アイコンを検索..."
           value={search}
           onChange={(e) => setSearch(e.target.value)}
           className="mb-2 h-8 text-sm"
@@ -155,13 +155,13 @@ function ProjectTilePicker({
             </button>
           ))}
           {filteredIcons.length === 0 && (
-            <p className={`${uiStyle("col-span-7", "col-span-full")} text-xs text-muted-foreground text-center py-2`}>No icons match</p>
+            <p className={`${uiStyle("col-span-7", "col-span-full")} text-xs text-muted-foreground text-center py-2`}>一致するアイコンがありません</p>
           )}
         </div>
 
         {/* Color swatches */}
         <div className="mt-3 border-t border-border pt-3">
-          <p className="text-xs font-medium text-muted-foreground mb-2">Color</p>
+          <p className="text-xs font-medium text-muted-foreground mb-2">カラー</p>
           <div className="grid grid-cols-5 gap-1.5">
             {[null, ...PROJECT_COLORS].map((swatch) => (
               <ColorSwatch
@@ -170,8 +170,8 @@ function ProjectTilePicker({
                 color={swatch}
                 selected={swatch === color}
                 onSelect={() => onSelectColor(swatch)}
-                label={swatch ? `Select color ${swatch}` : "Reset to neutral gray"}
-                title={swatch ? undefined : "Neutral (default)"}
+                label={swatch ? `カラー ${swatch} を選択` : "ニュートラルグレーにリセット"}
+                title={swatch ? undefined : "ニュートラル（デフォルト）"}
               >
                 {!swatch && <ProjectTile color={null} size="sm" />}
               </ColorSwatch>
@@ -244,8 +244,8 @@ function useProjectBoardSearchScope(viewStateKey: string, companyId: string, iss
   useEffect(() => { setIsBoardView(readSavedBoardViewMode(viewStateKey, companyId)); }, [viewStateKey, companyId]);
   const onClickCapture = useCallback((event: MouseEvent<HTMLDivElement>) => {
     const target = event.target instanceof Element ? event.target : null;
-    if (target?.closest('button[aria-label="Board view"]')) setIsBoardView(true);
-    else if (target?.closest('button[aria-label="List view"]')) setIsBoardView(false);
+    if (target?.closest('button[aria-label="ボード表示"], button[aria-label="Board view"]')) setIsBoardView(true);
+    else if (target?.closest('button[aria-label="リスト表示"], button[aria-label="List view"]')) setIsBoardView(false);
   }, []);
   const onSearchChange = useCallback((query: string) => setHasSearchQuery(query.trim().length > 0), []);
   const searchWithinLoadedIssues = (isBoardView || !hasSearchQuery) && (issues === undefined || issues.length < PROJECT_ISSUES_PAGE_LIMIT);
@@ -260,7 +260,7 @@ function ProjectIssuesList({ projectId, companyId, issuesQuery }: { projectId: s
   const updateIssue = useUpdateIssueMutation({ companyId, invalidateKeys: [queryKeys.issues.listByProject(companyId, projectId), queryKeys.issues.list(companyId)] });
   const viewStateKey = "paperclip:project-issues-view";
   const { searchWithinLoadedIssues, onSearchChange, onClickCapture } = useProjectBoardSearchScope(viewStateKey, companyId, issues);
-  if (issuesView.kind === "error") return <QueryErrorState error={issuesView.error} action="load project tasks" onRetry={issuesView.retry} retrying={issuesView.isFetching} />;
+  if (issuesView.kind === "error") return <QueryErrorState error={issuesView.error} action="プロジェクトタスクを読み込む" onRetry={issuesView.retry} retrying={issuesView.isFetching} />;
   return <div onClickCapture={onClickCapture}><IssuesList issues={issues ?? []} isLoading={issuesView.kind === "loading" || issuesView.kind === "reconnecting"} agents={agents} projects={projects} liveIssueIds={liveIssueIds} projectId={projectId} searchWithinLoadedIssues={searchWithinLoadedIssues} onSearchChange={onSearchChange} enableAgentCreatedVisibilityFilter toolbarPresentation="collection" viewStateKey={viewStateKey} onUpdateIssue={(id, data) => updateIssue.mutate({ id, data })} /></div>;
 }
 
@@ -273,7 +273,7 @@ function ProjectPluginOperationsList({ projectId, companyId, pluginKey, issuesQu
   const updateIssue = useUpdateIssueMutation({ companyId, invalidateKeys: [queryKeys.issues.listPluginOperationsByProject(companyId, projectId, originKindPrefix), queryKeys.issues.listByProject(companyId, projectId), queryKeys.issues.list(companyId)] });
   const viewStateKey = `paperclip:project-plugin-operations-view:${pluginKey}`;
   const { searchWithinLoadedIssues, onSearchChange, onClickCapture } = useProjectBoardSearchScope(viewStateKey, companyId, issues);
-  if (issuesView.kind === "error") return <QueryErrorState error={issuesView.error} action="load project tasks" onRetry={issuesView.retry} retrying={issuesView.isFetching} />;
+  if (issuesView.kind === "error") return <QueryErrorState error={issuesView.error} action="プロジェクトタスクを読み込む" onRetry={issuesView.retry} retrying={issuesView.isFetching} />;
   return <div onClickCapture={onClickCapture}><IssuesList issues={issues ?? []} isLoading={issuesView.kind === "loading" || issuesView.kind === "reconnecting"} agents={agents} projects={projects} liveIssueIds={liveIssueIds} projectId={projectId} searchWithinLoadedIssues={searchWithinLoadedIssues} onSearchChange={onSearchChange} toolbarPresentation="collection" viewStateKey={viewStateKey} onUpdateIssue={(id, data) => updateIssue.mutate({ id, data })} /></div>;
 }
 
@@ -487,7 +487,7 @@ export function ProjectDetail() {
       projectsApi.update(projectLookupRef, data, resolvedCompanyId ?? lookupCompanyId),
     onSuccess: (updated, data) => {
       const notice = configurationWarningMessages(updated);
-      if (notice) pushToast({ title: "Project saved", body: notice, tone: "warn" });
+      if (notice) pushToast({ title: "プロジェクトを保存しました", body: notice, tone: "warn" });
       invalidateProject(updated);
       if (data.visibility !== undefined) queryClient.invalidateQueries({ queryKey: ["issues"] });
     },
@@ -502,17 +502,17 @@ export function ProjectDetail() {
       ),
     onSuccess: (updatedProject, archived) => {
       invalidateProject(archived ? null : updatedProject);
-      const name = updatedProject?.name ?? project?.name ?? "Project";
+      const name = updatedProject?.name ?? project?.name ?? "プロジェクト";
       if (archived) {
-        pushToast({ title: `"${name}" has been archived`, tone: "success" });
+        pushToast({ title: `「${name}」をアーカイブしました`, tone: "success" });
         navigate("/dashboard");
       } else {
-        pushToast({ title: `"${name}" has been unarchived`, tone: "success" });
+        pushToast({ title: `「${name}」のアーカイブを解除しました`, tone: "success" });
       }
     },
     onError: (_, archived) => {
       pushToast({
-        title: archived ? "Failed to archive project" : "Failed to unarchive project",
+        title: archived ? "プロジェクトのアーカイブに失敗しました" : "プロジェクトのアーカイブ解除に失敗しました",
         tone: "error",
       });
     },
@@ -520,7 +520,7 @@ export function ProjectDetail() {
 
   const uploadImage = useMutation({
     mutationFn: async (file: File) => {
-      if (!resolvedCompanyId) throw new Error("No organization selected");
+      if (!resolvedCompanyId) throw new Error("組織が選択されていません");
       return assetsApi.uploadImage(resolvedCompanyId, file, `projects/${projectLookupRef || "draft"}`);
     },
   });
@@ -554,8 +554,8 @@ export function ProjectDetail() {
 
   useEffect(() => {
     setBreadcrumbs([
-      { label: "Projects", href: "/projects" },
-      { label: project?.name ?? routeProjectRef ?? "Project" },
+      { label: "プロジェクト", href: "/projects" },
+      { label: project?.name ?? routeProjectRef ?? "プロジェクト" },
     ]);
   }, [setBreadcrumbs, project, routeProjectRef]);
 
@@ -640,7 +640,7 @@ export function ProjectDetail() {
     try {
       const updated = await projectsApi.update(projectLookupRef, data, resolvedCompanyId ?? lookupCompanyId);
       const notice = configurationWarningMessages(updated);
-      if (notice) pushToast({ title: "Project saved", body: notice, tone: "warn" });
+      if (notice) pushToast({ title: "プロジェクトを保存しました", body: notice, tone: "warn" });
       invalidateProject(updated);
       if (data.visibility !== undefined) queryClient.invalidateQueries({ queryKey: ["issues"] });
       if (fieldSaveRequestIds.current[field] !== requestId) return;
@@ -664,7 +664,7 @@ export function ProjectDetail() {
       companyId: resolvedCompanyId ?? "",
       scopeType: "project",
       scopeId: project?.id ?? routeProjectRef,
-      scopeName: project?.name ?? "Project",
+      scopeName: project?.name ?? "プロジェクト",
       metric: "billed_cents",
       windowKind: "lifetime",
       amount: 0,
@@ -746,7 +746,7 @@ export function ProjectDetail() {
 
   if (isLoading || projectView.kind === "reconnecting") return <PageSkeleton variant="detail" />;
   if (projectView.kind === "error") {
-    return <QueryErrorState size="page" error={error} action="load this project" onRetry={projectView.retry} retrying={projectView.isFetching} />;
+    return <QueryErrorState size="page" error={error} action="このプロジェクトを読み込む" onRetry={projectView.retry} retrying={projectView.isFetching} />;
   }
   if (!project) return null;
   const showLeftProjectNotice =
@@ -786,7 +786,7 @@ export function ProjectDetail() {
       {showLeftProjectNotice ? (
         <div className={`flex flex-wrap items-center gap-3 border ${uiStyle("border-yellow-300/35 bg-yellow-300/10 px-3 py-2 text-sm text-yellow-900 dark:text-yellow-100", "border-warning/30 bg-warning-surface px-3 py-2 text-sm text-warning")}`}>
           <p className="min-w-0 flex-1">
-            You left this project. It no longer appears in your sidebar.
+            このプロジェクトから退出しました。サイドバーには表示されなくなります。
           </p>
           <MembershipAction
             compact
@@ -810,7 +810,7 @@ export function ProjectDetail() {
           <button
             type="button"
             className={uiStyle("h-6 w-6 shrink-0 text-yellow-900/70 hover:text-yellow-900 dark:text-yellow-100/70 dark:hover:text-yellow-100", "h-6 w-6 shrink-0 text-warning hover:text-foreground")}
-            aria-label="Dismiss project membership notice"
+            aria-label="プロジェクトメンバーシップ通知を閉じる"
             onClick={() => setDismissedLeftProjectIds((current) => new Set(current).add(project.id))}
           >
             ×
@@ -836,13 +836,13 @@ export function ProjectDetail() {
           {project.pauseReason === "budget" ? (
             <div className={`inline-flex items-center gap-2 rounded-full border ${uiStyle("border-red-500/30 bg-red-500/10 px-3 py-1 text-(length:--text-micro) font-medium uppercase tracking-(--tracking-caps) text-red-800 dark:text-red-200", "border-destructive/30 bg-danger-surface px-3 py-1 text-(length:--text-micro) font-medium uppercase tracking-(--tracking-caps) text-destructive")}`}>
               <span className={uiStyle("h-2 w-2 rounded-full bg-red-400", "h-2 w-2 rounded-full bg-destructive")} />
-              Paused by budget hard stop
+              予算の上限到達により一時停止
             </div>
           ) : null}
           {project.managedByPlugin ? (
             <div className="inline-flex items-center gap-2 rounded-full border border-border bg-muted px-3 py-1 text-(length:--text-micro) font-medium text-muted-foreground">
               <span className="h-2 w-2 rounded-full" style={{ backgroundColor: project.color ?? "var(--project-seed)" }} />
-              Managed by {project.managedByPlugin.pluginDisplayName}
+              {project.managedByPlugin.pluginDisplayName} による管理
             </div>
           ) : null}
         </div>
@@ -868,8 +868,8 @@ export function ProjectDetail() {
         companyId={resolvedCompanyId}
         scopeKind="project"
         scopeId={project.id}
-        title="Project summary"
-        description="Summarizer keeps the latest project status, next step, and operator-needed items here."
+        title="プロジェクト概要"
+        description="サマライザーが最新のプロジェクト状況、次のステップ、対応が必要な項目をここに保持します。"
       />
 
       <PluginSlotOutlet
@@ -890,11 +890,11 @@ export function ProjectDetail() {
       <Tabs value={activeTab ?? "list"} onValueChange={(value) => handleTabChange(value as ProjectTab)}>
         <PageTabBar
           items={[
-            { value: "list", label: "Tasks" },
-            ...(project.managedByPlugin ? [{ value: "plugin-operations", label: "Plugin operations" }] : []),
-            ...(showWorkspacesTab ? [{ value: "workspaces", label: "Workspaces" }] : []),
-            { value: "configuration", label: "Configuration" },
-            { value: "budget", label: "Budget" },
+            { value: "list", label: "タスク" },
+            ...(project.managedByPlugin ? [{ value: "plugin-operations", label: "プラグイン操作" }] : []),
+            ...(showWorkspacesTab ? [{ value: "workspaces", label: "ワークスペース" }] : []),
+            { value: "configuration", label: "設定" },
+            { value: "budget", label: "予算" },
             ...pluginTabItems.map((item) => ({ value: item.value, label: item.label })),
           ]}
           align="start"
@@ -921,7 +921,7 @@ export function ProjectDetail() {
           workspaceTabFailure ? (
             <QueryErrorState
               error={workspaceTabFailure.error}
-              action="load workspaces"
+              action="ワークスペースを読み込む"
               onRetry={workspaceTabFailure.retry}
               retrying={workspaceTabFailure.isFetching}
             />
@@ -934,7 +934,7 @@ export function ProjectDetail() {
             />
           )
         ) : (
-          <p className="text-sm text-muted-foreground">Loading workspaces...</p>
+          <p className="text-sm text-muted-foreground">ワークスペースを読み込み中...</p>
         )
       ) : null}
 

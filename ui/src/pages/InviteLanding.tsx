@@ -82,12 +82,12 @@ function mapInviteAuthFeedback(
 ): AuthFeedback {
   const code = getAuthErrorCode(error);
   const message = getAuthErrorMessage(error);
-  const emailLabel = email.trim().length > 0 ? email.trim() : "that email";
+  const emailLabel = email.trim().length > 0 ? email.trim() : "そのメールアドレス";
 
   if (code === "USER_ALREADY_EXISTS_USE_ANOTHER_EMAIL") {
     return {
       tone: "info",
-      message: `An account already exists for ${emailLabel}. Sign in below to continue with this invite.`,
+      message: `${emailLabel} のアカウントはすでに存在します。この招待を続行するには以下からサインインしてください。`,
     };
   }
 
@@ -95,7 +95,7 @@ function mapInviteAuthFeedback(
     return {
       tone: "error",
       message:
-        "That email and password did not match an existing Paperclip account. Check both fields, or create an account first if you are new here.",
+        "メールアドレスとパスワードが既存の Paperclip アカウントと一致しませんでした。両方の入力内容を確認するか、初めての場合は先にアカウントを作成してください。",
     };
   }
 
@@ -103,20 +103,20 @@ function mapInviteAuthFeedback(
     return {
       tone: "error",
       message:
-        "That email and password did not match an existing Paperclip account. Check both fields, or create an account first if you are new here.",
+        "メールアドレスとパスワードが既存の Paperclip アカウントと一致しませんでした。両方の入力内容を確認するか、初めての場合は先にアカウントを作成してください。",
     };
   }
 
   if (authMode === "sign_up" && isUnexplainedAuthStatus(error, 422)) {
     return {
       tone: "info",
-      message: `An account may already exist for ${emailLabel}. Try signing in instead.`,
+      message: `${emailLabel} のアカウントがすでに存在する可能性があります。代わりにサインインをお試しください。`,
     };
   }
 
   return {
     tone: "error",
-    message: message ?? "Authentication failed",
+    message: message ?? "認証に失敗しました",
   };
 }
 
@@ -177,33 +177,33 @@ function AwaitingJoinApprovalPanel({
             companyLogoUrl={companyLogoUrl}
             className={uiStyle("h-12 w-12 border border-zinc-800 rounded-none", "h-12 w-12 border border-border rounded-none")}
           />
-          <h1 className="text-lg font-semibold">Request to join {companyDisplayName}</h1>
+          <h1 className="text-lg font-semibold">{companyDisplayName} への参加リクエスト</h1>
         </div>
         <div className="mt-4 space-y-3">
           <p className={uiStyle("text-sm text-zinc-400", "text-sm text-muted-foreground")}>
-            Your request is awaiting approval.
+            リクエストは承認待ちです。
           </p>
           <div className={uiStyle("border border-zinc-800 p-3", "border border-border p-3")}>
-            <p className={uiStyle("text-xs text-zinc-500 mb-1", "text-xs text-muted-foreground mb-1")}>Approval page</p>
-            <p className={uiStyle("text-sm text-zinc-200", "text-sm text-foreground")}>Settings → Members</p>
+            <p className={uiStyle("text-xs text-zinc-500 mb-1", "text-xs text-muted-foreground mb-1")}>承認ページ</p>
+            <p className={uiStyle("text-sm text-zinc-200", "text-sm text-foreground")}>設定 → メンバー</p>
           </div>
           <p className={uiStyle("text-sm text-zinc-400", "text-sm text-muted-foreground")}>
-            Ask someone with permission to approve join requests to visit <span className={uiStyle("text-zinc-200", "text-foreground")}>Settings → Members</span> to approve your request.
+            参加リクエストの承認権限を持つ担当者に、<span className={uiStyle("text-zinc-200", "text-foreground")}>設定 → メンバー</span> からリクエストを承認するよう依頼してください。
           </p>
           <p className={uiStyle("text-xs text-zinc-500", "text-xs text-muted-foreground")}>
-            Refresh this page after you've been approved — you'll be redirected automatically.
+            承認後にこのページを更新すると、自動的にリダイレクトされます。
           </p>
         </div>
         {claimSecret && claimApiKeyPath ? (
           <div className={`mt-4 space-y-1 border ${uiStyle("border-zinc-800 p-3 text-xs text-zinc-400", "border-border p-3 text-xs text-muted-foreground")}`}>
-            <div className={uiStyle("text-zinc-200", "text-foreground")}>Claim secret</div>
+            <div className={uiStyle("text-zinc-200", "text-foreground")}>取得シークレット</div>
             <div className={cn("font-mono break-all", ANALYTICS_NO_CAPTURE_CLASS)}>{claimSecret}</div>
             <div className="font-mono break-all">POST {claimApiKeyPath}</div>
           </div>
         ) : null}
         {onboardingTextUrl ? (
           <div className={uiStyle("mt-4 text-xs text-zinc-400", "mt-4 text-xs text-muted-foreground")}>
-            Onboarding: <span className={cn("font-mono break-all", ANALYTICS_NO_CAPTURE_CLASS)}>{onboardingTextUrl}</span>
+            オンボーディング: <span className={cn("font-mono break-all", ANALYTICS_NO_CAPTURE_CLASS)}>{onboardingTextUrl}</span>
           </div>
         ) : null}
       </div>
@@ -300,7 +300,7 @@ export function InviteLandingPage() {
     Boolean(invite?.companyId) &&
     companyList.some((company) => company.id === invite?.companyId);
   const companyName = invite?.companyName?.trim() || null;
-  const companyDisplayName = companyName || "this Paperclip company";
+  const companyDisplayName = companyName || "この Paperclip 組織";
   const companyLogoUrl = invite?.companyLogoUrl?.trim() || null;
   const invitedByUserName = invite?.invitedByUserName?.trim() || null;
   const inviteMessage = invite?.inviteMessage?.trim() || null;
@@ -327,7 +327,7 @@ export function InviteLandingPage() {
   const sessionLabel =
     sessionQuery.data?.user.name?.trim() ||
     sessionQuery.data?.user.email?.trim() ||
-    "this account";
+    "このアカウント";
 
   const authCanSubmit =
     email.trim().length > 0 &&
@@ -336,17 +336,17 @@ export function InviteLandingPage() {
 
   const acceptMutation = useMutation({
     mutationFn: async () => {
-      if (!invite) throw new Error("Invite not found");
+      if (!invite) throw new Error("招待が見つかりません");
       if (isCheckingExistingMembership) {
-        throw new Error("Checking your organization access. Try again in a moment.");
+        throw new Error("組織へのアクセス権を確認しています。しばらくしてからもう一度お試しください。");
       }
       if (isCurrentMember) {
-        throw new Error("This account already belongs to the organization.");
+        throw new Error("このアカウントはすでにこの組織に所属しています。");
       }
       if (invite.inviteType === "bootstrap_ceo" || invite.allowedJoinTypes !== "agent") {
         return accessApi.acceptInvite(token, { requestType: "human" });
       }
-      if (!selectedAdapterType) throw new Error("No adapters are available for this invite.");
+      if (!selectedAdapterType) throw new Error("この招待で利用可能なアダプターがありません。");
       return accessApi.acceptInvite(token, {
         requestType: "agent",
         agentName: agentName.trim(),
@@ -435,32 +435,32 @@ export function InviteLandingPage() {
   });
 
   const joinButtonLabel = useMemo(() => {
-    if (!invite) return "Continue";
-    if (isCurrentMember) return "Open organization";
-    if (invite.inviteType === "bootstrap_ceo") return "Accept invite";
-    if (showsAgentForm) return "Submit request";
-    return sessionQuery.data ? "Accept invite" : "Continue";
+    if (!invite) return "続行";
+    if (isCurrentMember) return "組織を開く";
+    if (invite.inviteType === "bootstrap_ceo") return "招待を承諾";
+    if (showsAgentForm) return "リクエストを送信";
+    return sessionQuery.data ? "招待を承諾" : "続行";
   }, [invite, isCurrentMember, sessionQuery.data, showsAgentForm]);
 
   if (!token) {
-    return <div className="mx-auto max-w-xl py-10 text-sm text-destructive">Invalid invite token.</div>;
+    return <div className="mx-auto max-w-xl py-10 text-sm text-destructive">無効な招待トークンです。</div>;
   }
 
   if (inviteQuery.isLoading || healthQuery.isLoading || sessionQuery.isLoading) {
-    return <div className="mx-auto max-w-xl py-10 text-sm text-muted-foreground">Loading invite...</div>;
+    return <div className="mx-auto max-w-xl py-10 text-sm text-muted-foreground">招待を読み込み中...</div>;
   }
 
   if (isCheckingExistingMembership) {
-    return <div className="mx-auto max-w-xl py-10 text-sm text-muted-foreground">Checking your access...</div>;
+    return <div className="mx-auto max-w-xl py-10 text-sm text-muted-foreground">アクセス権を確認中...</div>;
   }
 
   if (inviteQuery.error || !invite) {
     return (
       <div className="mx-auto max-w-xl py-10">
         <div className="border border-border bg-card p-6" data-testid="invite-error">
-          <h1 className="text-lg font-semibold">Invite not available</h1>
+          <h1 className="text-lg font-semibold">招待を利用できません</h1>
           <p className="mt-2 text-sm text-muted-foreground">
-            This invite may be expired, revoked, or already used.
+            この招待は有効期限切れ、取り消し済み、またはすでに使用されています。
           </p>
         </div>
       </div>
@@ -472,7 +472,7 @@ export function InviteLandingPage() {
     inviteJoinRequestType === "human" &&
     isCurrentMember
   ) {
-    return <div className="mx-auto max-w-xl py-10 text-sm text-muted-foreground">Opening organization...</div>;
+    return <div className="mx-auto max-w-xl py-10 text-sm text-muted-foreground">組織を開いています...</div>;
   }
 
   if (inviteJoinRequestStatus === "pending_approval" && !canCompleteAcceptedHumanInvite) {
@@ -488,11 +488,11 @@ export function InviteLandingPage() {
     return (
       <div className="mx-auto max-w-xl py-10">
         <div className="border border-border bg-card p-6" data-testid="invite-error">
-          <h1 className="text-lg font-semibold">Invite not available</h1>
+          <h1 className="text-lg font-semibold">招待を利用できません</h1>
           <p className="mt-2 text-sm text-muted-foreground">
             {inviteJoinRequestStatus === "rejected"
-              ? "This join request was not approved."
-              : "This invite has already been used."}
+              ? "この参加リクエストは承認されませんでした。"
+              : "この招待はすでに使用されています。"}
           </p>
         </div>
       </div>
@@ -503,10 +503,10 @@ export function InviteLandingPage() {
     return (
       <div className={uiStyle("min-h-screen bg-zinc-950 px-6 py-12 text-zinc-100", "min-h-screen bg-background px-6 py-12 text-foreground")}>
         <div className={`mx-auto max-w-md ${uiStyle("border border-zinc-800 bg-zinc-950", "rounded-dialog border border-border bg-card")} p-6`}>
-          <h1 className="text-lg font-semibold">Bootstrap complete</h1>
+          <h1 className="text-lg font-semibold">初期セットアップが完了しました</h1>
           <div className="mt-4">
             <Button asChild className="rounded-none">
-              <Link to="/">Open Paperclip</Link>
+              <Link to="/">Paperclip を開く</Link>
             </Button>
           </div>
         </div>
@@ -535,11 +535,11 @@ export function InviteLandingPage() {
                 companyLogoUrl={companyLogoUrl}
                 className={uiStyle("h-12 w-12 border border-zinc-800 rounded-none", "h-12 w-12 border border-border rounded-none")}
               />
-              <h1 className="text-lg font-semibold">You joined the organization</h1>
+              <h1 className="text-lg font-semibold">組織に参加しました</h1>
             </div>
             <div className="mt-4">
               <Button asChild className="w-full rounded-none">
-                <Link to="/">Open Paperclip</Link>
+                <Link to="/">Paperclip を開く</Link>
               </Button>
             </div>
           </div>
@@ -569,52 +569,52 @@ export function InviteLandingPage() {
               />
               <div className="min-w-0">
                 <p className={`text-xs uppercase tracking-(--tracking-caps) ${uiStyle("text-zinc-500", "text-muted-foreground")}`}>
-                  You&apos;ve been invited to join Paperclip
+                  Paperclip への招待が届いています
                 </p>
                 <h1 className="mt-2 text-2xl font-semibold">
-                  {invite.inviteType === "bootstrap_ceo" ? "Set up Paperclip" : `Join ${companyDisplayName}`}
+                  {invite.inviteType === "bootstrap_ceo" ? "Paperclip をセットアップ" : `${companyDisplayName} に参加`}
                 </h1>
                 <p className={uiStyle("mt-2 max-w-2xl text-sm leading-6 text-zinc-300", "mt-2 max-w-2xl text-sm leading-6 text-foreground")}>
                   {showsAgentForm
-                    ? "Review the invite details, then submit the agent information below to start the join request."
+                    ? "招待の詳細を確認し、以下のエージェント情報を送信して参加リクエストを開始してください。"
                     : requiresHumanAccount
-                      ? "Create your Paperclip account first. If you already have one, switch to sign in and continue the invite with the same email."
-                      : "Your account is ready. Review the invite details, then accept it to continue."}
+                      ? "まず Paperclip アカウントを作成してください。すでにアカウントをお持ちの場合は、サインインに切り替えて同じメールアドレスで招待を続行してください。"
+                      : "アカウントの準備ができました。招待の詳細を確認し、承諾して続行してください。"}
                 </p>
               </div>
             </div>
 
             <div className="grid gap-3 sm:grid-cols-2">
               <div className={uiStyle("border border-zinc-800 p-3", "border border-border p-3")}>
-                <div className={`text-xs uppercase tracking-(--tracking-caps) ${uiStyle("text-zinc-500", "text-muted-foreground")}`}>Organization</div>
+                <div className={`text-xs uppercase tracking-(--tracking-caps) ${uiStyle("text-zinc-500", "text-muted-foreground")}`}>組織</div>
                 <div className={uiStyle("mt-1 text-sm text-zinc-100", "mt-1 text-sm text-foreground")}>{companyDisplayName}</div>
               </div>
               <div className={uiStyle("border border-zinc-800 p-3", "border border-border p-3")}>
-                <div className={`text-xs uppercase tracking-(--tracking-caps) ${uiStyle("text-zinc-500", "text-muted-foreground")}`}>Invited by</div>
-                <div className={uiStyle("mt-1 text-sm text-zinc-100", "mt-1 text-sm text-foreground")}>{invitedByUserName ?? "Unknown user"}</div>
+                <div className={`text-xs uppercase tracking-(--tracking-caps) ${uiStyle("text-zinc-500", "text-muted-foreground")}`}>招待者</div>
+                <div className={uiStyle("mt-1 text-sm text-zinc-100", "mt-1 text-sm text-foreground")}>{invitedByUserName ?? "不明なユーザー"}</div>
               </div>
               <div className={uiStyle("border border-zinc-800 p-3", "border border-border p-3")}>
-                <div className={`text-xs uppercase tracking-(--tracking-caps) ${uiStyle("text-zinc-500", "text-muted-foreground")}`}>Requested access</div>
+                <div className={`text-xs uppercase tracking-(--tracking-caps) ${uiStyle("text-zinc-500", "text-muted-foreground")}`}>要求されたアクセス</div>
                 <div className={uiStyle("mt-1 text-sm text-zinc-100", "mt-1 text-sm text-foreground")}>
-                  {showsAgentForm ? "Agent join request" : requestedHumanRole ?? "Organization access"}
+                  {showsAgentForm ? "エージェント参加リクエスト" : requestedHumanRole ?? "組織へのアクセス"}
                 </div>
               </div>
               <div className={uiStyle("border border-zinc-800 p-3", "border border-border p-3")}>
-                <div className={`text-xs uppercase tracking-(--tracking-caps) ${uiStyle("text-zinc-500", "text-muted-foreground")}`}>Invite expires</div>
+                <div className={`text-xs uppercase tracking-(--tracking-caps) ${uiStyle("text-zinc-500", "text-muted-foreground")}`}>招待の有効期限</div>
                 <div className={uiStyle("mt-1 text-sm text-zinc-100", "mt-1 text-sm text-foreground")}>{formatDate(invite.expiresAt)}</div>
               </div>
             </div>
 
             {inviteMessage ? (
               <div className={uiStyle("border border-amber-500/40 bg-amber-500/10 p-4", "border border-warning/30 bg-warning-surface p-4")}>
-                <div className={`text-xs uppercase tracking-(--tracking-caps) ${uiStyle("text-amber-200/80", "text-warning")}`}>Message from inviter</div>
+                <div className={`text-xs uppercase tracking-(--tracking-caps) ${uiStyle("text-amber-200/80", "text-warning")}`}>招待者からのメッセージ</div>
                 <p className={uiStyle("mt-2 text-sm leading-6 text-amber-50", "mt-2 text-sm leading-6 text-warning")}>{inviteMessage}</p>
               </div>
             ) : null}
 
             {sessionQuery.data ? (
               <div className={uiStyle("border border-emerald-500/40 bg-emerald-500/10 p-4 text-sm text-emerald-50", "border border-success/30 bg-success-surface p-4 text-sm text-success")}>
-                Signed in as <span className="font-medium">{sessionLabel}</span>.
+                <span className="font-medium">{sessionLabel}</span> としてサインイン中。
               </div>
             ) : null}
           </section>
@@ -623,13 +623,13 @@ export function InviteLandingPage() {
             {showsAgentForm ? (
               <div className="space-y-4">
                 <div>
-                  <h2 className="text-lg font-semibold">Submit agent details</h2>
+                  <h2 className="text-lg font-semibold">エージェントの詳細を送信</h2>
                   <p className={uiStyle("mt-1 text-sm text-zinc-400", "mt-1 text-sm text-muted-foreground")}>
-                    This invite will create an approval request for a new agent in {companyDisplayName}.
+                    この招待により、{companyDisplayName} に新しいエージェントの承認リクエストが作成されます。
                   </p>
                 </div>
                 <label className="block text-sm">
-                  <span className={uiStyle("mb-1 block text-zinc-400", "mb-1 block text-muted-foreground")}>Agent name</span>
+                  <span className={uiStyle("mb-1 block text-zinc-400", "mb-1 block text-muted-foreground")}>エージェント名</span>
                   <input
                     className={fieldClassName}
                     value={agentName}
@@ -637,23 +637,23 @@ export function InviteLandingPage() {
                   />
                 </label>
                 <label className="block text-sm">
-                  <span className={uiStyle("mb-1 block text-zinc-400", "mb-1 block text-muted-foreground")}>Adapter type</span>
+                  <span className={uiStyle("mb-1 block text-zinc-400", "mb-1 block text-muted-foreground")}>アダプタータイプ</span>
                   <select
                     className={fieldClassName}
                     value={selectedAdapterType ?? ""}
                     disabled={!selectedAdapterType}
                     onChange={(event) => setAdapterType(event.target.value as AgentAdapterType)}
                   >
-                    {!selectedAdapterType && <option value="" disabled>No available adapter</option>}
+                    {!selectedAdapterType && <option value="" disabled>利用可能なアダプターがありません</option>}
                     {availableJoinAdapterOptions.map((type) => (
                       <option key={type} value={type} disabled={!ENABLED_INVITE_ADAPTERS.has(type)}>
-                        {getAdapterLabel(type)}{!ENABLED_INVITE_ADAPTERS.has(type) ? " (Coming soon)" : ""}
+                        {getAdapterLabel(type)}{!ENABLED_INVITE_ADAPTERS.has(type) ? " (近日公開)" : ""}
                       </option>
                     ))}
                   </select>
                 </label>
                 <label className="block text-sm">
-                  <span className={uiStyle("mb-1 block text-zinc-400", "mb-1 block text-muted-foreground")}>Capabilities</span>
+                  <span className={uiStyle("mb-1 block text-zinc-400", "mb-1 block text-muted-foreground")}>機能・スキル</span>
                   <textarea
                     className={fieldClassName}
                     rows={4}
@@ -667,19 +667,19 @@ export function InviteLandingPage() {
                   disabled={acceptMutation.isPending || agentName.trim().length === 0 || !selectedAdapterType}
                   onClick={() => acceptMutation.mutate()}
                 >
-                  {acceptMutation.isPending ? "Working..." : joinButtonLabel}
+                  {acceptMutation.isPending ? "処理中..." : joinButtonLabel}
                 </Button>
               </div>
             ) : requiresHumanAccount ? (
               <div className="space-y-5">
                 <div>
                   <h2 className="text-lg font-semibold">
-                    {authMode === "sign_up" ? "Create your account" : "Sign in to continue"}
+                    {authMode === "sign_up" ? "アカウントを作成" : "サインインして続行"}
                   </h2>
                   <p className={uiStyle("mt-1 text-sm text-zinc-400", "mt-1 text-sm text-muted-foreground")}>
                     {authMode === "sign_up"
-                      ? `Start with a Paperclip account. After that, you'll come right back here to accept the invite for ${companyDisplayName}.`
-                      : "Use the Paperclip account that already matches this invite. If you do not have one yet, switch back to create account."}
+                      ? `まずは Paperclip アカウントを作成します。作成後、このページに戻って ${companyDisplayName} への招待を承諾できます。`
+                      : "この招待に対応する既存の Paperclip アカウントを使用してください。まだお持ちでない場合は、アカウント作成に切り替えてください。"}
                   </p>
                 </div>
 
@@ -696,7 +696,7 @@ export function InviteLandingPage() {
                       setAuthMode("sign_up");
                     }}
                   >
-                    Create account
+                    アカウント作成
                   </button>
                   <button
                     type="button"
@@ -710,7 +710,7 @@ export function InviteLandingPage() {
                       setAuthMode("sign_in");
                     }}
                   >
-                    I already have an account
+                    すでにアカウントをお持ちの方
                   </button>
                 </div>
 
@@ -722,7 +722,7 @@ export function InviteLandingPage() {
                     event.preventDefault();
                     if (authMutation.isPending) return;
                     if (!authCanSubmit) {
-                      setAuthFeedback({ tone: "error", message: "Please fill in all required fields." });
+                      setAuthFeedback({ tone: "error", message: "必須項目をすべて入力してください。" });
                       return;
                     }
                     authMutation.mutate();
@@ -731,7 +731,7 @@ export function InviteLandingPage() {
                 >
                   {authMode === "sign_up" ? (
                     <label className="block text-sm" htmlFor="invite-name">
-                      <span className={uiStyle("mb-1 block text-zinc-400", "mb-1 block text-muted-foreground")}>Name</span>
+                      <span className={uiStyle("mb-1 block text-zinc-400", "mb-1 block text-muted-foreground")}>名前</span>
                       <input
                         id="invite-name"
                         name="name"
@@ -751,7 +751,7 @@ export function InviteLandingPage() {
                     </label>
                   ) : null}
                   <label className="block text-sm" htmlFor="invite-email">
-                    <span className={uiStyle("mb-1 block text-zinc-400", "mb-1 block text-muted-foreground")}>Email</span>
+                    <span className={uiStyle("mb-1 block text-zinc-400", "mb-1 block text-muted-foreground")}>メールアドレス</span>
                     <input
                       id="invite-email"
                       name="email"
@@ -771,7 +771,7 @@ export function InviteLandingPage() {
                     />
                   </label>
                   <label className="block text-sm" htmlFor="invite-password">
-                    <span className={uiStyle("mb-1 block text-zinc-400", "mb-1 block text-muted-foreground")}>Password</span>
+                    <span className={uiStyle("mb-1 block text-zinc-400", "mb-1 block text-muted-foreground")}>パスワード</span>
                     <input
                       id="invite-password"
                       name="password"
@@ -807,17 +807,17 @@ export function InviteLandingPage() {
                     aria-disabled={!authCanSubmit || authMutation.isPending}
                   >
                     {authMutation.isPending
-                      ? "Working..."
+                      ? "処理中..."
                       : authMode === "sign_in"
-                        ? "Sign in and continue"
-                        : "Create account and continue"}
+                        ? "サインインして続行"
+                        : "アカウントを作成して続行"}
                   </Button>
                 </form>
 
                 <p className={uiStyle("text-xs leading-5 text-zinc-500", "text-xs leading-5 text-muted-foreground")}>
                   {authMode === "sign_up"
-                    ? "Already signed up before? Use the existing-account option instead so the invite lands on the right Paperclip user."
-                    : "No account yet? Switch back to create account so you can accept the invite with a new login."}
+                    ? "すでに登録済みですか？招待が正しい Paperclip ユーザーに紐づくよう、「すでにアカウントをお持ちの方」を選択してください。"
+                    : "まだアカウントがありませんか？「アカウント作成」に切り替えて、新しいログインで招待を承諾してください。"}
                 </p>
               </div>
             ) : (
@@ -825,27 +825,27 @@ export function InviteLandingPage() {
                 <div>
                   <h2 className="text-lg font-semibold">
                     {isCurrentMember
-                      ? "Already in this organization"
+                      ? "すでにこの組織に参加済みです"
                       : shouldAutoAcceptHumanInvite
-                      ? "Completing organization access"
+                      ? "組織へのアクセスを完了しています"
                       : invite.inviteType === "bootstrap_ceo"
-                        ? "Accept bootstrap invite"
-                        : "Accept organization invite"}
+                        ? "初期セットアップ招待を承諾"
+                        : "組織への招待を承諾"}
                   </h2>
                   <p className={uiStyle("mt-1 text-sm text-zinc-400", "mt-1 text-sm text-muted-foreground")}>
                     {shouldAutoAcceptHumanInvite
-                      ? `Granting your access to ${companyDisplayName}.`
+                      ? `${companyDisplayName} へのアクセス権を付与しています。`
                       : isCurrentMember
-                      ? `This account already belongs to ${companyDisplayName}.`
-                      : `This will ${
-                          invite.inviteType === "bootstrap_ceo" ? "finish setting up Paperclip" : `grant or complete your access to ${companyDisplayName}`
-                        }.`}
+                      ? `このアカウントはすでに ${companyDisplayName} に所属しています。`
+                      : `これにより、${
+                          invite.inviteType === "bootstrap_ceo" ? "Paperclip のセットアップが完了します" : `${companyDisplayName} へのアクセス権が付与または完了します`
+                        }。`}
                   </p>
                 </div>
                 {error ? <p className={uiStyle("text-xs text-red-400", "text-xs text-destructive")}>{error}</p> : null}
                 {shouldAutoAcceptHumanInvite ? (
                   <div className={uiStyle("text-sm text-zinc-400", "text-sm text-muted-foreground")}>
-                    {acceptMutation.isPending ? "Submitting request..." : "Finishing sign-in..."}
+                    {acceptMutation.isPending ? "リクエストを送信中..." : "サインインを完了中..."}
                   </div>
                 ) : (
                   <Button
@@ -861,7 +861,7 @@ export function InviteLandingPage() {
                       acceptMutation.mutate();
                     }}
                   >
-                    {acceptMutation.isPending ? "Working..." : joinButtonLabel}
+                    {acceptMutation.isPending ? "処理中..." : joinButtonLabel}
                   </Button>
                 )}
               </div>

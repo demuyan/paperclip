@@ -50,8 +50,8 @@ export function NewAgent() {
 
   useEffect(() => {
     setBreadcrumbs([
-      { label: "Agents", href: "/agents" },
-      { label: "New agent" },
+      { label: "エージェント", href: "/agents" },
+      { label: "新しいエージェント" },
     ]);
   }, [setBreadcrumbs]);
 
@@ -98,7 +98,7 @@ export function NewAgent() {
   if (!selectedCompanyId) {
     return (
       <p className="text-sm text-muted-foreground">
-        Select an organization to create an agent.
+        エージェントを作成するには組織を選択してください。
       </p>
     );
   }
@@ -121,7 +121,7 @@ export function NewAgent() {
   if (targetAgentId && existingQuery.isPending) {
     return (
       <p role="status" className="text-sm text-muted-foreground">
-        Loading agent setup…
+        エージェントのセットアップを読み込み中…
       </p>
     );
   }

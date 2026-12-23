@@ -150,8 +150,8 @@ function ChatSdkEndpointSetup() {
 
   useEffect(() => {
     setBreadcrumbs([
-      { label: "Plugins", href: "/apps" },
-      { label: "Connect chat" },
+      { label: "プラグイン", href: "/apps" },
+      { label: "チャットを接続" },
     ]);
     return () => setBreadcrumbs([]);
   }, [setBreadcrumbs]);
@@ -246,7 +246,7 @@ function ChatSdkEndpointSetup() {
   const slackChoicesView = useQueryView(slackChoices);
   const createEndpoint = useMutation({
     mutationFn: ({ ownApp = false }: { ownApp?: boolean; exit?: boolean }) => {
-      if (provider === "slack" && !slackChoices.data) throw new Error("Slack setup is still loading. Try again.");
+      if (provider === "slack" && !slackChoices.data) throw new Error("Slack セットアップをまだ読み込み中です。もう一度お試しください。");
       return chatEndpointsApi.create(selectedCompanyId!, {
         provider: provider!,
         assignedAgentId: agentId,
@@ -266,7 +266,7 @@ function ChatSdkEndpointSetup() {
     },
     onError: (error) =>
       pushToast({
-        title: "Couldn't start setup",
+        title: "セットアップを開始できませんでした",
         body: describeError(error).body,
         tone: "error",
       }),
@@ -299,7 +299,7 @@ function ChatSdkEndpointSetup() {
       return chatEndpointsApi.update(endpoint.id, { slackSetupMethod: "automatic" });
     },
     onSuccess: next => { setManagedAutoStart(false); syncEndpointSnapshot(next); setViewedStep(1); },
-    onError: () => pushToast({ title: "Couldn't switch Slack setup", body: "Try again.", tone: "error" }),
+    onError: () => pushToast({ title: "Slack セットアップを切り替えられませんでした", body: "もう一度お試しください。", tone: "error" }),
   });
   const setupAction = useMutation({
     mutationFn: async ({
@@ -396,7 +396,7 @@ function ChatSdkEndpointSetup() {
     },
     onError: (error) =>
       pushToast({
-        title: "Couldn't generate webhook secret",
+        title: "Webhook シークレットを生成できませんでした",
         body: describeError(error).body,
         tone: "error",
       }),
@@ -409,7 +409,7 @@ function ChatSdkEndpointSetup() {
     },
     onError: (error) =>
       pushToast({
-        title: "Couldn't finish setup",
+        title: "セットアップを完了できませんでした",
         body: describeError(error).body,
         tone: "error",
       }),
@@ -422,7 +422,7 @@ function ChatSdkEndpointSetup() {
     },
     onError: (error) =>
       pushToast({
-        title: provider === "slack" ? "Couldn't finish setup" : "Test not complete",
+        title: provider === "slack" ? "セットアップを完了できませんでした" : "テストが完了していません",
         body: describeError(error).body,
         tone: "error",
       }),
@@ -477,13 +477,13 @@ function ChatSdkEndpointSetup() {
   if (!provider)
     return (
       <p className="text-sm text-destructive">
-        This chat provider is not supported.
+        このチャットプロバイダーはサポートされていません。
       </p>
     );
   if (!selectedCompanyId)
     return (
       <p className="text-sm text-muted-foreground">
-        Select an organization to connect chat.
+        チャットを接続するには組織を選択してください。
       </p>
     );
 
@@ -501,36 +501,35 @@ function ChatSdkEndpointSetup() {
           <>
             <div>
               <h1 className="text-xl font-bold">
-                Which agent do you want to chat with?
+                どのエージェントとチャットしますか？
               </h1>
               <p className="mt-1 text-sm text-muted-foreground">
-                This agent is permanent for the connection. Connect another
-                channel to represent a different agent.
+                このエージェントはこの接続に固定されます。別のエージェントを使用する場合は、別のチャンネルを接続してください。
               </p>
             </div>
             {endpoint ? (
-              <Input aria-label="Assigned agent" value={endpoint.assignedAgentName ?? selectedAgent?.name ?? agentId} readOnly />
+              <Input aria-label="割り当てられたエージェント" value={endpoint.assignedAgentName ?? selectedAgent?.name ?? agentId} readOnly />
             ) : <AgentSelect
               agents={activeAgents}
               value={agentId}
               onChange={setAgentId}
-              placeholder="Choose an active agent"
-              emptyMessage="No active agents are available."
+              placeholder="アクティブなエージェントを選択"
+              emptyMessage="利用可能なアクティブなエージェントがありません。"
             />}
             {isSlack && (selectedAgent || endpoint) && <SlackSetupAdvanced>
               <SlackAppDetails value={slackDetails} readOnly={!slackDetailsEditable || agentStepBusy}
                 onChange={app => setSlackDraft({ agentId, app })}
                 onBlur={() => void persistSlackDetails().catch(() => {})} />
-              {saveSlackDetails.error && <p role="alert" className="text-sm text-destructive">Couldn&apos;t save the Slack app details. Try again before continuing.</p>}
+              {saveSlackDetails.error && <p role="alert" className="text-sm text-destructive">Slack アプリの詳細を保存できませんでした。続行する前にもう一度お試しください。</p>}
               {slackChoices.data?.defaultMethod === "managed" && (!endpoint || endpoint.setup?.slackSetupMethod === "managed") && !endpoint?.setup?.slackRegistration && <Button
                 variant="link" className="h-auto p-0 text-muted-foreground"
                 disabled={agentStepBusy || !slackDetailsValidation.success}
                 onClick={() => useOwnSlackApp.mutate()}
-              >Use your own app</Button>}
+              >自分のアプリを使用</Button>}
             </SlackSetupAdvanced>}
             {isSlack && !endpoint && !slackChoices.data && ((slackChoicesView.kind === "error")
-              ? <div role="alert" className="text-sm text-destructive">Couldn&apos;t load Slack setup. <Button variant="link" disabled={slackChoices.isFetching} onClick={() => void slackChoices.refetch()}>Retry</Button></div>
-              : <p role="status" className="flex items-center gap-2 text-sm text-muted-foreground"><Loader2 className="size-4 animate-spin" />Loading Slack…</p>)}
+              ? <div role="alert" className="text-sm text-destructive">Slack セットアップを読み込めませんでした。 <Button variant="link" disabled={slackChoices.isFetching} onClick={() => void slackChoices.refetch()}>再試行</Button></div>
+              : <p role="status" className="flex items-center gap-2 text-sm text-muted-foreground"><Loader2 className="size-4 animate-spin" />Slack を読み込み中…</p>)}
             {provider === "github" && <GitHubAgentTrustWarning agent={selectedAgent} />}
             <SetupWizardFooter disabled={agentStepBusy || isSlack && !endpoint && Boolean(agentId) && !slackChoices.data} onSaveExit={() => void continueFromAgent(true)}>
               <Button
@@ -540,7 +539,7 @@ function ChatSdkEndpointSetup() {
                 {createEndpoint.isPending && (
                   <Loader2 className="h-4 w-4 animate-spin" />
                 )}
-                Continue
+                続行
               </Button>
             </SetupWizardFooter>
           </>
@@ -552,7 +551,7 @@ function ChatSdkEndpointSetup() {
                 role="alert"
                 className="rounded-lg border border-destructive/30 bg-destructive/10 p-4 text-sm text-destructive"
               >
-                <p className="font-medium">Connection failed</p>
+                <p className="font-medium">接続に失敗しました</p>
                 <p className="mt-1">{setupError}</p>
               </div>
             ) : null}
@@ -604,12 +603,12 @@ function ChatSdkEndpointSetup() {
         )}
         {endpoint && step === tryStep && provider === "speko" && (
           <div className="space-y-5">
-            <h1 className="text-xl font-bold">Test your Speko voice connection</h1>
-            <p className="text-sm text-muted-foreground">Ask the agent to do some work, add a spoken follow-up, and listen for its result. Accepted work stays in Paperclip when you end the call.</p>
+            <h1 className="text-xl font-bold">Speko 音声接続をテスト</h1>
+            <p className="text-sm text-muted-foreground">エージェントに作業を依頼し、音声で追加の指示を出して結果を聞いてください。通話を終了しても承認された作業は Paperclip に残ります。</p>
             <NativeVoiceConversation companyId={endpoint.companyId} endpointId={endpoint.id} agentName={selectedAgent?.name ?? endpoint.assignedAgentName} />
             <SetupWizardFooter onSaveExit={() => navigate("/apps")}>
-              <Button variant="outline" disabled={testConnection.isPending || finishSpekoWithoutTest.isPending} onClick={() => finishSpekoWithoutTest.mutate()}>{finishSpekoWithoutTest.isPending ? "Finishing…" : "Skip test & finish"}</Button>
-              <Button disabled={testConnection.isPending || finishSpekoWithoutTest.isPending} onClick={() => testConnection.mutate()}>Verify test conversation</Button>
+              <Button variant="outline" disabled={testConnection.isPending || finishSpekoWithoutTest.isPending} onClick={() => finishSpekoWithoutTest.mutate()}>{finishSpekoWithoutTest.isPending ? "完了中…" : "テストをスキップして完了"}</Button>
+              <Button disabled={testConnection.isPending || finishSpekoWithoutTest.isPending} onClick={() => testConnection.mutate()}>テスト会話を確認</Button>
             </SetupWizardFooter>
           </div>
         )}
@@ -618,21 +617,21 @@ function ChatSdkEndpointSetup() {
             <AgentCharacter
               agent={selectedAgent ?? { id: endpoint.assignedAgentId, name: endpoint.assignedAgentName }}
               size={256} state="success" trackingScope="page"
-              label={`${selectedAgent?.name ?? endpoint.assignedAgentName} avatar`}
+              label={`${selectedAgent?.name ?? endpoint.assignedAgentName} のアバター`}
             />
             <div className="flex flex-col items-center gap-3">
               <h1 className="flex items-center gap-2 text-2xl font-bold">
                 <CheckCircle2 aria-hidden="true" className="size-6 text-(--status-task-done)" />
-                Success
+                完了
               </h1>
               <p className="flex flex-wrap items-center justify-center gap-2 text-base text-muted-foreground">
-                <span>You can now talk to {selectedAgent?.name ?? endpoint.assignedAgentName} in Slack</span>
+                <span>Slack で {selectedAgent?.name ?? endpoint.assignedAgentName} と会話できるようになりました</span>
                 <img src="/brands/apps/slack.svg" alt="" aria-hidden="true" className="size-6" />
               </p>
-              <Button asChild variant="link"><a href={slackConversationUrl(endpoint, identitySettled ? userId : null)} target="_blank" rel="noopener noreferrer">Open Slack <ExternalLink className="size-4" /></a></Button>
+              <Button asChild variant="link"><a href={slackConversationUrl(endpoint, identitySettled ? userId : null)} target="_blank" rel="noopener noreferrer">Slack を開く <ExternalLink className="size-4" /></a></Button>
             </div>
             <Button disabled={testConnection.isPending} onClick={finishSetup}>
-              {testConnection.isPending && <Loader2 className="size-4 animate-spin" />}Done
+              {testConnection.isPending && <Loader2 className="size-4 animate-spin" />}完了
             </Button>
           </div> : <TryStep
             endpointId={endpoint.id}
@@ -661,7 +660,7 @@ function ChatSdkEndpointSetup() {
         )}
         {step !== 0 && !isSlack && provider !== "speko" && <div className="flex justify-start">
           <Button className="text-muted-foreground" variant="ghost" onClick={() => navigate("/apps")}>
-            Save &amp; exit
+            保存して終了
           </Button>
         </div>}
       </div>
@@ -728,8 +727,8 @@ function ProviderConnectStep({
     !slackBotToken && !credentials.signingSecret?.trim();
   const reportCopyFailure = () =>
     pushToast({
-      title: "Couldn't copy to clipboard",
-      body: "Select and copy the value manually.",
+      title: "クリップボードにコピーできませんでした",
+      body: "手動で選択してコピーしてください。",
       tone: "error",
     });
   const field = (key: string, label: string, type = "password") => (
@@ -757,7 +756,7 @@ function ProviderConnectStep({
       <p className="text-sm font-medium">{label}</p>
       <div className="rounded-lg border border-border bg-muted p-3 font-mono text-xs break-all">
         {value ??
-          "This endpoint is unavailable. Check the server's public URL."}
+          "このエンドポイントは利用できません。サーバーの公開 URL を確認してください。"}
       </div>
     </div>
   );
@@ -901,29 +900,25 @@ function ProviderConnectStep({
     return (
       <div className="space-y-5">
         <div>
-          <h1 className="text-xl font-bold">Connect {agentName} to Discord</h1>
+          <h1 className="text-xl font-bold">{agentName} を Discord に接続</h1>
           <p className="mt-1 text-sm text-muted-foreground">
             {repairing
-              ? "Reconnect verifies this same Discord application and server installation. It does not add or remove the bot from the server. Leave fields blank to reuse saved credentials."
-              : "Create one dedicated Discord application and bot for this Paperclip agent."}
+              ? "再接続では、同じ Discord アプリケーションとサーバーインストールを確認します。サーバーへのボットの追加や削除は行いません。保存済みの認証情報を再利用する場合は空欄のままにしてください。"
+              : "この Paperclip エージェント専用の Discord アプリケーションとボットを 1 つ作成します。"}
           </p>
         </div>
       <ol className="list-decimal space-y-2 pl-5 text-sm">
           <li>
-            In Discord Developer Portal, create an application. Copy its
-            Application ID from General Information.
+            Discord Developer Portal でアプリケーションを作成します。General Information から Application ID をコピーします。
           </li>
           <li>
-            Open Bot, create the bot, enable Message Content Intent, then reset
-            and copy its token.
+            Bot を開き、ボットを作成して Message Content Intent を有効にし、トークンをリセットしてコピーします。
           </li>
           <li>
-            Enable Developer Mode in Discord, right-click the target server, and
-            copy its Server ID.
+            Discord で開発者モードを有効にし、対象サーバーを右クリックしてサーバー ID をコピーします。
           </li>
           <li>
-            Enter those values below, then use the generated install link to add
-            the bot to that server.
+            下にそれらの値を入力し、生成されたインストールリンクを使ってボットをそのサーバーに追加します。
           </li>
         </ol>
         <Button
@@ -932,23 +927,20 @@ function ProviderConnectStep({
             openProviderSetup("https://discord.com/developers/applications")
           }
         >
-          Open Discord Developer Portal <ExternalLink />
+          Discord Developer Portal を開く <ExternalLink />
         </Button>
-        {field("applicationId", "Application ID", "text")}
-        {field("guildId", "Server ID", "text")}
-        {field("botToken", "Bot token")}
+        {field("applicationId", "アプリケーション ID", "text")}
+        {field("guildId", "サーバー ID", "text")}
+        {field("botToken", "ボットトークン")}
         {installUrl && (
           <Button asChild variant="outline">
             <a href={installUrl} target="_blank" rel="noreferrer">
-              Install bot in this server <ExternalLink />
+              このサーバーにボットをインストール <ExternalLink />
             </a>
           </Button>
         )}
         <p className="text-sm text-muted-foreground">
-          The install link grants only View Channels, Send Messages, Create
-          Public Threads, Send Messages in Threads, Read Message History, Add
-          Reactions, Embed Links, and Attach Files. Paperclip still requires
-          each discovered channel to be enabled in Access.
+          インストールリンクは「チャンネルを見る」「メッセージを送信」「公開スレッドの作成」「スレッドでメッセージを送信」「メッセージ履歴を読む」「リアクションを追加」「埋め込みリンク」「ファイルを添付」のみを付与します。Paperclip では「アクセス」で検出された各チャンネルを有効にする必要があります。
         </p>
         <Button
           disabled={
@@ -963,7 +955,7 @@ function ProviderConnectStep({
           }
         >
           {pending && <Loader2 className="h-4 w-4 animate-spin" />}
-          {repairing ? "Reconnect Discord bot" : "Connect Discord bot"}
+          {repairing ? "Discord ボットを再接続" : "Discord ボットを接続"}
         </Button>
       </div>
     );
@@ -972,40 +964,36 @@ function ProviderConnectStep({
     return (
       <div className="space-y-5">
         <div>
-          <h1 className="text-xl font-bold">Create {agentName} in Telegram</h1>
+          <h1 className="text-xl font-bold">Telegram で {agentName} を作成</h1>
           <p className="mt-1 text-sm text-muted-foreground">
             {repairing
-              ? "Reconnect verifies this same BotFather bot and automatically refreshes its Paperclip webhook and command menu. It does not recreate the bot or change its chat memberships. Leave the token blank to reuse the saved credential."
-              : "Create a bot with BotFather, then paste the token it gives you."}
+              ? "再接続では、同じ BotFather ボットを確認し、Paperclip の Webhook とコマンドメニューを自動的に更新します。ボットの再作成やチャットへの参加状況の変更は行いません。保存済みの認証情報を再利用する場合はトークンを空欄のままにしてください。"
+              : "BotFather でボットを作成し、発行されたトークンを貼り付けてください。"}
           </p>
         </div>
         <ol className="list-decimal space-y-2 pl-5 text-sm">
           <li>
-            Open BotFather and send <code>/newbot</code>.
+            BotFather を開いて <code>/newbot</code> を送信します。
           </li>
-          <li>Enter the bot display name.</li>
+          <li>ボットの表示名を入力します。</li>
           <li>
-            Choose an available username ending in <code>bot</code>.
+            末尾が <code>bot</code> の利用可能なユーザー名を選択します。
           </li>
         </ol>
         <p className="rounded-md border border-border bg-muted/40 p-3 text-sm text-muted-foreground">
-          Paperclip works with Telegram&apos;s default bot privacy mode and
-          registers its command menu automatically. In a group, ordinary
-          mentions are not delivered to bots: start or continue work with{" "}
-          <code>/task@bot_username &lt;request&gt;</code>, or reply directly to
-          a message from the bot.
+          Paperclip は Telegram のデフォルトのボットプライバシーモードで動作し、コマンドメニューを自動的に登録します。グループでは通常のメンションはボットに配信されないため、{" "}
+          <code>/task@bot_username &lt;request&gt;</code> で作業を開始・継続するか、ボットのメッセージに直接返信してください。
         </p>
         <Button
           variant="outline"
           onClick={() => openProviderSetup("https://t.me/BotFather")}
         >
-          Open BotFather <ExternalLink />
+          BotFather を開く <ExternalLink />
         </Button>
-        {field("botToken", "Bot token")}
+        {field("botToken", "ボットトークン")}
         {(!endpoint.setup?.webhookUrl || automaticSlack && !endpoint.setup?.slackOAuthCallbackUri?.startsWith("https://")) && (
           <p className="text-sm text-destructive">
-            Configure a public HTTPS URL for this Paperclip instance before
-            connecting Telegram.
+            Telegram を接続する前に、この Paperclip インスタンスの公開 HTTPS URL を設定してください。
           </p>
         )}
         <Button
@@ -1019,7 +1007,7 @@ function ProviderConnectStep({
           }
         >
           {pending && <Loader2 className="h-4 w-4 animate-spin" />}
-          {repairing ? "Reconnect bot" : "Connect bot"}
+          {repairing ? "ボットを再接続" : "ボットを接続"}
         </Button>
       </div>
     );
@@ -1028,42 +1016,26 @@ function ProviderConnectStep({
       <div className="space-y-5">
         <div>
           <h1 className="text-xl font-bold">
-            Connect {agentName} to Microsoft Teams
+            {agentName} を Microsoft Teams に接続
           </h1>
           <p className="mt-1 text-sm text-muted-foreground">
             {repairing
-              ? "Reconnect verifies this same Microsoft app, tenant, and bot identity. It does not upload or reinstall the Teams app. Leave fields blank to reuse saved credentials."
-              : "Use your own Microsoft app credentials for this bot."}
+              ? "再接続では、同じ Microsoft アプリ、テナント、ボット ID を確認します。Teams アプリのアップロードや再インストールは行いません。保存済みの認証情報を再利用する場合は空欄のままにしてください。"
+              : "このボットにはご自身の Microsoft アプリ認証情報を使用してください。"}
           </p>
         </div>
         <p className="rounded-md border border-border bg-muted/40 p-3 text-sm text-muted-foreground">
-          This setup requires a Microsoft 365 work or school organization where
-          you can register an Entra app, create an Azure Bot, and upload or
-          install a Teams app. Personal or free Teams accounts at teams.live.com
-          cannot complete this setup. This release supports Microsoft 365
-          commercial cloud tenants only; GCC, GCC High, DoD, and Microsoft 365
-          operated by 21Vianet are not supported yet.
+          このセットアップには、Entra アプリの登録、Azure Bot の作成、Teams アプリのアップロードまたはインストールが可能な Microsoft 365 の職場または学校組織が必要です。teams.live.com の個人用または無料 Teams アカウントではこのセットアップを完了できません。このリリースでは Microsoft 365 商用クラウドテナントのみをサポートしています（GCC、GCC High、DoD、および 21Vianet 運営の Microsoft 365 はまだサポートされていません）。
         </p>
         <ol className="list-decimal space-y-2 pl-5 text-sm">
           <li>
-            In Microsoft Entra, create a single-tenant app registration. Copy
-            its Application (client) ID and Directory (tenant) ID, then create a
-            client secret and copy its value.
+            Microsoft Entra でシングルテナントのアプリ登録を作成します。Application (client) ID と Directory (tenant) ID をコピーし、クライアントシークレットを作成してその値をコピーします。
           </li>
           <li>
-            In Azure, create an Azure Bot. Choose Single Tenant, use that
-            Application ID, set its messaging endpoint to the Paperclip URL
-            below, and add the Microsoft Teams channel.
+            Azure で Azure Bot を作成します。「Single Tenant」を選択し、その Application ID を使用して、メッセージングエンドポイントに下の Paperclip URL を設定し、Microsoft Teams チャンネルを追加します。
           </li>
           <li>
-            In Teams Developer Portal, create an app, add a bot with the same
-            Application ID, then apply the manifest settings shown below. The
-            block binds the Teams resource-specific consent permissions to that
-            Entra app; these are not Microsoft Graph permissions in Entra. These
-            permissions let the installed app receive every message in a team or
-            group chat without an @mention, so describe that access to
-            installers. Download the package and install it in the target team
-            or group chat.
+            Teams Developer Portal でアプリを作成し、同じ Application ID を使用してボットを追加してから、下に示すマニフェスト設定を適用します。このブロックは Teams のリソース固有の同意（RSC）権限をその Entra アプリに紐付けます（Entra の Microsoft Graph 権限ではありません）。これらの権限により、インストールされたアプリは @メンションなしでチームまたはグループチャット内のすべてのメッセージを受信できるようになるため、インストーラーにそのアクセス権を明記してください。パッケージをダウンロードし、対象のチームまたはグループチャットにインストールします。
           </li>
         </ol>
         <div className="flex flex-wrap gap-2">
@@ -1073,7 +1045,7 @@ function ProviderConnectStep({
               target="_blank"
               rel="noreferrer"
             >
-              Open Microsoft Entra <ExternalLink />
+              Microsoft Entra を開く <ExternalLink />
             </a>
           </Button>
           <Button asChild variant="outline">
@@ -1082,7 +1054,7 @@ function ProviderConnectStep({
               target="_blank"
               rel="noreferrer"
             >
-              Create Azure Bot <ExternalLink />
+              Azure Bot を作成 <ExternalLink />
             </a>
           </Button>
           <Button asChild variant="outline">
@@ -1091,79 +1063,66 @@ function ProviderConnectStep({
               target="_blank"
               rel="noreferrer"
             >
-              Open Teams Developer Portal <ExternalLink />
+              Teams Developer Portal を開く <ExternalLink />
             </a>
           </Button>
         </div>
         {endpointValue(
-          "Paperclip messaging endpoint",
+          "Paperclip メッセージングエンドポイント",
           endpoint.setup?.messagingEndpoint,
         )}
         {field("clientId", "Application / Client ID", "text")}
         {field("tenantId", "Directory / Tenant ID", "text")}
-        {field("clientSecret", "Client secret value")}
+        {field("clientSecret", "クライアントシークレットの値")}
         <section className="space-y-3 rounded-lg border border-border p-4">
           <div>
             <h2 className="text-sm font-semibold">
-              Microsoft portal field map
+              Microsoft ポータル設定項目マップ
             </h2>
             <p className="mt-1 text-sm text-muted-foreground">
-              Use these exact portal sections and reuse the same Application ID
-              in all three places.
+              以下の各ポータルセクションを参照し、3 か所すべてで同じ Application ID を再利用してください。
             </p>
           </div>
           <ol className="list-decimal space-y-3 pl-5 text-sm">
             <li>
-              <strong>Microsoft Entra admin center · App registrations</strong>:
-              select <strong>New registration</strong>, choose{" "}
+              <strong>Microsoft Entra 管理センター · アプリの登録</strong>:
+              <strong>新規登録</strong> を選択し、{" "}
               <strong>
-                Accounts in this organizational directory only (Single tenant)
+                この組織ディレクトリのみのアカウント (シングル テナント)
               </strong>
-              , then select <strong>Register</strong>. Copy{" "}
-              <strong>Application (client) ID</strong> and{" "}
-              <strong>Directory (tenant) ID</strong>. Under{" "}
-              <strong>Certificates &amp; secrets · Client secrets</strong>,
-              select <strong>New client secret</strong> and copy its{" "}
-              <strong>Value</strong>, not its Secret ID.
+              を選択して <strong>登録</strong> をクリックします。{" "}
+              <strong>アプリケーション (クライアント) ID</strong> と{" "}
+              <strong>ディレクトリ (テナント) ID</strong> をコピーします。{" "}
+              <strong>証明書とシークレット · クライアント シークレット</strong> で{" "}
+              <strong>新しいクライアント シークレット</strong> を選択し、シークレット ID ではなく{" "}
+              <strong>値</strong> をコピーします。
             </li>
             <li>
-              <strong>Azure · Create Azure Bot</strong>: set{" "}
-              <strong>Microsoft App ID</strong> to{" "}
-              <strong>Single Tenant</strong>, set <strong>Creation type</strong>{" "}
-              to <strong>Use existing app registration</strong>, and enter the
-              Application ID and Tenant ID above. After creation, open{" "}
-              <strong>Settings · Configuration</strong> and paste the Paperclip{" "}
-              <strong>Messaging endpoint</strong>; then open{" "}
-              <strong>Settings · Channels</strong> and enable{" "}
-              <strong>Microsoft Teams</strong>.
+              <strong>Azure · Azure Bot の作成</strong>:{" "}
+              <strong>Microsoft App ID</strong> を{" "}
+              <strong>Single Tenant</strong> に設定し、<strong>作成の種類</strong>{" "}
+              を <strong>既存のアプリ登録を使用</strong> に設定して、上の Application ID と Tenant ID を入力します。作成後、{" "}
+              <strong>設定 · 構成</strong> を開いて Paperclip の{" "}
+              <strong>メッセージング エンドポイント</strong> を貼り付け、次に{" "}
+              <strong>設定 · チャンネル</strong> を開いて{" "}
+              <strong>Microsoft Teams</strong> を有効にします。
             </li>
             <li>
-              <strong>Teams Developer Portal · Apps</strong>: select{" "}
-              <strong>New app</strong>. Under{" "}
-              <strong>Configure · App features · Bot</strong>, add an existing
-              bot using the same Application ID; enable{" "}
-              <strong>Personal</strong>, <strong>Team</strong>, and{" "}
-              <strong>Group chat</strong> scopes plus file support. Under{" "}
-              <strong>Configure · Permissions</strong>, add the two RSC{" "}
-              <strong>Application</strong> permissions shown below. Complete the
-              required app details and icons, explain that the app can receive
-              every message in an installed team or group chat, then download
-              the app package.
+              <strong>Teams Developer Portal · Apps</strong>: <strong>New app</strong> を選択します。{" "}
+              <strong>Configure · App features · Bot</strong> で同じ Application ID を使って既存のボットを追加し、{" "}
+              <strong>Personal</strong>、<strong>Team</strong>、および{" "}
+              <strong>Group chat</strong> スコープとファイルサポートを有効にします。{" "}
+              <strong>Configure · Permissions</strong> で下に示す 2 つの RSC{" "}
+              <strong>Application</strong> 権限を追加します。必須のアプリ詳細とアイコンを入力し、インストール先のチームまたはグループチャット内のすべてのメッセージをアプリが受信できることを明記して、アプリパッケージをダウンロードします。
             </li>
             <li>
-              <strong>Microsoft Teams · Apps · Manage your apps</strong>: select{" "}
-              <strong>Upload an app · Upload a custom app</strong>, choose the
-              downloaded package, and install it in each intended personal chat,
-              group chat, or team. One team install covers its standard
-              channels. Private and shared channels require a separate app
-              installation and are not supported by this release. If upload is
-              unavailable, a Teams administrator must enable or approve custom
-              apps.
+              <strong>Microsoft Teams · アプリ · アプリを管理</strong>:{" "}
+              <strong>アプリをアップロード · カスタム アプリをアップロード</strong> を選択し、ダウンロードしたパッケージを選んで対象の各個人チャット、グループチャット、またはチームにインストールします。1 つのチームへのインストールでその標準チャンネルがカバーされます。プライベートチャンネルと共有チャンネルには別途アプリインストールが必要であり、このリリースではサポートされていません。アップロードできない場合は、Teams 管理者がカスタムアプリを有効化または承認する必要があります。
             </li>
           </ol>
         </section>
         <label className="grid gap-2 text-sm font-medium">
-          Required Teams app manifest block
+          必須の Teams アプリマニフェストブロック
           <Textarea
             className="min-h-80 font-mono text-xs"
             readOnly
@@ -1182,43 +1141,25 @@ function ProviderConnectStep({
             }}
           >
             {manifestCopied
-              ? "Manifest settings copied"
-              : "Copy manifest settings"}
+              ? "マニフェスト設定をコピーしました"
+              : "マニフェスト設定をコピー"}
           </Button>
         </div>
         <p className="text-sm text-muted-foreground">
-          Enter the Application / Client ID above before copying so the block
-          contains the real bot identity. This block contains the
-          Paperclip-specific fields to verify in Developer Portal or merge into
-          a complete Teams app manifest. It is not a complete app package;
-          Developer Portal supplies the remaining required metadata and packages
-          the manifest with your app icons.
+          ブロックに実際のボット ID が含まれるよう、コピーする前に上で Application / Client ID を入力してください。このブロックには、Developer Portal で確認するか完全な Teams アプリマニフェストにマージするための Paperclip 固有のフィールドが含まれています。これは完全なアプリパッケージではありません。残りの必須メタデータの入力とアプリアイコンを含めたパッケージ化は Developer Portal が行います。
         </p>
         <p className="text-sm text-muted-foreground">
-          Paperclip does not use Teams single sign-on in this release. The
-          copied <code>webApplicationInfo</code> entry only associates the RSC
-          permissions with the same Entra Application ID. Its nonempty resource
-          is an RSC placeholder; you do not need to register an Entra
-          Application ID URI or add delegated Microsoft Graph permissions.
+          Paperclip はこのリリースでは Teams のシングルサインオンを使用しません。コピーされた <code>webApplicationInfo</code> エントリは、RSC 権限を同じ Entra Application ID に紐付けるためだけのものです。空でない resource は RSC のプレースホルダーであり、Entra Application ID URI の登録や委任された Microsoft Graph 権限の追加は不要です。
         </p>
         <p className="text-sm text-muted-foreground">
-          The two application RSC permissions let the bot receive every message,
-          without an @mention, in each team or group chat where it is installed.
-          Paperclip retains and acts only on messages admitted by your Paperclip
-          reach and access rules. Make this provider access clear in the app
-          description shown to installers.
+          2 つのアプリケーション RSC 権限により、ボットはインストールされた各チームまたはグループチャットで @メンションなしですべてのメッセージを受信できるようになります。Paperclip は、Paperclip の到達範囲およびアクセスルールで許可されたメッセージのみを保持・処理します。インストーラーに表示されるアプリの説明で、このプロバイダーアクセスを明確にしてください。
         </p>
         <p className="text-sm text-muted-foreground">
-          This release supports personal chats, group chats, and standard team
-          channels—not private channels. <code>supportsFiles: true</code>{" "}
-          enables native file receipt and consent-based sending in personal
-          chats; channel and group-chat files need a separate Microsoft Graph
-          connection and are not ingested here.
+          このリリースでは個人チャット、グループチャット、および標準チームチャンネルをサポートしています（プライベートチャンネルは非対応です）。<code>supportsFiles: true</code> により、個人チャットでのネイティブファイル受信および同意ベースの送信が有効になります。チャンネルおよびグループチャットのファイルには別途 Microsoft Graph 接続が必要であり、ここでは取り込まれません。
         </p>
         {!endpoint.setup?.messagingEndpoint && (
           <p className="text-sm text-destructive">
-            Configure a public HTTPS URL for this Paperclip instance before
-            connecting Microsoft Teams.
+            Microsoft Teams を接続する前に、この Paperclip インスタンスの公開 HTTPS URL を設定してください。
           </p>
         )}
         <Button
@@ -1236,8 +1177,8 @@ function ProviderConnectStep({
         >
           {pending && <Loader2 className="h-4 w-4 animate-spin" />}
           {repairing
-            ? "Reconnect Microsoft app"
-            : "Verify Microsoft credentials"}
+            ? "Microsoft アプリを再接続"
+            : "Microsoft 認証情報を検証"}
         </Button>
       </div>
     );
@@ -1247,54 +1188,43 @@ function ProviderConnectStep({
         <div>
           <h1 className="text-xl font-bold">
             {repairing
-              ? "Reconnect GitHub App"
-              : "Create or connect a GitHub App"}
+              ? "GitHub App を再接続"
+              : "GitHub App を作成または接続"}
           </h1>
           <p className="mt-1 text-sm text-muted-foreground">
             {repairing
-              ? "Reconnect verifies this same App and installation, then updates its webhook URL, secret, and secure delivery settings. It does not reinstall the App or change repository access. Leave App ID and private key blank to reuse saved credentials. Keep Webhooks · Active enabled in GitHub; send a test conversation after reconnecting."
-              : "Configure its webhook and permissions, then verify the App with Paperclip."}
+              ? "再接続では、同じ App とインストールを確認し、Webhook URL、シークレット、安全な配信設定を更新します。App の再インストールやリポジトリのアクセス権は変更されません。保存済みの認証情報を再利用する場合は App ID と秘密鍵を空欄のままにしてください。GitHub で Webhooks · Active を有効にしたままにし、再接続後にテスト会話を送信してください。"
+              : "Webhook と権限を設定し、Paperclip で App を検証します。"}
           </p>
         </div>
         {!repairing && (
           <ol className="list-decimal space-y-2 pl-5 text-sm">
             <li>
-              Under the target user or organization, create a new GitHub App.
-              Give it a globally unique name (34 characters or fewer), use the
-              Paperclip homepage URL below, and leave user authorization off.
+              対象のユーザーまたは組織配下で新しい GitHub App を作成します。グローバルに一意な名前（34 文字以内）を付け、下の Paperclip ホームページ URL を使用し、ユーザー認可（user authorization）はオフのままにします。
             </li>
             <li>
-              Keep <strong>Webhooks · Active</strong> on. Enter the Paperclip
-              webhook URL and the Paperclip-generated webhook secret below, and
-              keep <strong>Enable SSL verification</strong> selected.
+              <strong>Webhooks · Active</strong> をオンのままにします。下の Paperclip Webhook URL と Paperclip が生成した Webhook シークレットを入力し、<strong>Enable SSL verification</strong> を選択したままにします。
             </li>
             <li>
-              Under Repository permissions, set <strong>Issues</strong> and{" "}
-              <strong>Pull requests</strong> to{" "}
-              <strong>Read &amp; write</strong>. Leave every other permission at
-              its default; Metadata remains read-only.
+              Repository permissions で <strong>Issues</strong> と{" "}
+              <strong>Pull requests</strong> を{" "}
+              <strong>Read &amp; write</strong> に設定します。その他の権限はデフォルトのままにしてください（Metadata は読み取り専用のままになります）。
             </li>
             <li>
-              Subscribe to <strong>Issue comment</strong> (
-              <code>issue_comment</code>),{" "}
-              <strong>Pull request review comment</strong> (
-              <code>pull_request_review_comment</code>). GitHub sends{" "}
-              <code>installation</code> and{" "}
-              <code>installation_repositories</code> to every GitHub App
-              automatically; they are not selectable here.
+              <strong>Issue comment</strong> (<code>issue_comment</code>) と{" "}
+              <strong>Pull request review comment</strong> (<code>pull_request_review_comment</code>) を購読します。GitHub は{" "}
+              <code>installation</code> と <code>installation_repositories</code> をすべての GitHub App に自動送信するため、ここでは選択不要です。
             </li>
             <li>
-              Choose <strong>Only on this account</strong>, create the App, copy
-              its App ID, generate one private key, then install it on the
-              selected repositories.
+              <strong>Only on this account</strong> を選択して App を作成し、App ID をコピーして秘密鍵を 1 つ生成してから、対象のリポジトリにインストールします。
             </li>
           </ol>
         )}
         {endpointValue(
-          "Paperclip homepage URL",
+          "Paperclip ホームページ URL",
           publicOrigin(endpoint.setup?.webhookUrl),
         )}
-        {endpointValue("Paperclip webhook URL", endpoint.setup?.webhookUrl)}
+        {endpointValue("Paperclip Webhook URL", endpoint.setup?.webhookUrl)}
         <Button
           variant="outline"
           onClick={() =>
@@ -1308,12 +1238,12 @@ function ProviderConnectStep({
             )
           }
         >
-          {repairing ? "Open GitHub App settings" : "Open new GitHub App form"}{" "}
+          {repairing ? "GitHub App 設定を開く" : "新しい GitHub App フォームを開く"}{" "}
           <ExternalLink />
         </Button>
         {field("appId", "GitHub App ID", "text")}
         <div className="grid gap-2 text-sm font-medium">
-          <label htmlFor="github-private-key">Private key (PEM)</label>
+          <label htmlFor="github-private-key">秘密鍵 (PEM)</label>
           <div className="relative">
             {privateKeyVisible ? (
               <Textarea
@@ -1341,7 +1271,7 @@ function ProviderConnectStep({
               size="icon"
               className="absolute right-1 top-1"
               aria-label={
-                privateKeyVisible ? "Hide private key" : "Show private key"
+                privateKeyVisible ? "秘密鍵を隠す" : "秘密鍵を表示"
               }
               onClick={() => setPrivateKeyVisible((visible) => !visible)}
             >
@@ -1353,7 +1283,7 @@ function ProviderConnectStep({
             type="file"
             accept=".pem,.key,application/x-pem-file,application/pkcs8,text/plain"
             className="hidden"
-            aria-label="Choose GitHub App private key file"
+            aria-label="GitHub App 秘密鍵ファイルを選択"
             onChange={loadPrivateKeyFile}
           />
           <div>
@@ -1362,7 +1292,7 @@ function ProviderConnectStep({
               variant="outline"
               onClick={() => privateKeyFileInputRef.current?.click()}
             >
-              Choose .pem file
+              .pem ファイルを選択
             </Button>
           </div>
           {privateKeyFileError ? (
@@ -1376,7 +1306,7 @@ function ProviderConnectStep({
               aria-live="polite"
               className="text-sm text-muted-foreground"
             >
-              Reading private key file…
+              秘密鍵ファイルを読み込み中…
             </p>
           ) : privateKeyFileLoaded ? (
             <p
@@ -1384,16 +1314,16 @@ function ProviderConnectStep({
               aria-live="polite"
               className="text-sm text-muted-foreground"
             >
-              Private key loaded. It stays in this form until you connect.
+              秘密鍵を読み込みました。接続するまでこのフォームに保持されます。
             </p>
           ) : null}
         </div>
         <div className="grid gap-2">
-          <p className="text-sm font-medium">Webhook secret</p>
+          <p className="text-sm font-medium">Webhook シークレット</p>
           {generatedWebhookSecret ? (
             <>
               <Input
-                aria-label="Generated webhook secret"
+                aria-label="生成された Webhook シークレット"
                 className="font-mono text-xs"
                 readOnly
                 value={generatedWebhookSecret}
@@ -1417,21 +1347,21 @@ function ProviderConnectStep({
                   }}
                 >
                   {webhookSecretCopy.copied
-                    ? "Webhook secret copied"
+                    ? "Webhook シークレットをコピーしました"
                     : webhookSecretCopy.failed
-                      ? "Couldn’t copy — select it manually"
-                      : "Copy webhook secret"}
+                      ? "コピーできませんでした — 手動で選択してください"
+                      : "Webhook シークレットをコピー"}
                 </Button>
               </div>
               <p className="text-sm text-muted-foreground">
-                Copy this value now. Paperclip will not show it again.
+                この値を今すぐコピーしてください。Paperclip では再表示されません。
               </p>
             </>
           ) : (
             <p className="text-sm text-muted-foreground">
               {endpoint.setup?.webhookSecretConfigured
-                ? "A webhook secret is configured and cannot be shown again."
-                : "Generate the secret in Paperclip, then paste it into the GitHub App."}
+                ? "Webhook シークレットは設定済みで、再表示はできません。"
+                : "Paperclip でシークレットを生成し、GitHub App に貼り付けてください。"}
             </p>
           )}
           <div>
@@ -1445,15 +1375,15 @@ function ProviderConnectStep({
                 <Loader2 className="h-4 w-4 animate-spin" />
               )}
               {endpoint.setup?.webhookSecretConfigured
-                ? "Regenerate webhook secret"
-                : "Generate webhook secret"}
+                ? "Webhook シークレットを再生成"
+                : "Webhook シークレットを生成"}
             </Button>
           </div>
           {endpoint.setup?.webhookSecretConfigured && (
             <p className="text-sm text-muted-foreground">
               {endpoint.providerAccountId || endpoint.botExternalId
-                ? "Regenerating immediately invalidates GitHub webhook signatures until you replace the secret in the GitHub App settings."
-                : "Generating another secret replaces the previous value. Paste the newest value into GitHub before continuing."}
+                ? "再生成すると、GitHub App 設定のシークレットを置き換えるまで GitHub Webhook 署名は直ちに無効になります。"
+                : "別のシークレットを生成すると以前の値が置き換わります。続行する前に最新の値を GitHub に貼り付けてください。"}
             </p>
           )}
           {endpoint.setup?.webhookSecretConfigured && (
@@ -1461,15 +1391,14 @@ function ProviderConnectStep({
               className={`text-sm ${endpoint.setup.webhookVerifiedAt ? "text-foreground" : "text-muted-foreground"}`}
             >
               {endpoint.setup.webhookVerifiedAt
-                ? "GitHub has verified this webhook."
-                : "Waiting for GitHub to deliver its signed webhook ping…"}
+                ? "GitHub がこの Webhook を検証しました。"
+                : "GitHub からの署名付き Webhook ping を待機中…"}
             </p>
           )}
         </div>
         {(!endpoint.setup?.webhookUrl || automaticSlack && !endpoint.setup?.slackOAuthCallbackUri?.startsWith("https://")) && (
           <p className="text-sm text-destructive">
-            Configure a public HTTPS URL for this Paperclip instance before
-            connecting GitHub.
+            GitHub を接続する前に、この Paperclip インスタンスの公開 HTTPS URL を設定してください。
           </p>
         )}
         <Button
@@ -1487,47 +1416,47 @@ function ProviderConnectStep({
           }
         >
           {pending && <Loader2 className="h-4 w-4 animate-spin" />}
-          {repairing ? "Reconnect and verify" : "Connect and verify"}
+          {repairing ? "再接続して検証" : "接続して検証"}
         </Button>
       </div>
     );
   const slackRequestUrlInstructions = <ol className="list-decimal space-y-2 pl-5 text-sm">
-      <li><a className="underline underline-offset-4" href={endpoint.setup?.slackRegistration?.appId ? `https://api.slack.com/apps/${encodeURIComponent(endpoint.setup.slackRegistration.appId)}/event-subscriptions` : "https://api.slack.com/apps"} target="_blank" rel="noopener noreferrer">Open Slack app Settings <ExternalLink className="inline size-3" /></a> and choose <strong>{slackApp.appName}</strong>.</li>
-      <li>Choose <strong>Event Subscriptions</strong>.</li>
-      <li>Beside the prefilled <strong>Request URL</strong>, click <strong>Retry</strong> if it isn&apos;t verified. Save changes if Slack asks.</li>
+      <li><a className="underline underline-offset-4" href={endpoint.setup?.slackRegistration?.appId ? `https://api.slack.com/apps/${encodeURIComponent(endpoint.setup.slackRegistration.appId)}/event-subscriptions` : "https://api.slack.com/apps"} target="_blank" rel="noopener noreferrer">Slack アプリ設定を開く <ExternalLink className="inline size-3" /></a> から <strong>{slackApp.appName}</strong> を選択します。</li>
+      <li><strong>Event Subscriptions</strong> を選択します。</li>
+      <li>入力済みの <strong>Request URL</strong> の横で、検証されていない場合は <strong>Retry</strong> をクリックします。Slack から保存を求められた場合は変更を保存してください。</li>
     </ol>;
   if (slackStage === "finish")
     return (
       <div className="space-y-5">
         <div>
-          <h1 className="text-xl font-bold">{automaticSlack ? "Send a message to your agent" : "Verify Slack connection"}</h1>
-          {!automaticSlack && <p className="mt-1 text-sm text-muted-foreground">Slack needs to confirm that it can reach your Paperclip instance.</p>}
+          <h1 className="text-xl font-bold">{automaticSlack ? "エージェントにメッセージを送信" : "Slack 接続を検証"}</h1>
+          {!automaticSlack && <p className="mt-1 text-sm text-muted-foreground">Slack が Paperclip インスタンスに到達できることを確認する必要があります。</p>}
         </div>
-        {automaticSlack ? <Button asChild variant="outline"><a href={slackConversationUrl(endpoint, identitySettled ? userId : null)} target="_blank" rel="noopener noreferrer">Open Slack <ExternalLink className="size-4" /></a></Button> : slackRequestUrlInstructions}
+        {automaticSlack ? <Button asChild variant="outline"><a href={slackConversationUrl(endpoint, identitySettled ? userId : null)} target="_blank" rel="noopener noreferrer">Slack を開く <ExternalLink className="size-4" /></a></Button> : slackRequestUrlInstructions}
         {endpoint.setup?.webhookVerifiedAt ? (
           <p role="status" className="flex items-center gap-2 text-sm">
             <CheckCircle2 className="size-4 text-(--status-task-done)" />
-            Your Slack connection is working.{pending ? automaticSlack ? " Finishing setup…" : " Opening the message test…" : ""}
+            Slack 接続は正常に動作しています。{pending ? automaticSlack ? " セットアップを完了中…" : " メッセージテストを開いています…" : ""}
           </p>
         ) : slackVerificationError ? (
-          <p role="alert" className="text-sm text-destructive">Couldn&apos;t check verification. We&apos;ll keep trying; check your connection if this continues.</p>
+          <p role="alert" className="text-sm text-destructive">検証を確認できませんでした。引き続き試行します。この状態が続く場合は接続を確認してください。</p>
         ) : (
           <p role="status" className="flex items-center gap-2 text-sm text-muted-foreground">
-            <Loader2 className="size-4 animate-spin" /> {automaticSlack ? "Waiting for your message…" : "Waiting for Slack. We’ll continue automatically."}
+            <Loader2 className="size-4 animate-spin" /> {automaticSlack ? "メッセージを待機中…" : "Slack を待機中。自動的に続行します。"}
           </p>
         )}
-        <SlackSetupAdvanced label={automaticSlack ? "Didn’t work?" : "Troubleshooting"}>
+        <SlackSetupAdvanced label={automaticSlack ? "動作しませんか？" : "トラブルシューティング"}>
           {automaticSlack && slackRequestUrlInstructions}
-          <p className="text-muted-foreground">If the Request URL is missing or different, paste this URL into Event Subscriptions. If verification fails, check that your public HTTPS server is reachable and your Signing Secret is correct.</p>
-          {endpointValue("Paperclip webhook URL", endpoint.setup?.webhookUrl)}
+          <p className="text-muted-foreground">Request URL が空または異なる場合は、この URL を Event Subscriptions に貼り付けてください。検証に失敗する場合は、公開 HTTPS サーバーに到達可能であること、および Signing Secret が正しいことを確認してください。</p>
+          {endpointValue("Paperclip Webhook URL", endpoint.setup?.webhookUrl)}
         </SlackSetupAdvanced>
         <div className="flex items-center justify-between gap-3">
-          <Button variant="ghost" className="text-muted-foreground" onClick={() => navigate("/apps")}>Save &amp; exit</Button>
+          <Button variant="ghost" className="text-muted-foreground" onClick={() => navigate("/apps")}>保存して終了</Button>
           {(!automaticSlack || endpoint.setup?.webhookVerifiedAt) && <Button disabled={pending || !endpoint.setup?.webhookVerifiedAt} onClick={() =>
             endpoint.setup?.step === "provider_setup" ? onAction("verify") : onSlackVerificationContinue()
           }>
             {pending && <Loader2 className="size-4 animate-spin" />}
-            Continue
+            続行
           </Button>}
         </div>
       </div>
@@ -1539,10 +1468,9 @@ function ProviderConnectStep({
         <div role="alert" className="flex items-start gap-3 rounded-lg border border-destructive/30 bg-destructive/10 p-4">
           <AlertTriangle className="size-5 shrink-0 text-destructive" />
           <div className="space-y-1">
-            <p className="text-sm font-semibold">Public HTTPS URL required</p>
+            <p className="text-sm font-semibold">公開 HTTPS URL が必要です</p>
             <p className="text-sm">
-              Slack needs a public HTTPS URL to send messages to Paperclip.
-              Configure one for this instance before creating or connecting your Slack app.
+              Slack から Paperclip にメッセージを送信するには公開 HTTPS URL が必要です。Slack アプリを作成または接続する前に、このインスタンス用の URL を設定してください。
             </p>
             <a
               href="https://docs.paperclip.ing/reference/deploy/https/"
@@ -1550,16 +1478,16 @@ function ProviderConnectStep({
               rel="noopener noreferrer"
               className="text-sm underline underline-offset-4"
             >
-              Learn how to set up HTTPS
+              HTTPS の設定方法を見る
             </a>
           </div>
         </div>
       )}
       <div>
-        <h1 className="text-xl font-bold">{endpoint.setup?.slackSetupMethod === "managed" ? "Connect to Slack" : slackStage === "app" ? automaticSlack ? "App configuration access token" : "Create a Slack app" : automaticSlack ? "Install Slack app" : "Add Slack credentials"}</h1>
+        <h1 className="text-xl font-bold">{endpoint.setup?.slackSetupMethod === "managed" ? "Slack に接続" : slackStage === "app" ? automaticSlack ? "アプリ設定用アクセストークン" : "Slack アプリを作成" : automaticSlack ? "Slack アプリをインストール" : "Slack 認証情報を追加"}</h1>
         {repairing && !automaticSlack && (
           <p className="mt-1 text-sm text-muted-foreground">
-            Reconnect verifies or replaces credentials for this same Slack app. It does not reinstall the app or change its workspace or channel membership. Leave credentials blank to reuse the saved values.
+            再接続では、同じ Slack アプリの認証情報を確認または置き換えます。アプリの再インストールや、ワークスペース・チャンネルへの参加状況は変更されません。保存済みの値を再利用する場合は認証情報を空欄のままにしてください。
           </p>
         )}
       </div>
@@ -1569,18 +1497,18 @@ function ProviderConnectStep({
             <Dialog>
               <DialogTrigger asChild>
                 <Button variant="link" className="h-auto p-0 text-xs text-muted-foreground underline underline-offset-4">
-                  View Slack App Manifest
+                  Slack App Manifest を表示
                 </Button>
               </DialogTrigger>
               <DialogContent className={cn("sm:max-w-2xl", ANALYTICS_MASK_CLASS)}>
                 <DialogHeader>
-                  <DialogTitle>Slack app manifest</DialogTitle>
+                  <DialogTitle>Slack アプリマニフェスト</DialogTitle>
                   <DialogDescription>
-                    Generated from your app name, bot name, and slash command. Edit those fields to update the manifest.
+                    アプリ名、ボット名、スラッシュコマンドから生成されました。マニフェストを更新するにはそれらのフィールドを編集してください。
                   </DialogDescription>
                 </DialogHeader>
                 <Textarea
-                  aria-label="Slack app manifest"
+                  aria-label="Slack アプリマニフェスト"
                   className="h-80 font-mono text-xs"
                   readOnly
                   value={slackManifest}
@@ -1596,7 +1524,7 @@ function ProviderConnectStep({
                       );
                     }}
                   >
-                    {manifestCopied ? "Manifest copied" : "Copy manifest"}
+                    {manifestCopied ? "マニフェストをコピーしました" : "マニフェストをコピー"}
                   </Button>
                 </DialogFooter>
               </DialogContent>
@@ -1605,11 +1533,11 @@ function ProviderConnectStep({
         </div>
         {!automaticSlack && <div className="flex flex-wrap items-center justify-between gap-3 pt-3">
           <Button variant="ghost" className="text-muted-foreground" onClick={() => void saveSlackAndExit()}>
-            Save &amp; exit
+            保存して終了
           </Button>
           <div className="ml-auto flex flex-wrap items-center justify-end gap-2">
             <Button variant="outline" disabled={openingSlackApp || !endpoint.setup?.webhookUrl || !slackValidation.success} onClick={onSlackAppCreated}>
-              I already created the app
+              すでにアプリを作成済み
             </Button>
             {!repairing && (
               <Button
@@ -1625,7 +1553,7 @@ function ProviderConnectStep({
                   }, 1000);
                 }}
               >
-                Create Slack app <ExternalLink />
+                Slack アプリを作成 <ExternalLink />
               </Button>
             )}
           </div>
@@ -1647,26 +1575,26 @@ function ProviderConnectStep({
       />}
       {!automaticSlack && <div hidden={slackStage !== "credentials"} className="space-y-5">
         <p className="text-sm">
-          Now you need to find two secrets. They are in two different screens on Slack.
+          次に 2 つのシークレットを取得します。これらは Slack の別々の画面にあります。
         </p>
         {slackCredentialsSaved && !repairing && (
-          <p className="text-sm text-muted-foreground">Your credentials are saved. Leave the fields blank to keep them, or enter replacements.</p>
+          <p className="text-sm text-muted-foreground">認証情報は保存済みです。そのままにする場合は空欄のままにし、置き換える場合は新しい値を入力してください。</p>
         )}
         <section className="space-y-3">
           <h2 className="text-sm font-semibold"><label htmlFor="slack-bot-token">Bot User OAuth Token</label></h2>
           <ul id="slack-bot-token-help" className="list-disc space-y-1 pl-5 text-sm">
             <li>
               <a href="https://api.slack.com/apps" target="_blank" rel="noopener noreferrer" className="underline underline-offset-4">
-                Open Slack app Settings <ExternalLink className="inline size-3" />
-              </a> and choose <strong>{slackApp.appName}</strong>.
+                Slack アプリ設定を開く <ExternalLink className="inline size-3" />
+              </a> から <strong>{slackApp.appName}</strong> を選択します。
             </li>
-            <li>Choose <strong>OAuth &amp; Permissions</strong></li>
-            <li>Copy and paste your <strong>Bot OAuth Token</strong></li>
+            <li><strong>OAuth &amp; Permissions</strong> を選択します</li>
+            <li><strong>Bot OAuth Token</strong> をコピーして貼り付けます</li>
           </ul>
           <Input
             id="slack-bot-token"
             type="password"
-            placeholder={slackCredentialsSaved ? "Saved — leave blank to keep" : undefined}
+            placeholder={slackCredentialsSaved ? "保存済み — そのままにする場合は空欄" : undefined}
             value={credentials.botToken ?? ""}
             aria-invalid={slackBotTokenInvalid || undefined}
             aria-describedby={`slack-bot-token-help${slackBotTokenInvalid ? " slack-bot-token-warning" : ""}`}
@@ -1674,7 +1602,7 @@ function ProviderConnectStep({
           />
           {slackBotTokenInvalid && (
             <p id="slack-bot-token-warning" role="alert" className="text-sm text-destructive">
-              Your Bot User OAuth Token must start with <code>xoxb-</code>. Copy it from <strong>OAuth &amp; Permissions</strong>.
+              Bot User OAuth Token は <code>xoxb-</code> で始まる必要があります。<strong>OAuth &amp; Permissions</strong> からコピーしてください。
             </p>
           )}
         </section>
@@ -1683,16 +1611,16 @@ function ProviderConnectStep({
           <ul id="slack-signing-secret-help" className="list-disc space-y-1 pl-5 text-sm">
             <li>
               <a href="https://api.slack.com/apps" target="_blank" rel="noopener noreferrer" className="underline underline-offset-4">
-                Open Slack app Settings <ExternalLink className="inline size-3" />
-              </a> and choose <strong>{slackApp.appName}</strong>.
+                Slack アプリ設定を開く <ExternalLink className="inline size-3" />
+              </a> から <strong>{slackApp.appName}</strong> を選択します。
             </li>
-            <li>Choose <strong>Basic Information</strong></li>
-            <li>Copy and paste your <strong>Signing Secret</strong></li>
+            <li><strong>Basic Information</strong> を選択します</li>
+            <li><strong>Signing Secret</strong> をコピーして貼り付けます</li>
           </ul>
           <Input
             id="slack-signing-secret"
             type="password"
-            placeholder={slackCredentialsSaved ? "Saved — leave blank to keep" : undefined}
+            placeholder={slackCredentialsSaved ? "保存済み — そのままにする場合は空欄" : undefined}
             value={credentials.signingSecret ?? ""}
             aria-invalid={slackSigningSecretHasTokenPrefix || undefined}
             aria-describedby={`slack-signing-secret-help${slackSigningSecretHasTokenPrefix ? " slack-signing-secret-warning" : ""}`}
@@ -1700,13 +1628,13 @@ function ProviderConnectStep({
           />
           {slackSigningSecretHasTokenPrefix && (
             <p id="slack-signing-secret-warning" role="alert" className="text-sm text-destructive">
-              Use the <strong>Signing Secret</strong>, NOT an app or bot token. The Signing Secret has no token prefix.
+              アプリトークンやボットトークンではなく <strong>Signing Secret</strong> を使用してください。Signing Secret にはトークンプレフィックスがありません。
             </p>
           )}
         </section>
         <div className="flex flex-wrap items-center justify-between gap-3">
           <Button variant="ghost" className="text-muted-foreground" onClick={() => navigate("/apps")}>
-            Save &amp; exit
+            保存して終了
           </Button>
           <Button
             className="ml-auto"
@@ -1720,7 +1648,7 @@ function ProviderConnectStep({
               : onAction(repairing || slackCredentialsSaved ? "reconnect" : "configure", credentials)}
           >
             {pending && <Loader2 className="h-4 w-4 animate-spin" />}
-            {continueWithSavedSlackCredentials ? "Continue" : repairing || slackCredentialsSaved ? "Reconnect Slack app" : "Connect Slack app"}
+            {continueWithSavedSlackCredentials ? "続行" : repairing || slackCredentialsSaved ? "Slack アプリを再接続" : "Slack アプリを接続"}
           </Button>
         </div>
       </div>}
@@ -1775,20 +1703,20 @@ function TryStep({
     (identity) => identity.status !== "linked",
   );
   const freshConversationInstruction =
-    provider === "imessage-photon" ? "send a fresh message to your Photon number" : provider === "telegram"
-      ? "start a fresh conversation with /new and send the test message again"
+    provider === "imessage-photon" ? "Photon 番号宛に新しいメッセージを送信してください" : provider === "telegram"
+      ? "/new で新しい会話を開始し、テストメッセージをもう一度送信してください"
       : provider === "github"
-        ? "start a new issue or pull request conversation and mention the agent again"
+        ? "新しい Issue またはプルリクエストの会話を開始し、もう一度エージェントにメンションしてください"
         : provider === "microsoft-teams"
-          ? "start a new channel post and mention the agent again"
-          : "send a new root mention to the agent";
+          ? "新しいチャンネル投稿を開始し、もう一度エージェントにメンションしてください"
+          : "エージェントに新しいルートメンションを送信してください";
   const identityGuidance = provider === "slack" ? null : provider === "imessage-photon" && principalsLoaded && (identities.length === 0 || unlinkedIdentities.length > 0)
-    ? { tone: "info" as const, title: "Link your Messages identity", body: "Send one message to discover your phone number or Apple account address, then link that exact identity in Access. Send a fresh request after linking; earlier messages do not start work." }
+    ? { tone: "info" as const, title: "Messages ID をリンク", body: "電話番号または Apple アカウントのアドレスを検出するためにメッセージを 1 通送信し、「アクセス」でその ID をリンクしてください。リンク後に新しいリクエストを送信してください（以前のメッセージでは作業は開始されません）。" }
     : principalsFailed
     ? {
         tone: "warning" as const,
-        title: "Identity readiness could not be checked",
-        body: `Review Access before expecting an agent reply. After linking the account you are testing, ${freshConversationInstruction}.`,
+        title: "ID の準備状態を確認できませんでした",
+        body: `エージェントの返信を待つ前に「アクセス」を確認してください。テスト中のアカウントをリンクした後、${freshConversationInstruction}。`,
       }
     : !principalsLoaded || guestIsolationState === "loading"
       ? null
@@ -1796,31 +1724,31 @@ function TryStep({
         ? guestIsolationState === "disabled"
           ? {
               tone: "warning" as const,
-              title: "Link the account you’re testing",
+              title: "テスト中のアカウントをリンク",
               body:
                 provider === "telegram"
-                  ? "Tap Start in Telegram to discover your account; the welcome does not start an agent run. Link the account privately in Access, then return and send the test message."
-                  : `Your first ${providerNames[provider]} message discovers the external account, but isolated guest work is off, so it cannot safely start ${agentName}. Send it once, link that account privately in Access, then ${freshConversationInstruction}.`,
+                  ? "アカウントを検出するには Telegram で「開始」をタップしてください（ウェルカムメッセージではエージェントの実行は開始されません）。「アクセス」でアカウントを個別にリンクしてから、ここに戻ってテストメッセージを送信してください。"
+                  : `最初の ${providerNames[provider]} メッセージで外部アカウントが検出されますが、分離されたゲスト作業がオフになっているため、安全に ${agentName} を開始できません。一度送信して「アクセス」でそのアカウントを個別にリンクしてから、${freshConversationInstruction}。`,
             }
           : {
               tone: "info" as const,
-              title: "Your first message identifies your account",
+              title: "最初のメッセージでアカウントが識別されます",
               body:
                 provider === "telegram"
-                  ? "Tap Start in Telegram to discover your account. Until linked, it is a restricted guest and still needs a sandbox-backed isolated run; test that path intentionally, or link it in Access and then send the test message."
-                  : `Until linked, the account is a restricted guest and still needs a sandbox-backed isolated run. Test that guest path intentionally, or link the account in Access and then ${freshConversationInstruction}.`,
+                  ? "アカウントを検出するには Telegram で「開始」をタップしてください。リンクされるまで、そのアカウントは制限付きゲストとして扱われ、サンドボックス化された分離実行が必要です。ゲストパスを意図的にテストするか、「アクセス」でアカウントをリンクしてからテストメッセージを送信してください。"
+                  : `リンクされるまで、そのアカウントは制限付きゲストとして扱われ、サンドボックス化された分離実行が必要です。ゲストパスを意図的にテストするか、「アクセス」でアカウントをリンクしてから、${freshConversationInstruction}。`,
             }
         : unlinkedIdentities.length > 0
           ? guestIsolationState === "disabled"
             ? {
                 tone: "warning" as const,
-                title: "Link the account you’re testing",
-                body: `An observed external account is unlinked, and isolated guest work is off, so it cannot safely start ${agentName}. Link the account in Access, then ${freshConversationInstruction}; Paperclip does not replay the refused request.`,
+                title: "テスト中のアカウントをリンク",
+                body: `未リンクの外部アカウントが検出されましたが、分離されたゲスト作業がオフになっているため、安全に ${agentName} を開始できません。「アクセス」でアカウントをリンクしてから、${freshConversationInstruction}（拒否されたリクエストは Paperclip によって再実行されません）。`,
               }
             : {
                 tone: "info" as const,
-                title: "Unlinked identity detected",
-                body: `An unlinked account is a restricted guest and still needs a sandbox-backed isolated run. Test guest access intentionally, or link the account in Access and then ${freshConversationInstruction}.`,
+                title: "未リンクの ID を検出しました",
+                body: `未リンクのアカウントは制限付きゲストとして扱われ、サンドボックス化された分離実行が必要です。ゲストアクセスを意図的にテストするか、「アクセス」でアカウントをリンクしてから、${freshConversationInstruction}。`,
               }
           : null;
   const providerBotUsername = botUsername?.replace(/^@/, "");
@@ -1831,56 +1759,56 @@ function TryStep({
   const botMention = normalizedBotUsername
     ? `@${normalizedBotUsername}`
     : (botLabel ?? agentName);
-  const slackTestMessage = slackAccount?.status === "linked" ? "you there?" : `${botMention.startsWith("@") ? botMention : `@${botMention}`} you there?`;
+  const slackTestMessage = slackAccount?.status === "linked" ? "確認できますか？" : `${botMention.startsWith("@") ? botMention : `@${botMention}`} 確認できますか？`;
   const instructions =
     provider === "imessage-photon" ? [
-      photonAllocation === "shared" ? "In your Photon project, enroll your sender in Users and find its assigned number in Get started. Send a fresh message to that number from Apple Messages." : `Open Apple Messages and send a fresh message to ${botUsername ?? botLabel ?? "the dedicated number"}.`,
-      "Link the discovered sender to a Paperclip person in Access, then send a fresh request.",
-      "Wait for the agent’s actual reply. Setup completes after that reply is delivered.",
-      ...(photonAllocation === "shared" ? ["This Pro-compatible channel supports DMs only. Group messages cannot start work."] : ["For a group: add the number in Messages, send a message, enable the discovered group in Settings, then send a fresh request."]),
+      photonAllocation === "shared" ? "Photon プロジェクトの「Users」で送信者を登録し、「Get started」で割り当てられた番号を確認します。Apple Messages からその番号宛に新しいメッセージを送信してください。" : `Apple Messages を開き、${botUsername ?? botLabel ?? "専用番号"} 宛に新しいメッセージを送信します。`,
+      "「アクセス」で検出された送信者を Paperclip メンバーにリンクしてから、新しいリクエストを送信してください。",
+      "エージェントからの実際の返信を待ちます。その返信が配信されるとセットアップが完了します。",
+      ...(photonAllocation === "shared" ? ["この Pro 対応チャンネルは DM のみをサポートしています。グループメッセージから作業を開始することはできません。"] : ["グループの場合: Messages で番号を追加してメッセージを送信し、「設定」で検出されたグループを有効にしてから、新しいリクエストを送信してください。"]),
     ] : provider === "discord"
       ? [
-          "Open a text channel where the bot is installed.",
-          `Mention ${botMention} in a new root message.`,
-          `Reply once inside ${agentName}'s new Discord thread.`,
+          "ボットがインストールされているテキストチャンネルを開きます。",
+          `新しいルートメッセージで ${botMention} にメンションします。`,
+          `${agentName} の新しい Discord スレッド内で一度返信します。`,
         ]
       : provider === "telegram"
         ? [
-            "Open the bot's private chat.",
-            "Tap Start.",
-            "Send “Help me test this”.",
+            "ボットのプライベートチャットを開きます。",
+            "「開始」をタップします。",
+            "「テストを手伝ってください」と送信します。",
           ]
         : provider === "github"
           ? [
-              "Open an installed issue or pull request.",
-              `Mention ${botMention} in a comment.`,
-              "Add another comment to continue the same task.",
+              "インストール済みの Issue またはプルリクエストを開きます。",
+              `コメントで ${botMention} にメンションします。`,
+              "同じタスクを続行するためにもう 1 件コメントを追加します。",
             ]
           : provider === "microsoft-teams"
             ? [
-                "Open an installed channel and start a new post.",
-                `Mention ${botMention} in the post.`,
-                "Reply once beneath the post.",
+                "インストール済みのチャンネルを開き、新しい投稿を開始します。",
+                `投稿内で ${botMention} にメンションします。`,
+                "投稿の下に一度返信します。",
               ]
             : [
-                `Open a channel and invite ${botMention} if needed.`,
-                `Mention ${botMention} in a new channel message.`,
-                `Reply once in ${agentName}'s thread.`,
+                `チャンネルを開き、必要に応じて ${botMention} を招待します。`,
+                `新しいチャンネルメッセージで ${botMention} にメンションします。`,
+                `${agentName} のスレッド内で一度返信します。`,
               ];
   return (
     <div className="space-y-5">
       <div>
         <h1 className="text-xl font-bold">
-          Try {agentName} in {providerNames[provider]}
+          {providerNames[provider]} で {agentName} を試す
         </h1>
         {provider !== "slack" && <p className="mt-1 text-sm text-muted-foreground">
-          Complete this real conversation to finish setup.
+          この実際の会話を完了してセットアップを終了してください。
         </p>}
       </div>
       {provider !== "slack" && (!principalsLoaded || guestIsolationState === "loading") &&
       !principalsFailed ? (
         <p role="status" className="text-sm text-muted-foreground">
-          Checking identity and guest readiness…
+          ID とゲストの準備状態を確認中…
         </p>
       ) : null}
       {identityGuidance ? (
@@ -1900,29 +1828,29 @@ function TryStep({
             variant="outline"
             onClick={onOpenAccess}
           >
-            Review identity access
+            ID アクセスを確認
           </Button>
         </div>
       ) : null}
-      {provider === "imessage-photon" && botUsername && <div className="space-y-2"><Button variant="outline" onClick={() => { void copyTextToClipboard(botUsername).then(() => { setNumberCopied(true); setCopyError(null); }, () => setCopyError("Could not copy the number. Select it in the instructions below.")); }}>{numberCopied ? "Number copied" : `Copy ${botUsername}`}</Button>{copyError && <p role="alert" className="text-sm text-destructive">{copyError}</p>}</div>}
+      {provider === "imessage-photon" && botUsername && <div className="space-y-2"><Button variant="outline" onClick={() => { void copyTextToClipboard(botUsername).then(() => { setNumberCopied(true); setCopyError(null); }, () => setCopyError("番号をコピーできませんでした。下の手順から選択してコピーしてください。")); }}>{numberCopied ? "番号をコピーしました" : `${botUsername} をコピー`}</Button>{copyError && <p role="alert" className="text-sm text-destructive">{copyError}</p>}</div>}
       {provider === "slack" ? (
         <>
           <ol className="list-decimal space-y-4 pl-5 text-sm">
-            <li>{slackAccount?.status === "linked" ? <Button asChild variant="outline"><a href={providerUrl ?? "https://app.slack.com"} target="_blank" rel="noopener noreferrer">{slackAccount.dmChannelId ? "Open your Slack DM" : "Open Slack"}<ExternalLink /></a></Button> : <>Open a channel and invite {botMention} if needed.</>}</li>
+            <li>{slackAccount?.status === "linked" ? <Button asChild variant="outline"><a href={providerUrl ?? "https://app.slack.com"} target="_blank" rel="noopener noreferrer">{slackAccount.dmChannelId ? "Slack DM を開く" : "Slack を開く"}<ExternalLink /></a></Button> : <>チャンネルを開き、必要に応じて {botMention} を招待します。</>}</li>
             <li>
               <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-border p-3">
                 <code>{slackTestMessage}</code>
                 <Button size="sm" variant="ghost" onClick={() => {
                   void copyTextToClipboard(slackTestMessage).then(() => { setCommandCopied(true); setCommandCopyError(false); }, () => setCommandCopyError(true));
-                }}><Copy className="size-4" />{commandCopied ? "Copied" : "Copy message"}</Button>
+                }}><Copy className="size-4" />{commandCopied ? "コピーしました" : "メッセージをコピー"}</Button>
               </div>
-              {slackAccount?.status !== "linked" && <p className="mt-2 text-muted-foreground">Select the bot from Slack’s @mention suggestions.</p>}
+              {slackAccount?.status !== "linked" && <p className="mt-2 text-muted-foreground">Slack の @メンション候補からボットを選択してください。</p>}
             </li>
-            <li>Continue the conversation in the thread.</li>
+            <li>スレッドで会話を続けます。</li>
           </ol>
-          {commandCopyError && <p role="alert" className="text-sm text-destructive">Couldn&apos;t copy. Select and copy the command above.</p>}
+          {commandCopyError && <p role="alert" className="text-sm text-destructive">コピーできませんでした。上のコマンドを選択してコピーしてください。</p>}
           <SetupWizardFooter onSaveExit={onSaveExit} disabled={pending}>
-            <Button disabled={pending} onClick={onTest}>{pending && <Loader2 className="size-4 animate-spin" />}Done</Button>
+            <Button disabled={pending} onClick={onTest}>{pending && <Loader2 className="size-4 animate-spin" />}完了</Button>
           </SetupWizardFooter>
         </>
       ) : <>
@@ -1933,13 +1861,13 @@ function TryStep({
         {providerUrl && (
           <Button asChild variant="outline">
             <a href={providerUrl} target="_blank" rel="noopener noreferrer">
-              Open {providerNames[provider]} <ExternalLink />
+              {providerNames[provider]} を開く <ExternalLink />
             </a>
           </Button>
         )}
         <Button disabled={pending} onClick={onTest}>
           {pending && <Loader2 className="h-4 w-4 animate-spin" />}
-          I've sent the test message
+          テストメッセージを送信しました
         </Button>
       </div>
       </>}

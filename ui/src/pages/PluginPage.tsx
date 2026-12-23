@@ -119,7 +119,7 @@ export function PluginPage() {
       return;
     }
     setBreadcrumbs([
-      { label: "System plugins", href: "/company/settings/instance/plugins" },
+      { label: "システムプラグイン", href: "/company/settings/instance/plugins" },
       { label: pageSlot.pluginDisplayName },
     ]);
   }, [pageSlot, pluginRouteSplat, setBreadcrumbs, routeSidebarActive]);
@@ -130,13 +130,13 @@ export function PluginPage() {
     }
     return (
       <div className="space-y-4">
-        <p className="text-sm text-muted-foreground">Select an organization to view this page.</p>
+        <p className="text-sm text-muted-foreground">このページを表示するには組織を選択してください。</p>
       </div>
     );
   }
 
   if (!contributions) {
-    return <div className="text-sm text-muted-foreground">Loading…</div>;
+    return <div className="text-sm text-muted-foreground">読み込み中…</div>;
   }
 
   if (!pluginId && pluginRoutePath) {
@@ -146,7 +146,7 @@ export function PluginPage() {
     if (duplicateMatches.length > 1) {
       return (
         <div className="rounded-md border border-destructive/30 bg-destructive/5 px-3 py-2 text-sm text-destructive">
-          Multiple plugins declare the route <code>{pluginRoutePath}</code>. Use the plugin-id route until the conflict is resolved.
+          複数のプラグインがルート <code>{pluginRoutePath}</code> を宣言しています。競合が解消されるまで、プラグインIDルートを使用してください。
         </div>
       );
     }
@@ -170,7 +170,7 @@ export function PluginPage() {
           <Button variant="ghost" size="sm" asChild>
             <Link to={companyPrefix ? `/${companyPrefix}/dashboard` : "/dashboard"}>
               <ArrowLeft className="h-4 w-4 mr-1" />
-              Back
+              戻る
             </Link>
           </Button>
         </div>

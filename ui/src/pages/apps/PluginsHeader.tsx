@@ -21,7 +21,7 @@ function ReviewButton() {
   const { count, apps } = useReviewQueue();
   return (
     <Button asChild variant="ghost" className="h-9 shrink-0 gap-3 px-2 pr-3 text-muted-foreground">
-      <Link to="/apps/review" aria-label={count > 0 ? `${count} to review, open Reviews` : "Open Reviews"}>
+      <Link to="/apps/review" aria-label={count > 0 ? `${count}件の確認待ち、レビューを開く` : "レビューを開く"}>
         {count > 0 ? (
           <>
             {apps.length > 0 ? (
@@ -32,11 +32,11 @@ function ReviewButton() {
               </span>
             ) : null}
             <span className="inline-flex h-6 items-center rounded-md bg-(--status-task-todo)/15 px-2 text-xs font-normal text-(--status-task-icon-todo) tabular-nums">
-              {count} to review
+              {count}件の確認待ち
             </span>
           </>
         ) : (
-          <span className="pl-1">Reviews</span>
+          <span className="pl-1">レビュー</span>
         )}
         <ChevronRight className="size-4" aria-hidden />
       </Link>
@@ -49,9 +49,9 @@ export function PluginsHeader({ options, onNavigate }: { options: PluginsAddOpti
   return (
     <div className="flex flex-wrap items-start justify-between gap-x-6 gap-y-3">
       <div className="flex min-w-0 flex-col gap-1">
-        <p className="text-2xl leading-8 font-semibold tracking-tight text-foreground">Plugins</p>
+        <p className="text-2xl leading-8 font-semibold tracking-tight text-foreground">プラグイン</p>
         <p className="text-sm leading-5 text-muted-foreground">
-          Connect the apps your agents work in. Some come with skills you can add along the way.
+          エージェントが連携するアプリを接続します。一部のアプリには追加できるスキルも含まれています。
         </p>
       </div>
       <div className="flex shrink-0 items-center gap-2">
@@ -60,7 +60,7 @@ export function PluginsHeader({ options, onNavigate }: { options: PluginsAddOpti
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
               <Button type="button" className="h-9 shrink-0 px-4">
-                Add
+                追加
                 <ChevronDown className="size-4" aria-hidden />
               </Button>
             </DropdownMenuTrigger>

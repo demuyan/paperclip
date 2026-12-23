@@ -47,9 +47,9 @@ export function AgentAdvancedTab(props: AgentAdvancedTabProps) {
   if (!initial) {
     if (query.error) return <div role="alert" className="space-y-3 text-sm">
       <p>{describeError(query.error).body}</p>
-      <Button variant="outline" onClick={() => query.refetch()}>Retry</Button>
+      <Button variant="outline" onClick={() => query.refetch()}>再試行</Button>
     </div>;
-    return <p role="status" className="text-sm text-muted-foreground">Loading configuration…</p>;
+    return <p role="status" className="text-sm text-muted-foreground">設定を読み込み中…</p>;
   }
   return <ConfigurationEditor key={props.agent.id} {...props} initial={initial} />;
 }
@@ -72,15 +72,15 @@ function ConfigurationEditor({ agent, initial, onDirtyChange, onSaved, onSavingC
     try {
       const document = parseAgentConfigurationYaml(source);
       return { document, changes: planAgentConfiguration(saved, document).map(step => step.label), error: null };
-    } catch (cause) { return { document: null, changes: [], error: cause instanceof Error ? cause.message : "Invalid YAML" }; }
+    } catch (cause) { return { document: null, changes: [], error: cause instanceof Error ? cause.message : "無効な YAML です" }; }
   }, [source, saved]);
   useEffect(() => { onDirtyChange(dirty || reloadRequired); }, [dirty, reloadRequired, onDirtyChange]);
   useEffect(() => () => onDirtyChange(false), [onDirtyChange]);
 
   const save = useMutation({
     mutationFn: async () => {
-      if (!validation.document) throw new Error(validation.error ?? "Invalid YAML");
-      if (reloadRequired) throw new Error("Reload saved before saving again.");
+      if (!validation.document) throw new Error(validation.error ?? "無効な YAML です");
+      if (reloadRequired) throw new Error("再度保存する前に保存済み設定を再読み込みしてください。");
       return saveAgentConfiguration(saved, validation.document,
         receipt => { if (active.current) setReceipts(current => [...current, receipt]); },
         label => { if (active.current) setProgress(label); });
@@ -98,7 +98,7 @@ function ConfigurationEditor({ agent, initial, onDirtyChange, onSaved, onSavingC
       setReloadRequired(false);
       onSaved(configuration.agent);
       const warnings = configuration.agent.configurationWarnings;
-      pushToast({ title: "Agent saved", tone: warnings?.length ? "warn" : "success", body: warnings?.map(warning => warning.message).join("\n") });
+      pushToast({ title: "エージェントを保存しました", tone: warnings?.length ? "warn" : "success", body: warnings?.map(warning => warning.message).join("\n") });
     },
     onSettled: () => {
       operationPending.current = false;
@@ -126,31 +126,31 @@ function ConfigurationEditor({ agent, initial, onDirtyChange, onSaved, onSavingC
   useEffect(() => { onSavingChange?.(busy); }, [busy, onSavingChange]);
   useEffect(() => () => onSavingChange?.(false), [onSavingChange]);
   return <div className="space-y-4">
-    <p className="text-sm text-muted-foreground">Omitted settings stay unchanged. Instruction file contents, inherited access, and history are available in their settings tabs.</p>
-    {receipts.length > 0 && <div className="space-y-3 rounded-md border border-border p-4" aria-label="Created credentials">
+    <p className="text-sm text-muted-foreground">省略された設定は変更されません。指示ファイルの内容、継承されたアクセス権限、履歴はそれぞれの設定タブで確認できます。</p>
+    {receipts.length > 0 && <div className="space-y-3 rounded-md border border-border p-4" aria-label="作成された認証情報">
       {receipts.map((receipt, index) => <div key={`${receipt.id}-${index}`} className="space-y-2 text-sm">
         <p className="font-medium">{receipt.label}</p>
         {receipt.token ? <>
-          <p className="text-muted-foreground">Copy this key now. It won’t be shown again after leaving this page.</p>
-          <input readOnly aria-label={`${receipt.label} token`} value={receipt.token} className={`w-full rounded-md border ${uiStyle("border-border", "field-outline")} bg-muted p-2 font-mono text-sm`} />
+          <p className="text-muted-foreground">このキーを今すぐコピーしてください。このページを離れると再表示されません。</p>
+          <input readOnly aria-label={`${receipt.label} トークン`} value={receipt.token} className={`w-full rounded-md border ${uiStyle("border-border", "field-outline")} bg-muted p-2 font-mono text-sm`} />
         </> : <p className="font-mono text-muted-foreground">{receipt.id}</p>}
       </div>)}
     </div>}
     <AgentYamlEditor value={source} onChange={value => { setSource(value); if (!reloadRequired) setError(null); }} readOnly={busy} />
     {dirty && validation.changes.length > 0 && <details className="rounded-md border border-border p-3 text-sm">
-      <summary className="cursor-pointer font-medium">{validation.changes.length} {validation.changes.length === 1 ? "change" : "changes"} to apply</summary>
+      <summary className="cursor-pointer font-medium">適用する変更: {validation.changes.length} 件</summary>
       <ul className="mt-2 list-inside list-disc space-y-1">{validation.changes.map((label, index) => <li key={index}>{label}</li>)}</ul>
-      <p className="mt-2 text-muted-foreground">Changes save in this order. If one fails, earlier changes remain saved.</p>
+      <p className="mt-2 text-muted-foreground">変更はこの順序で保存されます。いずれかが失敗した場合、それ以前の変更は保存されたままになります。</p>
     </details>}
     {(validation.error || error) && <p role="alert" className="whitespace-pre-wrap text-sm text-destructive">{validation.error || error}</p>}
     <footer className="mobile-nav-composer sticky bottom-(--tc-composer-bottom) z-20 flex flex-wrap items-center justify-between gap-3 border-t border-border bg-background py-4 md:bottom-0">
-      <Button variant="ghost" disabled={busy} onClick={() => { if (!operationPending.current) { operationPending.current = true; reload.mutate(); } }}>Reload saved</Button>
+      <Button variant="ghost" disabled={busy} onClick={() => { if (!operationPending.current) { operationPending.current = true; reload.mutate(); } }}>保存済みを再読み込み</Button>
       <div className="flex flex-wrap items-center gap-3">
         <span role="status" className="flex items-center gap-2 text-xs text-muted-foreground">
           {!save.isPending && !reload.isPending && dirty ? <span aria-hidden className="size-1.5 shrink-0 rounded-full bg-(--agent-detail-dot-unsaved)" /> : null}
-          {save.isPending ? `Saving: ${progress || "configuration"}…` : reload.isPending ? "Loading configuration…" : dirty ? validation.document && !validation.changes.length ? "No configuration changes" : "Unsaved changes" : "No unsaved changes"}
+          {save.isPending ? `保存中: ${progress || "設定"}…` : reload.isPending ? "設定を読み込み中…" : dirty ? validation.document && !validation.changes.length ? "設定の変更はありません" : "未保存の変更があります" : "未保存の変更はありません"}
         </span>
-        <Button disabled={!dirty || busy || reloadRequired || !validation.document || !validation.changes.length} onClick={() => { if (!operationPending.current) { operationPending.current = true; save.mutate(); } }}>{save.isPending ? "Saving…" : "Save changes"}</Button>
+        <Button disabled={!dirty || busy || reloadRequired || !validation.document || !validation.changes.length} onClick={() => { if (!operationPending.current) { operationPending.current = true; save.mutate(); } }}>{save.isPending ? "保存中…" : "変更を保存"}</Button>
       </div>
     </footer>
   </div>;
@@ -171,7 +171,7 @@ function AgentYamlEditor({ value, onChange, readOnly }: { value: string; onChang
       state: EditorState.create({ doc: current.current, extensions: [
         basicSetup, yaml(),
         syntaxHighlighting(yamlHighlightStyle),
-        EditorView.contentAttributes.of({ "aria-label": "Agent YAML configuration", spellcheck: "false" }),
+        EditorView.contentAttributes.of({ "aria-label": "エージェント YAML 設定", spellcheck: "false" }),
         editability.current.of([EditorState.readOnly.of(readOnly), EditorView.editable.of(!readOnly)]),
         EditorView.updateListener.of(update => { if (update.docChanged) change.current(update.state.doc.toString()); }),
       ] }),

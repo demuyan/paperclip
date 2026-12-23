@@ -261,7 +261,7 @@ function formatOrgChainHealthPath(agent: AgentDetailRecord) {
     .join(" -> ") ?? agent.name;
 }
 
-export const DISCARD_AGENT_CONFIG_CHANGES_MESSAGE = "Discard unsaved agent configuration changes?";
+export const DISCARD_AGENT_CONFIG_CHANGES_MESSAGE = "保存されていないエージェント設定の変更を破棄しますか？";
 
 export function confirmAgentConfigNavigation(
   dirty: boolean,
@@ -352,17 +352,17 @@ const UNTITLED_AGENT_VIEWS: ReadonlySet<AgentDetailView> = new Set(["overview", 
 function agentViewDescription(view: AgentDetailView, name: string): string | null {
   switch (view) {
     case "runtime":
-      return `How ${name} runs: harness, model and environment.`;
+      return `${name} の実行方法: ハーネス、モデル、環境。`;
     case "secrets":
-      return "Secrets this agent can reach. Values are never shown here.";
+      return "このエージェントがアクセスできるシークレットです。値はここには表示されません。";
     case "permissions":
-      return `What ${name} may do without asking, and where.`;
+      return `${name} が確認なしで実行できる操作とその範囲。`;
     case "activity":
-      return `Everything ${name} did and everything done to ${name}.`;
+      return `${name} が行ったすべての操作と、${name} に対して行われたすべての操作。`;
     case "runs":
-      return `Every execution of ${name}, newest first.`;
+      return `${name} のすべての実行履歴（新しい順）。`;
     case "costs":
-      return `What ${name} spent, by model.`;
+      return `${name} のモデル別支出。`;
     default:
       return null;
   }
@@ -530,7 +530,7 @@ export function AgentDetail() {
       builtInAgentsApi.reset(resolvedCompanyId!, builtInState!.definition.key, [kind]),
     onSuccess: invalidateBuiltIn,
     onError: (error) => {
-      setActionError(error instanceof Error ? error.message : "Failed to update bundle resource");
+      setActionError(error instanceof Error ? error.message : "バンドルリソースの更新に失敗しました");
     },
   });
   const runBuiltInRoutine = useMutation({
@@ -538,7 +538,7 @@ export function AgentDetail() {
       builtInAgentsApi.runRoutine(resolvedCompanyId!, builtInState!.definition.key, routineKey),
     onSuccess: invalidateBuiltIn,
     onError: (error) => {
-      setActionError(error instanceof Error ? error.message : "Failed to run built-in routine");
+      setActionError(error instanceof Error ? error.message : "組み込みルーチンの実行に失敗しました");
     },
   });
   const enableBuiltInSchedule = useMutation({
@@ -546,7 +546,7 @@ export function AgentDetail() {
       builtInAgentsApi.enableRoutineSchedule(resolvedCompanyId!, builtInState!.definition.key, routineKey),
     onSuccess: invalidateBuiltIn,
     onError: (error) => {
-      setActionError(error instanceof Error ? error.message : "Failed to enable routine schedule");
+      setActionError(error instanceof Error ? error.message : "ルーチンスケジュールの有効化に失敗しました");
     },
   });
   const disableBuiltInSchedule = useMutation({
@@ -554,7 +554,7 @@ export function AgentDetail() {
       builtInAgentsApi.disableRoutineSchedule(resolvedCompanyId!, builtInState!.definition.key, routineKey),
     onSuccess: invalidateBuiltIn,
     onError: (error) => {
-      setActionError(error instanceof Error ? error.message : "Failed to disable routine schedule");
+      setActionError(error instanceof Error ? error.message : "ルーチンスケジュールの無効化に失敗しました");
     },
   });
   const builtInRoutineActionPending =
@@ -670,14 +670,14 @@ export function AgentDetail() {
   const saveHeaderField = async (patch: { name?: string; title?: string | null }) => {
     if (!agent) return;
     if (configDirty || configSaving) {
-      setActionError(`Save or discard your unsaved changes before you change the ${patch.name === undefined ? "title" : "name"}.`);
+      setActionError(`${patch.name === undefined ? "肩書き" : "名前"}を変更する前に、未保存の変更を保存または破棄してください。`);
       return;
     }
     setActionError(null);
     try {
       await headerUpdate.mutateAsync({ target: agent, patch });
     } catch (err) {
-      setActionError(err instanceof Error ? err.message : "Could not save that change");
+      setActionError(err instanceof Error ? err.message : "変更を保存できませんでした");
     }
   };
   const directReports = (allAgents ?? []).filter((a) => a.reportsTo === agent?.id && a.status !== "terminated");
@@ -719,7 +719,7 @@ export function AgentDetail() {
   // AgentActionButtons component. Approval and lifecycle retry stay in the detail header.
   const agentAction = useMutation({
     mutationFn: async (action: "approve" | "retryLifecycle") => {
-      if (!agentLookupRef) return Promise.reject(new Error("No agent reference"));
+      if (!agentLookupRef) return Promise.reject(new Error("エージェントの参照が見つかりません"));
       if (action === "approve") {
         return agentsApi.approve(agentLookupRef, resolvedCompanyId ?? undefined);
       }
@@ -743,13 +743,13 @@ export function AgentDetail() {
       }
     },
     onError: (err) => {
-      setActionError(err instanceof Error ? err.message : "Action failed");
+      setActionError(err instanceof Error ? err.message : "操作に失敗しました");
     },
   });
 
   const finishSetup = useMutation({
     mutationFn: async () => {
-      if (!agent || !resolvedCompanyId) throw new Error("Select an organization to finish setup.");
+      if (!agent || !resolvedCompanyId) throw new Error("セットアップを完了するには組織を選択してください。");
       if (configDirty && saveConfigActionRef.current) {
         const saved = await Promise.resolve(saveConfigActionRef.current());
         if (saved === false) return null;
@@ -779,14 +779,14 @@ export function AgentDetail() {
         queryClient.invalidateQueries({ queryKey: queryKeys.approvals.list(resolvedCompanyId) });
       }
       pushToast({
-        title: response.agent.status === "pending_approval" ? "Agent submitted for approval" : "Agent ready",
+        title: response.agent.status === "pending_approval" ? "エージェントを承認待ちとして送信しました" : "エージェントの準備が完了しました",
         tone: "success",
       });
     },
     onError: (err) => {
       const message = describeError(err).body;
       setActionError(message);
-      pushToast({ title: "Could not finish setup", body: message, tone: "error" });
+      pushToast({ title: "セットアップを完了できませんでした", body: message, tone: "error" });
     },
   });
 
@@ -813,22 +813,22 @@ export function AgentDetail() {
       }
     },
     onError: (err) => {
-      setActionError(err instanceof Error ? err.message : "Failed to update permissions");
+      setActionError(err instanceof Error ? err.message : "権限の更新に失敗しました");
     },
   });
 
   useEffect(() => {
     const crumbs: { label: string; href?: string }[] = [
-      { label: "Agents", href: "/agents" },
+      { label: "エージェント", href: "/agents" },
     ];
-    const agentName = agent?.name ?? routeAgentRef ?? "Agent";
+    const agentName = agent?.name ?? routeAgentRef ?? "エージェント";
     if (activeView === "overview" && !urlRunId) {
       crumbs.push({ label: agentName });
     } else {
       crumbs.push({ label: agentName, href: agentDetailHref(canonicalAgentRef) });
       if (urlRunId) {
-        crumbs.push({ label: "Runs", href: agentDetailHref(canonicalAgentRef, "runs") });
-        crumbs.push({ label: `Run ${urlRunId.slice(0, 8)}` });
+        crumbs.push({ label: "実行履歴", href: agentDetailHref(canonicalAgentRef, "runs") });
+        crumbs.push({ label: `実行 ${urlRunId.slice(0, 8)}` });
       } else {
         crumbs.push({ label: agentDetailViewLabel(activeView === "run-detail" ? "overview" : activeView) });
       }
@@ -953,7 +953,7 @@ export function AgentDetail() {
 
   if (isLoading || agentView.kind === "reconnecting") return <PageSkeleton variant="detail" />;
   if (agentView.kind === "error") {
-    return <QueryErrorState size="page" error={error} action="load this agent" onRetry={agentView.retry} retrying={agentView.isFetching} />;
+    return <QueryErrorState size="page" error={error} action="このエージェントを読み込む" onRetry={agentView.retry} retrying={agentView.isFetching} />;
   }
   if (!agent) return null;
   if (isRedirectingToDefaultTab) {
@@ -989,7 +989,7 @@ export function AgentDetail() {
       {showLeftAgentNotice ? (
         <div className={`flex flex-wrap items-center gap-3 border ${uiStyle("border-yellow-300/35 bg-yellow-300/10 px-3 py-2 text-sm text-yellow-900 dark:text-yellow-100", "border-warning/30 bg-warning-surface px-3 py-2 text-sm text-warning")}`}>
           <p className="min-w-0 flex-1">
-            You left this agent. It no longer appears in your sidebar.
+            あなたはこのエージェントから退出しました。サイドバーには表示されなくなります。
           </p>
           <MembershipAction
             compact
@@ -1013,7 +1013,7 @@ export function AgentDetail() {
           <button
             type="button"
             className={uiStyle("h-6 w-6 shrink-0 text-yellow-900/70 hover:text-yellow-900 dark:text-yellow-100/70 dark:hover:text-yellow-100", "h-6 w-6 shrink-0 text-warning hover:text-foreground")}
-            aria-label="Dismiss agent membership notice"
+            aria-label="エージェントメンバーシップ通知を閉じる"
             onClick={() => setDismissedLeftAgentIds((current) => new Set(current).add(agent.id))}
           >
             ×
@@ -1024,7 +1024,7 @@ export function AgentDetail() {
         <div className={`flex items-start gap-3 border ${uiStyle("border-amber-300/35 bg-amber-300/10 px-3 py-2 text-sm text-amber-900 dark:text-amber-100", "border-warning/30 bg-warning-surface px-3 py-2 text-sm text-warning")}`}>
           <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" />
           <div className="min-w-0 space-y-1">
-            <p className="font-medium">Escalation path is paused</p>
+            <p className="font-medium">エスカレーションパスが一時停止されています</p>
             <p className={uiStyle("text-amber-900/90 dark:text-amber-100/90", "text-warning")}>{pausedEscalationWarning}</p>
           </div>
         </div>
@@ -1033,9 +1033,9 @@ export function AgentDetail() {
         <div className={`flex items-start gap-3 border ${uiStyle("border-amber-300/35 bg-amber-300/10 px-3 py-2 text-sm text-amber-900 dark:text-amber-100", "border-warning/30 bg-warning-surface px-3 py-2 text-sm text-warning")}`}>
           <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" />
           <div className="min-w-0 space-y-1">
-            <p className="font-medium">Invalid reporting chain</p>
+            <p className="font-medium">レポートラインが無効です</p>
             <p className={uiStyle("text-amber-900/90 dark:text-amber-100/90", "text-warning")}>
-              {agent.name} cannot accept tasks or start runs until its reporting chain is repaired.
+              {agent.name} はレポートラインが修復されるまでタスクの受け入れや実行の開始ができません。
             </p>
             <p className={`break-words font-mono text-xs ${uiStyle("text-amber-900/80 dark:text-amber-100/80", "text-warning")}`}>
               {formatOrgChainHealthPath(agent)}
@@ -1044,7 +1044,7 @@ export function AgentDetail() {
               <p className={uiStyle("text-amber-900/85 dark:text-amber-100/85", "text-warning")}>{agent.orgChainHealth.repairGuidance}</p>
             ) : (
               <p className={uiStyle("text-amber-900/85 dark:text-amber-100/85", "text-warning")}>
-                Assign this agent to an active manager/root, or explicitly pause or terminate the affected agent/subtree.
+                このエージェントを有効なマネージャー／ルートに割り当てるか、影響を受けるエージェント／サブツリーを明示的に一時停止または終了してください。
               </p>
             )}
           </div>
@@ -1052,7 +1052,7 @@ export function AgentDetail() {
       ) : null}
       {/* Header */}
       <header className="agent-character-header flex items-center gap-2">
-        <div role="img" aria-label={`${agent.name} avatar`} className="relative shrink-0">
+        <div role="img" aria-label={`${agent.name} のアバター`} className="relative shrink-0">
           <AgentCharacter agent={agent} state={characterState === "rest" ? "idle" : characterState} size={128} className="agent-header-character" transitionStates trackingScope="page" followCursor />
           {sleeping && !agent.appearance?.customAvatarAssetId && <SleepingZs />}
         </div>
@@ -1062,7 +1062,7 @@ export function AgentDetail() {
               as="h1"
               value={agent.name}
               fitContent
-              placeholder="Agent name"
+              placeholder="エージェント名"
               className="min-w-0 truncate text-2xl font-semibold leading-8 text-foreground"
               onSave={(name) => saveHeaderField({ name })}
             />
@@ -1072,7 +1072,7 @@ export function AgentDetail() {
           <div className="mt-1 flex min-w-0 items-center gap-2 text-sm leading-5 text-muted-foreground">
             <Link
               to={agentDetailHref(canonicalAgentRef, "runtime")}
-              aria-label={`Open ${headerManagedHarness?.label ?? getAdapterDisplay(agentDisplayAdapterType(agent)).label} harness settings`}
+              aria-label={`${headerManagedHarness?.label ?? getAdapterDisplay(agentDisplayAdapterType(agent)).label} のハーネス設定を開く`}
               className="flex shrink-0 items-center gap-1 rounded-sm no-underline transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50"
             >
               {headerManagedHarness ? (
@@ -1112,21 +1112,21 @@ export function AgentDetail() {
             disabled={previewPending}
             onClick={() => setPreviewPhase(previewPhase === "paused" ? "resuming" : "pausing")}
           >
-            {previewPhase === "paused" || previewPhase === "resuming" ? "Preview resume" : "Preview pause"}
+            {previewPhase === "paused" || previewPhase === "resuming" ? "再開をプレビュー" : "一時停止をプレビュー"}
           </Button>
         ) : <AgentActionButtons
           agent={currentAgent}
           companyId={resolvedCompanyId}
-          assignLabel="New task"
+          assignLabel="新しいタスク"
           size="default"
           assignIcon={Paperclip}
           showChat
           showStatus={false}
           workActionsInMenu
-          menuItems={[{ label: "Agent history", icon: HistoryIcon, onSelect: () => setHistoryOpen(true) }]}
+          menuItems={[{ label: "エージェント履歴", icon: HistoryIcon, onSelect: () => setHistoryOpen(true) }]}
           actionsDisabled={agentAction.isPending || (activeView === "advanced" && configSaving)}
           workActionsDisabled={hasInvalidOrgChain}
-          workActionsDisabledReason="Repair this agent's reporting chain before assigning tasks or starting runs"
+          workActionsDisabledReason="タスクの割り当てや実行を開始する前に、このエージェントのレポートラインを修復してください"
           hasPendingNavigationChanges={configDirty}
           onBeforeNavigate={prepareAgentNavigation}
           onActionError={setActionError}
@@ -1135,12 +1135,12 @@ export function AgentDetail() {
           pauseConfirm={
             builtInState
               ? {
-                  title: `Pause the ${builtInState.definition.displayName}?`,
+                  title: `${builtInState.definition.displayName} を一時停止しますか？`,
                   description: (
                     <>
-                      {builtInFeatureLabel} depends on this agent. While paused,{" "}
-                      {builtInFeatureLabel.toLowerCase()} generation is skipped and the{" "}
-                      {builtInFeatureLabel} page shows a warning.
+                      {builtInFeatureLabel} はこのエージェントに依存しています。一時停止中は{" "}
+                      {builtInFeatureLabel} の生成がスキップされ、{" "}
+                      {builtInFeatureLabel} ページに警告が表示されます。
                     </>
                   ),
                 }
@@ -1156,7 +1156,7 @@ export function AgentDetail() {
                 <span className={`animate-pulse absolute inline-flex h-full w-full rounded-full ${uiStyle("bg-blue-400", "bg-interactive")} opacity-75`} />
                 <span className={uiStyle("relative inline-flex rounded-full h-2 w-2 bg-blue-500", "relative inline-flex rounded-full h-2 w-2 bg-interactive")} />
               </span>
-              <span className={`text-(length:--text-micro) font-medium ${uiStyle("text-blue-600 dark:text-blue-400", "text-info")}`}>Live</span>
+              <span className={`text-(length:--text-micro) font-medium ${uiStyle("text-blue-600 dark:text-blue-400", "text-info")}`}>ライブ</span>
             </Link>
           )}
         </AgentActionButtons>}
@@ -1165,13 +1165,13 @@ export function AgentDetail() {
       <AlertDialog open={pendingLeave !== null} onOpenChange={(open) => (open ? undefined : setPendingLeave(null))}>
         <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle>Discard unsaved changes?</AlertDialogTitle>
+            <AlertDialogTitle>未保存の変更を破棄しますか？</AlertDialogTitle>
             <AlertDialogDescription>
-              You have unsaved changes to {agent.name}&rsquo;s {activeView === "runtime" ? "harness settings" : activeView === "secrets" ? "secrets and variables" : activeView === "advanced" ? "configuration" : "instructions"}. If you continue, they&rsquo;ll be lost.
+              {agent.name} の{activeView === "runtime" ? "ハーネス設定" : activeView === "secrets" ? "シークレットと変数" : activeView === "advanced" ? "設定" : "指示"}に未保存の変更があります。続行すると変更は失われます。
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter className="sm:justify-between">
-            <AlertDialogCancel>Keep editing</AlertDialogCancel>
+            <AlertDialogCancel>編集を続ける</AlertDialogCancel>
             <AlertDialogAction
               className={`bg-destructive ${uiStyle("text-white", "text-destructive-foreground")} hover:bg-destructive/90`}
               onClick={() => {
@@ -1187,7 +1187,7 @@ export function AgentDetail() {
                 }
               }}
             >
-              Discard changes
+              変更を破棄
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>
@@ -1196,7 +1196,7 @@ export function AgentDetail() {
       {builtInState && (
         <InlineBanner
           tone="info"
-          title="Built-in agent"
+          title="組み込みエージェント"
           actions={
             <Button
               variant="outline"
@@ -1204,13 +1204,13 @@ export function AgentDetail() {
               onClick={() => resetBuiltIn.mutate()}
               disabled={resetBuiltIn.isPending}
             >
-              {resetBuiltIn.isPending ? "Resetting…" : "Reset to defaults"}
+              {resetBuiltIn.isPending ? "リセット中…" : "デフォルトにリセット"}
             </Button>
           }
         >
-          Ships with Paperclip and powers <strong>{builtInFeatureLabel}</strong>. Configure it like
-          any agent — model, instructions, budget. It can be paused but not deleted; pausing it
-          pauses {builtInFeatureLabel}.
+          Paperclip に同梱されており、<strong>{builtInFeatureLabel}</strong> を動かします。他のエージェントと同様に
+          モデル、指示、予算を設定できます。一時停止はできますが削除はできません。一時停止すると{" "}
+          {builtInFeatureLabel} も一時停止します。
         </InlineBanner>
       )}
 
@@ -1245,7 +1245,7 @@ export function AgentDetail() {
       {isNeedsSetup && (
         <InlineBanner
           tone="info"
-          title="Finish agent setup"
+          title="エージェントのセットアップを完了"
           actions={
             activeView === "runtime" ? (
               <Button
@@ -1253,23 +1253,23 @@ export function AgentDetail() {
                 onClick={() => finishSetup.mutate()}
                 disabled={finishSetup.isPending || configSaving}
               >
-                {finishSetup.isPending ? "Finishing…" : "Finish setup"}
+                {finishSetup.isPending ? "完了処理中…" : "セットアップを完了"}
               </Button>
             ) : (
               <Button variant="outline" size="sm" asChild>
                 <Link to={`/agents/${canonicalAgentRef}/runtime`}>
-                  Configure harness
+                  ハーネスを設定
                 </Link>
               </Button>
             )
           }
         >
-          This agent is paused until setup is finished. Review its harness settings below, then finish setup to activate it.
+          このエージェントはセットアップが完了するまで一時停止されています。下のハーネス設定を確認し、セットアップを完了して有効化してください。
         </InlineBanner>
       )}
       {isPendingApproval && (
         <div className={`flex flex-wrap items-center gap-3 rounded-md border ${uiStyle("border-amber-300/60 bg-amber-50 px-3 py-2 text-sm text-amber-900 dark:border-amber-400/40 dark:bg-amber-950/30 dark:text-amber-200", "border-warning/30 bg-warning-surface px-3 py-2 text-sm text-warning")}`}>
-          <span>This agent is awaiting approval. It can run once approved.</span>
+          <span>このエージェントは承認待ちです。承認されると実行できるようになります。</span>
           <Button
             variant="outline"
             size="sm"
@@ -1277,7 +1277,7 @@ export function AgentDetail() {
             disabled={agentAction.isPending}
           >
             <CheckCircle2 className="h-3.5 w-3.5 sm:mr-1" />
-            <span>Approve agent</span>
+            <span>エージェントを承認</span>
           </Button>
         </div>
       )}
@@ -1407,7 +1407,7 @@ export function AgentDetail() {
       )}
 
       {activeView === "advanced" && (
-        <Suspense fallback={<p role="status" className="text-sm text-muted-foreground">Loading configuration…</p>}>
+        <Suspense fallback={<p role="status" className="text-sm text-muted-foreground">設定を読み込み中…</p>}>
           <AgentAdvancedTab key={agent.id} agent={agent} onDirtyChange={setConfigDirty} onSavingChange={setConfigSaving}
             onSaved={updated => {
               const nextRef = agentRouteRef(updated);
@@ -1566,7 +1566,7 @@ function LatestRunCard({
                 <span className={uiStyle("relative inline-flex rounded-full h-2 w-2 bg-blue-500", "relative inline-flex rounded-full h-2 w-2 bg-interactive")} />
               </span>
             )}
-            <span>{isLive ? "Live Run" : "Latest Run"}</span>
+            <span>{isLive ? "実行中" : "最新の実行"}</span>
             <span className="font-mono text-xs font-normal text-muted-foreground">
               &middot; {run.id.slice(0, 8)}
             </span>
@@ -1641,9 +1641,9 @@ export function AgentOverview({
   const agentRef = agentRouteRef(agent);
   const { openNewIssue } = useDialogActions();
   const taskSuggestions = [
-    "Research a topic and summarize the key findings",
-    "Create a step-by-step plan for a project",
-    "Review a document and suggest improvements",
+    "トピックを調査して主要なポイントを要約する",
+    "プロジェクトのステップバイステップの計画を作成する",
+    "ドキュメントをレビューして改善点を提案する",
   ];
   const hasHumanCreator = Boolean(humanAgentCreatorUserId(agent.createdByUserId));
   const userDirectory = useQuery({
@@ -1678,72 +1678,72 @@ export function AgentOverview({
         <AgentMetricTile
           icon={ActivityIcon}
           value={activitySummary.isLoading ? "–" : formatWindowCount(activityThisWeek)}
-          label="Activity"
-          description="Events this week"
+          label="アクティビティ"
+          description="今週のイベント"
           to={agentDetailHref(agentRef, "activity")}
         />
         <AgentMetricTile
           icon={PlayCircle}
           value={formatWindowCount(runsThisWeek)}
-          label="Runs"
-          description={`${formatWindowCount(recentFailures)} failed in the last 2 days`}
+          label="実行"
+          description={`${formatWindowCount(recentFailures)} 件失敗（過去2日間）`}
           to={agentDetailHref(agentRef, "runs")}
         />
         <AgentMetricTile
           icon={ReceiptText}
           value={formatCents(spent)}
-          label="Costs"
-          description="Month to date"
+          label="コスト"
+          description="今月累計"
           to={agentDetailHref(agentRef, "costs")}
         />
         <AgentMetricTile
           icon={Gauge}
           value={budgetPercent === null ? "–" : `${budgetPercent}%`}
-          label="Budget used"
-          description={budgetPercent === null ? "No monthly budget set" : `of ${formatCents(budget)} this month`}
+          label="予算使用率"
+          description={budgetPercent === null ? "月次予算が未設定" : `今月の予算 ${formatCents(budget)} 中`}
           to={agentDetailHref(agentRef, "budgets")}
         />
-        <AgentPanel title="Profile" className="min-h-(--agent-detail-tile-min-h) sm:col-span-2" aria-label="Profile"
+        <AgentPanel title="プロフィール" className="min-h-(--agent-detail-tile-min-h) sm:col-span-2" aria-label="プロフィール"
           meta={<span className={creatorFailed ? "text-destructive" : undefined}>
-            {creatorFailed ? "Could not load creator" : creatorLabel ? `Created by ${creatorLabel} · ${formatDate(agent.createdAt)}` : `Created ${formatDate(agent.createdAt)}`}
+            {creatorFailed ? "作成者を読み込めませんでした" : creatorLabel ? `作成者: ${creatorLabel} · ${formatDate(agent.createdAt)}` : `作成日: ${formatDate(agent.createdAt)}`}
           </span>}>
           <div className="flex flex-col pb-3">
             <AgentReportingManager key={agent.id} agent={agent} />
             {directReports.length > 0 && <div className="flex flex-col gap-1.5 px-(--agent-detail-module-inset) py-1.5 text-sm">
-              <span className="text-muted-foreground">Direct reports:</span>
+              <span className="text-muted-foreground">直属の部下:</span>
               <AgentDirectReports reports={directReports} />
             </div>}
 
           </div>
         </AgentPanel>
         <AgentPanel
-          title="Skills"
-          meta={<span>{skillNames.length} enabled</span>}
+          title="スキル"
+          meta={<span>{skillNames.length} 件有効</span>}
           className="min-h-(--agent-detail-tile-min-h) sm:col-span-2"
-          aria-label="Skills"
+          aria-label="スキル"
         >
           <div className="flex flex-wrap gap-1.5 px-(--agent-detail-module-inset) pt-1 pb-(--agent-detail-module-inset)">
             {skillNames.map((name) => <AgentChip key={name} className="h-7 px-2">{name}</AgentChip>)}
             <Link to={agentDetailHref(agentRef, "skills")} className="inline-flex h-7 items-center gap-1.5 rounded-md border border-dashed border-border px-2 py-1 text-sm text-muted-foreground no-underline transition-colors hover:bg-accent hover:text-foreground">
-              Explore skills <ArrowUpRight className="size-3.5" aria-hidden />
+              スキルを探す <ArrowUpRight className="size-3.5" aria-hidden />
             </Link>
           </div>
         </AgentPanel>
       </div>
 
-      <section className="flex flex-col gap-3" aria-label="Recent tasks">
+      <section className="flex flex-col gap-3" aria-label="最近のタスク">
         <AgentSectionHeading
-          title="Recent tasks"
+          title="最近のタスク"
           action={
             <Link to={`/issues?participantAgentId=${agent.id}`} className="text-xs text-muted-foreground no-underline transition-colors hover:text-foreground">
-              See all tasks
+              すべてのタスクを見る
             </Link>
           }
         />
         {assignedIssues.length === 0 ? (
           <div className="flex flex-col gap-3">
-            <p className="text-sm text-muted-foreground">Start with a suggested task</p>
-            <ul className="overflow-hidden rounded-lg border border-border bg-(--agent-detail-tile) divide-y divide-dashed divide-border" aria-label="Suggested tasks">
+            <p className="text-sm text-muted-foreground">おすすめのタスクから始める</p>
+            <ul className="overflow-hidden rounded-lg border border-border bg-(--agent-detail-tile) divide-y divide-dashed divide-border" aria-label="おすすめのタスク">
               {taskSuggestions.map((title) => (
                 <li key={title}>
                   <button
@@ -1800,11 +1800,11 @@ export function AgentRevisionsTab({
   return (
     <div className="max-w-3xl space-y-3">
       <div className="flex items-baseline justify-between gap-3">
-        <h3 className="text-sm font-medium">Configuration Revisions</h3>
-        <span className="text-xs text-muted-foreground">{configRevisions?.length ?? 0} total</span>
+        <h3 className="text-sm font-medium">設定リビジョン</h3>
+        <span className="text-xs text-muted-foreground">全 {configRevisions?.length ?? 0} 件</span>
       </div>
       {(configRevisions ?? []).length === 0 ? (
-        <p className="text-sm text-muted-foreground">No configuration revisions yet.</p>
+        <p className="text-sm text-muted-foreground">設定リビジョンはまだありません。</p>
       ) : (
         <div className="space-y-2">
           {(configRevisions ?? []).map((revision) => (
@@ -1823,11 +1823,11 @@ export function AgentRevisionsTab({
                   onClick={() => rollbackConfig.mutate(revision.id)}
                   disabled={rollbackConfig.isPending}
                 >
-                  Restore
+                  復元
                 </Button>
               </div>
               <p className="text-xs text-muted-foreground">
-                Changed: {revision.changedKeys.length > 0 ? revision.changedKeys.join(", ") : "no tracked changes"}
+                変更点: {revision.changedKeys.length > 0 ? revision.changedKeys.join(", ") : "追跡された変更なし"}
               </p>
             </div>
           ))}
@@ -1913,7 +1913,7 @@ export function ConfigurationTab({
         || !syncAgentRouteAfterRename(queryClient, navigate, target, updated, urlTab ?? content)) {
         queryClient.invalidateQueries({ queryKey: queryKeys.agents.detail(target.urlKey) });
       }
-      pushToast({ title: "Agent saved", tone: updated.configurationWarnings?.length ? "warn" : "success",
+      pushToast({ title: "エージェントを保存しました", tone: updated.configurationWarnings?.length ? "warn" : "success",
         body: updated.configurationWarnings?.map(warning => warning.message).join("\n") });
     },
     onError: (err) => {
@@ -1923,8 +1923,8 @@ export function ConfigurationTab({
           ? err.message
           : err instanceof Error
             ? err.message
-            : "Could not save agent";
-      pushToast({ title: "Save failed", body: message, tone: "error" });
+            : "エージェントを保存できませんでした";
+      pushToast({ title: "保存に失敗しました", body: message, tone: "error" });
     },
   });
 
@@ -1954,14 +1954,14 @@ export function ConfigurationTab({
   const taskAssignLocked = agent.role === "ceo" || canCreateAgents;
   const taskAssignHint =
     taskAssignSource === "ceo_role"
-      ? "Enabled automatically for CEO agents."
+      ? "CEO エージェントには自動的に有効になります。"
       : taskAssignSource === "agent_creator"
-        ? "Enabled automatically while this agent can create new agents."
+        ? "このエージェントが新しいエージェントを作成できる間は自動的に有効になります。"
         : taskAssignSource === "explicit_grant"
-          ? "Enabled via explicit organization permission grant."
+          ? "明示的な組織権限の付与により有効になっています。"
           : taskAssignSource === "simple_default"
-            ? "Enabled by simple organization-wide task assignment defaults."
-            : "Disabled unless explicitly granted.";
+            ? "組織全体のシンプルなタスク割り当てデフォルト設定により有効になっています。"
+            : "明示的に付与されない限り無効です。";
 
   return (
     <div className={cn("agent-settings-form", content === "permissions" ? "flex flex-col gap-(--agent-detail-module-gap)" : "space-y-6")}>
@@ -2013,17 +2013,17 @@ export function ConfigurationTab({
         }
       /> : null}
 
-      {content === "permissions" ? <AgentPanel title="Capabilities" aria-label="Capabilities">
+      {content === "permissions" ? <AgentPanel title="機能権限" aria-label="機能権限">
         <div className="flex flex-col pb-3">
           <div className="flex min-h-11 items-center justify-between gap-4 px-(--agent-detail-module-inset) py-2 text-sm">
             <div className="space-y-1">
-              <div>Can create new agents</div>
+              <div>新しいエージェントを作成可能</div>
               <p className="text-xs text-muted-foreground">
-                Lets this agent create or hire agents. This also grants task assignment authority.
+                このエージェントがエージェントを作成または採用できるようにします。タスク割り当て権限も付与されます。
               </p>
             </div>
             <ToggleSwitch
-              aria-label={uiRefresh ? "Can create new agents" : undefined}
+              aria-label={uiRefresh ? "新しいエージェントを作成可能" : undefined}
               checked={canCreateAgents}
               onCheckedChange={() =>
                 updatePermissions.mutate({
@@ -2037,13 +2037,13 @@ export function ConfigurationTab({
           </div>
           <div className="flex min-h-11 items-center justify-between gap-4 px-(--agent-detail-module-inset) py-2 text-sm">
             <div className="space-y-1">
-              <div>Can create/import skills</div>
+              <div>スキルを作成／インポート可能</div>
               <p className="text-xs text-muted-foreground">
-                Lets this agent install, import, create, and scan organization skills without creating agents.
+                エージェントを作成せずに、組織スキルのインストール、インポート、作成、スキャンを行えるようにします。
               </p>
             </div>
             <ToggleSwitch
-              aria-label={uiRefresh ? "Can create/import skills" : undefined}
+              aria-label={uiRefresh ? "スキルを作成／インポート可能" : undefined}
               checked={canCreateSkills}
               onCheckedChange={() =>
                 updatePermissions.mutate({
@@ -2057,13 +2057,13 @@ export function ConfigurationTab({
           </div>
           <div className="flex min-h-11 items-center justify-between gap-4 px-(--agent-detail-module-inset) py-2 text-sm">
             <div className="space-y-1">
-              <div>Can assign tasks</div>
+              <div>タスクを割り当て可能</div>
               <p className="text-xs text-muted-foreground">
                 {taskAssignHint}
               </p>
             </div>
             <ToggleSwitch
-              aria-label={uiRefresh ? "Can assign tasks" : undefined}
+              aria-label={uiRefresh ? "タスクを割り当て可能" : undefined}
               checked={canAssignTasks}
               onCheckedChange={() =>
                 updatePermissions.mutate({
@@ -2336,7 +2336,7 @@ export function PromptsTab({
   const preservedCandidates = candidates.data?.filter((candidate) => candidate.contract !== "agent_files") ?? [];
   const loadCandidate = useMutation({
     mutationFn: async (candidate: AgentInstructionCandidate) => {
-      if (candidate.content === null) throw new Error("These instruction edits have not been retrieved yet.");
+      if (candidate.content === null) throw new Error("これらの指示の編集内容はまだ取得されていません。");
       const file = await agentsApi.instructionsFile(agent.id, candidate.entryFile, companyId).catch((error) => {
         if (error instanceof ApiError && error.status === 404 && candidate.baseRevisionId === null) return null;
         throw error;
@@ -2454,7 +2454,7 @@ export function PromptsTab({
 
   const uploadMarkdownImage = useMutation({
     mutationFn: async ({ file, namespace }: { file: File; namespace: string }) => {
-      if (!selectedCompanyId) throw new Error("Select an organization to upload images");
+      if (!selectedCompanyId) throw new Error("画像をアップロードするには組織を選択してください");
       return assetsApi.uploadImage(selectedCompanyId, file, namespace);
     },
   });
@@ -2619,7 +2619,7 @@ export function PromptsTab({
       if (fileSaveLock.current) return;
       const save = async () => {
         if (fileNameInvalid) {
-          setFileNameError(nameConflict ? "A file with this name already exists." : "Use letters, numbers, hyphens or underscores.");
+          setFileNameError(nameConflict ? "この名前のファイルはすでに存在します。" : "英数字、ハイフン、アンダースコアを使用してください。");
           setEditingFileName(true);
           return;
         }
@@ -2642,7 +2642,7 @@ export function PromptsTab({
           try {
             const latest = await agentsApi.instructionsBundle(agent.id, companyId);
             const sourceHash = draftBaseHashRef.current ?? selectedFileDetail?.contentHash;
-            if (selectedFileExists && !sourceHash) throw new Error("Reload this file before renaming; your draft is retained.");
+            if (selectedFileExists && !sourceHash) throw new Error("名前を変更する前にこのファイルを再読み込みしてください。下書きは保持されます。");
             const copied = selectedFileExists || selectedOrEntryFile === currentEntryFile
               ? await agentsApi.renameInstructionsFile(agent.id, {
                   path: selectedOrEntryFile, renameTo: renamedFilePath, content: displayValue, baseHash: selectedFileExists ? sourceHash! : null,
@@ -2662,7 +2662,7 @@ export function PromptsTab({
             queryClient.invalidateQueries({ queryKey: queryKeys.agents.instructionsBundle(agent.id) });
             queryClient.invalidateQueries({ queryKey: queryKeys.agents.detail(agent.id) });
           } catch (error) {
-            setFileNameError(error instanceof Error ? error.message : "Could not save the file. Your unsaved edits are retained.");
+            setFileNameError(error instanceof Error ? error.message : "ファイルを保存できませんでした。未保存の編集内容は保持されます。");
             return;
           }
         } else if (fileDirty) {
@@ -2808,7 +2808,7 @@ export function PromptsTab({
     return (
       <div className="max-w-3xl">
         <p className="text-sm text-muted-foreground">
-          Instructions bundles are only available for local adapters.
+          指示バンドルはローカルアダプターでのみ利用できます。
         </p>
       </div>
     );
@@ -2821,14 +2821,14 @@ export function PromptsTab({
   // Without the bundle the selected file cannot be matched to its saved
   // version, so an editor here would start blank and could save over it.
   if (!bundle && bundleError) {
-    const loadError = describeError(bundleError, { action: "load instruction files" });
+    const loadError = describeError(bundleError, { action: "指示ファイルの読み込み" });
     return (
       <div className="space-y-3">
         <p role="alert" className="text-sm text-destructive">
-          {loadError.title}. {loadError.body} Editing is unavailable until they load.
+          {loadError.title}. {loadError.body} 読み込まれるまで編集できません。
         </p>
         <Button type="button" variant="outline" size="sm" disabled={bundleFetching} onClick={() => void refetchBundle()}>
-          Retry
+          再試行
         </Button>
       </div>
     );
@@ -2846,7 +2846,7 @@ export function PromptsTab({
         </div>
       )}
       {showSaveNotice && <p className="text-xs text-muted-foreground">
-        Saved instructions affect the next run. Active runs keep the instructions they started with, and instruction changes may start a fresh adapter session.
+        保存された指示は次回の実行から反映されます。実行中のジョブは開始時の指示を保持し、指示を変更すると新しいアダプターセッションが開始される場合があります。
       </p>}
 
       <InstructionsBundleSettings
@@ -2875,14 +2875,14 @@ export function PromptsTab({
           isMobile && !showFilePanel && "hidden",
         )}>
           <div className="flex items-center justify-between">
-            <h4 className="text-sm font-semibold text-foreground">Files</h4>
+            <h4 className="text-sm font-semibold text-foreground">ファイル</h4>
             <div className="flex items-center gap-1">
               {(
                 <Button
                   type="button"
                   size="icon-xs"
                   variant="ghost"
-                  aria-label="Add agent file"
+                  aria-label="エージェントファイルを追加"
                   disabled={isSaving}
                   onClick={() => {
                     if (isDirty && !window.confirm(DISCARD_AGENT_CONFIG_CHANGES_MESSAGE)) return;
@@ -2955,18 +2955,18 @@ export function PromptsTab({
                   <Tooltip>
                     <TooltipTrigger asChild>
                       <span className={`ml-3 shrink-0 rounded border ${uiStyle("border-amber-500/40 bg-amber-500/10 text-amber-800 dark:text-amber-200", "border-warning/30 bg-warning-surface text-warning")} px-1.5 py-0.5 text-(length:--text-nano) uppercase tracking-wide cursor-help`}>
-                        virtual file
+                        仮想ファイル
                       </span>
                     </TooltipTrigger>
                     <TooltipContent side="right" sideOffset={4}>
-                      Legacy inline prompt — this deprecated virtual file preserves the old promptTemplate content
+                      レガシーのインラインプロンプト — この非推奨の仮想ファイルは以前の promptTemplate の内容を保持しています
                     </TooltipContent>
                   </Tooltip>
                 );
               }
               return (
                 <span className={cn("ml-3 shrink-0 rounded text-muted-foreground px-1.5 py-0.5 font-sans text-(length:--text-nano) uppercase tracking-wide", file.isEntryFile && "bg-(--agent-detail-tile-chip)")}>
-                  {file.isEntryFile ? "ROOT" : `${file.size}b`}
+                  {file.isEntryFile ? "ルート" : `${file.size}b`}
                 </span>
               );
             }}
@@ -2999,7 +2999,7 @@ export function PromptsTab({
                 <div className="agent-identity-file-heading flex min-w-0 items-center gap-2">
                   {editingFileName ? (
                     <div className="agent-identity-preview-title flex min-w-0 items-baseline font-mono text-(length:--agent-identity-preview-title-size)">
-                      <input ref={fileNameInputRef} aria-label="Markdown file name" autoFocus
+                      <input ref={fileNameInputRef} aria-label="Markdown ファイル名" autoFocus
                         value={fileNameDraft === null && pendingFiles.includes(selectedOrEntryFile) ? "" : namingPrefix}
                         placeholder={selectedOrEntryFile.replace(/\.md$/i, "")}
                         aria-invalid={fileNameInvalid || undefined}
@@ -3016,28 +3016,28 @@ export function PromptsTab({
                     </div>
                   ) : (
                     <button type="button" disabled={isSaving || Boolean(candidateRunId) || selectedFileSummary?.deprecated || selectedFileDetail?.binary || !selectedOrEntryFile.endsWith(".md")}
-                      aria-label={`Rename ${displayedFilePath}`} onClick={() => setEditingFileName(true)}
+                      aria-label={`${displayedFilePath} の名前を変更`} onClick={() => setEditingFileName(true)}
                       className={cn("agent-identity-preview-title min-w-0 truncate rounded font-mono text-(length:--agent-identity-preview-title-size) text-left hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring", pendingFiles.includes(selectedOrEntryFile) ? "italic text-muted-foreground/60" : "text-foreground")}>
                       {displayedFilePath}
                     </button>
                   )}
-                  <AgentChip>{currentMode === "external" ? "Managed externally" : "Managed by you"}</AgentChip>
+                  <AgentChip>{currentMode === "external" ? "外部管理" : "ユーザー管理"}</AgentChip>
                 </div>
                 <p className="text-xs text-muted-foreground">
                   {selectedFileExists
                     ? selectedFileSummary?.deprecated
-                      ? "Deprecated virtual file"
+                      ? "非推奨の仮想ファイル"
                       : instructionFileDateLabel(selectedFileDetail ?? selectedFileSummary)
                     : deletedFileConflict
-                      ? "Removed from this bundle"
-                      : "New file in this bundle"}
+                      ? "このバンドルから削除されました"
+                      : "このバンドルの新しいファイル"}
                 </p>
               </div>
             </div>
             <div className="flex items-center gap-2">
               <span role="status" aria-hidden={!copyVisible} className={cn("agent-file-copy-notice flex items-center gap-1.5 whitespace-nowrap text-xs text-muted-foreground", !copyVisible && "opacity-0", copyNotice === "error" && "text-destructive")}>
                 {copyNotice === "copied" && <CheckCircle2 className="size-3.5" aria-hidden />}
-                {copyNotice === "copied" ? "File copied" : copyNotice === "error" ? "Copy failed" : null}
+                {copyNotice === "copied" ? "コピーしました" : copyNotice === "error" ? "コピーに失敗しました" : null}
               </span>
               <Button
                 type="button"
@@ -3045,8 +3045,8 @@ export function PromptsTab({
                 size="icon-xs"
                 className={cn("size-8", instructionMode === "edit" && "bg-(--agent-detail-tile-chip) text-foreground")}
                 aria-pressed={instructionMode === "edit"}
-                aria-label={instructionMode === "edit" ? `Stop editing ${selectedOrEntryFile}` : `Edit ${selectedOrEntryFile}`}
-                title={instructionMode === "edit" ? "Stop editing" : "Edit"}
+                aria-label={instructionMode === "edit" ? `${selectedOrEntryFile} の編集を終了` : `${selectedOrEntryFile} を編集`}
+                title={instructionMode === "edit" ? "編集を終了" : "編集"}
                 disabled={!canEditSelectedFile}
                 onMouseEnter={() => { if (selectedFileKind === "markdown") preloadMarkdownEditor(); }}
                 onFocus={() => { if (selectedFileKind === "markdown") preloadMarkdownEditor(); }}
@@ -3061,8 +3061,8 @@ export function PromptsTab({
                   size="icon-xs"
                   className={cn("size-8", instructionMode === "source" && "bg-(--agent-detail-tile-chip) text-foreground")}
                   aria-pressed={instructionMode === "source"}
-                  aria-label={`Edit source for ${selectedOrEntryFile}`}
-                  title="Edit Markdown source"
+                  aria-label={`${selectedOrEntryFile} のソースを編集`}
+                  title="Markdown ソースを編集"
                   onClick={() => changeInstructionMode(instructionMode === "source" ? "raw" : "source")}
                 >
                   <CodeXml className="size-4" />
@@ -3070,7 +3070,7 @@ export function PromptsTab({
               )}
               {!fileLoading && canEditSelectedFile && (
                 <Button type="button" variant="ghost" size="icon-xs" className="size-8"
-                  aria-label="Copy instructions file as markdown" title="Copy as markdown"
+                  aria-label="指示ファイルを Markdown としてコピー" title="Markdown としてコピー"
                   onClick={async () => {
                     clearTimeout(copyTimer.current);
                     setCopyVisible(true);
@@ -3084,11 +3084,11 @@ export function PromptsTab({
               {selectedOrEntryFile === currentEntryFile && (
                 <Tooltip>
                   <TooltipTrigger asChild>
-                    <span tabIndex={0} aria-label="This file is required" className="inline-flex">
-                      <Button type="button" variant="ghost" size="icon-xs" className="size-8" aria-label={`Delete ${selectedOrEntryFile}`} disabled><Trash2 className="size-4" /></Button>
+                    <span tabIndex={0} aria-label="このファイルは必須です" className="inline-flex">
+                      <Button type="button" variant="ghost" size="icon-xs" className="size-8" aria-label={`${selectedOrEntryFile} を削除`} disabled><Trash2 className="size-4" /></Button>
                     </span>
                   </TooltipTrigger>
-                  <TooltipContent>This file is required</TooltipContent>
+                  <TooltipContent>このファイルは必須です</TooltipContent>
                 </Tooltip>
               )}
               {selectedFileExists && !selectedFileSummary?.deprecated && selectedOrEntryFile !== currentEntryFile && (
@@ -3097,10 +3097,10 @@ export function PromptsTab({
                   size="icon-xs"
                   variant="ghost"
                   className="size-8"
-                  aria-label={`Delete ${selectedOrEntryFile}`}
-                  title="Delete file"
+                  aria-label={`${selectedOrEntryFile} を削除`}
+                  title="ファイルを削除"
                   onClick={() => {
-                    if (confirm(`Delete ${selectedOrEntryFile}?`)) {
+                    if (confirm(`${selectedOrEntryFile} を削除しますか？`)) {
                       deleteFile.mutate(selectedOrEntryFile, {
                         onSuccess: () => {
                           setSelectedFile(currentEntryFile);
@@ -3121,8 +3121,8 @@ export function PromptsTab({
           <div className="space-y-3 px-(--agent-identity-panel-gap) pt-4 empty:hidden">
           {currentMode === "managed" && preservedCandidates.length > 0 && (
             <div className="space-y-3">
-              <p className="text-sm font-medium">Preserved instruction edits</p>
-              <p className="text-sm text-muted-foreground">Older instruction-only sessions have edits to review.</p>
+              <p className="text-sm font-medium">保持された指示の編集</p>
+              <p className="text-sm text-muted-foreground">以前の指示専用セッションにレビュー対象の編集があります。</p>
               {preservedCandidates.map((candidate) => (
                 <div key={candidate.runId} className="flex flex-wrap items-center gap-3">
                   <span className="font-mono text-xs text-muted-foreground">{candidate.runId.slice(0, 8)}</span>
@@ -3136,15 +3136,15 @@ export function PromptsTab({
                       } else {
                         loadCandidate.mutate(candidate);
                       }
-                    }}>Review preserved edits</Button>
+                    }}>保持された編集をレビュー</Button>
                   {candidate.errorMessage && <p className="text-sm text-muted-foreground">{candidate.errorMessage}</p>}
-                  {candidate.entryFile !== currentEntryFile && <p className="text-sm text-muted-foreground">The instruction entry changed. These edits remain preserved for the original file.</p>}
+                  {candidate.entryFile !== currentEntryFile && <p className="text-sm text-muted-foreground">指示エントリが変更されました。これらの編集は元のファイルに対して保持されています。</p>}
                   {candidate.entryFile !== currentEntryFile && candidate.content !== null && readOnlyCandidateRunId === candidate.runId && (
-                    <div role="region" aria-label={`Preserved edits for ${candidate.entryFile}`} className="w-full space-y-3">
-                      <p className="text-sm text-muted-foreground">Read only: {candidate.entryFile}. To keep any of these edits in {currentEntryFile}, copy them and edit the current entry explicitly.</p>
-                      <CopyText text={candidate.content} ariaLabel={`Copy preserved edits for ${candidate.entryFile}`}
+                    <div role="region" aria-label={`${candidate.entryFile} の保持された編集`} className="w-full space-y-3">
+                      <p className="text-sm text-muted-foreground">読み取り専用: {candidate.entryFile}。これらの編集を {currentEntryFile} に取り込むには、コピーして現在のエントリを明示的に編集してください。</p>
+                      <CopyText text={candidate.content} ariaLabel={`${candidate.entryFile} の保持された編集をコピー`}
                         className="inline-flex items-center gap-2 rounded-md border border-border px-3 py-2 text-sm text-muted-foreground hover:bg-accent hover:text-foreground">
-                        <Copy className="h-3.5 w-3.5" />Copy preserved edits
+                        <Copy className="h-3.5 w-3.5" />保持された編集をコピー
                       </CopyText>
                       <pre className={cn("overflow-x-auto whitespace-pre-wrap break-words rounded-md border border-border bg-muted p-3 font-mono text-sm", ANALYTICS_MASK_CLASS)}>{candidate.content}</pre>
                     </div>
@@ -3154,21 +3154,21 @@ export function PromptsTab({
             </div>
           )}
           {candidateRunId && <div role="status" className="space-y-3">
-            <p className="text-sm text-muted-foreground">Reviewing preserved edits. Save to apply your resolved draft and close this preserved edit.</p>
-            <details><summary className="cursor-pointer text-sm text-muted-foreground">Compare current instructions</summary>
+            <p className="text-sm text-muted-foreground">保持された編集をレビュー中です。保存すると解決済みの下書きが適用され、この保持された編集が閉じられます。</p>
+            <details><summary className="cursor-pointer text-sm text-muted-foreground">現在の指示と比較</summary>
               <pre className={cn("whitespace-pre-wrap break-words rounded-md border border-border p-3 font-mono text-sm", ANALYTICS_MASK_CLASS)}>{currentContent}</pre>
             </details>
-            {draftBaseRevisionRef.current !== (selectedFileDetail?.revision?.id ?? null) && <p className="text-sm text-destructive">The current instructions changed after this draft was loaded. Refresh the current revision, compare the instructions, and save your resolved draft again.</p>}
-            {(resolveCandidate.error || draftBaseRevisionRef.current !== (selectedFileDetail?.revision?.id ?? null)) && <Button type="button" variant="outline" size="sm" disabled={isSaving} onClick={() => refreshCandidateBase.mutate()}>Refresh current revision</Button>}
+            {draftBaseRevisionRef.current !== (selectedFileDetail?.revision?.id ?? null) && <p className="text-sm text-destructive">この下書きを読み込んだ後に現在の指示が変更されました。現在のリビジョンを更新し、指示を比較してから、解決済みの下書きを再度保存してください。</p>}
+            {(resolveCandidate.error || draftBaseRevisionRef.current !== (selectedFileDetail?.revision?.id ?? null)) && <Button type="button" variant="outline" size="sm" disabled={isSaving} onClick={() => refreshCandidateBase.mutate()}>現在のリビジョンを更新</Button>}
           </div>}
-          {(candidates.error || loadCandidate.error || resolveCandidate.error || refreshCandidateBase.error) && <p role="alert" className="text-sm text-destructive">{(candidates.error ?? loadCandidate.error ?? resolveCandidate.error ?? refreshCandidateBase.error)?.message} Your preserved edits remain available.</p>}
-          {(fileNameError || (editingFileName && fileNameInvalid)) && <p role="alert" className="text-sm text-destructive">{fileNameError ?? (nameConflict ? "A file with this name already exists." : "Use letters, numbers, hyphens or underscores.")}</p>}
+          {(candidates.error || loadCandidate.error || resolveCandidate.error || refreshCandidateBase.error) && <p role="alert" className="text-sm text-destructive">{(candidates.error ?? loadCandidate.error ?? resolveCandidate.error ?? refreshCandidateBase.error)?.message} 保持された編集は引き続き利用できます。</p>}
+          {(fileNameError || (editingFileName && fileNameInvalid)) && <p role="alert" className="text-sm text-destructive">{fileNameError ?? (nameConflict ? "この名前のファイルはすでに存在します。" : "英数字、ハイフン、アンダースコアを使用してください。")}</p>}
           {deletedFileConflict && (
             <div role="alert" className="space-y-2 rounded-md border border-destructive/40 bg-destructive/5 p-3">
               <p className="text-sm text-destructive">
                 {saveFile.error
-                  ? `${describeError(saveFile.error, { action: "save this file" }).body} ${selectedOrEntryFile} was deleted outside this editor. Your unsaved edits are retained.`
-                  : `${selectedOrEntryFile} was deleted outside this editor. Your unsaved edits are retained.`}
+                  ? `${describeError(saveFile.error, { action: "このファイルの保存" }).body} ${selectedOrEntryFile} はこのエディター外で削除されました。未保存の編集内容は保持されます。`
+                  : `${selectedOrEntryFile} はこのエディター外で削除されました。未保存の編集内容は保持されます。`}
               </p>
               <div className="flex flex-wrap items-center gap-2">
                 <Button
@@ -3178,7 +3178,7 @@ export function PromptsTab({
                   disabled={isSaving}
                   onClick={handleRecreateDeletedFile}
                 >
-                  Recreate file
+                  ファイルを再作成
                 </Button>
                 <Button
                   type="button"
@@ -3187,13 +3187,13 @@ export function PromptsTab({
                   disabled={isSaving}
                   onClick={handleDiscardDeletedFileDraft}
                 >
-                  Discard draft
+                  下書きを破棄
                 </Button>
               </div>
             </div>
           )}
-          {!deletedFileConflict && (saveFile.error || (selectedFileExists ? fileError : null) || updateBundle.error) && <p role="alert" className="text-sm text-destructive">{(saveFile.error ?? (selectedFileExists ? fileError : null) ?? updateBundle.error)?.message} Your unsaved edits are retained.</p>}
-          {selectedFileDetail?.receipt?.materialization === "pending" && <p role="status" className="text-sm text-muted-foreground">Revision saved. The instruction file still needs to be rebuilt from the saved revision.</p>}
+          {!deletedFileConflict && (saveFile.error || (selectedFileExists ? fileError : null) || updateBundle.error) && <p role="alert" className="text-sm text-destructive">{(saveFile.error ?? (selectedFileExists ? fileError : null) ?? updateBundle.error)?.message} 未保存の編集内容は保持されます。</p>}
+          {selectedFileDetail?.receipt?.materialization === "pending" && <p role="status" className="text-sm text-muted-foreground">リビジョンが保存されました。保存されたリビジョンから指示ファイルを再構築する必要があります。</p>}
           {selectedFileDetail?.revision && currentMode === "managed" && bundle?.persistence !== "agent_files" && <InstructionHistory
             key={selectedOrEntryFile} agentId={agent.id} companyId={companyId} path={selectedOrEntryFile}
             currentRevisionId={selectedFileDetail.revision.id} disabled={isDirty || isSaving}
@@ -3372,8 +3372,8 @@ function RunListItem({
       )}
       {(metrics.usageUnavailable || (metrics.totalTokens ?? 0) > 0 || (metrics.cost ?? 0) > 0) && (
         <div className="flex items-center gap-2 pl-5.5 text-(length:--text-micro) text-muted-foreground tabular-nums">
-          {metrics.usageUnavailable && <span>Usage and cost unavailable</span>}
-          {metrics.totalTokens !== null && metrics.totalTokens > 0 && <span>{formatTokens(metrics.totalTokens)} tok</span>}
+          {metrics.usageUnavailable && <span>使用量とコストは利用できません</span>}
+          {metrics.totalTokens !== null && metrics.totalTokens > 0 && <span>{formatTokens(metrics.totalTokens)} トークン</span>}
           {metrics.cost !== null && metrics.cost > 0 && <span>${metrics.cost.toFixed(3)}</span>}
         </div>
       )}
@@ -3429,13 +3429,13 @@ export function RunsTab({
   const selectedRun = selection.run;
   const selectedRecoveredByRunId = selectedRun ? (recoveryIndex.recoveredByRunId.get(selectedRun.id) ?? null) : null;
   if (selectedRunId && !selectedRun) {
-    if (selection.loading) return <p className="text-sm text-muted-foreground">Loading run…</p>;
+    if (selection.loading) return <p className="text-sm text-muted-foreground">実行を読み込み中…</p>;
     return <div role="alert">
-      <p className="text-sm text-destructive">{selection.error instanceof Error ? selection.error.message : "This run is unavailable for this agent."}</p>
-      {selection.error && <Button variant="outline" onClick={() => { void selection.retry(); }}>Try again</Button>}
+      <p className="text-sm text-destructive">{selection.error instanceof Error ? selection.error.message : "このエージェントではこの実行を利用できません。"}</p>
+      {selection.error && <Button variant="outline" onClick={() => { void selection.retry(); }}>再試行</Button>}
     </div>;
   }
-  if (runs.length === 0 && !selectedRun) return <p className="text-sm text-muted-foreground">No runs yet.</p>;
+  if (runs.length === 0 && !selectedRun) return <p className="text-sm text-muted-foreground">実行履歴はまだありません。</p>;
 
   const renderRunRows = (highlightSelection: boolean) =>
     topLevelRuns.map((run) => {
@@ -3475,7 +3475,7 @@ export function RunsTab({
             className="flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground transition-colors no-underline"
           >
             <ArrowLeft className="h-3.5 w-3.5" />
-            Back to runs
+            実行一覧に戻る
           </Link>
           <RunDetail key={selectedRun.id} run={selectedRun} agentRouteId={agentRouteId} adapterType={adapterType} adapterConfig={adapterConfig} recoveredByRunId={selectedRecoveredByRunId} />
         </div>
@@ -3522,8 +3522,8 @@ export function AgentFileRunNotice({ resultJson }: { resultJson: HeartbeatRun["r
   // I/O failure must stay visible even when storage was full at run start.
   const showSyncFailure = syncFailure && (!storageWarning || save?.errorCode !== "AGENT_FILES_LIMIT_EXCEEDED");
   return <>
-    {storageWarning && <InlineBanner tone="warning" title="Agent storage warning" compact>{storageWarning}</InlineBanner>}
-    {showSyncFailure && <InlineBanner tone="warning" title="Agent file sync failed for this run" compact>{error}</InlineBanner>}
+    {storageWarning && <InlineBanner tone="warning" title="エージェントストレージの警告" compact>{storageWarning}</InlineBanner>}
+    {showSyncFailure && <InlineBanner tone="warning" title="この実行のファイル同期に失敗しました" compact>{error}</InlineBanner>}
   </>;
 }
 
@@ -3531,10 +3531,10 @@ export function RunAccountingMetrics({ run }: { run: HeartbeatRun }) {
   const metrics = runMetrics(run);
   if (!metrics.usageUnavailable && ![metrics.input, metrics.output, metrics.cached, metrics.cost].some(value => (value ?? 0) > 0)) return null;
   const values = [
-    ["Input", metrics.input === null ? "Unavailable" : formatTokens(metrics.input)],
-    ["Output", metrics.output === null ? "Unavailable" : formatTokens(metrics.output)],
-    ["Cached", metrics.cached === null ? "Unavailable" : formatTokens(metrics.cached)],
-    ["Cost", metrics.cost === null ? "Unavailable" : metrics.cost > 0 ? `$${metrics.cost.toFixed(4)}` : "-"],
+    ["入力", metrics.input === null ? "利用不可" : formatTokens(metrics.input)],
+    ["出力", metrics.output === null ? "利用不可" : formatTokens(metrics.output)],
+    ["キャッシュ", metrics.cached === null ? "利用不可" : formatTokens(metrics.cached)],
+    ["コスト", metrics.cost === null ? "利用不可" : metrics.cost > 0 ? `$${metrics.cost.toFixed(4)}` : "-"],
   ];
   return (
     <div className="border-t sm:border-t-0 sm:border-l border-border p-4 grid grid-cols-2 gap-x-4 sm:gap-x-8 gap-y-3 content-center tabular-nums">
@@ -3679,7 +3679,7 @@ export function RunDetail({ run: initialRun, agentRouteId, adapterType, adapterC
         payload: resumePayload,
       }, run.companyId);
       if (!("id" in result)) {
-        throw new Error(result.message ?? "Resume request was skipped.");
+        throw new Error(result.message ?? "再開リクエストがスキップされました。");
       }
       return result;
     },
@@ -3726,7 +3726,7 @@ export function RunDetail({ run: initialRun, agentRouteId, adapterType, adapterC
         debug: { providerTrace: "raw" },
       }, run.companyId);
       if (!("id" in result)) {
-        throw new Error(result.message ?? "Trace re-run was skipped.");
+        throw new Error(result.message ?? "トレース付き再実行がスキップされました。");
       }
       return result;
     },
@@ -3806,7 +3806,7 @@ export function RunDetail({ run: initialRun, agentRouteId, adapterType, adapterC
           break-glass handlers as the task detail page. */}
       <RunWorkspaceRecoverySurface run={run} />
       <AiConnectionPoolRunDetails context={run.contextSnapshot} />
-      {grokWork && <p className="text-sm text-muted-foreground">Runs in Grok Bot. Usage not reported. Stopping this session revokes Paperclip authority; remote execution may continue. This view contains Paperclip-reported activity. {isRunning ? GROK_BOT_APPROVAL_GUIDANCE : "Open the Grok Bot desktop app to inspect it."}</p>}
+      {grokWork && <p className="text-sm text-muted-foreground">Grok Bot で実行されます。使用量は報告されません。このセッションを停止すると Paperclip の権限が取り消されますが、リモート実行は継続する場合があります。このビューには Paperclip が報告したアクティビティが表示されます。{isRunning ? GROK_BOT_APPROVAL_GUIDANCE : "確認するには Grok Bot デスクトップアプリを開いてください。"}</p>}
       {/* Run summary card */}
       <div className="border border-border rounded-lg overflow-hidden">
         <div className="flex flex-col sm:flex-row">
@@ -3839,7 +3839,7 @@ export function RunDetail({ run: initialRun, agentRouteId, adapterType, adapterC
                   disabled={resumeRun.isPending}
                 >
                   <RotateCcw className="h-3.5 w-3.5 mr-1" />
-                  {resumeRun.isPending ? "Resuming…" : "Resume"}
+                  {resumeRun.isPending ? "再開中…" : "再開"}
                 </Button>
               )}
               {canRetryRun && !canResumeLostRun && (
@@ -3851,7 +3851,7 @@ export function RunDetail({ run: initialRun, agentRouteId, adapterType, adapterC
                   disabled={retryRun.isPending}
                 >
                   <RotateCcw className="h-3.5 w-3.5 mr-1" />
-                  {retryRun.isPending ? "Retrying…" : "Retry"}
+                  {retryRun.isPending ? "再試行中…" : "再試行"}
                 </Button>
               )}
               <Button
@@ -3861,7 +3861,7 @@ export function RunDetail({ run: initialRun, agentRouteId, adapterType, adapterC
                 onClick={() => setInspectorOpen(true)}
               >
                 <Eye className="h-3.5 w-3.5 mr-1" />
-                Inspect run
+                実行を検査
               </Button>
               {runToolbarSlots.map((slot) => (
                 <PluginSlotMount
@@ -3884,7 +3884,7 @@ export function RunDetail({ run: initialRun, agentRouteId, adapterType, adapterC
                   disabled={rerunWithTrace.isPending}
                 >
                   <RotateCcw className="h-3.5 w-3.5 mr-1" />
-                  {rerunWithTrace.isPending ? "Starting…" : "Re-run with provider trace"}
+                  {rerunWithTrace.isPending ? "開始中…" : "プロバイダートレース付きで再実行"}
                 </Button>
               ) : null}
             </div>
@@ -3914,7 +3914,7 @@ export function RunDetail({ run: initialRun, agentRouteId, adapterType, adapterC
                 data-testid="run-detail-on-behalf-of"
                 className="text-xs text-muted-foreground"
               >
-                On behalf of{" "}
+                代理実行:{" "}
                 <span className={cn("text-foreground", ANALYTICS_MASK_CLASS)}>
                   {responsibleUserName ?? responsibleUserLabel(null)}
                 </span>
@@ -3922,13 +3922,13 @@ export function RunDetail({ run: initialRun, agentRouteId, adapterType, adapterC
             )}
             {Boolean(run.identityHistory?.length) && (
               <details className="text-xs text-muted-foreground" data-testid="run-identity-history">
-                <summary className="cursor-pointer">GitHub identity history</summary>
+                <summary className="cursor-pointer">GitHub ID 履歴</summary>
                 <ol className={cn("mt-2 space-y-2", ANALYTICS_MASK_CLASS)}>
                   {run.identityHistory!.map((identity) => {
                     const person = userDirectory?.users.find((entry) => entry.principalId === identity.responsibleUserId);
                     return (
                       <li key={identity.id}>
-                        <span className="text-foreground">{person?.user?.name ?? person?.user?.email ?? identity.responsibleUserId ?? "No responsible person"}</span>
+                        <span className="text-foreground">{person?.user?.name ?? person?.user?.email ?? identity.responsibleUserId ?? "担当者なし"}</span>
                         {" · "}{identity.cause}{" · "}{identity.status}
                         {identity.github ? (
                           <span className="block">
@@ -3936,7 +3936,7 @@ export function RunDetail({ run: initialRun, agentRouteId, adapterType, adapterC
                             {identity.github.source ? `${identity.github.source} · ` : ""}
                             {identity.github.status}{identity.github.reason ? `: ${identity.github.reason}` : ""}
                           </span>
-                        ) : <span className="block">No GitHub operation recorded</span>}
+                        ) : <span className="block">GitHub 操作の記録なし</span>}
                       </li>
                     );
                   })}
@@ -3945,17 +3945,17 @@ export function RunDetail({ run: initialRun, agentRouteId, adapterType, adapterC
             )}
             {cancelRun.error && (
               <div className="text-xs text-destructive" role="alert">
-                {cancelRun.error instanceof Error ? cancelRun.error.message : "Failed to stop run"}
+                {cancelRun.error instanceof Error ? cancelRun.error.message : "実行の停止に失敗しました"}
               </div>
             )}
             {resumeRun.isError && ( // query-error-ok: mutation result, not a query
               <div className="text-xs text-destructive">
-                {resumeRun.error instanceof Error ? resumeRun.error.message : "Failed to resume run"}
+                {resumeRun.error instanceof Error ? resumeRun.error.message : "実行の再開に失敗しました"}
               </div>
             )}
             {retryRun.isError && ( // query-error-ok: mutation result, not a query
               <div className="text-xs text-destructive">
-                {retryRun.error instanceof Error ? retryRun.error.message : "Failed to retry run"}
+                {retryRun.error instanceof Error ? retryRun.error.message : "実行の再試行に失敗しました"}
               </div>
             )}
             {startTime && (
@@ -3971,7 +3971,7 @@ export function RunDetail({ run: initialRun, agentRouteId, adapterType, adapterC
                 </div>
                 {displayDurationSec !== null && (
                   <div className="text-xs text-muted-foreground">
-                    Duration: {displayDurationSec >= 60 ? `${Math.floor(displayDurationSec / 60)}m ${displayDurationSec % 60}s` : `${displayDurationSec}s`}
+                    所要時間: {displayDurationSec >= 60 ? `${Math.floor(displayDurationSec / 60)}分 ${displayDurationSec % 60}秒` : `${displayDurationSec}秒`}
                   </div>
                 )}
               </div>
@@ -3994,18 +3994,18 @@ export function RunDetail({ run: initialRun, agentRouteId, adapterType, adapterC
                   onClick={() => runClaudeLogin.mutate()}
                   disabled={runClaudeLogin.isPending}
                 >
-                  {runClaudeLogin.isPending ? "Running claude login..." : "Login to Claude Code"}
+                  {runClaudeLogin.isPending ? "claude login を実行中..." : "Claude Code にログイン"}
                 </Button>
                 {runClaudeLogin.isError && ( // query-error-ok: mutation result, not a query
                   <p className="text-xs text-destructive">
                     {runClaudeLogin.error instanceof Error
                       ? runClaudeLogin.error.message
-                      : "Failed to run Claude login"}
+                      : "Claude ログインの実行に失敗しました"}
                   </p>
                 )}
                 {claudeLoginResult?.loginUrl && (
                   <p className="text-xs">
-                    Login URL:
+                    ログイン URL:
                     <a
                       href={claudeLoginResult.loginUrl}
                       className={uiStyle("text-blue-600 underline underline-offset-2 ml-1 break-all dark:text-blue-400", "text-info underline underline-offset-2 ml-1 break-all")}
@@ -4040,8 +4040,8 @@ export function RunDetail({ run: initialRun, agentRouteId, adapterType, adapterC
             )}
             {hasNonZeroExit && (
               <div className={uiStyle("text-xs text-red-600 dark:text-red-400", "text-xs text-destructive")}>
-                Exit code {run.exitCode}
-                {run.signal && <span className="text-muted-foreground ml-1">(signal: {run.signal})</span>}
+                終了コード {run.exitCode}
+                {run.signal && <span className="text-muted-foreground ml-1">(シグナル: {run.signal})</span>}
               </div>
             )}
             <RunRetryDetails run={run} agentRouteId={agentRouteId} />
@@ -4058,20 +4058,20 @@ export function RunDetail({ run: initialRun, agentRouteId, adapterType, adapterC
               onClick={() => setSessionOpen((v) => !v)}
             >
               <ChevronRight className={cn("h-3 w-3 transition-transform", sessionOpen && "rotate-90")} />
-              Session
-              {sessionChanged && <span className={uiStyle("text-yellow-400 ml-1", "text-warning ml-1")}>(changed)</span>}
+              セッション
+              {sessionChanged && <span className={uiStyle("text-yellow-400 ml-1", "text-warning ml-1")}>(変更あり)</span>}
             </button>
             {sessionOpen && (
               <div className="px-4 pb-3 space-y-1 text-xs">
                 {run.sessionIdBefore && (
                   <div className="flex items-center gap-2">
-                    <span className="text-muted-foreground w-12">{sessionChanged ? "Before" : "ID"}</span>
+                    <span className="text-muted-foreground w-12">{sessionChanged ? "変更前" : "ID"}</span>
                     <CopyText text={run.sessionIdBefore} className="font-mono" />
                   </div>
                 )}
                 {sessionChanged && run.sessionIdAfter && (
                   <div className="flex items-center gap-2">
-                    <span className="text-muted-foreground w-12">After</span>
+                    <span className="text-muted-foreground w-12">変更後</span>
                     <CopyText text={run.sessionIdAfter} className="font-mono" />
                   </div>
                 )}
@@ -4084,21 +4084,21 @@ export function RunDetail({ run: initialRun, agentRouteId, adapterType, adapterC
                       onClick={() => {
                         const issueCount = touchedIssueIds.length;
                         const confirmed = window.confirm(
-                          `Clear session for ${issueCount} issue${issueCount === 1 ? "" : "s"} touched by this run?`,
+                          `この実行で操作された ${issueCount} 件のイシューのセッションをクリアしますか？`,
                         );
                         if (!confirmed) return;
                         clearSessionsForTouchedIssues.mutate();
                       }}
                     >
                       {clearSessionsForTouchedIssues.isPending
-                        ? "clearing session..."
-                        : "clear session for these tasks"}
+                        ? "セッションをクリア中..."
+                        : "これらのタスクのセッションをクリア"}
                     </button>
                     {clearSessionsForTouchedIssues.isError && ( // query-error-ok: mutation result, not a query
                       <p className="text-(length:--text-micro) text-destructive mt-1">
                         {clearSessionsForTouchedIssues.error instanceof Error
                           ? clearSessionsForTouchedIssues.error.message
-                          : "Failed to clear sessions"}
+                          : "セッションのクリアに失敗しました"}
                       </p>
                     )}
                   </div>
@@ -4112,7 +4112,7 @@ export function RunDetail({ run: initialRun, agentRouteId, adapterType, adapterC
       {/* Issues touched by this run */}
       {touchedIssues && touchedIssues.length > 0 && (
         <div className="space-y-2">
-          <span className="text-xs font-medium text-muted-foreground">Tasks Touched ({touchedIssues.length})</span>
+          <span className="text-xs font-medium text-muted-foreground">操作されたタスク ({touchedIssues.length})</span>
           <div className="border border-border rounded-lg divide-y divide-border">
             {touchedIssues.map((issue) => (
               <Link

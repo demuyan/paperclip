@@ -63,13 +63,13 @@ const SEARCH_STALE_TIME_MS = 60_000;
 const IDENTIFIER_PATTERN = /^[A-Z]+-\d+$/;
 
 const SCOPE_LABELS: Record<CompanySearchScope, string> = {
-  all: "All",
-  issues: "Tasks",
-  comments: "Comments",
-  documents: "Documents",
-  artifacts: "Artifacts",
-  agents: "Agents",
-  projects: "Projects",
+  all: "すべて",
+  issues: "タスク",
+  comments: "コメント",
+  documents: "ドキュメント",
+  artifacts: "成果物",
+  agents: "エージェント",
+  projects: "プロジェクト",
 };
 
 const SCOPE_TO_COUNT_TYPE: Partial<Record<CompanySearchScope, CompanySearchCountType>> = {
@@ -86,7 +86,7 @@ function isCompanySearchScope(value: string | null): value is CompanySearchScope
 }
 
 function describeScope(scope: CompanySearchScope) {
-  if (scope === "all") return "All scopes";
+  if (scope === "all") return "すべての範囲";
   return SCOPE_LABELS[scope];
 }
 
@@ -137,10 +137,10 @@ export function buildSearchUrl(
 }
 
 function shapeError(error: unknown): { message: string; status?: number } {
-  if (!error) return { message: "Unknown error" };
+  if (!error) return { message: "不明なエラー" };
   const status = (error as { status?: number } | null)?.status;
   return {
-    message: describeError(error, { action: "run that search" }).body,
+    message: describeError(error, { action: "検索を実行" }).body,
     status: typeof status === "number" ? status : undefined,
   };
 }
@@ -174,7 +174,7 @@ export function Search() {
   } | null>(null);
 
   useEffect(() => {
-    setBreadcrumbs([{ label: "Search" }]);
+    setBreadcrumbs([{ label: "検索" }]);
   }, [setBreadcrumbs]);
 
   useEffect(() => {
@@ -606,7 +606,7 @@ export function Search() {
   return (
     <div className="flex h-full min-h-0 flex-col" data-page="search">
       <div className="border-b border-border px-4 py-3 sm:px-6">
-        <h1 className="sr-only">Search</h1>
+        <h1 className="sr-only">検索</h1>
         <div className={uiRefresh ? "relative design-task-search" : "relative"} data-toolbar-search={uiRefresh || undefined}>
           <SearchIcon aria-hidden className={uiRefresh ? undefined : "pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground"} />
           <Input
@@ -626,15 +626,15 @@ export function Search() {
                 }
               }
             }}
-            placeholder="Search tasks, comments, documents, artifacts, agents, projects…"
-            aria-label="Search query"
+            placeholder="タスク、コメント、ドキュメント、成果物、エージェント、プロジェクトを検索…"
+            aria-label="検索クエリ"
             className="h-10 pl-9 pr-20 text-sm"
           />
           {draftQuery.length > 0 ? (
             <button
               type="button"
               onClick={handleClear}
-              aria-label="Clear search"
+              aria-label="検索をクリア"
               className="absolute right-12 top-1/2 inline-flex h-6 w-6 -translate-y-1/2 items-center justify-center rounded-full text-muted-foreground hover:bg-accent/50"
             >
               <X className="h-3.5 w-3.5" />
@@ -663,7 +663,7 @@ export function Search() {
                 <button
                   key={suggestion.token}
                   type="button"
-                  aria-label={`Insert operator ${suggestion.token}`}
+                  aria-label={`演算子 ${suggestion.token} を挿入`}
                   onMouseDown={(event) => event.preventDefault()}
                   onClick={() => {
                     setDraftQuery(applySearchOperatorSuggestion(draftQuery, suggestion.token));
@@ -678,9 +678,10 @@ export function Search() {
             </div>
           ) : (
             <span className="truncate">
-              Try <code className="rounded bg-muted px-1 py-0.5 text-(length:--text-micro)">status:todo</code>,{" "}
-              <code className="rounded bg-muted px-1 py-0.5 text-(length:--text-micro)">assignee:me</code>,{" "}
-              or <code className="rounded bg-muted px-1 py-0.5 text-(length:--text-micro)">updated:&gt;7d</code>.
+              例:{" "}
+              <code className="rounded bg-muted px-1 py-0.5 text-(length:--text-micro)">status:todo</code>、{" "}
+              <code className="rounded bg-muted px-1 py-0.5 text-(length:--text-micro)">assignee:me</code>、{" "}
+              <code className="rounded bg-muted px-1 py-0.5 text-(length:--text-micro)">updated:&gt;7d</code>
             </span>
           )}
         </div>
@@ -824,15 +825,15 @@ function SearchTabContent({
     return (
       <div className="mx-auto flex w-full max-w-2xl flex-col gap-4 px-4 py-10 sm:px-6">
         <div>
-          <h2 className="text-lg font-semibold">Type to search organization memory.</h2>
+          <h2 className="text-lg font-semibold">入力して組織のメモリを検索</h2>
           <p className="mt-1 text-sm text-muted-foreground">
-            Tasks, comments, plan documents, artifacts, agents, projects — same surface, ranked by relevance.
+            タスク、コメント、計画ドキュメント、成果物、エージェント、プロジェクトを関連度順で横断検索できます。
           </p>
         </div>
         {recentSearches.length > 0 ? (
           <div>
             <div className="mb-2 text-(length:--text-micro) font-semibold uppercase tracking-wide text-muted-foreground">
-              Recent searches
+              最近の検索
             </div>
             <ul className="flex flex-col divide-y divide-border rounded-md border border-border">
               {recentSearches.map((entry) => (
@@ -852,16 +853,14 @@ function SearchTabContent({
         ) : null}
         <ul className="space-y-1 text-xs text-muted-foreground">
           <li>
-            <span className="font-medium text-foreground">Identifier lookup:</span> type{" "}
-            <code className="rounded bg-muted px-1 py-0.5 text-(length:--text-micro)">PAP-123</code> to jump straight to a task.
+            <span className="font-medium text-foreground">ID検索:</span>{" "}
+            <code className="rounded bg-muted px-1 py-0.5 text-(length:--text-micro)">PAP-123</code> と入力するとタスクへ直接移動します。
           </li>
           <li>
-            <span className="font-medium text-foreground">Quoted phrases:</span> wrap a phrase in quotes to match the
-            exact sequence.
+            <span className="font-medium text-foreground">フレーズ検索:</span> 引用符で囲むと完全一致で検索できます。
           </li>
           <li>
-            <span className="font-medium text-foreground">⌘K:</span> reopens the command palette pre-seeded with your
-            current query.
+            <span className="font-medium text-foreground">⌘K:</span> 現在の検索語を引き継いでコマンドパレットを開きます。
           </li>
         </ul>
       </div>
@@ -873,17 +872,16 @@ function SearchTabContent({
     return (
       <div className="mx-auto flex w-full max-w-xl flex-col items-center justify-center gap-3 px-4 py-12 text-center">
         <AlertTriangle className="h-10 w-10 text-destructive" aria-hidden />
-        <div className="text-base font-semibold">Couldn’t run that search</div>
+        <div className="text-base font-semibold">検索を実行できませんでした</div>
         <p className="text-sm text-muted-foreground">
-          {status ? `The server returned ${status}.` : "The request failed."} Your input and filters are still here, so
-          you can retry or fall back to the Tasks filter.
+          {status ? `サーバーからステータス ${status} が返されました。` : "リクエストに失敗しました。"} 入力内容とフィルターは保持されているため、再試行するかタスクフィルター画面を開けます。
         </p>
         <div className="flex flex-wrap items-center justify-center gap-2">
           <Button onClick={refetch} variant="default" size="sm">
-            Retry
+            再試行
           </Button>
           <Button onClick={navigateIssuesFallback} variant="outline" size="sm">
-            Open Tasks filter view
+            タスクフィルター画面を開く
           </Button>
         </div>
       </div>
@@ -894,7 +892,7 @@ function SearchTabContent({
     return (
       <div className="flex flex-col gap-2 px-2 py-3 sm:px-4">
         <div className="px-3 text-xs text-muted-foreground" data-testid="search-loading">
-          Searching for &ldquo;{trimmedQuery}&rdquo;…
+          「{trimmedQuery}」を検索中…
         </div>
         <div className="flex flex-col">
           <div className="px-3 py-2">
@@ -921,31 +919,30 @@ function SearchTabContent({
     return (
       <div className="mx-auto flex w-full max-w-xl flex-col items-center justify-center gap-3 px-4 py-12 text-center">
         <FileQuestion className="h-10 w-10 text-muted-foreground" aria-hidden />
-        <div className="text-base font-semibold">No results for &ldquo;{trimmedQuery}&rdquo;</div>
+        <div className="text-base font-semibold">「{trimmedQuery}」に一致する結果はありません</div>
         <p className="text-sm text-muted-foreground">
-          We couldn’t find a match in {describeScope(scope).toLowerCase()}. Try widening the scope or rephrasing your
-          query.
+          {describeScope(scope)}では一致する項目が見つかりませんでした。検索範囲を広げるか、検索語を変更してみてください。
         </p>
         <div className="flex flex-wrap items-center justify-center gap-2">
           {scope !== "all" ? (
             <Button onClick={showAllScope} size="sm" variant="outline">
-              Search all scopes
+              すべての範囲を検索
             </Button>
           ) : null}
           <Button onClick={openNewIssue} size="sm" variant="default">
             <Plus className="mr-1.5 h-4 w-4" />
-            Create task from this query
+            この検索語からタスクを作成
           </Button>
           <Button onClick={navigateIssuesFallback} size="sm" variant="ghost">
-            Open Tasks filter view
+            タスクフィルター画面を開く
           </Button>
         </div>
         <ul className="mt-2 space-y-0.5 text-xs text-muted-foreground">
-          <li>Try fewer tokens or a single distinctive term.</li>
+          <li>キーワードを減らすか、特徴的な単語を1つ指定してみてください。</li>
           <li>
-            Use an identifier shortcut like <code className="rounded bg-muted px-1 py-0.5">PAP-123</code>.
+            <code className="rounded bg-muted px-1 py-0.5">PAP-123</code> のようなIDショートカットも使えます。
           </li>
-          <li>Wrap multi-word phrases in quotes.</li>
+          <li>複数語のフレーズは引用符で囲んでください。</li>
         </ul>
       </div>
     );
@@ -958,16 +955,14 @@ function SearchTabContent({
       <div className="flex items-center justify-between py-2 text-(length:--text-micro) uppercase tracking-wide text-muted-foreground">
         <span>
           {allMatchTotal > totalResults
-            ? `${totalResults} of ${allMatchTotal} results`
-            : totalResults === 1
-              ? "1 result"
-              : `${totalResults} results`}
-          {` · sorted by ${sortLabel}`}
+            ? `${allMatchTotal}件中 ${totalResults}件を表示`
+            : `${totalResults}件の結果`}
+          {` · 並び順: ${sortLabel}`}
           {activeFilterCount > 0
-            ? ` · ${activeFilterCount} ${activeFilterCount === 1 ? "filter" : "filters"} active`
+            ? ` · フィルター ${activeFilterCount}件適用中`
             : ""}
         </span>
-        {isFetching ? <span aria-live="polite" className="normal-case tracking-normal">Updating…</span> : null}
+        {isFetching ? <span aria-live="polite" className="normal-case tracking-normal">更新中…</span> : null}
       </div>
       <div className="flex flex-col gap-y-1 pb-10">
         {results.map((result) => (

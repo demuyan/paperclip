@@ -33,7 +33,7 @@ export function SlackIdentityStep({ endpointId, command, testStartedAt, onConnec
   const identitiesView = useQueryView(identities);
   const local = health.data?.deploymentMode === "local_trusted";
   const userId = local ? "local-board" : session.data?.user.id;
-  const userLabel = local ? "Local user" : session.data?.user.name || session.data?.user.email;
+  const userLabel = local ? "ローカルユーザー" : session.data?.user.name || session.data?.user.email;
   const candidates = (identities.data ?? []).filter((identity) => identity.lastConnectAt &&
     (!testStartedAt || Date.parse(identity.lastConnectAt) >= Date.parse(testStartedAt)));
   const linkedToMe = candidates.some((identity) => identity.status === "linked" && identity.paperclipUserId === userId);
@@ -42,7 +42,7 @@ export function SlackIdentityStep({ endpointId, command, testStartedAt, onConnec
     mutationFn: async (principalId: string) => {
       const { confirmationUrl } = await chatEndpointsApi.createLinkIntent(endpointId, principalId);
       const token = new URL(confirmationUrl, window.location.origin).searchParams.get("token");
-      if (!token) throw new Error("Could not create the account confirmation. Try again.");
+      if (!token) throw new Error("アカウント確認を作成できませんでした。もう一度お試しください。");
       await chatEndpointsApi.confirmIdentityLink(token);
     },
     onSuccess: () => client.invalidateQueries({ queryKey: queryKeys.chatEndpoints.principals(endpointId) }),
@@ -51,30 +51,30 @@ export function SlackIdentityStep({ endpointId, command, testStartedAt, onConnec
   return (
     <div className="space-y-5">
       <div>
-        <h1 className="text-xl font-bold">Connect your Slack account</h1>
+        <h1 className="text-xl font-bold">Slack アカウントを接続</h1>
         <p className="mt-1 text-sm text-muted-foreground">
-          Send this command in Slack so we can identify your account. It won&apos;t start agent work.
+          アカウントを識別するため、Slack でこのコマンドを送信してください。エージェントの作業は開始されません。
         </p>
       </div>
       <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-border p-3">
         <code className="text-sm">{connectCommand}</code>
         <Button variant="ghost" size="sm" onClick={() => {
           void copyTextToClipboard(connectCommand).then(() => { setCopied(true); setCopyError(false); }, () => setCopyError(true));
-        }}><Copy className="size-4" />{copied ? "Copied" : "Copy command"}</Button>
+        }}><Copy className="size-4" />{copied ? "コピーしました" : "コマンドをコピー"}</Button>
       </div>
-      {copyError && <p role="alert" className="text-sm text-destructive">Couldn&apos;t copy the command. Select and copy it above.</p>}
+      {copyError && <p role="alert" className="text-sm text-destructive">コマンドをコピーできませんでした。上から選択してコピーしてください。</p>}
       <p className="text-sm">
-        <a href="https://app.slack.com/" target="_blank" rel="noopener noreferrer" className="underline underline-offset-4">Open Slack <ExternalLink className="inline size-3" /></a>, send the command in your workspace, then return here.
+        <a href="https://app.slack.com/" target="_blank" rel="noopener noreferrer" className="underline underline-offset-4">Slack を開く <ExternalLink className="inline size-3" /></a> からワークスペースでコマンドを送信し、ここに戻ってください。
       </p>
       {identitiesView.kind === "error" ? (
-        <p role="alert" className="text-sm text-destructive">Couldn&apos;t check for your Slack account. We&apos;ll keep trying.</p>
+        <p role="alert" className="text-sm text-destructive">Slack アカウントを確認できませんでした。引き続き確認を試みます。</p>
       ) : candidates.length === 0 ? (
-        <p role="status" className="flex items-center gap-2 text-sm text-muted-foreground"><Loader2 className="size-4 animate-spin" />Waiting for your connect command…</p>
+        <p role="status" className="flex items-center gap-2 text-sm text-muted-foreground"><Loader2 className="size-4 animate-spin" />connect コマンドの送信を待機中…</p>
       ) : (
         <div className={`space-y-3 rounded-lg border p-4 ${linkedToMe
           ? "border-(--status-task-done)/30 bg-(--status-task-done)/10"
           : "border-(--status-task-todo)/30 bg-(--status-task-todo)/10"}`}>
-          <p className="text-sm">Choose your Slack account below to link it to <strong>{userLabel ?? "your Paperclip account"}</strong>. Only confirm an account that belongs to you. Future messages will use your Paperclip permissions.</p>
+          <p className="text-sm">以下の Slack アカウントを選択して、<strong>{userLabel ?? "あなたの Paperclip アカウント"}</strong> にリンクしてください。ご自身のアカウントのみ確認してください。今後のメッセージにはあなたの Paperclip 権限が使用されます。</p>
           {candidates.map((identity) => {
             const mine = identity.status === "linked" && identity.paperclipUserId === userId;
             return (
@@ -83,21 +83,21 @@ export function SlackIdentityStep({ endpointId, command, testStartedAt, onConnec
                   <p className="text-sm font-medium">{identity.externalLabel}</p>
                   <p className="text-xs text-muted-foreground">{identity.externalDetail}</p>
                 </div>
-                {mine ? <p role="status" className="flex items-center gap-2 text-sm"><CheckCircle2 className="size-4 text-(--status-task-done)" />Linked to you</p>
-                  : identity.status === "linked" ? <p className="text-sm text-muted-foreground">Linked to {identity.paperclipUserLabel ?? "another Paperclip account"}</p>
-                  : <Button variant="outline" disabled={!userId || link.isPending} onClick={() => link.mutate(identity.principalId)} aria-label={`Link ${identity.externalLabel} to my Paperclip account`}>
-                    {link.isPending && link.variables === identity.principalId && <Loader2 className="size-4 animate-spin" />}This is my Slack account
+                {mine ? <p role="status" className="flex items-center gap-2 text-sm"><CheckCircle2 className="size-4 text-(--status-task-done)" />あなたにリンク済み</p>
+                  : identity.status === "linked" ? <p className="text-sm text-muted-foreground">{identity.paperclipUserLabel ?? "別の Paperclip アカウント"} にリンク済み</p>
+                  : <Button variant="outline" disabled={!userId || link.isPending} onClick={() => link.mutate(identity.principalId)} aria-label={`${identity.externalLabel} を自分の Paperclip アカウントにリンク`}>
+                    {link.isPending && link.variables === identity.principalId && <Loader2 className="size-4 animate-spin" />}これは私の Slack アカウントです
                   </Button>}
               </div>
             );
           })}
         </div>
       )}
-      {!userId && !session.isPending && !health.isPending && sessionView.kind !== "reconnecting" && healthView.kind !== "reconnecting" && <p role="alert" className="text-sm text-destructive">Sign in to Paperclip to link your Slack account. Refresh this page after signing in.</p>}
-      {link.error ? <p role="alert" className="text-sm text-destructive">Couldn&apos;t link your account. Check that you are a member of this company and try again.</p> : null}
+      {!userId && !session.isPending && !health.isPending && sessionView.kind !== "reconnecting" && healthView.kind !== "reconnecting" && <p role="alert" className="text-sm text-destructive">Slack アカウントをリンクするには Paperclip にサインインしてください。サインイン後にこのページを再読み込みしてください。</p>}
+      {link.error ? <p role="alert" className="text-sm text-destructive">アカウントをリンクできませんでした。この会社のメンバーであることを確認してもう一度お試しください。</p> : null}
       <div className="flex items-center justify-between gap-3">
-        <Button variant="ghost" className="text-muted-foreground" onClick={onSaveExit}>Save &amp; exit</Button>
-        {linkedToMe && <Button onClick={onConnected}>Continue to message test</Button>}
+        <Button variant="ghost" className="text-muted-foreground" onClick={onSaveExit}>保存して終了</Button>
+        {linkedToMe && <Button onClick={onConnected}>メッセージテストへ続行</Button>}
       </div>
     </div>
   );

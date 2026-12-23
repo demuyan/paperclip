@@ -59,18 +59,18 @@ export function SlackAvatarContent({
           src={avatarUrl}
           width={512}
           height={512}
-          alt={`${agentName}’s Cliptoon avatar`}
+          alt={`${agentName} の Cliptoon アバター`}
           className="size-40 shrink-0 rounded-lg bg-muted object-contain"
         />
         <div className="space-y-3">
           <div className="space-y-1">
             <h2 id={`${id}-download`} className="text-sm font-semibold">
               {compact
-                ? "Download your agent’s avatar"
-                : "1. Download your agent’s avatar"}
+                ? "エージェントのアバターをダウンロード"
+                : "1. エージェントのアバターをダウンロード"}
             </h2>
             <p className="text-xs text-muted-foreground">
-              PNG · 512 × 512 · Ready for Slack
+              PNG · 512 × 512 · Slack 用に準備済み
             </p>
           </div>
           <Button variant="outline" asChild>
@@ -88,12 +88,12 @@ export function SlackAvatarContent({
               ) : (
                 <Download className="size-4" />
               )}
-              Download avatar
+              アバターをダウンロード
             </a>
           </Button>
           {downloadError && (
             <p role="alert" className="text-sm text-destructive">
-              Couldn’t download the avatar. Try downloading it again.
+              アバターをダウンロードできませんでした。もう一度お試しください。
             </p>
           )}
         </div>
@@ -107,16 +107,15 @@ export function SlackAvatarContent({
               : "hidden"
           }
         >
-          How to upload in Slack
+          Slack でのアップロード方法
         </summary>
         <section aria-labelledby={`${id}-upload`} className="space-y-4">
           <div className="space-y-1">
             <h2 id={`${id}-upload`} className="text-sm font-semibold">
-              {compact ? "Upload it in Slack" : "2. Upload it in Slack"}
+              {compact ? "Slack にアップロード" : "2. Slack にアップロード"}
             </h2>
             <p className="text-sm text-muted-foreground">
-              You’ll upload the downloaded image directly in Slack’s app
-              settings.
+              ダウンロードした画像を Slack のアプリ設定から直接アップロードします。
             </p>
           </div>
           <ol className="list-decimal space-y-3 pl-5 text-sm">
@@ -127,23 +126,20 @@ export function SlackAvatarContent({
                 rel="noopener noreferrer"
                 className="underline underline-offset-4"
               >
-                Open Slack app Settings{" "}
+                Slack アプリ設定を開く{" "}
                 <ExternalLink className="inline size-3" />
               </a>{" "}
-              and choose <strong>{appName}</strong>.
+              から <strong>{appName}</strong> を選択します。
             </li>
             <li>
-              Choose <strong>Basic Information</strong>, then scroll to{" "}
-              <strong>Display Information</strong>.
+              <strong>Basic Information</strong> を選択し、<strong>Display Information</strong> までスクロールします。
             </li>
             <li>
-              Under <strong>App icon &amp; Preview</strong>, click the app icon
-              and upload{" "}
-              <span className="break-all font-mono text-xs">{filename}</span>.
+              <strong>App icon &amp; Preview</strong> の下でアプリアイコンをクリックし、
+              <span className="break-all font-mono text-xs">{filename}</span> をアップロードします。
             </li>
             <li>
-              Confirm the crop, then click <strong>Save Changes</strong> in
-              Slack.
+              切り抜きを確定し、Slack で <strong>Save Changes</strong> をクリックします。
             </li>
           </ol>
         </section>
@@ -155,11 +151,11 @@ export function SlackAvatarContent({
 
 export function SlackAvatarSettings(props: SlackAvatarProps) {
   return (
-    <section className="space-y-4" aria-label="Slack avatar">
+    <section className="space-y-4" aria-label="Slack アバター">
       <div className="space-y-1">
-        <h2 className="text-lg font-semibold">Agent avatar</h2>
+        <h2 className="text-lg font-semibold">エージェントアバター</h2>
         <p className="text-sm text-muted-foreground">
-          Use {props.agentName}’s avatar so your team recognizes the agent
+          チームがエージェントを認識できるよう {props.agentName} のアバターを設定します
         </p>
       </div>
       <SlackAvatarContent {...props} compact />

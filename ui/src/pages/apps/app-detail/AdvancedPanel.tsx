@@ -40,7 +40,7 @@ export function AdvancedPanel({
   onRemove,
   onReplaced,
   canReplaceCredential = true,
-  credentialUnavailableMessage = "You don't have permission to replace this identity's credential.",
+  credentialUnavailableMessage = "この ID の認証情報を置き換える権限がありません。",
   appToggleDisabled,
   onToggleApp,
   changeAuthHref = null,
@@ -74,13 +74,13 @@ export function AdvancedPanel({
       {changeAuthHref ? (
         <div className="flex flex-wrap items-center justify-between gap-3 py-1">
           <div className="min-w-0">
-            <p className="text-sm font-medium text-foreground">Sign-in method</p>
+            <p className="text-sm font-medium text-foreground">サインイン方法</p>
             <p className="text-xs text-muted-foreground">
-              Switch between browser sign-in, an API key, custom headers, or no sign-in.
+              ブラウザサインイン、API キー、カスタムヘッダー、またはサインインなしを切り替えます。
             </p>
           </div>
           <Button size="sm" variant="outline" asChild>
-            <Link to={changeAuthHref}>Change sign-in method</Link>
+            <Link to={changeAuthHref}>サインイン方法を変更</Link>
           </Button>
         </div>
       ) : null}
@@ -137,15 +137,15 @@ function KeySection({
         <div className="flex items-start gap-3">
           <Lock className="mt-0.5 h-4 w-4 text-muted-foreground" />
           <div>
-            <h2 className="text-sm font-medium text-foreground">Reconnect</h2>
+            <h2 className="text-sm font-medium text-foreground">再接続</h2>
             <p className="mt-0.5 text-xs text-muted-foreground">
-              {canReplace ? "Replace the stored credential." : unavailableMessage}
+              {canReplace ? "保存されている認証情報を置き換えます。" : unavailableMessage}
             </p>
           </div>
         </div>
         {canReplace && !open && (
           <Button size="sm" variant="outline" onClick={() => setOpen(true)}>
-            Reconnect
+            再接続
           </Button>
         )}
       </div>
@@ -208,7 +208,7 @@ export function ReconnectCard({
         const message = oauthStartFailureMessage(error, describeError(error).body);
         setStartError(message);
         pushToast({
-          title: "Couldn’t start sign-in",
+          title: "サインインを開始できませんでした",
           body: message,
           tone: "error",
         });
@@ -219,7 +219,7 @@ export function ReconnectCard({
       const message = oauthStartFailureMessage(error, describeError(error).body);
       setStartError(message);
       pushToast({
-        title: "Couldn’t start sign-in",
+        title: "サインインを開始できませんでした",
         body: message,
         tone: "error",
       });
@@ -229,14 +229,14 @@ export function ReconnectCard({
     mutationFn: () => toolsApi.checkConnectionHealth(connection.id),
     onSuccess: () => {
       pushToast({
-        title: "Vercel credential verified",
-        body: `${humanizeConnectionDisplayName(connection)} is back online.`,
+        title: "Vercel 認証情報を確認しました",
+        body: `${humanizeConnectionDisplayName(connection)} がオンラインに戻りました。`,
         tone: "success",
       });
       onReconnected();
     },
     onError: (error) => pushToast({
-      title: "Credential still needs attention",
+      title: "認証情報にまだ対応が必要です",
       body: describeError(error).body,
       tone: "error",
     }),
@@ -251,35 +251,35 @@ export function ReconnectCard({
       {workspaceGate.dialog}
       <div className="min-w-0">
         <h2 className={uiStyle("text-sm font-semibold text-amber-900 dark:text-amber-100", "text-sm font-semibold text-warning")}>
-          {methodUnavailable ? "Connection no longer supported" : oauth ? "Reconnect required" : "This app needs reconnecting"}
+          {methodUnavailable ? "この接続はサポートされなくなりました" : oauth ? "再接続が必要です" : "このアプリは再接続が必要です"}
         </h2>
         <p className={uiStyle("mt-0.5 text-sm text-amber-800 dark:text-amber-200", "mt-0.5 text-sm text-warning")}>
           {startError
             ?? (methodUnavailable
-              ? "Add a supported connection from Connectors, then remove this connection."
+              ? "コネクターからサポートされている接続を追加してから、この接続を削除してください。"
               : connection.healthMessage?.trim() || (oauth
-                ? "Authorization expired or was revoked. Sign in again to restore access."
-                : "The key stopped working. Paste a new one to get it back online."))}
+                ? "認可が期限切れまたは取り消されました。アクセスを復元するには再度サインインしてください。"
+                : "キーが機能しなくなりました。新しいキーを貼り付けてオンラインに戻してください。"))}
         </p>
       </div>
       <div className="flex flex-wrap items-center gap-2">
         {!canReconnect ? (
           <p className={uiStyle("text-sm text-amber-800 dark:text-amber-200", "text-sm text-warning")}>
-            {reconnectUnavailableMessage ?? "You don't have permission to reconnect this identity."}
+            {reconnectUnavailableMessage ?? "この ID を再接続する権限がありません。"}
           </p>
         ) : methodUnavailable ? (
           <Button size="sm" variant="outline" asChild>
             <Link to={`/apps/connect?source=${encodeURIComponent(galleryEntry!.slug)}`}>
-              Add supported connection
+              サポートされている接続を追加
             </Link>
           </Button>
         ) : onReconnect ? (
-          <Button size="sm" variant="outline" onClick={onReconnect}>Reconnect</Button>
+          <Button size="sm" variant="outline" onClick={onReconnect}>再接続</Button>
         ) : managedByVercel && !oauth ? (
           <div className="flex items-center gap-2">
             <Button type="button" size="sm" variant="outline" asChild>
               <a href="https://vercel.com/connect" target="_blank" rel="noreferrer">
-                Manage in Vercel <ArrowUpRight className="ml-1.5 h-3.5 w-3.5" />
+                Vercel で管理 <ArrowUpRight className="ml-1.5 h-3.5 w-3.5" />
               </a>
             </Button>
             <Button
@@ -289,7 +289,7 @@ export function ReconnectCard({
               onClick={() => verifyVercel.mutate()}
             >
               {verifyVercel.isPending && <Loader2 className="mr-1.5 h-3.5 w-3.5 animate-spin" />}
-              Check again
+              再確認
             </Button>
           </div>
         ) : oauth ? (
@@ -300,14 +300,14 @@ export function ReconnectCard({
             onClick={() => workspaceGate.run(connection, (services) => { authorization.reserve(); reconnectOAuth.mutate(services); })}
           >
             {reconnectOAuth.isPending && <Loader2 className="mr-1.5 h-3.5 w-3.5 animate-spin" />}
-            {reconnectOAuth.isPending ? "Opening sign-in…" : "Reconnect"}
+            {reconnectOAuth.isPending ? "サインインを開いています…" : "再接続"}
           </Button>
         ) : (
           <ReconnectForm connection={connection} galleryEntry={galleryEntry} onReconnected={onReconnected} />
         )}
         {canReconnect && changeAuthHref ? (
           <Button size="sm" variant="outline" asChild>
-            <Link to={changeAuthHref}>Change sign-in method</Link>
+            <Link to={changeAuthHref}>サインイン方法を変更</Link>
           </Button>
         ) : null}
       </div>
@@ -342,7 +342,7 @@ function ReconnectForm({
     .filter((ref) => ref.placement === "header" || ref.placement === "url")
     .map((ref) => ({
       configPath: connectionCredentialConfigPath(ref),
-      label: ref.placement === "url" ? "MCP server URL" : ref.prefix === "Bearer " ? "App key" : ref.key ?? ref.name,
+      label: ref.placement === "url" ? "MCP サーバー URL" : ref.prefix === "Bearer " ? "アプリキー" : ref.key ?? ref.name,
       helpUrl: "",
       required: true,
     }));
@@ -362,22 +362,22 @@ function ReconnectForm({
         result.connection.healthStatus === "ok" || result.connection.healthStatus === "healthy" || result.connection.healthStatus === "unknown";
       if (healthy) {
         pushToast({
-          title: "Reconnected",
-          body: `${humanizeConnectionDisplayName(connection)} is back online.`,
+          title: "再接続しました",
+          body: `${humanizeConnectionDisplayName(connection)} がオンラインに戻りました。`,
           tone: "success",
         });
         onReconnected();
       } else {
         pushToast({
-          title: "Still not working",
-          body: result.connection.healthMessage?.trim() || "That key didn't check out. Try another.",
+          title: "まだ機能していません",
+          body: result.connection.healthMessage?.trim() || "そのキーは確認できませんでした。別のキーをお試しください。",
           tone: "error",
         });
       }
     },
     onError: (error) =>
       pushToast({
-        title: "That key didn't work",
+        title: "そのキーは機能しませんでした",
         body: describeError(error).body,
         tone: "error",
       }),
@@ -390,7 +390,7 @@ function ReconnectForm({
   if (connection.credentialSource === "vercel_connect") {
     return (
       <p className="text-sm text-muted-foreground">
-        Credentials for this connection are managed in Vercel Connect.
+        この接続の認証情報は Vercel Connect で管理されています。
       </p>
     );
   }
@@ -417,7 +417,7 @@ function ReconnectForm({
                 rel="noreferrer"
                 className="mt-1 inline-flex items-center gap-1 text-xs font-semibold text-foreground underline underline-offset-2"
               >
-                Where do I find this? <ArrowUpRight className="h-3 w-3" />
+                入手方法はこちら <ArrowUpRight className="h-3 w-3" />
               </a>
             )}
           </div>
@@ -425,22 +425,22 @@ function ReconnectForm({
       ) : (
         <Input
           type="password"
-          aria-label="App key"
+          aria-label="アプリキー"
           autoComplete="off"
           value={single}
           onChange={(e) => setSingle(e.target.value)}
-          placeholder="Paste your new key"
+          placeholder="新しいキーを貼り付け"
           className="h-10 font-mono"
         />
       )}
       <div className="flex items-center gap-2">
         <Button size="sm" disabled={!filled || reconnect.isPending} onClick={() => reconnect.mutate()}>
           {reconnect.isPending && <Loader2 className="mr-1.5 h-3.5 w-3.5 animate-spin" />}
-          {reconnect.isPending ? "Checking..." : "Check & reconnect"}
+          {reconnect.isPending ? "確認中..." : "確認して再接続"}
         </Button>
         {onCancel && (
           <Button size="sm" variant="ghost" onClick={onCancel} disabled={reconnect.isPending}>
-            Cancel
+            キャンセル
           </Button>
         )}
       </div>
@@ -459,7 +459,7 @@ export function TechnicalDetails({
       <section>
         <CollapsibleTrigger asChild>
           <button type="button" className="flex w-full items-center gap-3 py-1 text-left">
-            <span className="min-w-0 flex-1 text-sm font-medium text-foreground">Connection details</span>
+            <span className="min-w-0 flex-1 text-sm font-medium text-foreground">接続の詳細</span>
             <ChevronRight
               className={cn("h-4 w-4 shrink-0 text-muted-foreground transition-transform", open && "rotate-90")}
             />
@@ -467,9 +467,9 @@ export function TechnicalDetails({
         </CollapsibleTrigger>
         <CollapsibleContent>
           <dl className="mt-4 grid gap-2 pb-2 text-xs sm:grid-cols-(--gtc-59)">
-            <dt className="text-muted-foreground">Address</dt>
+            <dt className="text-muted-foreground">アドレス</dt>
             <dd className="break-all font-mono text-foreground">{connectionAddress(connection)}</dd>
-            <dt className="text-muted-foreground">Type</dt>
+            <dt className="text-muted-foreground">タイプ</dt>
             <dd className="text-foreground">{connectionTransportLabel(connection.transport)}</dd>
           </dl>
         </CollapsibleContent>
@@ -486,7 +486,7 @@ export function DangerZone({
   onRemove,
   onReplaced,
   canReplaceCredential = true,
-  credentialUnavailableMessage = "You don't have permission to replace this identity's credential.",
+  credentialUnavailableMessage = "この ID の認証情報を置き換える権限がありません。",
   toggleDisabled = false,
   onToggleConnection,
   identityGrant = null,
@@ -539,7 +539,7 @@ export function DangerZone({
             type="button"
             className="flex w-full items-center gap-3 py-1 text-left"
           >
-            <span className="min-w-0 flex-1 text-sm font-medium text-destructive">Danger zone</span>
+            <span className="min-w-0 flex-1 text-sm font-medium text-destructive">危険な操作</span>
             <ChevronRight
               className={cn("h-4 w-4 shrink-0 text-muted-foreground transition-transform", open && "rotate-90")}
             />
@@ -550,9 +550,9 @@ export function DangerZone({
           <div className="mt-3 divide-y divide-border border-t border-border">
             {connection && onToggleConnection ? (
               <div className="flex items-center justify-between gap-4 py-4">
-                <h2 className="text-sm font-medium text-foreground">Pause connection</h2>
+                <h2 className="text-sm font-medium text-foreground">接続を一時停止</h2>
                 <ToggleSwitch
-                  aria-label="Pause connection"
+                  aria-label="接続を一時停止"
                   checked={paused}
                   disabled={toggleDisabled}
                   onCheckedChange={onToggleConnection}
@@ -576,10 +576,10 @@ export function DangerZone({
             {connection?.authKind === "oauth" && !methodUnavailable && (onReconnectIdentity || !canReplaceCredential) ? (
               <div className="flex flex-wrap items-center justify-between gap-3 py-4">
                 <div>
-                  <p className="text-sm font-medium text-foreground">Reconnect</p>
+                  <p className="text-sm font-medium text-foreground">再接続</p>
                   <p className="text-xs text-muted-foreground">
                     {canReplaceCredential
-                      ? `Sign in to ${identityProviderName} again.`
+                      ? `${identityProviderName} に再度サインインします。`
                       : credentialUnavailableMessage}
                   </p>
                 </div>
@@ -591,7 +591,7 @@ export function DangerZone({
                     onClick={onReconnectIdentity}
                   >
                     {identityActionPending ? <Loader2 className="mr-1.5 h-3.5 w-3.5 animate-spin" /> : null}
-                    Reconnect
+                    再接続
                   </Button>
                 ) : null}
               </div>
@@ -602,9 +602,9 @@ export function DangerZone({
               && onRevokeIdentity ? (
                 <div className="flex flex-wrap items-center justify-between gap-3 py-4">
                   <div>
-                    <p className="text-sm font-medium text-foreground">Revoke identity</p>
+                    <p className="text-sm font-medium text-foreground">ID を取り消す</p>
                     <p className="text-xs text-muted-foreground">
-                      Disconnect the identity currently used by this app.
+                      このアプリで現在使用されている ID の接続を解除します。
                     </p>
                   </div>
                   <Button
@@ -612,32 +612,32 @@ export function DangerZone({
                     size="sm"
                     onClick={() => setRevokeTarget(identityGrant)}
                   >
-                    Revoke
+                    取り消す
                   </Button>
                 </div>
             ) : null}
 
             <div className="flex flex-wrap items-center justify-between gap-3 py-4">
               <div>
-                <p className="text-sm font-medium text-foreground">Remove this app</p>
+                <p className="text-sm font-medium text-foreground">このアプリを削除</p>
                 <p className="text-xs text-muted-foreground">
-                  {`Deletes credentials for ${appName} and removes agent access. Reconnecting requires a new sign-in or key.`}
+                  {`${appName} の認証情報を削除し、エージェントのアクセス権を取り消します。再接続するには新しいサインインまたはキーが必要です。`}
                 </p>
                 {googleWorkspace ? <p className="text-xs text-muted-foreground">{GOOGLE_CONTENT_DELETION_NOTICE}</p> : null}
               </div>
               {confirming ? (
                 <div className="flex items-center gap-2">
                   <Button variant="ghost" size="sm" onClick={() => setConfirming(false)} disabled={removing}>
-                    Cancel
+                    キャンセル
                   </Button>
                   <Button variant="destructive" size="sm" onClick={onRemove} disabled={removing}>
                     {removing && <Loader2 className="mr-1.5 h-3.5 w-3.5 animate-spin" />}
-                    Yes, remove it
+                    はい、削除します
                   </Button>
                 </div>
               ) : (
                 <Button variant="destructive" size="sm" onClick={() => setConfirming(true)}>
-                  Remove app
+                  アプリを削除
                 </Button>
               )}
             </div>
@@ -669,8 +669,8 @@ export function connectionAddress(connection: ToolConnection): string {
   const config = connection.config ?? connection.transportConfig ?? {};
   const value = config.url ?? config.endpoint ?? config.remoteUrl;
   if (typeof value === "string" && value.trim().length > 0) return redactUrlSecrets(value);
-  if (connection.transport === "local_stdio") return "Local command";
-  return "Not set";
+  if (connection.transport === "local_stdio") return "ローカルコマンド";
+  return "未設定";
 }
 
 export { connectionTransportLabel };

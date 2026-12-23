@@ -78,8 +78,8 @@ export function TelegramSetup() {
 
   useEffect(() => {
     setBreadcrumbs([
-      { label: "Plugins", href: "/apps" },
-      { label: "Connect Telegram" },
+      { label: "プラグイン", href: "/apps" },
+      { label: "Telegram を接続" },
     ]);
     return () => setBreadcrumbs([]);
   }, [setBreadcrumbs]);
@@ -160,7 +160,7 @@ export function TelegramSetup() {
   const selectedAgent = (agentsQuery.data ?? []).find(
     (agent) => agent.id === agentId,
   );
-  const agentName = selectedAgent?.name ?? endpoint?.assignedAgentName ?? "your agent";
+  const agentName = selectedAgent?.name ?? endpoint?.assignedAgentName ?? "エージェント";
   const avatarUrl = selectedAgent
     ? agentAvatarUrl(
         resolveAgentAppearance(selectedAgent.appearance, selectedAgent.id),
@@ -199,7 +199,7 @@ export function TelegramSetup() {
     },
     onError: (error) =>
       pushToast({
-        title: "Couldn't start setup",
+        title: "セットアップを開始できませんでした",
         body: describeError(error).body,
         tone: "error",
       }),
@@ -238,7 +238,7 @@ export function TelegramSetup() {
     },
     onError: (error) =>
       pushToast({
-        title: "Couldn't finish setup",
+        title: "セットアップを完了できませんでした",
         body: describeError(error).body,
         tone: "error",
       }),
@@ -277,7 +277,7 @@ export function TelegramSetup() {
   const tokenValidation = validateTelegramBotToken(botToken);
   const webhookSupport = telegramWebhookUrlSupport(endpoint?.setup?.webhookUrl);
   const cleanBotUsername = endpoint?.botUsername?.replace(/^@/, "").trim();
-  const starterMessage = `Hi ${agentName}, can you confirm you received this?`;
+  const starterMessage = `${agentName} さん、こちらを受信できたか確認してもらえますか？`;
 
   const handleSaveExitFromAgent = () => {
     if (!endpoint && agentId && selectedCompanyId) {
@@ -317,7 +317,7 @@ export function TelegramSetup() {
     return (
       <div className="flex items-center gap-2 text-sm text-muted-foreground">
         <Loader2 className="size-4 animate-spin" />
-        Loading Telegram setup…
+        Telegram セットアップを読み込み中…
       </div>
     );
   }
@@ -327,7 +327,7 @@ export function TelegramSetup() {
       <QueryErrorState
         size="page"
         error={resumeQuery.error}
-        action="load this Telegram connection"
+        action="この Telegram 接続の読み込み"
         onRetry={resumeView.retry}
         retrying={resumeView.isFetching}
       />
@@ -359,16 +359,15 @@ export function TelegramSetup() {
         <div className="space-y-5">
           <div>
             <h1 className="text-xl font-bold">
-              Choose an agent for Telegram
+              Telegram 用のエージェントを選択
             </h1>
             <p className="mt-1 text-sm text-muted-foreground">
-              This agent is permanent for this Telegram bot connection. Create
-              another Telegram connection to represent a different agent.
+              このエージェントはこの Telegram ボット接続に固定されます。別のエージェントを使用する場合は、新しい Telegram 接続を作成してください。
             </p>
           </div>
           {endpoint ? (
             <Input
-              aria-label="Assigned agent"
+              aria-label="割り当てられたエージェント"
               value={endpoint.assignedAgentName ?? selectedAgent?.name ?? agentId}
               readOnly
             />
@@ -377,8 +376,8 @@ export function TelegramSetup() {
               agents={activeAgents}
               value={agentId}
               onChange={setAgentId}
-              placeholder="Choose an active agent"
-              emptyMessage="No active agents are available."
+              placeholder="アクティブなエージェントを選択"
+              emptyMessage="利用可能なアクティブなエージェントがありません。"
             />
           )}
           <SetupWizardFooter
@@ -392,7 +391,7 @@ export function TelegramSetup() {
               {createEndpoint.isPending && (
                 <Loader2 className="size-4 animate-spin" />
               )}
-              Continue
+              続行
             </Button>
           </SetupWizardFooter>
         </div>
@@ -403,13 +402,13 @@ export function TelegramSetup() {
           <div>
             <h1 className="text-xl font-bold">
               {repairing
-                ? `Reconnect ${agentName} in Telegram`
-                : `Create a Telegram bot for ${agentName}`}
+                ? `Telegram で ${agentName} を再接続`
+                : `${agentName} 用の Telegram ボットを作成`}
             </h1>
             <p className="mt-1 text-sm text-muted-foreground">
               {repairing
-                ? "Verify this same BotFather bot and refresh its Paperclip transport and command menu. Leave the token blank to reuse the saved token."
-                : "Create a dedicated bot with BotFather, then paste the HTTP API token below."}
+                ? "この同じ BotFather ボットを確認し、Paperclip トランスポートとコマンドメニューを更新します。保存済みのトークンを再利用する場合は空欄のままにしてください。"
+                : "BotFather で専用ボットを作成し、HTTP API トークンを下に貼り付けてください。"}
             </p>
           </div>
 
@@ -421,15 +420,14 @@ export function TelegramSetup() {
               <AlertTriangle className="mt-0.5 size-4 shrink-0 text-destructive" />
               <div className="space-y-1">
                 <p className="font-medium text-destructive">
-                  Unsupported public webhook URL
+                  サポートされていない公開 Webhook URL
                 </p>
                 <p className="text-muted-foreground">
-                  Telegram webhooks require{" "}
+                  Telegram の Webhook では{" "}
                   <code className="font-mono">
                     PAPERCLIP_CHAT_WEBHOOK_PUBLIC_URL
                   </code>{" "}
-                  to use HTTPS on port 443, 80, 88, or 8443. Update that URL, or
-                  unset it to use local long-polling.
+                  にポート 443、80、88、または 8443 の HTTPS を使用する必要があります。URL を更新するか、設定を解除してローカルのロングポーリングを使用してください。
                 </p>
               </div>
             </div>
@@ -440,12 +438,11 @@ export function TelegramSetup() {
               role="status"
               className="rounded-lg border border-border bg-muted/40 p-3.5 text-sm text-muted-foreground"
             >
-              No public HTTPS webhook URL is configured on this server.
-              Paperclip will connect over{" "}
+              このサーバーには公開 HTTPS Webhook URL が設定されていません。Paperclip は{" "}
               <strong className="text-foreground">
-                Telegram long-polling
+                Telegram ロングポーリング
               </strong>{" "}
-              (no tunnel required for local or self-hosted setups).
+              で接続します（ローカルまたはセルフホスト環境ではトンネル不要です）。
             </div>
           )}
 
@@ -454,31 +451,30 @@ export function TelegramSetup() {
               role="alert"
               className="rounded-lg border border-destructive/30 bg-destructive/10 p-4 text-sm text-destructive"
             >
-              <p className="font-medium">Connection failed</p>
+              <p className="font-medium">接続に失敗しました</p>
               <p className="mt-1">{setupError}</p>
             </div>
           )}
 
           <ol className="list-decimal space-y-2.5 pl-5 text-sm">
             <li>
+              Telegram で{" "}
               <a
                 href="https://t.me/BotFather"
                 target="_blank"
                 rel="noopener noreferrer"
                 className="underline underline-offset-4"
               >
-                Open @BotFather <ExternalLink className="inline size-3" />
+                @BotFather を開く <ExternalLink className="inline size-3" />
               </a>{" "}
-              in Telegram and send <code className="font-mono">/newbot</code>.
+              から <code className="font-mono">/newbot</code> を送信します。
             </li>
             <li>
-              Enter <strong>{agentName}</strong> as the bot display name and
-              choose an available username ending in{" "}
-              <code className="font-mono">bot</code>.
+              ボットの表示名として <strong>{agentName}</strong> を入力し、末尾が{" "}
+              <code className="font-mono">bot</code> の利用可能なユーザー名を選択します。
             </li>
             <li>
-              Copy the <strong>HTTP API token</strong> BotFather replies with
-              and paste it below.
+              BotFather から返信された <strong>HTTP API token</strong> をコピーして下に貼り付けます。
             </li>
           </ol>
 
@@ -488,21 +484,20 @@ export function TelegramSetup() {
                 htmlFor="telegram-bot-token"
                 className="text-sm font-medium"
               >
-                Bot token
+                ボットトークン
               </label>
               <Tooltip>
                 <TooltipTrigger asChild>
                   <button
                     type="button"
-                    aria-label="BotFather API token instructions"
+                    aria-label="BotFather API トークンの手順"
                     className="inline-flex text-muted-foreground hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded-sm"
                   >
                     <CircleHelp className="size-4" />
                   </button>
                 </TooltipTrigger>
                 <TooltipContent className={cn("max-w-xs text-xs", ANALYTICS_MASK_CLASS)}>
-                  In @BotFather, run /newbot (or /mybots → API Token) and copy
-                  the token in the format 123456789:ABCdef...
+                  @BotFather で /newbot（または /mybots → API Token）を実行し、123456789:ABCdef... 形式のトークンをコピーしてください。
                 </TooltipContent>
               </Tooltip>
             </div>
@@ -513,7 +508,7 @@ export function TelegramSetup() {
               spellCheck={false}
               placeholder={
                 credentialsSaved
-                  ? "Saved — leave blank to keep"
+                  ? "保存済み — そのままにする場合は空欄"
                   : "123456789:ABCdef..."
               }
               value={botToken}
@@ -561,10 +556,10 @@ export function TelegramSetup() {
                 <Loader2 className="size-4 animate-spin" />
               )}
               {canContinueWithSavedCredentials
-                ? "Continue"
+                ? "続行"
                 : repairing || credentialsSaved
-                  ? "Reconnect bot"
-                  : "Connect bot"}
+                  ? "ボットを再接続"
+                  : "ボットを接続"}
             </Button>
           </SetupWizardFooter>
         </div>
@@ -573,12 +568,10 @@ export function TelegramSetup() {
       {step === 2 && endpoint && (
         <div className="space-y-5">
           <div>
-            <h1 className="text-xl font-bold">Set your bot&apos;s avatar</h1>
+            <h1 className="text-xl font-bold">ボットのアバターを設定</h1>
             <p className="mt-1 text-sm text-muted-foreground">
-              Optional. Give{" "}
-              {cleanBotUsername ? `@${cleanBotUsername}` : agentName} the same
-              avatar used in Paperclip so it&apos;s easy to recognize in
-              Telegram.
+              任意です。Telegram で見分けやすいよう、{" "}
+              {cleanBotUsername ? `@${cleanBotUsername}` : agentName} に Paperclip と同じアバターを設定できます。
             </p>
           </div>
           {avatarUrl ? (
@@ -589,15 +582,14 @@ export function TelegramSetup() {
             />
           ) : (
             <p className="text-sm text-muted-foreground">
-              Avatar preview is unavailable for this agent. You can continue to
-              account linking.
+              このエージェントのアバタープレビューは利用できません。アカウント連携へ進むことができます。
             </p>
           )}
           <SetupWizardFooter onSaveExit={() => navigate("/apps")}>
             <Button variant="outline" onClick={handleCompleteAvatarStep}>
-              Skip for now
+              今はスキップ
             </Button>
-            <Button onClick={handleCompleteAvatarStep}>Continue</Button>
+            <Button onClick={handleCompleteAvatarStep}>続行</Button>
           </SetupWizardFooter>
         </div>
       )}
@@ -620,30 +612,28 @@ export function TelegramSetup() {
         <div className="space-y-5">
           <div>
             <h1 className="text-xl font-bold">
-              Try {agentName} in Telegram
+              Telegram で {agentName} を試す
             </h1>
             <p className="mt-1 text-sm text-muted-foreground">
-              Optional. Send a quick message to see your agent reply, or finish
-              setup now.
+              任意です。簡単なメッセージを送ってエージェントの返信を確認するか、このままセットアップを完了できます。
             </p>
           </div>
 
           <ol className="list-decimal space-y-3 pl-5 text-sm">
             <li>
+              Telegram で{" "}
               <a
                 href={telegramBotLink(endpoint.botUsername)}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="underline underline-offset-4"
               >
-                Open{" "}
-                {cleanBotUsername ? `@${cleanBotUsername}` : "your bot"} in
-                Telegram <ExternalLink className="inline size-3" />
+                {cleanBotUsername ? `@${cleanBotUsername}` : "ボット"} を開く <ExternalLink className="inline size-3" />
               </a>
-              .
+              。
             </li>
             <li>
-              Send a direct message:
+              ダイレクトメッセージを送信:
               <div className="mt-2 flex flex-wrap items-center justify-between gap-3 rounded-lg border border-border p-3">
                 <code className="text-sm">{starterMessage}</code>
                 <Button
@@ -660,26 +650,25 @@ export function TelegramSetup() {
                   }}
                 >
                   <Copy className="size-4" />
-                  {starterCopied ? "Copied" : "Copy message"}
+                  {starterCopied ? "コピーしました" : "メッセージをコピー"}
                 </Button>
               </div>
               {starterCopyError && (
                 <p role="alert" className="mt-1 text-sm text-destructive">
-                  Couldn&apos;t copy the message. Select and copy it above.
+                  メッセージをコピーできませんでした。上のテキストを選択してコピーしてください。
                 </p>
               )}
             </li>
             <li>
-              To talk in a group or forum later, add{" "}
+              後でグループやフォーラムで会話するには、チャットに{" "}
               <strong>
-                {cleanBotUsername ? `@${cleanBotUsername}` : "the bot"}
+                {cleanBotUsername ? `@${cleanBotUsername}` : "ボット"}
               </strong>{" "}
-              to the chat, enable it in Allowed Chats &amp; Groups, and start
-              work with{" "}
+              を追加し、「許可されたチャットとグループ」で有効にしてから、{" "}
               <code className="font-mono">
                 /task@{cleanBotUsername ?? "bot_username"} &lt;request&gt;
               </code>{" "}
-              or reply directly to a bot message.
+              で作業を開始するか、ボットのメッセージに直接返信してください。
             </li>
           </ol>
 
@@ -691,8 +680,8 @@ export function TelegramSetup() {
               <CheckCircle2 className="size-4 shrink-0 text-(--status-task-done)" />
               <span>
                 {setupAlreadyComplete
-                  ? "This Telegram connection is active and ready to use."
-                  : "Message received from your Telegram account. Your connection is working."}
+                  ? "この Telegram 接続はアクティブで使用可能です。"
+                  : "Telegram アカウントからのメッセージを受信しました。接続は正常に動作しています。"}
               </span>
             </div>
           ) : (
@@ -701,8 +690,7 @@ export function TelegramSetup() {
               className="flex items-center gap-2 text-sm text-muted-foreground"
             >
               <Loader2 className="size-4 animate-spin" />
-              Listening for your first Telegram message… (you can finish setup
-              at any time)
+              最初の Telegram メッセージを待機中…（いつでもセットアップを完了できます）
             </p>
           )}
 
@@ -717,7 +705,7 @@ export function TelegramSetup() {
               {finishSetupMutation.isPending && (
                 <Loader2 className="size-4 animate-spin" />
               )}
-              Finish setup
+              セットアップを完了
             </Button>
           </SetupWizardFooter>
         </div>

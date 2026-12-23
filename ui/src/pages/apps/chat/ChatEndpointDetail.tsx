@@ -99,52 +99,52 @@ const providerLifecycleGuidance: Record<
   { reconnect: string; remove: string }
 > = {
   speko: {
-    reconnect: "Reverify this voice persona and update its signed session tools. Existing task assignments stay attached to their history.",
-    remove: "Stop this connection from accepting voice requests. Accepted work and task history remain in Paperclip.",
+    reconnect: "この音声ペルソナを再確認し、署名済みセッションツールを更新します。既存のタスク割り当ては履歴に紐付いたまま残ります。",
+    remove: "この接続での音声リクエストの受け付けを停止します。承認済みの作業やタスク履歴は Paperclip に残ります。",
   },
-  agentmail: { reconnect: "Reconnect the same email inbox.", remove: "Disconnect email and retain task history." },
+  agentmail: { reconnect: "同じメール受信トレイを再接続します。", remove: "メールの接続を解除し、タスク履歴は保持します。" },
   slack: {
     reconnect:
-      "Reconnect verifies or replaces credentials for this same Slack app. It does not reinstall the app or change its workspace or channel membership.",
+      "再接続では、同じ Slack アプリの認証情報を確認または置き換えます。アプリの再インストールや、ワークスペース・チャンネルへの参加状況は変更されません。",
     remove:
-      "Paperclip archives the endpoint, stops new ingress, and retires its saved Slack credentials. It does not uninstall the Slack app: the app remains installed, and its bot remains in channels, until you remove them in Slack.",
+      "Paperclip はエンドポイントをアーカイブし、新しい受信を停止して、保存されている Slack 認証情報を破棄します。Slack アプリ自体はアンインストールされません。Slack 側で削除するまで、アプリはインストールされたままとなり、ボットもチャンネルに残ります。",
   },
   github: {
     reconnect:
-      "Reconnect verifies this same App and installation, then updates its webhook URL, secret, and secure delivery settings. It does not reinstall the App or change repository access.",
+      "再接続では、同じアプリとインストールを確認し、Webhook URL、シークレット、安全な配信設定を更新します。アプリの再インストールやリポジトリのアクセス権は変更されません。",
     remove:
-      "Paperclip archives the endpoint, stops new ingress, and retires its saved App key and webhook secret. It does not uninstall the GitHub App: the App, its installations, and its webhook settings remain until you remove or update them on GitHub.",
+      "Paperclip はエンドポイントをアーカイブし、新しい受信を停止して、保存されているアプリキーと Webhook シークレットを破棄します。GitHub App 自体はアンインストールされません。GitHub 側で削除または更新するまで、アプリ・インストール・Webhook 設定は残ります。",
   },
   discord: {
     reconnect:
-      "Reconnect verifies this same Discord application and server installation. It does not add or remove the bot from the server.",
+      "再接続では、同じ Discord アプリケーションとサーバーインストールを確認します。サーバーへのボットの追加や削除は行いません。",
     remove:
-      "Paperclip archives the endpoint, stops its Paperclip Gateway connection, and retires its saved bot token. It does not uninstall the bot: the bot remains in the Discord server, and the application remains in the Developer Portal, until you remove them there.",
+      "Paperclip はエンドポイントをアーカイブし、Paperclip ゲートウェイ接続を停止して、保存されているボットトークンを破棄します。ボット自体はアンインストールされません。Discord 側で削除するまで、ボットは Discord サーバーに残り、アプリケーションも Developer Portal に残ります。",
   },
   "microsoft-teams": {
     reconnect:
-      "Reconnect verifies this same Microsoft app, tenant, and bot identity. It does not upload or reinstall the Teams app.",
+      "再接続では、同じ Microsoft アプリ、テナント、ボット ID を確認します。Teams アプリのアップロードや再インストールは行いません。",
     remove:
-      "Paperclip archives the endpoint, stops new ingress, and retires its saved client secret. It does not uninstall the Teams app: the Entra app registration, Azure Bot, custom Teams app, and Teams installations remain until you remove them in Microsoft.",
+      "Paperclip はエンドポイントをアーカイブし、新しい受信を停止して、保存されているクライアントシークレットを破棄します。Teams アプリ自体はアンインストールされません。Microsoft 側で削除するまで、Entra アプリ登録、Azure Bot、カスタム Teams アプリ、Teams インストールは残ります。",
   },
   "imessage-photon": {
-    reconnect: "Reconnect verifies the same Photon project and line allocation, then recovers eligible missed messages.",
-    remove: "Disconnect archives this channel and removes its saved secret. Your Photon project, number, subscription, and Messages history remain in Photon.",
+    reconnect: "再接続では、同じ Photon プロジェクトと回線割り当てを確認し、対象となる未受信メッセージを回復します。",
+    remove: "接続解除によりこのチャンネルをアーカイブし、保存されているシークレットを削除します。Photon プロジェクト、番号、サブスクリプション、メッセージ履歴は Photon に残ります。",
   },
   telegram: {
     reconnect:
-      "Reconnect verifies this same BotFather bot and automatically refreshes its Paperclip webhook and command menu.",
+      "再接続では、同じ BotFather ボットを確認し、Paperclip の Webhook とコマンドメニューを自動的に更新します。",
     remove:
-      "Paperclip archives the endpoint and queues durable removal of its Telegram webhook and command menu. After Telegram confirms that cleanup, Paperclip retires the saved token. The BotFather bot and its chat memberships remain until you remove them in Telegram.",
+      "Paperclip はエンドポイントをアーカイブし、Telegram の Webhook とコマンドメニューの削除をキューに登録します。Telegram がクリーンアップを確認した後、Paperclip は保存されているトークンを破棄します。Telegram 側で削除するまで、BotFather ボットとチャットへの参加状況は残ります。",
   },
 };
 
 const activityKindLabels: Record<ChatActivityItem["kind"], string> = {
-  delivery: "Inbound delivery",
-  publication: "Outbound publication",
-  action: "Provider action",
-  health: "Connection health",
-  repair: "Connection repair",
+  delivery: "受信配信",
+  publication: "送信公開",
+  action: "プロバイダーアクション",
+  health: "接続ヘルス",
+  repair: "接続修復",
 };
 
 const replayableFailureStates = new Set(["failed"]);
@@ -196,12 +196,12 @@ export function activityResolutionActions(item: ChatActivityItem) {
 export function activityResolutionDescription(item: ChatActivityItem): string {
   const phase = item.fileTransfer?.phase;
   if (phase === "file_info_unknown")
-    return "The file upload was confirmed, but its Teams notification was not. Check Teams first. Retrying sends only that notification, not the file bytes, and may create a duplicate card.";
+    return "ファイルのアップロードは確認されましたが、Teams 通知が確認されませんでした。まず Teams を確認してください。再試行するとファイル本体ではなく通知のみが送信され、重複カードが作成される場合があります。";
   if (phase === "consent_unknown")
-    return "The consent card may have reached Teams. File delivery is not confirmed. Cancelling here does not remove any card already sent.";
+    return "同意カードが Teams に届いている可能性があります。ファイル配信は確認されていません。ここでキャンセルしても、すでに送信されたカードは削除されません。";
   if (phase)
-    return "The file may already exist in OneDrive. Cancelling stops this Paperclip transfer; it does not delete remote bytes. Uploads cannot be marked delivered or retried from this uncertain state.";
-  return "Paperclip lost confirmation after sending. Check the provider conversation first. Retrying can create a duplicate message.";
+    return "ファイルはすでに OneDrive に存在する可能性があります。キャンセルすると Paperclip の転送は停止しますが、リモート上のファイルは削除されません。この不確定な状態からアップロードを配信済みとしてマークしたり再試行したりすることはできません。";
+  return "Paperclip は送信後の確認を受信できませんでした。まずプロバイダーの会話を確認してください。再試行すると重複メッセージが作成される場合があります。";
 }
 
 export function isResolutionEligible(item: ChatActivityItem): boolean {
@@ -223,7 +223,7 @@ export function isIndividuallyToggleableResource(
 }
 
 function activityDetailLabel(item: ChatActivityItem): string {
-  return replayableFailureStates.has(item.status) ? "Reason" : "Details";
+  return replayableFailureStates.has(item.status) ? "理由" : "詳細";
 }
 
 export function connectionHealthPresentation(
@@ -231,12 +231,12 @@ export function connectionHealthPresentation(
 ) {
   // Health events outlive pause/removal. They are history, not lifecycle state.
   const lifecycleMessages = {
-    draft: "Connection setup is incomplete.",
-    verifying: "Connection verification is in progress.",
-    paused: "Connection is paused. Resume it to receive new messages.",
-    attention: "Connection needs attention.",
-    revoked: "Connection access is revoked. Reconnect to verify access.",
-    archived: "Connection has been removed from Paperclip.",
+    draft: "接続のセットアップが完了していません。",
+    verifying: "接続を確認中です。",
+    paused: "接続は一時停止中です。新しいメッセージを受信するには再開してください。",
+    attention: "接続に確認が必要です。",
+    revoked: "接続のアクセス権が取り消されました。アクセスを確認するには再接続してください。",
+    archived: "接続は Paperclip から削除されました。",
   };
   const lifecycleMessage =
     endpoint.status === "active" ? null : lifecycleMessages[endpoint.status];
@@ -245,8 +245,8 @@ export function connectionHealthPresentation(
     previousHealth: lifecycleMessage ? (endpoint.healthMessage ?? null) : null,
     error: endpoint.lastError ?? null,
     errorLabel: ["active", "attention", "revoked"].includes(endpoint.status)
-      ? "Reason"
-      : "Last reported error",
+      ? "理由"
+      : "最後に報告されたエラー",
   };
 }
 
@@ -299,10 +299,10 @@ export function ChatEndpointDetail() {
     const tabLabel = activeTab[0].toUpperCase() + activeTab.slice(1);
     const label = `${endpointName} ${tabLabel}`;
     setBreadcrumbs([
-      { label: "Plugins", href: "/apps" },
+      { label: "プラグイン", href: "/apps" },
       { label: pluginName, href: appPluginHref(appGalleryPluginKey(slug)) },
       ...(reviewId
-        ? [{ label, href: `/apps/chat/${endpoint.id}/reviews` }, { label: "Review" }]
+        ? [{ label, href: `/apps/chat/${endpoint.id}/reviews` }, { label: "レビュー" }]
         : [{ label }]),
     ]);
     return () => setBreadcrumbs([]);
@@ -314,7 +314,7 @@ export function ChatEndpointDetail() {
     return (
       <div className="flex items-center gap-2 text-sm text-muted-foreground">
         <Loader2 className="h-4 w-4 animate-spin" />
-        Loading connection…
+        接続を読み込み中…
       </div>
     );
   if (endpointView.kind === "error" || !endpoint)
@@ -322,7 +322,7 @@ export function ChatEndpointDetail() {
       <QueryErrorState
         size="page"
         error={endpointQuery.error}
-        action="load the connection"
+        action="接続の読み込み"
         onRetry={endpointView.retry}
         retrying={endpointView.isFetching}
       />
@@ -347,10 +347,10 @@ export function ChatEndpointDetail() {
           <h1 ref={heading} tabIndex={-1} className={endpoint.provider === "speko" || endpoint.provider === "imessage-photon" ? "flex items-center gap-3 text-xl font-bold" : "text-xl font-bold"}>
             {endpoint.provider === "speko" && <AppLogo name="Speko" brandKey="speko" size={36} />}
             {endpoint.provider === "imessage-photon" && <AppLogo name="iMessage Photon" brandKey="imessage-photon" size={36} />}
-            {endpointName}{endpoint.provider === "speko" ? " in Speko" : endpoint.provider === "imessage-photon" ? " in iMessage" : ""}
+            {endpointName}{endpoint.provider === "speko" ? "（Speko）" : endpoint.provider === "imessage-photon" ? "（iMessage）" : ""}
           </h1>
           <p className={cn("mt-1 flex flex-wrap items-center gap-2 text-sm text-muted-foreground", ANALYTICS_MASK_CLASS)}>
-            {endpoint.provider === "github" ? <><AppLogo name="GitHub" brandKey="github" compact className="size-4! rounded-sm bg-transparent" /><Link to={`/agents/${endpoint.assignedAgentId}`} className="hover:underline">{endpoint.assignedAgentName}</Link>{endpoint.providerAccountLabel && <span>· {endpoint.providerAccountLabel}</span>}</> : endpoint.providerAccountLabel ?? (endpoint.provider === "agentmail" ? endpoint.botExternalId ?? "Email connection" : "Chat connection")}
+            {endpoint.provider === "github" ? <><AppLogo name="GitHub" brandKey="github" compact className="size-4! rounded-sm bg-transparent" /><Link to={`/agents/${endpoint.assignedAgentId}`} className="hover:underline">{endpoint.assignedAgentName}</Link>{endpoint.providerAccountLabel && <span>· {endpoint.providerAccountLabel}</span>}</> : endpoint.providerAccountLabel ?? (endpoint.provider === "agentmail" ? endpoint.botExternalId ?? "メール接続" : "チャット接続")}
           </p>
           {endpoint.provider === "github" && <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1">
             <GitHubBotMention endpoint={endpoint} />
@@ -359,32 +359,32 @@ export function ChatEndpointDetail() {
           {endpoint.provider === "imessage-photon" && endpoint.botExternalId && endpoint.photonAllocation !== "shared" && (
             <div className="mt-2 flex flex-wrap items-center gap-2 text-sm">
               <span>{endpoint.botExternalId}</span>
-              <Button variant="ghost" size="sm" aria-label="Copy dedicated number" onClick={async () => {
-                try { await copyTextToClipboard(endpoint.botExternalId!); setCopyStatus("Number copied"); }
-                catch { setCopyStatus("Could not copy the number. Select and copy it manually."); }
-              }}><Copy className="size-4" />Copy number</Button>
+              <Button variant="ghost" size="sm" aria-label="専用番号をコピー" onClick={async () => {
+                try { await copyTextToClipboard(endpoint.botExternalId!); setCopyStatus("番号をコピーしました"); }
+                catch { setCopyStatus("番号をコピーできませんでした。手動で選択してコピーしてください。"); }
+              }}><Copy className="size-4" />番号をコピー</Button>
               <span role="status" className="text-muted-foreground">{copyStatus}</span>
             </div>
           )}
           {endpoint.provider === "imessage-photon" && endpoint.photonAllocation === "shared" && (
             <p className="mt-1 text-xs text-muted-foreground">
-              Shared DMs · enroll senders and find each assigned number in Photon
+              共有 DM · Photon で送信者を登録し、割り当てられた番号を確認してください
             </p>
           )}
           </div>
         </div>
         <div className="flex flex-wrap items-center gap-2">
-          {endpoint.provider === "speko" && <a href="https://platform.speko.ai/agents" target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 text-sm text-primary underline">Open Speko<ExternalLink className="size-3.5" aria-hidden="true" /></a>}
-          {endpoint.provider === "imessage-photon" && <a href="https://app.photon.codes/" target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 text-sm text-primary underline">Open Photon<ExternalLink className="size-3.5" aria-hidden="true" /></a>}
-          {endpoint.provider === "slack" && !setupIncomplete && <Button asChild variant="outline"><a href={slackConversationUrl(endpoint, identitySettled ? userId : null)} target="_blank" rel="noopener noreferrer">Open Slack <ExternalLink className="size-4" /></a></Button>}
+          {endpoint.provider === "speko" && <a href="https://platform.speko.ai/agents" target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 text-sm text-primary underline">Speko を開く<ExternalLink className="size-3.5" aria-hidden="true" /></a>}
+          {endpoint.provider === "imessage-photon" && <a href="https://app.photon.codes/" target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 text-sm text-primary underline">Photon を開く<ExternalLink className="size-3.5" aria-hidden="true" /></a>}
+          {endpoint.provider === "slack" && !setupIncomplete && <Button asChild variant="outline"><a href={slackConversationUrl(endpoint, identitySettled ? userId : null)} target="_blank" rel="noopener noreferrer">Slack を開く <ExternalLink className="size-4" /></a></Button>}
           {endpoint.provider === "telegram" && !setupIncomplete && endpoint.botUsername && (
             <Button asChild variant="outline">
               <a href={telegramBotLink(endpoint.botUsername)} target="_blank" rel="noopener noreferrer">
-                Open Telegram <ExternalLink className="size-4" />
+                Telegram を開く <ExternalLink className="size-4" />
               </a>
             </Button>
           )}
-          {slackUrl && <Button asChild variant="outline"><a href={slackUrl} target="_blank" rel="noopener noreferrer">Open Slack configuration <ExternalLink className="size-4" /></a></Button>}
+          {slackUrl && <Button asChild variant="outline"><a href={slackUrl} target="_blank" rel="noopener noreferrer">Slack 設定を開く <ExternalLink className="size-4" /></a></Button>}
           {setupIncomplete ? (
             <Button
               variant="outline"
@@ -394,7 +394,7 @@ export function ChatEndpointDetail() {
                 )
               }
             >
-              Continue setup
+              セットアップを続行
             </Button>
           ) : null}
           {endpoint.status !== "active" && <StatusBadge status={endpoint.status} className={endpoint.provider === "speko" ? "text-foreground" : undefined} />}
@@ -429,9 +429,9 @@ export function ChatEndpointDetail() {
       {activeTab === "reviews" && endpoint.provider === "github" && <GitHubReviews endpointId={endpoint.id} reviewId={reviewId} />}
       {activeTab === "access" && endpoint.provider === "speko" && (
         <section className="max-w-3xl space-y-3">
-          <h2 className="text-lg font-semibold">Private voice access</h2>
-          <p className="text-sm text-muted-foreground">Browser calls use the signed-in Paperclip user’s current company access. Each call stays bound to its selected agent and task.</p>
-          <p className="text-sm text-muted-foreground">Outgoing calls use your saved callback number and opt-in. For a private incoming call, enter the code spoken on the phone in signed-in Paperclip and select a task to approve that live call. Incoming calls can start a new conversation task without sign-in, under a task-scoped low-trust policy. Private mode is optional and requires approval before accessing existing tasks.</p>
+          <h2 className="text-lg font-semibold">プライベート音声アクセス</h2>
+          <p className="text-sm text-muted-foreground">ブラウザ通話は、サインイン中の Paperclip ユーザーの現在の組織アクセス権を使用します。各通話は選択されたエージェントとタスクに紐付いたままになります。</p>
+          <p className="text-sm text-muted-foreground">発信通話は保存されたコールバック番号とオプトインを使用します。プライベート着信通話の場合は、サインインした Paperclip で電話口で読み上げられたコードを入力し、タスクを選択してそのライブ通話を承認してください。着信通話はサインインなしでも、タスク単位の低信頼ポリシーの下で新しい会話タスクを開始できます。プライベートモードは任意であり、既存のタスクにアクセスする前に承認が必要です。</p>
         </section>
       )}
 {activeTab === "access" && endpoint.provider === "agentmail" && <EmailAccess endpoint={endpoint} />}
@@ -492,23 +492,23 @@ function EmailAccess({ endpoint }: { endpoint: ChatEndpoint }) {
   });
   const agentsView = useQueryView(agents);
   const connectionView = useQueryView(connection);
-  if (!endpoint.connectionId) return <p role="alert" className="text-sm text-destructive">Connection access could not be loaded.</p>;
+  if (!endpoint.connectionId) return <p role="alert" className="text-sm text-destructive">接続アクセスを読み込めませんでした。</p>;
   if (agentsView.kind === "error" || connectionView.kind === "error") return (
     <QueryErrorState
       error={agentsView.kind === "error" ? agents.error : connection.error}
-      action="load connection access"
+      action="接続アクセスの読み込み"
       onRetry={() => { agentsView.retry(); connectionView.retry(); }}
       retrying={agents.isFetching || connection.isFetching}
     />
   );
   if (agents.isPending || connection.isPending || agentsView.kind === "reconnecting" || connectionView.kind === "reconnecting") {
-    return <p role="status" className="text-sm text-muted-foreground">Loading access…</p>;
+    return <p role="status" className="text-sm text-muted-foreground">アクセスを読み込み中…</p>;
   }
   const sourceId = connection.data?.config?.credentialConnectionId;
   const credentialId = typeof sourceId === "string" ? sourceId : endpoint.connectionId;
   return <section className="max-w-3xl space-y-4">
-    <h2 className="text-lg font-semibold">Access</h2>
-    {credentialId !== endpoint.connectionId && <p className="text-sm text-muted-foreground">These settings apply to the saved AgentMail account and all inboxes using it.</p>}
+    <h2 className="text-lg font-semibold">アクセス</h2>
+    {credentialId !== endpoint.connectionId && <p className="text-sm text-muted-foreground">これらの設定は、保存された AgentMail アカウントとそれを使用するすべての受信トレイに適用されます。</p>}
     <EmailConnectionAccess key={credentialId} companyId={endpoint.companyId} connectionId={credentialId} agents={agents.data ?? []} />
   </section>;
 }
@@ -541,7 +541,7 @@ function Settings({
       ),
     onError: (error) =>
       pushToast({
-        title: "Couldn't update destination",
+        title: "送信先を更新できませんでした",
         body: describeError(error).body,
         tone: "error",
       }),
@@ -555,7 +555,7 @@ function Settings({
       ),
     onError: (error) =>
       pushToast({
-        title: "Couldn't update settings",
+        title: "設定を更新できませんでした",
         body: describeError(error).body,
         tone: "error",
       }),
@@ -570,7 +570,7 @@ function Settings({
     saveResources.mutate({ id: resource.id, enabled });
   return (
     <section className="max-w-3xl space-y-7">
-      {endpoint.provider === "imessage-photon" && <p className="text-sm text-muted-foreground">{endpoint.photonAllocation === "shared" ? "Shared Photon project · direct messages only. Enroll senders in Photon and link their Messages identities in Access. Groups cannot be enabled." : "Enable each group individually. Agent replies are visible to everyone in that group; only authorized senders can start work."}</p>}
+      {endpoint.provider === "imessage-photon" && <p className="text-sm text-muted-foreground">{endpoint.photonAllocation === "shared" ? "共有 Photon プロジェクト · ダイレクトメッセージのみ。Photon で送信者を登録し、「アクセス」で Messages ID をリンクしてください。グループは有効化できません。" : "各グループを個別に有効化してください。エージェントの返信はそのグループ内の全員に表示されますが、作業を開始できるのは認可された送信者のみです。"}</p>}
       {endpoint.provider === "telegram" && (
         <TelegramSettingsSection
           botUsername={endpoint.botUsername}
@@ -580,24 +580,24 @@ function Settings({
       <div className="space-y-2">
         <h3 className="text-sm font-semibold">
           {endpoint.provider === "slack"
-            ? "Allowed Channels"
+            ? "許可されたチャンネル"
             : endpoint.provider === "telegram"
-              ? "Allowed Chats & Groups"
-              : "Destinations"}
+              ? "許可されたチャットとグループ"
+              : "送信先"}
         </h3>
-        {resourcesView.kind === "error" ? <QueryErrorState size="inline" error={resourcesQuery.error} action={endpoint.provider === "slack" ? "load the channels" : endpoint.provider === "telegram" ? "load the chats and groups" : "load the destinations"} onRetry={resourcesView.retry} retrying={resourcesView.isFetching} /> : resourcesQuery.isLoading || resourcesView.kind === "reconnecting" ? (
+        {resourcesView.kind === "error" ? <QueryErrorState size="inline" error={resourcesQuery.error} action={endpoint.provider === "slack" ? "チャンネルの読み込み" : endpoint.provider === "telegram" ? "チャットとグループの読み込み" : "送信先の読み込み"} onRetry={resourcesView.retry} retrying={resourcesView.isFetching} /> : resourcesQuery.isLoading || resourcesView.kind === "reconnecting" ? (
           <p className="text-sm text-muted-foreground">
-            {endpoint.provider === "telegram" ? "Loading chats and groups…" : "Loading destinations…"}
+            {endpoint.provider === "telegram" ? "チャットとグループを読み込み中…" : "送信先を読み込み中…"}
           </p>
         ) : destinationResources.length === 0 && endpoint.provider !== "slack" ? (
           <p className="rounded-lg border border-dashed border-border p-4 text-sm text-muted-foreground">
             {endpoint.provider === "telegram"
-              ? `Add @${endpoint.botUsername?.replace(/^@/, "") ?? "your_bot"} to a Telegram group or forum to enable it here.`
+              ? `ここで有効にするには、Telegram のグループまたはフォーラムに @${endpoint.botUsername?.replace(/^@/, "") ?? "your_bot"} を追加してください。`
               : endpoint.provider === "imessage-photon"
                 ? endpoint.photonAllocation === "shared"
-                  ? "Direct messages are enabled automatically. Groups require a dedicated Photon line."
-                  : `Add ${endpoint.botExternalId ?? "this number"} to an Apple Messages group and send a message to discover it here.`
-                : "No destinations yet."}
+                  ? "ダイレクトメッセージは自動的に有効になります。グループには専用の Photon 回線が必要です。"
+                  : `ここで検出するには、Apple Messages グループに ${endpoint.botExternalId ?? "この番号"} を追加してメッセージを送信してください。`
+                : "送信先はまだありません。"}
           </p>
         ) : (
           <div className={endpoint.provider === "slack" ? "space-y-1" : "divide-y divide-border border-y border-border"}>
@@ -611,12 +611,12 @@ function Settings({
                   {(resource.availability !== "available" || resource.detail) && <p className="text-xs text-muted-foreground">
                     {resource.availability === "available"
                       ? resource.detail
-                      : "Unavailable at the provider"}
+                      : "プロバイダー側で利用不可"}
                   </p>}
-                  {resource.participants?.length ? <p className="mt-1 break-words text-xs text-muted-foreground">Participants: {resource.participants.join(", ")}</p> : null}
+                  {resource.participants?.length ? <p className="mt-1 break-words text-xs text-muted-foreground">参加者: {resource.participants.join(", ")}</p> : null}
                 </div>
                 <ToggleSwitch
-                  aria-label={`Enable ${resource.label}`}
+                  aria-label={`${resource.label} を有効化`}
                   checked={resource.enabled}
                   disabled={
                     endpoint.photonAllocation === "shared" ||
@@ -629,7 +629,7 @@ function Settings({
                 />
               </div>
               <details className="text-sm">
-                <summary className="cursor-pointer text-muted-foreground">Task defaults</summary>
+                <summary className="cursor-pointer text-muted-foreground">タスクのデフォルト設定</summary>
                 <div className="pt-3"><ChatExecutionDefaults
                   companyId={endpoint.companyId}
                   value={resource.executionDefaults}
@@ -644,7 +644,7 @@ function Settings({
             ))}
             {endpoint.provider === "slack" && (
               <p className="py-3 text-sm text-muted-foreground">
-                Invite {endpoint.assignedAgentName} to a channel to add it
+                追加するには {endpoint.assignedAgentName} をチャンネルに招待してください
               </p>
             )}
           </div>
@@ -653,10 +653,10 @@ function Settings({
       {endpoint.provider !== "github" && (
         <div className="space-y-3">
           <SettingToggle
-            label="Allow direct messages"
+            label="ダイレクトメッセージを許可"
             detail={
               endpoint.provider === "discord"
-                ? "People must also enable Direct Messages in their shared Discord server’s Privacy Settings."
+                ? "共有 Discord サーバーのプライバシー設定でもダイレクトメッセージを有効にする必要があります。"
                 : undefined
             }
             checked={endpoint.allowDirectMessages ?? false}
@@ -667,8 +667,8 @@ function Settings({
           />
           {endpoint.provider === "slack" && (
             <SettingToggle
-              label="Require at-mention in channels"
-              detail="In channels, require an @mention to start a conversation with this bot. Replies in existing threads and direct messages do not require an @mention. Direct messages must be allowed above."
+              label="チャンネルで @メンションを必須にする"
+              detail="チャンネル内でこのボットとの会話を開始するには @メンションを必須にします。既存のスレッド内の返信やダイレクトメッセージでは @メンションは不要です。上の「ダイレクトメッセージを許可」が有効である必要があります。"
               checked={endpoint.requireAtMention ?? false}
               pending={updateEndpoint.isPending}
               onChange={(requireAtMention) =>
@@ -678,8 +678,8 @@ function Settings({
           )}
           {endpoint.provider === "microsoft-teams" && (
             <SettingToggle
-              label="Allow group chats"
-              detail="The bot may participate in group chats where it is installed."
+              label="グループチャットを許可"
+              detail="インストールされているグループチャットにボットが参加できるようになります。"
               checked={endpoint.allowGroupChats ?? false}
               pending={updateEndpoint.isPending}
               onChange={(allowGroupChats) =>
@@ -704,7 +704,7 @@ function Settings({
           avatarUrl={avatarUrl}
         />
       )}
-      {endpoint.provider === "slack" && <SlackSetupAdvanced label="Slack tools"><SlackToolsSettings companyId={endpoint.companyId} endpointId={endpointId} /></SlackSetupAdvanced>}
+      {endpoint.provider === "slack" && <SlackSetupAdvanced label="Slack ツール"><SlackToolsSettings companyId={endpoint.companyId} endpointId={endpointId} /></SlackSetupAdvanced>}
     </section>
   );
 }
@@ -768,7 +768,7 @@ function Access({
         queryKeys.chatEndpoints.detail(endpointId),
         next,
       ),
-    onError: (error) => pushToast({ title: "Couldn’t update access", body: describeError(error).body, tone: "error" }),
+    onError: (error) => pushToast({ title: "アクセスを更新できませんでした", body: describeError(error).body, tone: "error" }),
   });
   const createIntent = useMutation({
     mutationFn: (principalId: string) =>
@@ -781,7 +781,7 @@ function Access({
     },
     onError: (error) =>
       pushToast({
-        title: "Couldn't create identity link",
+        title: "ID リンクを作成できませんでした",
         body: describeError(error).body,
         tone: "error",
       }),
@@ -790,13 +790,13 @@ function Access({
     mutationFn: (principalId: string) =>
       chatEndpointsApi.revokeLink(endpointId, principalId),
     onSuccess: () => queryClient.invalidateQueries({ queryKey: queryKeys.chatEndpoints.principals(endpointId) }),
-    onError: (error) => pushToast({ title: "Couldn't disconnect account", body: describeError(error).body, tone: "error" }),
+    onError: (error) => pushToast({ title: "アカウントの接続を解除できませんでした", body: describeError(error).body, tone: "error" }),
   });
   const links = linksQuery.data ?? [];
   return (
     <section className="max-w-3xl space-y-7">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h2 className="text-lg font-semibold">People</h2>
+        <h2 className="text-lg font-semibold">メンバー</h2>
         {endpoint.provider === "telegram" && (
           <TelegramInviteDialog
             assignedAgentName={endpoint.assignedAgentName}
@@ -805,29 +805,29 @@ function Access({
         )}
         {endpoint.provider === "imessage-photon" && (
           <Dialog>
-            <DialogTrigger asChild><Button>Invite people</Button></DialogTrigger>
+            <DialogTrigger asChild><Button>メンバーを招待</Button></DialogTrigger>
             <DialogContent className={ANALYTICS_MASK_CLASS}>
               <DialogHeader>
-                <DialogTitle>Invite people to text {endpoint.assignedAgentName}</DialogTitle>
+                <DialogTitle>{endpoint.assignedAgentName} にテキスト送信するメンバーを招待</DialogTitle>
                 <DialogDescription>
                   {endpoint.photonAllocation === "shared"
-                    ? "Enroll each person in Photon first, then link their Messages identity in Paperclip."
-                    : `Share ${endpoint.botExternalId ?? "this number"} with someone in your company so they can text ${endpoint.assignedAgentName}.`}
+                    ? "まず Photon で各メンバーを登録してから、Paperclip で Messages ID をリンクしてください。"
+                    : `会社のメンバーに ${endpoint.botExternalId ?? "この番号"} を共有して、${endpoint.assignedAgentName} にテキスト送信できるようにします。`}
                 </DialogDescription>
               </DialogHeader>
               <div className="space-y-4 text-sm">
                 <ol className="list-decimal space-y-3 pl-5">
                   {endpoint.photonAllocation === "shared" ? (
                     <>
-                      <li>Enroll the person in your Photon project’s Users page and get their assigned number.</li>
-                      <li>Have them send a fresh iMessage to that assigned number.</li>
-                      <li>Create their personal confirmation link here in Paperclip and share it so they can sign in and confirm.</li>
+                      <li>Photon プロジェクトの「Users」ページでメンバーを登録し、割り当てられた番号を取得します。</li>
+                      <li>その割り当てられた番号宛に新しい iMessage を送信してもらいます。</li>
+                      <li>ここ Paperclip でそのメンバー用の個人確認リンクを作成して共有し、サインインして確認してもらいます。</li>
                     </>
                   ) : (
                     <>
-                      <li>Have them send a fresh iMessage to <span className="font-mono">{endpoint.botExternalId ?? "this Photon number"}</span>.</li>
-                      <li>Create their personal confirmation link here in Paperclip and share it so they can sign in and confirm.</li>
-                      <li>Once confirmed, any text they send starts or continues a task with {endpoint.assignedAgentName}.</li>
+                      <li><span className="font-mono">{endpoint.botExternalId ?? "この Photon 番号"}</span> 宛に新しい iMessage を送信してもらいます。</li>
+                      <li>ここ Paperclip でそのメンバー用の個人確認リンクを作成して共有し、サインインして確認してもらいます。</li>
+                      <li>確認されると、送信されたテキストはすべて {endpoint.assignedAgentName} とのタスクを開始または継続します。</li>
                     </>
                   )}
                 </ol>
@@ -835,16 +835,16 @@ function Access({
                   <Button
                     onClick={() => {
                       const instructions = endpoint.photonAllocation === "shared"
-                        ? `Text ${endpoint.assignedAgentName} on iMessage: once you're enrolled in Photon, send a fresh iMessage to your assigned Photon number, then open the personal Paperclip confirmation link I share to confirm your account.`
-                        : `Text ${endpoint.assignedAgentName} on iMessage at ${endpoint.botExternalId ?? "our Photon number"}. Send a fresh message, then open the personal Paperclip confirmation link I share to confirm your account.`;
+                        ? `iMessage で ${endpoint.assignedAgentName} にメッセージを送信: Photon への登録が完了したら、割り当てられた Photon 番号宛に新しい iMessage を送信し、共有された個人用の Paperclip 確認リンクを開いてアカウントを確認してください。`
+                        : `iMessage で ${endpoint.botExternalId ?? "Photon 番号"} 宛に ${endpoint.assignedAgentName} へメッセージを送信してください。新しいメッセージを送信した後、共有された個人用の Paperclip 確認リンクを開いてアカウントを確認してください。`;
                       void copyTextToClipboard(instructions).then(
                         () => setInviteCopied(true),
-                        () => pushToast({ title: "Couldn't copy invitation", tone: "error" }),
+                        () => pushToast({ title: "招待をコピーできませんでした", tone: "error" }),
                       );
                     }}
                   >
                     {inviteCopied ? <Check className="size-4" /> : <Copy className="size-4" />}
-                    {inviteCopied ? "Invitation copied" : "Copy invitation"}
+                    {inviteCopied ? "招待をコピーしました" : "招待をコピー"}
                   </Button>
                 </div>
               </div>
@@ -852,37 +852,37 @@ function Access({
           </Dialog>
         )}
         {endpoint.provider === "slack" && <Dialog>
-          <DialogTrigger asChild><Button>Invite people</Button></DialogTrigger>
+          <DialogTrigger asChild><Button>メンバーを招待</Button></DialogTrigger>
           <DialogContent className={ANALYTICS_MASK_CLASS}>
             <DialogHeader>
-              <DialogTitle>Invite people to talk to {endpoint.assignedAgentName}</DialogTitle>
-              <DialogDescription>Share these instructions with someone in your Slack workspace.</DialogDescription>
+              <DialogTitle>{endpoint.assignedAgentName} と会話するメンバーを招待</DialogTitle>
+              <DialogDescription>Slack ワークスペースのメンバーに以下の手順を共有してください。</DialogDescription>
             </DialogHeader>
             <div className="space-y-4 text-sm">
               <ol className="list-decimal space-y-3 pl-5">
-                <li>Send <code className="font-mono">{joinCommand}</code> in Slack.</li>
-                <li>Open the bot’s private link and sign in to Paperclip to confirm your Slack account.</li>
-                <li>If you’re new to this organization, request access and wait for an admin to approve.</li>
+                <li>Slack で <code className="font-mono">{joinCommand}</code> を送信します。</li>
+                <li>ボットのプライベートリンクを開き、Paperclip にサインインして Slack アカウントを確認します。</li>
+                <li>この組織に初めて参加する場合は、アクセスをリクエストして管理者の承認を待ちます。</li>
               </ol>
-              <p className="text-muted-foreground">The confirmation link is personal and expires after 15 minutes.</p>
+              <p className="text-muted-foreground">確認リンクは個人専用で、15 分後に期限切れになります。</p>
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <Button variant="ghost" onClick={() => {
-                  void copyTextToClipboard(joinCommand).then(() => setJoinCommandCopied(true), () => pushToast({ title: "Couldn't copy the command", tone: "error" }));
-                }}>{joinCommandCopied ? <Check className="size-4" /> : <Copy className="size-4" />}{joinCommandCopied ? "Copied" : "Copy command"}</Button>
+                  void copyTextToClipboard(joinCommand).then(() => setJoinCommandCopied(true), () => pushToast({ title: "コマンドをコピーできませんでした", tone: "error" }));
+                }}>{joinCommandCopied ? <Check className="size-4" /> : <Copy className="size-4" />}{joinCommandCopied ? "コピーしました" : "コマンドをコピー"}</Button>
                 <Button onClick={() => {
                   const workspace = endpoint.providerAccountId ? `https://app.slack.com/client/${encodeURIComponent(endpoint.providerAccountId)}` : "https://app.slack.com/";
-                  void copyTextToClipboard(`Talk to ${endpoint.assignedAgentName} in Slack: ${workspace}\nSend ${joinCommand}, then open the bot’s private link and sign in to Paperclip to confirm your account. If you’re new to the organization, request access for an admin to approve.`).then(() => setInviteCopied(true), () => pushToast({ title: "Couldn't copy invitation", tone: "error" }));
-                }}>{inviteCopied ? <Check className="size-4" /> : <Copy className="size-4" />}{inviteCopied ? "Invitation copied" : "Copy invitation"}</Button>
+                  void copyTextToClipboard(`Slack で ${endpoint.assignedAgentName} と話す: ${workspace}\n${joinCommand} を送信し、ボットのプライベートリンクを開いて Paperclip にサインインしてアカウントを確認してください。組織に初めて参加する場合は、管理者にアクセス承認をリクエストしてください。`).then(() => setInviteCopied(true), () => pushToast({ title: "招待をコピーできませんでした", tone: "error" }));
+                }}>{inviteCopied ? <Check className="size-4" /> : <Copy className="size-4" />}{inviteCopied ? "招待をコピーしました" : "招待をコピー"}</Button>
               </div>
             </div>
           </DialogContent>
         </Dialog>}
       </div>
-      <p className="text-sm text-muted-foreground">People with linked accounts use their own Paperclip permissions. <Link className="underline underline-offset-4" to="/company/settings/members">Manage members</Link></p>
+      <p className="text-sm text-muted-foreground">リンクされたアカウントを持つメンバーは、自身の Paperclip 権限を使用します。 <Link className="underline underline-offset-4" to="/company/settings/members">メンバーを管理</Link></p>
       {confirmationUrl && (
         <div className="space-y-2 border-y border-border py-3">
-          <p className={cn("text-sm font-medium", ANALYTICS_MASK_CLASS)}>Confirm {confirmationFor ?? "this account"}</p>
-          <p className="text-xs text-muted-foreground">Share only with this person. They must sign in and confirm their own account.</p>
+          <p className={cn("text-sm font-medium", ANALYTICS_MASK_CLASS)}>{confirmationFor ?? "このアカウント"} を確認</p>
+          <p className="text-xs text-muted-foreground">本人のみに共有してください。本人がサインインして自分のアカウントを確認する必要があります。</p>
           <p className={cn("break-all text-xs text-muted-foreground", ANALYTICS_NO_CAPTURE_CLASS)}>
             {confirmationUrl}
           </p>
@@ -893,30 +893,30 @@ function Access({
               void copyTextToClipboard(confirmationUrl).then(
                 () =>
                   pushToast({
-                    title: "Confirmation link copied",
+                    title: "確認リンクをコピーしました",
                     tone: "success",
                   }),
                 () =>
                   pushToast({
-                    title: "Couldn't copy the link",
-                    body: "Select and copy it manually.",
+                    title: "リンクをコピーできませんでした",
+                    body: "手動で選択してコピーしてください。",
                     tone: "error",
                   }),
               );
             }}
           >
             <Copy />
-            Copy link
+            リンクをコピー
           </Button>
         </div>
       )}
       <div className="space-y-2">
-        {linksQuery.isPending || linksView.kind === "reconnecting" ? <p role="status" className="text-sm text-muted-foreground">Loading people…</p> : linksView.kind === "error" ? <QueryErrorState size="inline" error={linksQuery.error} action="load people" onRetry={linksView.retry} retrying={linksView.isFetching} /> : links.length === 0 ? (
+        {linksQuery.isPending || linksView.kind === "reconnecting" ? <p role="status" className="text-sm text-muted-foreground">メンバーを読み込み中…</p> : linksView.kind === "error" ? <QueryErrorState size="inline" error={linksQuery.error} action="メンバーの読み込み" onRetry={linksView.retry} retrying={linksView.isFetching} /> : links.length === 0 ? (
           <p className="rounded-lg border border-dashed border-border p-4 text-sm text-muted-foreground">
-            No linked accounts yet. Invite someone to connect.
+            リンクされたアカウントはまだありません。接続するメンバーを招待してください。
           </p>
         ) : (
-          <div role="list" aria-label="People" className="divide-y divide-border border-y border-border">
+          <div role="list" aria-label="メンバー" className="divide-y divide-border border-y border-border">
             {links.map((link) => (
               <div
                 key={link.id}
@@ -931,9 +931,9 @@ function Access({
                   <div className={cn("min-w-0", ANALYTICS_MASK_CLASS)}>
                     <p className="truncate text-sm" title={link.paperclipUserLabel ?? link.externalLabel}>{link.paperclipUserLabel ?? link.externalLabel}</p>
                     {(link.status !== "linked" || link.externalLabel !== link.paperclipUserLabel) && <p className="text-xs text-muted-foreground">
-                      {link.status === "revoked" ? "Disconnected" : link.status === "linked"
+                      {link.status === "revoked" ? "接続解除済み" : link.status === "linked"
                         ? link.externalLabel
-                        : "Waiting for account confirmation"}
+                        : "アカウント確認待ち"}
                     </p>}
                   </div>
                 </div>
@@ -945,7 +945,7 @@ function Access({
                     onClick={() => revoke.mutate(link.principalId)}
                   >
                     <Unlink />
-                    Disconnect
+                    接続解除
                   </Button>
                 ) : (
                   <Button
@@ -954,7 +954,7 @@ function Access({
                     disabled={createIntent.isPending}
                     onClick={() => { setConfirmationUrl(null); setConfirmationFor(link.externalLabel); createIntent.mutate(link.principalId); }}
                   >
-                    Create confirmation link
+                    確認リンクを作成
                   </Button>
                 )}
               </div>
@@ -962,12 +962,12 @@ function Access({
           </div>
         )}
       </div>
-      <SlackSetupAdvanced label="Guest access">
-        <SettingToggle label="Allow unlinked people"
-          detail="People without linked accounts can start isolated tasks. They cannot approve actions, spend, or manage access. Requests are refused when isolation is unavailable."
+      <SlackSetupAdvanced label="ゲストアクセス">
+        <SettingToggle label="未リンクのユーザーを許可"
+          detail="アカウントがリンクされていないユーザーも分離されたタスクを開始できます。アクションの承認、支出、アクセス管理はできません。分離環境が利用できない場合、リクエストは拒否されます。"
           checked={allowUnlinked} pending={updatePolicy.isPending} onChange={value => updatePolicy.mutate(value)} />
       </SlackSetupAdvanced>
-      {endpoint.provider === "slack" && <SlackSetupAdvanced label="Personal Slack search"><SlackSearchAccess companyId={endpoint.companyId} endpointId={endpointId} /></SlackSetupAdvanced>}
+      {endpoint.provider === "slack" && <SlackSetupAdvanced label="個人用 Slack 検索"><SlackSearchAccess companyId={endpoint.companyId} endpointId={endpointId} /></SlackSetupAdvanced>}
     </section>
   );
 }
@@ -987,8 +987,8 @@ function Conversations({
   const view = useQueryView(query);
   return (
     <section className="space-y-4">
-      {query.isPending || view.kind === "reconnecting" ? <p role="status" className="text-sm text-muted-foreground">Loading conversations…</p> : view.kind === "error" ? (
-        <QueryErrorState error={query.error} action="load the conversations" onRetry={view.retry} retrying={view.isFetching} />
+      {query.isPending || view.kind === "reconnecting" ? <p role="status" className="text-sm text-muted-foreground">会話を読み込み中…</p> : view.kind === "error" ? (
+        <QueryErrorState error={query.error} action="会話の読み込み" onRetry={view.retry} retrying={view.isFetching} />
       ) : <ChatConversationList rows={query.data ?? []} provider={provider} />}
     </section>
   );
@@ -1030,13 +1030,13 @@ function Activity({
         queryKey: queryKeys.chatEndpoints.activity(endpointId),
       });
       pushToast({
-        title: `${item.kind === "publication" ? "Publication" : "Delivery"} queued for replay`,
+        title: `${item.kind === "publication" ? "送信" : "配信"}をリプレイキューに追加しました`,
         tone: "success",
       });
     },
     onError: (error) =>
       pushToast({
-        title: "Couldn't replay activity",
+        title: "アクティビティをリプレイできませんでした",
         body: describeError(error).body,
         tone: "error",
       }),
@@ -1074,28 +1074,28 @@ function Activity({
         title:
           input.item.actionType === "slash_task_start" &&
           input.action === "retry_anyway"
-            ? "Task start retried"
+            ? "タスク開始を再試行しました"
             : input.item.actionType === "slash_task_start"
-              ? "Task start cancelled"
+              ? "タスク開始をキャンセルしました"
               : input.item.actionType === "provider_effect" &&
                   input.action === "mark_delivered"
-                ? "Provider reply marked delivered"
+                ? "プロバイダー返信を配信済みとしてマークしました"
                 : input.item.actionType === "provider_effect" &&
                     input.action === "retry_anyway"
-                  ? "Provider reply retried"
+                  ? "プロバイダー返信を再試行しました"
                   : input.item.actionType === "provider_effect"
-                    ? "Provider reply cancelled"
+                    ? "プロバイダー返信をキャンセルしました"
                     : input.action === "mark_delivered"
-                      ? "Publication marked delivered"
+                      ? "送信を配信済みとしてマークしました"
                       : input.action === "retry_anyway"
-                        ? "Publication queued for retry"
-                        : "Publication cancelled",
+                        ? "送信を再試行キューに追加しました"
+                        : "送信をキャンセルしました",
         tone: "success",
       });
     },
     onError: (error) =>
       pushToast({
-        title: "Couldn't resolve activity",
+        title: "アクティビティを解決できませんでした",
         body: describeError(error).body,
         tone: "error",
       }),
@@ -1121,13 +1121,13 @@ function Activity({
       }
       if (endpoint.provider !== "agentmail") queryClient.setQueryData(queryKeys.chatEndpoints.detail(endpointId), next);
       pushToast({
-        title: action === "pause" ? "Connection paused" : "Connection resumed",
+        title: action === "pause" ? "接続を一時停止しました" : "接続を再開しました",
         tone: "success",
       });
     },
     onError: (error) =>
       pushToast({
-        title: "Couldn't update connection",
+        title: "接続を更新できませんでした",
         body: describeError(error).body,
         tone: "error",
       }),
@@ -1152,8 +1152,8 @@ function Activity({
       ] as const)
     : [];
   return (
-    <section className="space-y-5" aria-label="Connection activity">
-      <h2 className="text-lg font-semibold">Connection activity</h2>
+    <section className="space-y-5" aria-label="接続アクティビティ">
+      <h2 className="text-lg font-semibold">接続アクティビティ</h2>
       {((status !== "active" && health.message) || health.error) && (
         <div
           className={`flex items-start gap-2 rounded-lg border p-3 text-sm ${status === "attention" || status === "revoked" ? "border-destructive/40 bg-destructive/5 text-destructive" : "border-border bg-muted/30 text-foreground"}`}
@@ -1165,7 +1165,7 @@ function Activity({
             {health.message && <p>{health.message}</p>}
             {health.previousHealth && (
               <p className="mt-1 text-xs opacity-80">
-                <span className="font-medium">Last reported health:</span>{" "}
+                <span className="font-medium">前回報告されたヘルス:</span>{" "}
                 {health.previousHealth}
               </p>
             )}
@@ -1180,9 +1180,9 @@ function Activity({
       )}
       <details className="group rounded-lg border border-border">
         <summary className="flex cursor-pointer list-none items-center justify-between gap-3 p-4 text-sm font-medium chat-connection-health-summary">
-          <span>Connection health and controls</span>
+          <span>接続ヘルスと操作</span>
           <span className="flex items-center gap-2">
-            {endpoint.setup?.callbacksNeedUpdate && <span className="text-xs text-(--status-task-blocked)">Callback URLs need attention</span>}
+            {endpoint.setup?.callbacksNeedUpdate && <span className="text-xs text-(--status-task-blocked)">コールバック URL に確認が必要です</span>}
             <ChevronDown className="size-4 text-muted-foreground transition-transform group-open:rotate-180" />
           </span>
         </summary>
@@ -1191,11 +1191,11 @@ function Activity({
         <div
           className="space-y-3 text-sm"
         >
-          <p className="font-medium">Slack callback health</p>
+          <p className="font-medium">Slack コールバックヘルス</p>
           <p className="text-xs text-muted-foreground">
             {endpoint.setup?.callbacksNeedUpdate
-              ? "Slack callback URLs need an update. Save the current App Manifest, then exercise Events, Interactivity, and the registered command again."
-              : "Paperclip records each callback surface independently after Slack successfully calls it."}
+              ? "Slack コールバック URL の更新が必要です。現在の App Manifest を保存してから、Events、Interactivity、登録済みコマンドを再度実行してください。"
+              : "Slack が正常に呼び出した後、Paperclip は各コールバックサーフェスを個別に記録します。"}
           </p>
           <div className="divide-y divide-border border-y border-border">
             {callbackSurfaceRows.map(([label, surface]) => (
@@ -1203,14 +1203,14 @@ function Activity({
                 <p className="text-xs font-medium">{label}</p>
                 <p className="text-xs text-muted-foreground">
                   {surface.status === "current"
-                    ? "Current"
+                    ? "最新"
                     : surface.status === "stale"
-                      ? "Stale URL"
-                      : "Not observed"}
+                      ? "古い URL"
+                      : "未観測"}
                 </p>
                 {surface.observedAt && (
                   <p className="text-xs text-muted-foreground">
-                    Last observed{" "}
+                    最終観測{" "}
                     <time
                       dateTime={surface.observedAt}
                       title={surface.observedAt}
@@ -1241,7 +1241,7 @@ function Activity({
                 ) : (
                   <Pause />
                 )}
-                Pause
+                一時停止
               </Button>
             )}
             {status === "paused" && (
@@ -1255,7 +1255,7 @@ function Activity({
                 ) : (
                   <Play />
                 )}
-                Resume
+                再開
               </Button>
             )}
             {[
@@ -1279,8 +1279,8 @@ function Activity({
               >
                 <RefreshCw />
                 {status === "draft" || status === "verifying"
-                  ? "Finish setup"
-                  : "Reconnect"}
+                  ? "セットアップを完了"
+                  : "再接続"}
               </Button>
             )}
             <Button
@@ -1290,7 +1290,7 @@ function Activity({
               onClick={() => setRemoveOpen(true)}
             >
               <Trash2 />
-              Remove connection
+              接続を削除
             </Button>
           </div>
           {status !== "draft" && status !== "verifying" && (
@@ -1304,37 +1304,37 @@ function Activity({
       </details>
       <div className="space-y-2">
         <div className="flex items-center justify-between gap-3">
-          <h3 className="text-sm font-semibold">Recent activity</h3>
-          {endpoint.provider === "speko" && !cursor && <Button size="sm" variant="ghost" onClick={() => { void query.refetch(); calls.onRetry(); }} disabled={query.isFetching || calls.loading}>Refresh</Button>}
+          <h3 className="text-sm font-semibold">最近のアクティビティ</h3>
+          {endpoint.provider === "speko" && !cursor && <Button size="sm" variant="ghost" onClick={() => { void query.refetch(); calls.onRetry(); }} disabled={query.isFetching || calls.loading}>更新</Button>}
         </div>
         {endpoint.provider === "agentmail" && rows.some((item) => item.kind === "publication" && item.status === "delivery_unknown") && (
           <p className="text-sm text-muted-foreground">
-            Review unconfirmed email delivery in the{" "}
-            <Link to={`/apps/chat/${endpointId}/conversations`} className="underline underline-offset-4">conversation’s task</Link>.
+            未確認のメール配信を{" "}
+            <Link to={`/apps/chat/${endpointId}/conversations`} className="underline underline-offset-4">会話のタスク</Link>で確認してください。
           </p>
         )}
         <div className="divide-y divide-border border-y border-border">
           {(query.isLoading || view.kind === "reconnecting" || calls.loading) && (
             <div className="flex items-center gap-2 py-5 text-sm text-muted-foreground">
               <Loader2 className="h-4 w-4 animate-spin" />
-              Loading activity…
+              アクティビティを読み込み中…
             </div>
           )}
           {view.kind === "error" && (
             <div className="py-4">
               <QueryErrorState
                 error={query.error}
-                action="load the connection activity"
+                action="接続アクティビティの読み込み"
                 onRetry={view.retry}
                 retrying={view.isFetching}
               />
             </div>
           )}
           {endpoint.provider === "speko" && !cursor && [
-            calls.error && `Call activity could not be loaded. ${calls.error}`,
-            calls.incomingError && `Unapproved calls could not be loaded. ${calls.incomingError}`,
-            calls.endError && `The call could not be ended. ${calls.endError}`,
-          ].filter(Boolean).map((message) => <div key={String(message)} className="flex flex-wrap items-center justify-between gap-3 py-4"><p role="alert" className="text-sm text-destructive">{message}</p><Button size="sm" variant="outline" onClick={calls.onRetry}>Retry calls</Button></div>)}
+            calls.error && `通話アクティビティを読み込めませんでした。 ${calls.error}`,
+            calls.incomingError && `未承認の通話を読み込めませんでした。 ${calls.incomingError}`,
+            calls.endError && `通話を終了できませんでした。 ${calls.endError}`,
+          ].filter(Boolean).map((message) => <div key={String(message)} className="flex flex-wrap items-center justify-between gap-3 py-4"><p role="alert" className="text-sm text-destructive">{message}</p><Button size="sm" variant="outline" onClick={calls.onRetry}>通話を再試行</Button></div>)}
           {activityEntries.map(entry => {
             if (entry.kind === "call") return <SpekoCallActivityItem key={entry.id} entry={entry.entry} presentation="activity" onEnd={calls.onEnd} ending={calls.endingSessionId === entry.entry.session.id} />;
             if (entry.kind === "unapproved_call") return <SpekoUnapprovedCallActivityItem key={entry.id} call={entry.call} presentation="activity" />;
@@ -1376,7 +1376,7 @@ function Activity({
                   <Button
                     size="sm"
                     variant="outline"
-                    aria-label={`Replay failed ${item.kind}`}
+                    aria-label={`失敗した${activityKindLabels[item.kind]}をリプレイ`}
                     disabled={replay.isPending}
                     onClick={() => replay.mutate(item)}
                   >
@@ -1385,7 +1385,7 @@ function Activity({
                     ) : (
                       <RefreshCw />
                     )}
-                    Replay
+                    リプレイ
                   </Button>
                 )}
                 {endpoint.provider !== "agentmail" && isResolutionEligible(item) && (
@@ -1394,7 +1394,7 @@ function Activity({
                     variant="outline"
                     onClick={() => setResolutionItem(item)}
                   >
-                    Resolve
+                    解決
                   </Button>
                 )}
               </div>
@@ -1402,16 +1402,16 @@ function Activity({
           })}
           {activityLoaded && !calls.loading && !calls.error && !calls.incomingError && activityEntries.length === 0 && (
             <p className="py-5 text-sm text-muted-foreground">
-              No connection activity yet.
+              接続アクティビティはまだありません。
             </p>
           )}
         </div>
       </div>
-      <nav aria-label="Activity pagination" className="flex items-center justify-between gap-3">
-        <span className="text-xs text-muted-foreground">Page {cursors.length}</span>
+      <nav aria-label="アクティビティのページネーション" className="flex items-center justify-between gap-3">
+        <span className="text-xs text-muted-foreground">{cursors.length} ページ</span>
         <div className="flex items-center gap-2">
-          <Button size="sm" variant="outline" disabled={cursors.length === 1 || query.isFetching} onClick={() => setCursors((pages) => pages.slice(0, -1))}>Previous</Button>
-          <Button size="sm" variant="outline" disabled={!query.data?.nextCursor || query.isFetching || view.kind === "error"} onClick={() => { if (query.data?.nextCursor) setCursors((pages) => [...pages, query.data.nextCursor!]); }}>Next</Button>
+          <Button size="sm" variant="outline" disabled={cursors.length === 1 || query.isFetching} onClick={() => setCursors((pages) => pages.slice(0, -1))}>前へ</Button>
+          <Button size="sm" variant="outline" disabled={!query.data?.nextCursor || query.isFetching || view.kind === "error"} onClick={() => { if (query.data?.nextCursor) setCursors((pages) => [...pages, query.data.nextCursor!]); }}>次へ</Button>
         </div>
       </nav>
       <AlertDialog
@@ -1422,16 +1422,16 @@ function Activity({
           <AlertDialogHeader>
             <AlertDialogTitle>
               {resolutionItem?.actionType === "slash_task_start"
-                ? "Resolve unconfirmed task start"
+                ? "未確認のタスク開始を解決"
                 : resolutionItem?.actionType === "provider_effect"
-                  ? "Resolve unconfirmed provider reply"
-                  : "Resolve unconfirmed delivery"}
+                  ? "未確認のプロバイダー返信を解決"
+                  : "未確認の配信を解決"}
             </AlertDialogTitle>
             <AlertDialogDescription>
               {resolutionItem?.actionType === "slash_task_start"
-                ? "Paperclip lost confirmation after asking Slack to start the task. Check Slack first. Retrying can create a duplicate starter message and task."
+                ? "Paperclip は Slack にタスク開始を要求した後の確認を受信できませんでした。まず Slack を確認してください。再試行すると重複した開始メッセージとタスクが作成される場合があります。"
                 : resolutionItem?.actionType === "provider_effect"
-                  ? "Paperclip lost confirmation after sending this provider reply. Check the provider first. Marking it delivered applies any pending Paperclip state change; retrying can create a duplicate message."
+                  ? "Paperclip はこのプロバイダー返信を送信した後の確認を受信できませんでした。まずプロバイダー側を確認してください。配信済みとしてマークすると保留中の Paperclip 状態変更が適用され、再試行すると重複メッセージが作成される場合があります。"
                   : resolutionItem
                     ? activityResolutionDescription(resolutionItem)
                     : ""}
@@ -1439,7 +1439,7 @@ function Activity({
           </AlertDialogHeader>
           <AlertDialogFooter className="sm:flex-wrap">
             <AlertDialogCancel disabled={resolveActivity.isPending}>
-              Keep unresolved
+              未解決のままにする
             </AlertDialogCancel>
             {resolutionItem &&
               activityResolutionActions(resolutionItem).includes("cancel") && (
@@ -1455,12 +1455,12 @@ function Activity({
                   }
                 >
                   {resolutionItem.actionType === "slash_task_start"
-                    ? "Cancel task start"
+                    ? "タスク開始をキャンセル"
                     : resolutionItem.actionType === "provider_effect"
-                      ? "Cancel provider reply"
+                      ? "プロバイダー返信をキャンセル"
                       : resolutionItem.fileTransfer
-                        ? "Cancel file transfer"
-                        : "Cancel publication"}
+                        ? "ファイル転送をキャンセル"
+                        : "送信をキャンセル"}
                 </Button>
               )}
             {resolutionItem &&
@@ -1479,8 +1479,8 @@ function Activity({
                   }
                 >
                   {resolutionItem.fileTransfer
-                    ? "Retry file notification"
-                    : "Retry anyway"}
+                    ? "ファイル通知を再試行"
+                    : "強制的に再試行"}
                 </Button>
               )}
             {resolutionItem &&
@@ -1499,7 +1499,7 @@ function Activity({
                     }
                   }}
                 >
-                  Mark delivered
+                  配信済みとしてマーク
                 </AlertDialogAction>
               )}
           </AlertDialogFooter>
@@ -1508,24 +1508,22 @@ function Activity({
       <AlertDialog open={removeOpen} onOpenChange={setRemoveOpen}>
         <AlertDialogContent className={ANALYTICS_MASK_CLASS}>
           <AlertDialogHeader>
-            <AlertDialogTitle>Remove this connection?</AlertDialogTitle>
+            <AlertDialogTitle>この接続を削除しますか？</AlertDialogTitle>
             <AlertDialogDescription>
-              {endpoint.assignedAgentName} will stop receiving new work from
-              {` ${providerNames[endpoint.provider]}`}. Existing Paperclip tasks
-              remain available.{" "}
+              {endpoint.assignedAgentName} は {providerNames[endpoint.provider]} から新しい作業を受信しなくなります。既存の Paperclip タスクは引き続き利用できます。{" "}
               {providerLifecycleGuidance[endpoint.provider].remove}
               {endpoint.provider === "slack" && (
-                <> <a
+                <> Slack アプリを管理または削除するには、<a
                   href={endpoint.setup?.slackRegistration?.managementUrl ?? "https://api.slack.com/apps"}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="underline underline-offset-4"
-                >Open Slack app settings</a> to manage or delete the Slack app.</>
+                >Slack アプリ設定を開いてください</a>。</>
               )}
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
-            <AlertDialogCancel>Cancel</AlertDialogCancel>
+            <AlertDialogCancel>キャンセル</AlertDialogCancel>
             <AlertDialogAction
               className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
               disabled={lifecycle.isPending}
@@ -1534,7 +1532,7 @@ function Activity({
               {lifecycle.isPending && (
                 <Loader2 className="h-4 w-4 animate-spin" />
               )}
-              Remove connection
+              接続を削除
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>

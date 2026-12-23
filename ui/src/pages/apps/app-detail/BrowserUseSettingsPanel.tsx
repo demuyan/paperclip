@@ -51,7 +51,7 @@ function CredentialSettings({
     <div className="space-y-3">
       <div className="space-y-2">
         <Label htmlFor={`${id}-limit`}>
-          Maximum cost per browser run (USD)
+          ブラウザ実行ごとの最大コスト（USD）
         </Label>
         <Input
           id={`${id}-limit`}
@@ -59,19 +59,17 @@ function CredentialSettings({
           min="0"
           step="0.01"
           value={limit}
-          placeholder="Use the remaining Paperclip budget"
+          placeholder="残りの Paperclip 予算を使用"
           onChange={(e) => setLimit(e.target.value)}
         />
         <p className="text-sm text-muted-foreground">
-          The agent can choose a lower limit. Paperclip also applies any
-          remaining hard budget limit.
+          エージェントはより低い上限を選択できます。Paperclip は残りのハード予算上限も適用します。
         </p>
       </div>
       <fieldset className="space-y-2">
-        <legend className="text-sm font-medium">Allowed saved profiles</legend>
+        <legend className="text-sm font-medium">許可された保存済みプロファイル</legend>
         <p className="text-sm text-muted-foreground">
-          Fresh browsers are the default. Selected profiles let agents use their
-          saved website logins. Manage profiles in{" "}
+          デフォルトではクリーンなブラウザが使用されます。プロファイルを選択すると、エージェントは保存済みのウェブサイトログインを使用できます。プロファイルの管理は{" "}
           <a
             href="https://cloud.browser-use.com"
             target="_blank"
@@ -80,7 +78,7 @@ function CredentialSettings({
           >
             Browser Use Cloud
           </a>
-          .
+          で行います。
         </p>
         {profiles.data?.map((p) => (
           <Label key={p.id} className="flex items-center gap-2">
@@ -98,16 +96,16 @@ function CredentialSettings({
           </Label>
         ))}
         {profiles.data?.length === 0 && (
-          <p className="text-sm text-muted-foreground">No saved profiles.</p>
+          <p className="text-sm text-muted-foreground">保存されたプロファイルはありません。</p>
         )}
         {(profiles.isLoading || profilesView.kind === "reconnecting") && (
-          <p className="text-sm text-muted-foreground">Loading profiles…</p>
+          <p className="text-sm text-muted-foreground">プロファイルを読み込み中…</p>
         )}
         {profilesView.kind === "error" && (
           <QueryErrorState
             size="inline"
             error={profiles.error}
-            action="load profiles"
+            action="プロファイルの読み込み"
             onRetry={profilesView.retry}
             retrying={profilesView.isFetching}
           />
@@ -116,20 +114,19 @@ function CredentialSettings({
       {savedView.kind === "error" ? (
         <QueryErrorState
           error={saved.error}
-          action="load browser settings"
+          action="ブラウザ設定の読み込み"
           onRetry={savedView.retry}
           retrying={savedView.isFetching}
         />
       ) : null}
       {save.error ? (
         <p role="alert" className="text-sm text-destructive">
-          Could not save browser settings. Check your credential access and try
-          again.
+          ブラウザ設定を保存できませんでした。認証情報のアクセス権を確認してもう一度お試しください。
         </p>
       ) : null}
       {save.isSuccess && (
         <p role="status" className="text-sm text-muted-foreground">
-          Browser settings saved.
+          ブラウザ設定を保存しました。
         </p>
       )}
       <div className="flex justify-end">
@@ -144,7 +141,7 @@ function CredentialSettings({
           }
           onClick={() => save.mutate()}
         >
-          Save browser settings
+          ブラウザ設定を保存
         </Button>
       </div>
     </div>
@@ -169,10 +166,10 @@ export function BrowserUseSettingsPanel({
   const grantId = selected || eligible[0]?.id;
   return (
     <section className="space-y-4">
-      <h2 className="text-lg font-semibold">Browser settings</h2>
+      <h2 className="text-lg font-semibold">ブラウザ設定</h2>
       {eligible.length > 1 && (
         <Label className="flex flex-col gap-2">
-          Credential
+          認証情報
           <select
             value={grantId}
             onChange={(e) => setSelected(e.target.value)}
@@ -180,7 +177,7 @@ export function BrowserUseSettingsPanel({
           >
             {eligible.map((g, i) => (
               <option key={g.id} value={g.id}>
-                {g.kind === "user" ? "Personal" : "Shared"} credential {i + 1}
+                {g.kind === "user" ? "個人用" : "共有"}認証情報 {i + 1}
               </option>
             ))}
           </select>
@@ -194,8 +191,7 @@ export function BrowserUseSettingsPanel({
         />
       ) : (
         <p className="text-sm text-muted-foreground">
-          The credential owner or a shared connection manager can configure
-          saved profiles and cost limits.
+          認証情報の所有者または共有接続マネージャーが、保存済みプロファイルとコスト上限を設定できます。
         </p>
       )}
     </section>

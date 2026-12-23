@@ -71,13 +71,13 @@ export function CliAuthPage() {
   });
 
   if (!challengeId || !token) {
-    return <div className="mx-auto max-w-xl py-10 text-sm text-destructive">Invalid CLI auth URL.</div>;
+    return <div className="mx-auto max-w-xl py-10 text-sm text-destructive">CLI認証のURLが無効です。</div>;
   }
 
   const waitingForRateLimit = isCliAuthRateLimit(challengeQuery.failureReason) && challengeQuery.isFetching;
   if (sessionQuery.isLoading || challengeQuery.isLoading || waitingForRateLimit) {
     return <div role="status" className="mx-auto max-w-xl py-10 text-sm text-muted-foreground">
-      {waitingForRateLimit ? "Too many CLI approval requests. Retrying shortly..." : "Loading CLI auth challenge..."}
+      {waitingForRateLimit ? "CLI承認リクエストが多すぎます。まもなく再試行します..." : "CLI認証チャレンジを読み込み中..."}
     </div>;
   }
 
@@ -88,7 +88,7 @@ export function CliAuthPage() {
           <QueryErrorState
             size="panel"
             error={challengeQuery.error}
-            action="load the CLI auth challenge"
+            action="CLI認証チャレンジの読み込み"
             onRetry={challengeView.retry}
             retrying={challengeView.isFetching}
           />
@@ -99,19 +99,19 @@ export function CliAuthPage() {
 
   const challenge = challengeQuery.data;
   if (!challenge) {
-    return <div className="mx-auto max-w-xl py-10 text-sm text-destructive">CLI auth challenge unavailable.</div>;
+    return <div className="mx-auto max-w-xl py-10 text-sm text-destructive">CLI認証チャレンジが利用できません。</div>;
   }
 
   if (challenge.status === "approved") {
     return (
       <div className="mx-auto max-w-xl py-10">
         <Card className="block p-6">
-          <h1 className="text-xl font-semibold">CLI access approved</h1>
+          <h1 className="text-xl font-semibold">CLIアクセスを承認しました</h1>
           <p className="mt-2 text-sm text-muted-foreground">
-            The Paperclip CLI can now finish authentication on the requesting machine.
+            リクエスト元のマシンで Paperclip CLI の認証を完了できます。
           </p>
           <p className="mt-4 text-sm text-muted-foreground">
-            Command: <span className="font-mono text-foreground">{challenge.command}</span>
+            コマンド: <span className="font-mono text-foreground">{challenge.command}</span>
           </p>
         </Card>
       </div>
@@ -123,10 +123,10 @@ export function CliAuthPage() {
       <div className="mx-auto max-w-xl py-10">
         <Card className="block p-6">
           <h1 className="text-xl font-semibold">
-            {challenge.status === "expired" ? "CLI auth challenge expired" : "CLI auth challenge cancelled"}
+            {challenge.status === "expired" ? "CLI認証チャレンジの有効期限が切れました" : "CLI認証チャレンジがキャンセルされました"}
           </h1>
           <p className="mt-2 text-sm text-muted-foreground">
-            Start the CLI auth flow again from your terminal to generate a new approval request.
+            新しい承認リクエストを生成するには、ターミナルから CLI 認証フローをやり直してください。
           </p>
         </Card>
       </div>
@@ -137,12 +137,12 @@ export function CliAuthPage() {
     return (
       <div className="mx-auto max-w-xl py-10">
         <Card className="block p-6">
-          <h1 className="text-xl font-semibold">Sign in required</h1>
+          <h1 className="text-xl font-semibold">サインインが必要です</h1>
           <p className="mt-2 text-sm text-muted-foreground">
-            Sign in or create an account, then return to this page to approve the CLI access request.
+            サインインまたはアカウントを作成してから、このページに戻って CLI アクセスリクエストを承認してください。
           </p>
           <Button asChild className="mt-4">
-            <Link to={`/auth?next=${encodeURIComponent(currentPath)}`}>Sign in / Create account</Link>
+            <Link to={`/auth?next=${encodeURIComponent(currentPath)}`}>サインイン / アカウント作成</Link>
           </Button>
         </Card>
       </div>
@@ -152,29 +152,29 @@ export function CliAuthPage() {
   return (
     <div className="mx-auto max-w-xl py-10">
       <Card className="block p-6">
-        <h1 className="text-xl font-semibold">Approve Paperclip CLI access</h1>
+        <h1 className="text-xl font-semibold">Paperclip CLI アクセスを承認</h1>
         <p className="mt-2 text-sm text-muted-foreground">
-          A CLI client is requesting full user access to the organizations you can access on this instance. Approve only if you started this request in your own terminal.
+          CLI クライアントが、このインスタンスでアクセス可能な組織へのフルユーザーアクセスを要求しています。ご自身のターミナルからこのリクエストを開始した場合のみ承認してください。
         </p>
 
         <div className="mt-5 space-y-3 text-sm">
           <div>
-            <div className="text-muted-foreground">Command</div>
+            <div className="text-muted-foreground">コマンド</div>
             <div className="font-mono text-foreground">{challenge.command}</div>
           </div>
           <div>
-            <div className="text-muted-foreground">Client</div>
+            <div className="text-muted-foreground">クライアント</div>
             <div className="text-foreground">{challenge.clientName ?? "paperclipai cli"}</div>
           </div>
           <div>
-            <div className="text-muted-foreground">Requested access</div>
+            <div className="text-muted-foreground">要求されたアクセス</div>
             <div className="text-foreground">
-              {challenge.requestedAccess === "instance_admin_required" ? "Instance admin" : "User access"}
+              {challenge.requestedAccess === "instance_admin_required" ? "インスタンス管理者" : "ユーザーアクセス"}
             </div>
           </div>
           {challenge.requestedCompanyName && (
             <div>
-              <div className="text-muted-foreground">Organization for audit context</div>
+              <div className="text-muted-foreground">監査コンテキスト用の組織</div>
               <div className="text-foreground">{challenge.requestedCompanyName}</div>
             </div>
           )}
@@ -187,8 +187,8 @@ export function CliAuthPage() {
         {!challenge.canApprove && (
           <p className="mt-4 text-sm text-destructive">
             {challenge.requestedAccess === "instance_admin_required"
-              ? "This challenge requires instance-admin access. Sign in with an instance admin account to approve it."
-              : "You do not have access to the requested organization."}
+              ? "このチャレンジにはインスタンス管理者アクセスが必要です。承認するにはインスタンス管理者アカウントでサインインしてください。"
+              : "要求された組織へのアクセス権がありません。"}
           </p>
         )}
 
@@ -197,7 +197,7 @@ export function CliAuthPage() {
             onClick={() => approveMutation.mutate()}
             disabled={!challenge.canApprove || approveMutation.isPending || cancelMutation.isPending}
           >
-            {approveMutation.isPending ? "Approving..." : "Approve CLI access"}
+            {approveMutation.isPending ? "承認中..." : "CLIアクセスを承認"}
           </Button>
           <Button
             type="button"
@@ -205,7 +205,7 @@ export function CliAuthPage() {
             onClick={() => cancelMutation.mutate()}
             disabled={approveMutation.isPending || cancelMutation.isPending}
           >
-            {cancelMutation.isPending ? "Cancelling..." : "Cancel"}
+            {cancelMutation.isPending ? "キャンセル中..." : "キャンセル"}
           </Button>
         </div>
       </Card>

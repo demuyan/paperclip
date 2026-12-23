@@ -15,12 +15,12 @@ import { cn } from "@/lib/utils";
 const PAGE_SIZE = 25;
 
 const OUTCOME_META: Record<ToolAuditOutcome, { label: string; status: string }> = {
-  allowed: { label: "Allowed", status: "allowed" },
-  blocked: { label: "Blocked", status: "denied" },
-  asked_first: { label: "Asked first", status: "require-approval" },
-  waiting: { label: "Waiting", status: "deferred" },
-  failed: { label: "Failed", status: "failed" },
-  unknown: { label: "Recorded", status: "unchecked" },
+  allowed: { label: "許可", status: "allowed" },
+  blocked: { label: "ブロック", status: "denied" },
+  asked_first: { label: "事前確認", status: "require-approval" },
+  waiting: { label: "待機中", status: "deferred" },
+  failed: { label: "失敗", status: "failed" },
+  unknown: { label: "記録済み", status: "unchecked" },
 };
 
 function detailString(details: Record<string, unknown> | null, key: string): string | null {
@@ -68,9 +68,9 @@ function Fact({ label, value, mono = false }: { label: string; value: string; mo
 function ActivityRow({ event }: { event: ToolGatewayActivityEvent }) {
   const [open, setOpen] = useState(false);
   const outcome = OUTCOME_META[event.normalizedOutcome] ?? OUTCOME_META.unknown;
-  const actor = event.agentDisplayName ?? "Client";
-  const app = event.appDisplayName ?? event.connectionDisplayName ?? event.applicationDisplayName ?? "App";
-  const tool = event.toolDisplayName ?? event.invocation?.toolName ?? "Tool call";
+  const actor = event.agentDisplayName ?? "クライアント";
+  const app = event.appDisplayName ?? event.connectionDisplayName ?? event.applicationDisplayName ?? "アプリ";
+  const tool = event.toolDisplayName ?? event.invocation?.toolName ?? "ツール呼び出し";
   const rawTool = event.invocation?.toolName ?? detailString(event.details, "tool") ?? detailString(event.details, "toolName");
   const reason = detailString(event.details, "reasonCode");
   const argumentsText = formatSummary(
@@ -96,7 +96,7 @@ function ActivityRow({ event }: { event: ToolGatewayActivityEvent }) {
         )}
         <span className="min-w-0 flex-1">
           <span className="block text-foreground">
-            <span className="font-medium">{actor}</span> used <span className="font-medium">{tool}</span> in {app}
+            <span className="font-medium">{actor}</span> が {app} で <span className="font-medium">{tool}</span> を使用しました
           </span>
         </span>
         <span className="flex shrink-0 items-center gap-2 whitespace-nowrap">
@@ -110,18 +110,18 @@ function ActivityRow({ event }: { event: ToolGatewayActivityEvent }) {
       {open ? (
         <div className="border-t border-border bg-muted/30 px-4 py-3 pl-10 text-xs">
           <dl>
-            {rawTool ? <Fact label="Tool" value={rawTool} mono /> : null}
-            {event.invocation?.status ? <Fact label="Call status" value={event.invocation.status} /> : null}
-            {event.invocation?.policyDecision ? <Fact label="Decision" value={event.invocation.policyDecision} /> : null}
-            {reason ? <Fact label="Reason" value={reason} mono /> : null}
-            {duration ? <Fact label="Duration" value={duration} /> : null}
-            {event.invocation?.id ? <Fact label="Invocation ID" value={event.invocation.id} mono /> : null}
-            {event.invocation?.errorCode ? <Fact label="Error code" value={event.invocation.errorCode} mono /> : null}
-            {event.invocation?.errorMessage ? <Fact label="Error" value={event.invocation.errorMessage} /> : null}
+            {rawTool ? <Fact label="ツール" value={rawTool} mono /> : null}
+            {event.invocation?.status ? <Fact label="呼び出し状態" value={event.invocation.status} /> : null}
+            {event.invocation?.policyDecision ? <Fact label="判定" value={event.invocation.policyDecision} /> : null}
+            {reason ? <Fact label="理由" value={reason} mono /> : null}
+            {duration ? <Fact label="所要時間" value={duration} /> : null}
+            {event.invocation?.id ? <Fact label="実行 ID" value={event.invocation.id} mono /> : null}
+            {event.invocation?.errorCode ? <Fact label="エラーコード" value={event.invocation.errorCode} mono /> : null}
+            {event.invocation?.errorMessage ? <Fact label="エラー" value={event.invocation.errorMessage} /> : null}
           </dl>
           {argumentsText ? (
             <div className="mt-2 space-y-1">
-              <div className="text-muted-foreground">Arguments (redacted)</div>
+              <div className="text-muted-foreground">引数（マスク済み）</div>
               <pre className={cn("overflow-x-auto whitespace-pre-wrap break-words rounded-md border border-border bg-background p-3 font-mono text-xs text-foreground", ANALYTICS_MASK_CLASS)}>
                 {argumentsText}
               </pre>
@@ -129,7 +129,7 @@ function ActivityRow({ event }: { event: ToolGatewayActivityEvent }) {
           ) : null}
           {resultText ? (
             <div className="mt-3 space-y-1">
-              <div className="text-muted-foreground">Result (redacted)</div>
+              <div className="text-muted-foreground">結果（マスク済み）</div>
               <pre className={cn("overflow-x-auto whitespace-pre-wrap break-words rounded-md border border-border bg-background p-3 font-mono text-xs text-foreground", ANALYTICS_MASK_CLASS)}>
                 {resultText}
               </pre>
@@ -181,7 +181,7 @@ export function GatewayActivityPanel({
     return (
       <QueryErrorState
         error={activityQuery.error}
-        action="load gateway activity"
+        action="ゲートウェイアクティビティの読み込み"
         onRetry={activityView.retry}
         retrying={activityView.isFetching}
       />
@@ -191,11 +191,11 @@ export function GatewayActivityPanel({
   return (
     <div className="space-y-3">
       <p className="text-sm text-muted-foreground">
-        Calls through this gateway from the last 30 days. Open a row to inspect its tool, redacted arguments, result, and decision.
+        過去 30 日間にこのゲートウェイを経由した呼び出しです。行を開くと、ツール、マスク済み引数、結果、判定を確認できます。
       </p>
       {events.length === 0 ? (
         <div className="rounded-md border border-dashed border-border p-6 text-center text-sm text-muted-foreground">
-          No calls have gone through this gateway yet.
+          このゲートウェイを経由した呼び出しはまだありません。
         </div>
       ) : (
         <ul className="divide-y divide-border rounded-lg border border-border">
@@ -210,7 +210,7 @@ export function GatewayActivityPanel({
             onClick={() => activityQuery.fetchNextPage()}
             disabled={activityQuery.isFetchingNextPage}
           >
-            {activityQuery.isFetchingNextPage ? "Loading…" : "Load more"}
+            {activityQuery.isFetchingNextPage ? "読み込み中…" : "さらに読み込む"}
           </Button>
         </div>
       ) : null}

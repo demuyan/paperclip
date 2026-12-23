@@ -29,40 +29,40 @@ export function RailwayAccessPanel({ connection, grants }: { connection: ToolCon
   });
   return <section className="space-y-4" aria-labelledby={`${id}-title`}>
     <div className="space-y-2">
-      <h2 id={`${id}-title`} className="text-lg font-semibold">Railway operations</h2>
+      <h2 id={`${id}-title`} className="text-lg font-semibold">Railway 操作</h2>
       <p className="text-sm text-muted-foreground">
-        {typeof connection.config?.railwayApiMessage === "string" ? connection.config?.railwayApiMessage : "Refresh actions after connecting to check service, log, and deployment access."}
+        {typeof connection.config?.railwayApiMessage === "string" ? connection.config?.railwayApiMessage : "接続後にアクションを更新して、サービス、ログ、デプロイへのアクセスを確認してください。"}
       </p>
     </div>
     <div className="space-y-2">
-      <h3 className="font-medium">Container access</h3>
-      <p className="text-sm text-muted-foreground">To allow Paperclip direct SSH access to Railway containers, you can optionally generate an SSH key pair. <a className="underline" href="https://docs.railway.com/cli/ssh" target="_blank" rel="noreferrer">Railway SSH documentation</a></p>
+      <h3 className="font-medium">コンテナアクセス</h3>
+      <p className="text-sm text-muted-foreground">Paperclip から Railway コンテナへ直接 SSH アクセスできるようにするため、任意で SSH キーペアを生成できます。 <a className="underline" href="https://docs.railway.com/cli/ssh" target="_blank" rel="noreferrer">Railway SSH ドキュメント</a></p>
     </div>
-    {!canConfigure && <p className="text-sm text-muted-foreground">The connection manager and authorization owner can configure container access.</p>}
+    {!canConfigure && <p className="text-sm text-muted-foreground">コンテナアクセスを設定できるのは、接続マネージャーと認可の所有者です。</p>}
     {(canConfigure || canRemove) && grantId && <>
       {!setup && eligible.length > 1 && <div className="space-y-2">
-        <Label htmlFor={`${id}-grant`}>Authorization</Label>
+        <Label htmlFor={`${id}-grant`}>認可</Label>
         <select id={`${id}-grant`} className="w-full rounded-md border border-input bg-background px-3 py-2 text-sm" value={grantId} onChange={(event) => setSelectedGrant(event.target.value)}>
-          {eligible.map((grant) => <option key={grant.id} value={grant.id}>{grant.kind === "organization" ? "Shared account" : grant.kind === "user" ? "My account" : "Agent account"}</option>)}
+          {eligible.map((grant) => <option key={grant.id} value={grant.id}>{grant.kind === "organization" ? "共有アカウント" : grant.kind === "user" ? "自分のアカウント" : "エージェントアカウント"}</option>)}
         </select>
       </div>}
-      {!setup && <Button variant="outline" disabled={mutation.isPending} onClick={() => mutation.mutate({ action: "prepare", grantId })}>Generate SSH key pair</Button>}
+      {!setup && <Button variant="outline" disabled={mutation.isPending} onClick={() => mutation.mutate({ action: "prepare", grantId })}>SSH キーペアを生成</Button>}
       {setup && <>
         <div className="space-y-2">
-          <Label htmlFor={`${id}-public`}>Public key</Label>
+          <Label htmlFor={`${id}-public`}>公開鍵</Label>
           <Textarea id={`${id}-public`} readOnly value={setup.publicKey} className="font-mono text-xs" />
-          <p className="text-sm text-muted-foreground">Register this public key in the Railway account used by this authorization. The private key stays in Paperclip’s vault. <a className="underline" href="https://docs.railway.com/cli/ssh#manage-ssh-keys" target="_blank" rel="noreferrer">Railway key setup</a></p>
+          <p className="text-sm text-muted-foreground">この公開鍵を、この認可で使用する Railway アカウントに登録してください。秘密鍵は Paperclip の Vault に保管されます。 <a className="underline" href="https://docs.railway.com/cli/ssh#manage-ssh-keys" target="_blank" rel="noreferrer">Railway キー設定</a></p>
         </div>
         <div className="space-y-2">
-          <Label htmlFor={`${id}-host`}>Verified Railway host key</Label>
+          <Label htmlFor={`${id}-host`}>検証済みの Railway ホストキー</Label>
           <Textarea id={`${id}-host`} value={knownHosts} onChange={(event) => setKnownHosts(event.target.value)} placeholder="ssh.railway.com ssh-ed25519 …" className="font-mono text-xs" />
-          <p className="text-sm text-muted-foreground">Paste the ssh.railway.com line from a known_hosts entry you have independently verified. Paperclip refuses untrusted or changed host keys.</p>
+          <p className="text-sm text-muted-foreground">独自に検証した known_hosts エントリから ssh.railway.com の行を貼り付けてください。Paperclip は信頼されていない、または変更されたホストキーを拒否します。</p>
         </div>
         <div className="flex flex-wrap gap-2">
-          <Button disabled={!canConfigure || mutation.isPending || !knownHosts.trim()} onClick={() => mutation.mutate({ action: "enable", grantId, knownHosts })}>{setup.enabled ? "Update trusted host key" : "Enable container access"}</Button>
-          <Button variant="outline" disabled={mutation.isPending} onClick={() => mutation.mutate({ action: "remove", grantId })}>Remove container key</Button>
+          <Button disabled={!canConfigure || mutation.isPending || !knownHosts.trim()} onClick={() => mutation.mutate({ action: "enable", grantId, knownHosts })}>{setup.enabled ? "信頼済みホストキーを更新" : "コンテナアクセスを有効化"}</Button>
+          <Button variant="outline" disabled={mutation.isPending} onClick={() => mutation.mutate({ action: "remove", grantId })}>コンテナキーを削除</Button>
         </div>
-        <p className="text-sm text-muted-foreground">{setup.enabled ? "Container access is enabled for this authorization." : "Register the public key and verify the host key before enabling access."} Removing the key stops new Paperclip connections. Also remove its public key from Railway.</p>
+        <p className="text-sm text-muted-foreground">{setup.enabled ? "この認可でコンテナアクセスが有効になっています。" : "アクセスを有効にする前に、公開鍵を登録しホストキーを検証してください。"} キーを削除すると新しい Paperclip 接続が停止します。Railway 側からも公開鍵を削除してください。</p>
       </>}
     </>}
     {mutation.error ? <p role="alert" className="text-sm text-destructive">{describeError(mutation.error).body}</p> : null}

@@ -154,7 +154,7 @@ import { ArrowRight, Check, Loader2, Sparkles } from "lucide-react";
 export const ONBOARDING_CONNECT_MODEL_HEADING_FLAG = "onboarding-connect-model-heading";
 
 export function connectModelHeadingForVariant(variant: string): string {
-  return variant === "test" ? "Give your Agent a Brain" : "Connect a model";
+  return variant === "test" ? "エージェントに頭脳を接続" : "モデルを接続";
 }
 
 // Keep exact step numbers (1, 3, 4, 5) to preserve telemetry WIZARD_STEPS and saved localStorage drafts.
@@ -234,7 +234,7 @@ function apiKeyEnvKeyFor(adapterType: string): string {
 export { ONBOARDING_STORAGE_KEY } from "../lib/onboarding-state";
 
 const INCOMPLETE_ONBOARDING_STATE_MESSAGE =
-  "Onboarding state is incomplete. Please restart onboarding and try again.";
+  "オンボーディングの状態が不完全です。オンボーディングを最初からやり直してください。";
 
 /**
  * Thin gate in front of {@link OnboardingWizardInner}. The inner component's
@@ -993,7 +993,7 @@ function OnboardingWizardInner({
           adapterType: "paperclip_runner",
         });
       }
-      setError(err instanceof Error ? err.message : "Could not start right away");
+      setError(err instanceof Error ? err.message : "すぐに開始できませんでした");
     } finally {
       setStartingCloudTrial(false);
     }
@@ -1011,7 +1011,7 @@ function OnboardingWizardInner({
         needsNoManagedSandbox: adapterNeedsNoManagedSandbox,
       }), error: null };
     } catch (error) {
-      return { environmentId: null, error: error instanceof Error ? error.message : "Could not resolve the execution environment." };
+      return { environmentId: null, error: error instanceof Error ? error.message : "実行環境を解決できませんでした。" };
     }
   }, [
     restoredSetup, createdCompanyId,
@@ -1039,11 +1039,11 @@ function OnboardingWizardInner({
     || (loginEnvironmentSettingsReady
       && runnerDiscovery.isSuccess && resolvedRunner !== undefined);
   const runnerDiscoveryError = needsRunnerDiscovery && (loginEnvironmentsFailed || loginSettingsFailed || loginPolicyFailed)
-    ? "Could not load execution environment settings. Retry setup."
+    ? "実行環境の設定を読み込めませんでした。セットアップを再試行してください。"
     : needsRunnerDiscovery && (runnerDiscoveryView.kind === "error")
-      ? "Could not load runner availability. Retry setup."
+      ? "ランナーの利用状況を読み込めませんでした。セットアップを再試行してください。"
     : needsRunnerDiscovery && runnerDiscovery.isSuccess && resolvedRunner === undefined
-      ? "Runner availability is missing for this harness. Retry setup."
+      ? "このハーネスのランナー利用状況が見つかりません。セットアップを再試行してください。"
       : null;
   async function retryRunnerAvailability() {
     if (!loginEnvironmentSettingsReady) {
@@ -1077,7 +1077,7 @@ function OnboardingWizardInner({
     hiringAgentRef.current = null;
     setLoading(false);
     setAdapterEnvLoading(false);
-    setError("Configuration changed during setup. Connect again to test the current settings.");
+    setError("セットアップ中に設定が変更されました。現在の設定をテストするには再度接続してください。");
   }, [claudeSetupSelectionKey]);
   const adapterSetupSelectionRef = useRef("");
   const adapterEnvErrorSelectionRef = useRef<string | null>(null);
@@ -1215,7 +1215,7 @@ function OnboardingWizardInner({
   });
   const loginComputerReadFailed = candidateRequiresAgent && !loginComputer.ready && loginAgentQuery.isError;
   const loginComputerError = !candidateRequiresAgent || loginComputer.ready ? null
-    : loginComputerReadFailed ? "Could not check your agent's computer." : loginAgent?.lifecycleError ?? null;
+    : loginComputerReadFailed ? "エージェントのコンピュータを確認できませんでした。" : loginAgent?.lifecycleError ?? null;
   const [retryingLoginComputer, setRetryingLoginComputer] = useState(false);
   async function retryLoginComputer() {
     if (!createdCompanyId || retryingLoginComputer) return;
@@ -1229,7 +1229,7 @@ function OnboardingWizardInner({
       queryClient.setQueryData(queryKeys.agents.detail(agent.id), agent);
       setError(null);
     } catch (cause) {
-      setError(cause instanceof Error ? cause.message : "Could not retry preparing your agent's computer.");
+      setError(cause instanceof Error ? cause.message : "エージェントのコンピュータの準備を再試行できませんでした。");
     } finally {
       setRetryingLoginComputer(false);
     }
@@ -1424,7 +1424,7 @@ function OnboardingWizardInner({
       const provisionalAdapter = disabledTypes.has("process")
         ? (recommendedAdapters[0]?.type ?? managedHarnesses[0]?.baseHarness)
         : "process";
-      if (!sourceSelected && !provisionalAdapter) throw new Error("No agent adapters are available on this instance.");
+      if (!sourceSelected && !provisionalAdapter) throw new Error("このインスタンスで利用可能なエージェントアダプターがありません。");
       const createAdapter = sourceSelected
         ? (activeManagedHarness ? activeManagedHarness.baseHarness : adapterType)
         : provisionalAdapter!;
@@ -1482,7 +1482,7 @@ function OnboardingWizardInner({
     }).catch(cause => {
       if (!stillTheSameCompany(companyId)) return;
       setSetupError(true);
-      setError(cause instanceof Error ? cause.message : "Could not create agent setup.");
+      setError(cause instanceof Error ? cause.message : "エージェントのセットアップを作成できませんでした。");
     }).finally(() => {
       preparingSetup.current.delete(companyId);
       setSetupAttempt(attempt => attempt + 1);
@@ -1490,11 +1490,11 @@ function OnboardingWizardInner({
   }, [step, createdCompanyId, agentName, adapterRegistryLoaded, sourceSelected, setupNameConflict, runnerDiscoveryReady, createdAgentId, setupPrepared, setupAttempt, mobileDesktopHandoffAvailable]);
 
   const connectProgress = sourceSelected && !setupPrepared && !createdAgentId && !setupError
-    ? "Creating your agent…"
+    ? "エージェントを作成中…"
     : adapterEnvLoading
-      ? "Testing connection…"
+      ? "接続をテスト中…"
       : loading
-        ? "Connecting…"
+        ? "接続中…"
         : null;
   const showAdvancedSetup =
     sourceSelected &&
@@ -1647,7 +1647,7 @@ function OnboardingWizardInner({
     if (companyIdNow === companyIdAtStart || companyIdNow === returnedCompanyId) {
       return true;
     }
-    setError("Organization created, but onboarding switched to another organization.");
+    setError("組織は作成されましたが、オンボーディングが別の組織に切り替わりました。");
     return false;
   }
 
@@ -1717,7 +1717,7 @@ function OnboardingWizardInner({
         adapterType: launchAdapterType,
         provider: launchProvider,
       });
-      setError(err instanceof Error ? err.message : "Failed to open your chat. Please try again.");
+      setError(err instanceof Error ? err.message : "チャットを開けませんでした。もう一度お試しください。");
     } finally {
       setLoading(false);
     }
@@ -1837,7 +1837,7 @@ function OnboardingWizardInner({
         queryClient.setQueryData(queryKeys.agents.detail(id), saved);
       });
       void setupSave.current.catch(cause => {
-        if (stillTheSameCompany(companyId)) setError(cause instanceof Error ? cause.message : "Could not save agent setup.");
+        if (stillTheSameCompany(companyId)) setError(cause instanceof Error ? cause.message : "エージェントのセットアップを保存できませんでした。");
       });
     };
     if (step !== 3) { save(); return; }
@@ -1856,7 +1856,7 @@ function OnboardingWizardInner({
     if (!runnerDiscoveryReady) return null;
     if (!createdCompanyId) {
       setAdapterEnvError(
-        "Create or select an organization before testing adapter environment."
+        "アダプター環境をテストする前に、組織を作成または選択してください。"
       );
       return null;
     }
@@ -1896,7 +1896,7 @@ function OnboardingWizardInner({
             method: credentialMode === "api" ? "api_key" : "subscription",
           });
           setAdapterEnvError(
-            "Could not load environment settings to determine which environment to test in. Retry the test.",
+            "テスト対象の環境を特定するための環境設定を読み込めませんでした。テストを再試行してください。",
           );
           return null;
         }
@@ -1933,7 +1933,7 @@ function OnboardingWizardInner({
           const native = adapters.find(adapter => adapter.type === "paperclip_runner");
           if (!codex || (codex.defaultRunner !== "paperclip" && codex.defaultRunner !== "legacy")
             || !codex.supportedRunners?.includes(codex.defaultRunner)) {
-            throw new Error("Could not confirm Codex runner availability for this environment. Retry setup.");
+            throw new Error("この環境での Codex ランナーの利用可能性を確認できませんでした。セットアップを再試行してください。");
           }
           if (codex.defaultRunner !== "paperclip" && !codex?.disabled && !codex?.overriddenBuiltin
             && !native?.disabled && !native?.overriddenBuiltin) {
@@ -1943,7 +1943,7 @@ function OnboardingWizardInner({
               || typeof probe.details.leaseId !== "string" || !probe.details.leaseId) {
               throw new Error(typeof probe.details?.platformQualificationDiagnostic === "string"
                 ? probe.details.platformQualificationDiagnostic
-                : probe.summary || "The environment's platform qualification could not be confirmed. Retry the connection probe.");
+                : probe.summary || "環境のプラットフォーム適合性を確認できませんでした。接続プローブを再試行してください。");
             }
             const refreshed = await queryClient.fetchQuery({ queryKey: availabilityKey, staleTime: 0,
               queryFn: () => adaptersApi.list({ companyId: createdCompanyId, environmentId }, { signal }) });
@@ -1952,7 +1952,7 @@ function OnboardingWizardInner({
             const defaultRunner = refreshedCodex?.defaultRunner;
             if ((defaultRunner !== "paperclip" && defaultRunner !== "legacy")
               || !refreshedCodex?.supportedRunners?.includes(defaultRunner)) {
-              throw new Error("Could not confirm the environment's default runner. Retry setup.");
+              throw new Error("環境のデフォルトランナーを確認できませんでした。セットアップを再試行してください。");
             }
           }
         }
@@ -1994,7 +1994,7 @@ function OnboardingWizardInner({
               const preferred = preferredCandidates.find((candidate) => discovered.some((entry) => entry.id === candidate));
               resolvedAntigravityModel = preferred ?? discovered[0]?.id ?? antigravityCandidate?.model ?? "";
               if (!resolvedAntigravityModel) {
-                throw new Error("No Google Antigravity models are available for this Google account.");
+                throw new Error("この Google アカウントで利用可能な Google Antigravity モデルがありません。");
               }
             } else {
               resolvedAntigravityModel = preferredCandidates[0]
@@ -2055,7 +2055,7 @@ function OnboardingWizardInner({
       });
       adapterEnvErrorSelectionRef.current = selection || null;
       setAdapterEnvError(
-        err instanceof Error ? err.message : "Adapter environment test failed"
+        err instanceof Error ? err.message : "アダプター環境テストに失敗しました"
       );
       return null;
     } finally {
@@ -2101,7 +2101,7 @@ function OnboardingWizardInner({
         step: "name_org",
         reason: "company_create_failed",
       });
-      setError(err instanceof Error ? err.message : "Failed to create organization");
+      setError(err instanceof Error ? err.message : "組織の作成に失敗しました");
     } finally {
       creatingCompanyRef.current = false;
       setLoading(false);
@@ -2116,7 +2116,7 @@ function OnboardingWizardInner({
     if (!setupPrepared && !createdAgentId) return;
     if (incomingConnection) connectedProviderRef.current = incomingConnection;
     if (!connectionModelReady) {
-      setError("Choose a model for this gateway connection before connecting your agent.");
+      setError("エージェントを接続する前に、このゲートウェイ接続のモデルを選択してください。");
       return;
     }
     if (createdAgentId && connectedSelectionRef.current?.selection === connectionSelection) {
@@ -2201,9 +2201,9 @@ function OnboardingWizardInner({
         setError(
           nativeConnectionError || (result.status === "fail"
             ? cloudInstance
-              ? "Paperclip couldn't finish connecting this agent. Try connecting again."
-              : "The environment test failed. Fix the reported checks before you hire this agent."
-            : "No working authentication was found. Fix the reported checks before you hire this agent."),
+              ? "Paperclip はこのエージェントの接続を完了できませんでした。もう一度接続をお試しください。"
+              : "環境テストに失敗しました。このエージェントを採用する前に、報告されたチェック項目を修正してください。"
+            : "有効な認証が見つかりませんでした。このエージェントを採用する前に、報告されたチェック項目を修正してください。"),
         );
         return;
       }
@@ -2290,7 +2290,7 @@ function OnboardingWizardInner({
         provider: managedProvider ?? adapterType,
         method: credentialMode === "api" ? "api_key" : "subscription",
       });
-      setError(err instanceof Error ? err.message : "Failed to create agent");
+      setError(err instanceof Error ? err.message : "エージェントの作成に失敗しました");
     } finally {
       if (hiringAgentRef.current === attempt) hiringAgentRef.current = null;
       if (activeClaudeQualification.current?.attempt === attempt) activeClaudeQualification.current = null;
@@ -2392,7 +2392,7 @@ function OnboardingWizardInner({
         provider: managed.slug,
         adapterType: managed.baseHarness,
       });
-      setError(err instanceof Error ? err.message : "Failed to create agent");
+      setError(err instanceof Error ? err.message : "エージェントの作成に失敗しました");
     } finally {
       if (hiringAgentRef.current === attempt) hiringAgentRef.current = null;
       if (isCurrent()) setLoading(false);
@@ -2434,14 +2434,14 @@ function OnboardingWizardInner({
       const result = await runAdapterEnvironmentTest(configWithUnset);
       if (result?.status === "fail") {
         setError(
-          "Retried with ANTHROPIC_API_KEY unset in adapter config, but the environment test is still failing."
+          "アダプター設定で ANTHROPIC_API_KEY を解除して再試行しましたが、環境テストは引き続き失敗しています。"
         );
       }
     } catch (err) {
       setError(
         err instanceof Error
           ? err.message
-          : "Failed to unset ANTHROPIC_API_KEY and retry."
+          : "ANTHROPIC_API_KEY の解除と再試行に失敗しました。"
       );
     } finally {
       setUnsetAnthropicLoading(false);
@@ -2628,9 +2628,9 @@ function OnboardingWizardInner({
                   }
                   labels={
                     isFreeInferenceOnboarding
-                      ? (["Name your organization", "Create your first agent"] as const)
+                      ? (["組織に名前を付ける", "最初のエージェントを作成"] as const)
                       : skipConnectStepToReview
-                        ? (["Name your organization", "Create your first agent", "Review"] as const)
+                        ? (["組織に名前を付ける", "最初のエージェントを作成", "確認"] as const)
                         : onboardingStepLabels
                   }
                   canJumpToStep={(target) => {
@@ -2665,7 +2665,7 @@ function OnboardingWizardInner({
                   total={skipConnectStepToReview ? 2 : undefined}
                   labels={
                     skipConnectStepToReview
-                      ? (["Create your first agent", "Review"] as const)
+                      ? (["最初のエージェントを作成", "確認"] as const)
                       : agentArcStepLabels
                   }
                   canJumpToStep={(target) => {
@@ -2741,12 +2741,12 @@ function OnboardingWizardInner({
                       title={
                         <motion.span key={step} {...titleSwapMotion} className="inline-block">
                           {step === 1
-                            ? "What is the name of your organization?"
+                            ? "組織の名前は何ですか？"
                             : step === 3
-                              ? "Create your first agent"
+                              ? "最初のエージェントを作成"
                               : step === 4
                                 ? connectModelHeading
-                                : "Let's get started..."}
+                                : "さあ、始めましょう..."}
                         </motion.span>
                       }
                     />
@@ -2768,8 +2768,8 @@ function OnboardingWizardInner({
                       <p className="pt-2 text-base leading-relaxed text-muted-foreground">
                         <motion.span key={step} {...titleSwapMotion} className="inline-block">
                           {step === 4
-                            ? "Paperclip works with your subscription or API keys."
-                            : `${agentName.trim() || "Your first agent"} is ready to work!`}
+                            ? "Paperclip はサブスクリプションまたは API キーで動作します。"
+                            : `${agentName.trim() || "最初のエージェント"} の準備が整いました！`}
                         </motion.span>
                       </p>
                     </motion.div>
@@ -2795,12 +2795,12 @@ function OnboardingWizardInner({
               {step === 1 && (
                 <motion.div key="step-1" {...stepContentMotion} exit={stepHandoff ? stepContentMotion.exit : undefined} className="mx-auto flex w-full flex-col gap-9">
                   <div className="flex flex-col gap-2">
-                    <Label htmlFor="onboarding-company-name">Name</Label>
+                    <Label htmlFor="onboarding-company-name">名前</Label>
                     <Input
                       id="onboarding-company-name"
                       aria-describedby="onboarding-company-name-hint"
                       className="h-(--sz-44px) rounded-lg border-transparent bg-muted shadow-none dark:bg-muted"
-                      placeholder="e.g. Acme Co., Marketing department, Bob's team"
+                      placeholder="例: Acme Inc.、マーケティング部、開発チーム"
                       value={companyName}
                       onChange={(e) => setCompanyName(e.target.value)}
                       onKeyDown={(e) => {
@@ -2812,7 +2812,7 @@ function OnboardingWizardInner({
                       autoFocus
                     />
                     <p id="onboarding-company-name-hint" className="text-sm text-muted-foreground">
-                      You can always change this later
+                      後からいつでも変更できます
                     </p>
                   </div>
                 </motion.div>
@@ -2827,7 +2827,7 @@ function OnboardingWizardInner({
               {step === 3 && (
                 <motion.div key="step-3" {...stepContentMotion} exit={stepHandoff ? stepContentMotion.exit : undefined} className="mx-auto flex w-full flex-col gap-9">
                   <div className="flex flex-col gap-2">
-                    <Label htmlFor="onboarding-agent-name">Agent name</Label>
+                    <Label htmlFor="onboarding-agent-name">エージェント名</Label>
                     {/*
                       Filled, not outlined, and the column's full width — the
                       same field the naming step before the hand-off draws.
@@ -2840,7 +2840,7 @@ function OnboardingWizardInner({
                     <Input
                       id="onboarding-agent-name"
                       className="h-(--sz-44px) rounded-lg border-transparent bg-muted shadow-none dark:bg-muted"
-                      placeholder="e.g. Chief of staff"
+                      placeholder="例: 参謀 / 秘書"
                       value={agentName}
                       onChange={(e) => setAgentName(e.target.value)}
                       onKeyDown={(e) => {
@@ -2871,14 +2871,14 @@ function OnboardingWizardInner({
                           <div className="flex items-center gap-2">
                             <Sparkles className="size-4 text-primary" />
                             <span className="text-sm font-semibold text-foreground">
-                              Start right away
+                              すぐに始める
                             </span>
                             <Badge variant="secondary" className="rounded-full text-xs">
-                              {resolveCloudTrialModel(cloudTrialStatus?.defaultModel).split("/").pop() ?? "Starter"}
+                              {resolveCloudTrialModel(cloudTrialStatus?.defaultModel).split("/").pop() ?? "スターター"}
                             </Badge>
                           </div>
                           <p className="text-xs text-muted-foreground">
-                            Try Paperclip right away without connecting an account. We’ll ask you to connect a model provider when it’s time to continue.
+                            アカウントを接続せずに今すぐ Paperclip を試せます。続行するタイミングでモデルプロバイダーの接続をご案内します。
                           </p>
                         </div>
                         <Button
@@ -2890,11 +2890,11 @@ function OnboardingWizardInner({
                           {startingCloudTrial ? (
                             <>
                               <Loader2 className="size-3.5 mr-1.5 animate-spin" />
-                              Starting…
+                              開始中…
                             </>
                           ) : (
                             <>
-                              Start free
+                              無料で始める
                               <ArrowRight className="size-3.5 ml-1.5" />
                             </>
                           )}
@@ -2931,7 +2931,7 @@ function OnboardingWizardInner({
                   />
                   <div ref={modelSourceContainer}>
                     <ModelSourceTiles
-                      label="Model source"
+                      label="モデルソース"
                       sources={[
                         ...managedHarnesses.map((managed) => ({
                           id: managed.choiceId,
@@ -3003,8 +3003,7 @@ function OnboardingWizardInner({
 
                     {adapterRegistryLoaded && recommendedAdapters.length === 0 && managedHarnesses.length === 0 && (
                       <p role="status" className="text-sm text-muted-foreground">
-                        Claude, Codex, Grok, and Antigravity are unavailable on this instance. Ask an administrator to enable one,
-                        or exit setup and choose New Agent on the Agents page to use another provider.
+                        このインスタンスでは Claude、Codex、Grok、Antigravity を利用できません。管理者に有効化を依頼するか、セットアップを終了して「エージェント」ページの「新しいエージェント」から別のプロバイダーを選択してください。
                       </p>
                     )}
 
@@ -3167,7 +3166,7 @@ function OnboardingWizardInner({
                       onPrimarySubmitRef={step4PrimarySubmitRef}
                       apiCardInstructionOverride={
                         hasGatewaySelection || connectionModels
-                          ? "Choose a model for your saved connection"
+                          ? "保存済みの接続に使用するモデルを選択"
                           : undefined
                       }
                       apiCardOverride={
@@ -3177,7 +3176,7 @@ function OnboardingWizardInner({
                               (gatewayLookupFailed ? (
                                 <>
                                   <p role="alert" className="text-sm text-destructive">
-                                    Your saved gateway connection could not be loaded. Retry to choose a model and connect your agent.
+                                    保存済みのゲートウェイ接続を読み込めませんでした。再試行してモデルを選択し、エージェントを接続してください。
                                   </p>
                                   <Button
                                     type="button"
@@ -3187,14 +3186,14 @@ function OnboardingWizardInner({
                                       void connectionModelState.refresh();
                                     }}
                                   >
-                                    Retry loading connection
+                                    接続の読み込みを再試行
                                   </Button>
                                 </>
                               ) : (
                                 <p role="status" className="text-sm text-muted-foreground">
                                   {connectionModelState.refreshing
-                                    ? "Loading your saved gateway connection…"
-                                    : "Gateway connection saved. Choose a model, then Connect to test it and finish setting up your agent."}
+                                    ? "保存済みのゲートウェイ接続を読み込み中…"
+                                    : "ゲートウェイ接続を保存しました。モデルを選択し、「接続」をクリックしてテストし、エージェントのセットアップを完了してください。"}
                                 </p>
                               ))}
                             {connectionModels && (
@@ -3220,7 +3219,7 @@ function OnboardingWizardInner({
                                 setModel("");
                               }}
                             >
-                              Use a different API key
+                              別の API キーを使用
                             </Button>
                           </>
                         ) : undefined
@@ -3228,7 +3227,7 @@ function OnboardingWizardInner({
                       footerPrimaryOverride={
                         setupError
                           ? {
-                              label: "Retry",
+                              label: "再試行",
                               onClick: () => {
                                 setSetupError(false);
                                 setError(null);
@@ -3237,7 +3236,7 @@ function OnboardingWizardInner({
                             }
                           : hasGatewaySelection
                             ? {
-                                label: "Connect",
+                                label: "接続",
                                 disabled: !connectionModelReady || loading || adapterEnvLoading,
                                 onClick: () => {
                                   if (Date.now() - lastStep4EnterAtRef.current > 250) {
@@ -3266,7 +3265,7 @@ function OnboardingWizardInner({
                             }}
                           >
                             <summary className="cursor-pointer text-sm text-muted-foreground">
-                              Advanced
+                              詳細設定
                             </summary>
                             <OnboardingGatewaySetup
                               companyId={createdCompanyId}
@@ -3305,7 +3304,7 @@ function OnboardingWizardInner({
                                 }
                                 onClick={() => void retryRunnerAvailability()}
                               >
-                                Retry setup
+                                セットアップを再試行
                               </Button>
                             )}
 
@@ -3316,7 +3315,7 @@ function OnboardingWizardInner({
                                   style={{ "--sc": "var(--status-task-done)" } as CSSProperties}
                                 >
                                   <Check className="size-3.5 shrink-0" />
-                                  <span className="font-medium">Passed</span>
+                                  <span className="font-medium">合格</span>
                                 </div>
                                 <AdapterEnvironmentResult
                                   result={adapterEnvResult}
@@ -3333,9 +3332,7 @@ function OnboardingWizardInner({
                             {shouldSuggestUnsetAnthropicApiKey && (
                               <div className={`rounded-md border ${uiStyle("border-amber-300/60 bg-amber-50/40", "border-warning/30 bg-warning-surface")} px-2.5 py-2 space-y-2`}>
                                 <p className={`text-(length:--text-micro) ${uiStyle("text-amber-900/90", "text-warning")} leading-relaxed`}>
-                                  Claude failed while{" "}
-                                  <span className="font-mono">ANTHROPIC_API_KEY</span>{" "}
-                                  is set. You can clear it in this adapter config and retry the probe.
+                                  <span className="font-mono">ANTHROPIC_API_KEY</span> が設定されている状態で Claude が失敗しました。このアダプター設定からキーを解除してプローブを再試行できます。
                                 </p>
                                 <Button
                                   size="sm"
@@ -3344,7 +3341,7 @@ function OnboardingWizardInner({
                                   disabled={adapterEnvLoading || unsetAnthropicLoading}
                                   onClick={() => void handleUnsetAnthropicApiKey()}
                                 >
-                                  {unsetAnthropicLoading ? "Retrying..." : "Unset ANTHROPIC_API_KEY"}
+                                  {unsetAnthropicLoading ? "再試行中..." : "ANTHROPIC_API_KEY を解除"}
                                 </Button>
                               </div>
                             )}
@@ -3355,7 +3352,7 @@ function OnboardingWizardInner({
                               !cloudInstance &&
                               !isAntigravity && (
                                 <div className="rounded-md border border-border/70 bg-muted/20 px-2.5 py-2 text-(length:--text-micro) space-y-1.5">
-                                  <p className="font-medium">Manual debug</p>
+                                  <p className="font-medium">手動デバッグ</p>
                                   <p className="text-muted-foreground font-mono break-all">
                                     {adapterType === "codex_local"
                                       ? "codex exec --json -"
@@ -3364,10 +3361,10 @@ function OnboardingWizardInner({
                                         : "claude --print - --output-format stream-json --verbose"}
                                   </p>
                                   <p className="text-muted-foreground">
-                                    Prompt: <span className="font-mono">Respond with hello.</span>
+                                    プロンプト: <span className="font-mono">Respond with hello.</span>
                                   </p>
                                   <p className="text-muted-foreground">
-                                    If authentication fails, connect your subscription in the browser above or use an API key.
+                                    認証に失敗する場合は、上のブラウザでサブスクリプションを接続するか、API キーを使用してください。
                                   </p>
                                 </div>
                               )}
@@ -3445,23 +3442,23 @@ function OnboardingWizardInner({
                   }
                   primaryLabel={
                     step === 1
-                      ? "Continue"
+                      ? "続行"
                       : step === 5
-                        ? "Get started"
+                        ? "始める"
                         : step === 4
-                          ? "Next"
+                          ? "次へ"
                           : isFreeInferenceOnboarding
-                            ? "Start chatting"
-                            : "Next"
+                            ? "チャットを開始"
+                            : "次へ"
                   }
                   loadingLabel={
                     step === 1
-                      ? "Creating..."
+                      ? "作成中..."
                       : step === 3 && isFreeInferenceOnboarding
-                        ? "Starting..."
+                        ? "開始中..."
                         : step === 3 && isManagedHarnessAutoOnboarding
-                          ? "Creating..."
-                          : "Launching..."
+                          ? "作成中..."
+                          : "起動中..."
                   }
                   loading={
                     step === 4
@@ -3547,10 +3544,10 @@ function AdapterEnvironmentResult({
 }) {
   const statusLabel =
     result.status === "pass"
-      ? "Passed"
+      ? "合格"
       : result.status === "warn"
-      ? "Warnings"
-      : "Failed";
+      ? "警告"
+      : "失敗";
   const statusClass =
     result.status === "pass"
       ? uiStyle("text-green-700 dark:text-green-300 border-green-300 dark:border-green-500/40 bg-green-50 dark:bg-green-500/10", "text-success border-success/30 bg-success-surface")
@@ -3584,7 +3581,7 @@ function AdapterEnvironmentResult({
             )}
             {showHints && check.hint && (
               <span className="block opacity-90 break-words">
-                Hint: {check.hint}
+                ヒント: {check.hint}
               </span>
             )}
           </div>

@@ -276,7 +276,7 @@ describe("Routines grouped table and collapsible folders sidebar", () => {
     const sectionLabels = Array.from(container.querySelectorAll("[data-routine-section-label]")).map(
       (el) => el.textContent,
     );
-    expect(sectionLabels).toEqual(["Engineering", "Operations", "Unfiled"]);
+    expect(sectionLabels).toEqual(["Engineering", "Operations", "未分類"]);
 
     const gridRows = Array.from(container.querySelectorAll<HTMLElement>(".routine-table-grid"));
     expect(gridRows.length).toBe(4); // 1 header + 3 routines
@@ -305,7 +305,7 @@ describe("Routines grouped table and collapsible folders sidebar", () => {
   it("allows collapsing and re-expanding the folders sidebar and persists the preference", async () => {
     await renderPage();
 
-    expect(container.querySelector('nav[aria-label="routines folders"]')).not.toBeNull();
+    expect(container.querySelector('nav[aria-label="ルーティン folders"]')).not.toBeNull();
 
     const collapseButton = container.querySelector<HTMLButtonElement>('button[aria-label="Collapse folders"]');
     expect(collapseButton).not.toBeNull();
@@ -314,7 +314,7 @@ describe("Routines grouped table and collapsible folders sidebar", () => {
       collapseButton!.click();
     });
 
-    expect(container.querySelector('nav[aria-label="routines folders"]')).toBeNull();
+    expect(container.querySelector('nav[aria-label="ルーティン folders"]')).toBeNull();
     const stored = JSON.parse(localStorage.getItem(routineViewStorageKey("company-1", "user-1")) ?? "{}");
     expect(stored.folderRailCollapsed).toBe(true);
 
@@ -326,7 +326,7 @@ describe("Routines grouped table and collapsible folders sidebar", () => {
       showButton!.click();
     });
 
-    expect(container.querySelector('nav[aria-label="routines folders"]')).not.toBeNull();
+    expect(container.querySelector('nav[aria-label="ルーティン folders"]')).not.toBeNull();
     const storedAfterExpand = JSON.parse(localStorage.getItem(routineViewStorageKey("company-1", "user-1")) ?? "{}");
     expect(storedAfterExpand.folderRailCollapsed).toBe(false);
   });

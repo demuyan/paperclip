@@ -61,7 +61,7 @@ export function SlackSetup(
   };
   if (!latchedFlowRef.current) {
     if (isLoading && !errorMessage && !hasDiscoveryFailure) {
-      return <SlackConnectingCard agent={resolvedAgent} label="Loading Slack" />;
+      return <SlackConnectingCard agent={resolvedAgent} label="Slack を読み込み中" />;
     }
     if (errorMessage || hasDiscoveryFailure || slots.length !== 1) {
       latchedFlowRef.current = { sessionKey, mode: "legacy" };

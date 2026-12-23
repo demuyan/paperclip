@@ -98,7 +98,7 @@ export function Companies() {
   });
 
   useEffect(() => {
-    setBreadcrumbs([{ label: "Organizations" }]);
+    setBreadcrumbs([{ label: "組織" }]);
   }, [setBreadcrumbs]);
 
   function startEdit(companyId: string, currentName: string) {
@@ -122,15 +122,15 @@ export function Companies() {
         {isCloud ? null : (
           <Button size="sm" onClick={() => openOnboarding()}>
             <Plus className="h-3.5 w-3.5 mr-1.5" />
-            New Organization
+            新しい組織
           </Button>
         )}
       </div>
 
       <div className="min-h-6">
-        {loading && <p className="text-sm text-muted-foreground">Loading organizations...</p>}
+        {loading && <p className="text-sm text-muted-foreground">組織を読み込み中...</p>}
         {error ? (
-          <QueryErrorState size="inline" error={error} action="load organizations" onRetry={() => void retryCompanies()} />
+          <QueryErrorState size="inline" error={error} action="組織の読み込み" onRetry={() => void retryCompanies()} />
         ) : null}
       </div>
 
@@ -212,7 +212,13 @@ export function Companies() {
                               : "bg-muted text-muted-foreground"
                         }`}
                       >
-                        {company.status}
+                        {company.status === "active"
+                          ? "有効"
+                          : company.status === "paused"
+                            ? "一時停止"
+                            : company.status === "archived"
+                              ? "アーカイブ済み"
+                              : company.status}
                       </Badge>
                       <Button
                         variant="ghost"
@@ -251,7 +257,7 @@ export function Companies() {
                         onClick={() => startEdit(company.id, company.name)}
                       >
                         <Pencil className="h-3.5 w-3.5" />
-                        Rename
+                        名前を変更
                       </DropdownMenuItem>
                       {company.status === "archived" && canArchive && (
                         <DropdownMenuItem
@@ -259,7 +265,7 @@ export function Companies() {
                           onClick={() => unarchiveMutation.mutate(company.id)}
                         >
                           <ArchiveRestore className="h-3.5 w-3.5" />
-                          Unarchive
+                          アーカイブ解除
                         </DropdownMenuItem>
                       )}
                       {canDelete && (
@@ -270,7 +276,7 @@ export function Companies() {
                             onClick={() => setConfirmDeleteId(company.id)}
                           >
                             <Trash2 className="h-3.5 w-3.5" />
-                            Delete Organization
+                            組織を削除
                           </DropdownMenuItem>
                         </>
                       )}
@@ -284,13 +290,13 @@ export function Companies() {
                 <div className="flex items-center gap-1.5">
                   <Users className="h-3.5 w-3.5" />
                   <span>
-                    {agentCount} {agentCount === 1 ? "agent" : "agents"}
+                    {agentCount} エージェント
                   </span>
                 </div>
                 <div className="flex items-center gap-1.5">
                   <CircleDot className="h-3.5 w-3.5" />
                   <span>
-                    {issueCount} {issueCount === 1 ? "task" : "tasks"}
+                    {issueCount} タスク
                   </span>
                 </div>
                 <div className="flex items-center gap-1.5 tabular-nums">
@@ -299,12 +305,12 @@ export function Companies() {
                     {formatCents(company.spentMonthlyCents)}
                     {company.budgetMonthlyCents > 0
                       ? <> / {formatCents(company.budgetMonthlyCents)} <span className="text-xs">({budgetPct}%)</span></>
-                      : <span className="text-xs ml-1">Unlimited budget</span>}
+                      : <span className="text-xs ml-1">予算上限なし</span>}
                   </span>
                 </div>
                 <div className="flex items-center gap-1.5 ml-auto">
                   <Calendar className="h-3.5 w-3.5" />
-                  <span>Created {relativeTime(company.createdAt)}</span>
+                  <span>作成: {relativeTime(company.createdAt)}</span>
                 </div>
               </div>
 
@@ -315,7 +321,7 @@ export function Companies() {
                   onClick={(e) => e.stopPropagation()}
                 >
                   <p className="text-sm text-destructive font-medium">
-                    Delete this organization and all its data? This cannot be undone.
+                    この組織とすべてのデータを削除しますか？この操作は取り消せません。
                   </p>
                   <div className="flex items-center gap-2 ml-4 shrink-0">
                     <Button
@@ -324,7 +330,7 @@ export function Companies() {
                       onClick={() => setConfirmDeleteId(null)}
                       disabled={deleteMutation.isPending}
                     >
-                      Cancel
+                      キャンセル
                     </Button>
                     <Button
                       variant="destructive"
@@ -332,7 +338,7 @@ export function Companies() {
                       onClick={() => deleteMutation.mutate(company.id)}
                       disabled={deleteMutation.isPending}
                     >
-                      {deleteMutation.isPending ? "Deleting…" : "Delete"}
+                      {deleteMutation.isPending ? "削除中…" : "削除"}
                     </Button>
                   </div>
                 </div>

@@ -51,21 +51,21 @@ interface EnvironmentDescriptor {
 }
 
 const localEnvironmentDescriptor: EnvironmentDescriptor = {
-  label: "Local",
-  detail: "Paperclip host",
-  title: "Local - Paperclip host",
+  label: "ローカル",
+  detail: "Paperclip ホスト",
+  title: "ローカル - Paperclip ホスト",
 };
 
 const loadingEnvironmentDescriptor: EnvironmentDescriptor = {
   label: "—",
-  detail: "Loading environment",
-  title: "Loading environment",
+  detail: "環境を読み込み中",
+  title: "環境を読み込み中",
 };
 
 const unavailableEnvironmentDescriptor: EnvironmentDescriptor = {
   label: "—",
-  detail: "Environment unavailable",
-  title: "Environment unavailable",
+  detail: "環境を利用できません",
+  title: "環境を利用できません",
 };
 
 // Agents in these states never appear in the agents list — `terminated` is
@@ -111,7 +111,7 @@ function getSandboxProviderLabel(
   const provider = typeof environment.config.provider === "string"
     ? environment.config.provider.trim()
     : "";
-  if (!provider) return "Sandbox";
+  if (!provider) return "サンドボックス";
   return capabilities?.sandboxProviders?.[provider]?.displayName ?? provider;
 }
 
@@ -120,11 +120,11 @@ function describeEnvironment(
   capabilities?: EnvironmentCapabilities | null,
 ): EnvironmentDescriptor {
   const detail = isPlatformManagedEnvironment(environment)
-    ? "Managed by Paperclip"
+    ? "Paperclip によるマネージド"
     : environment.driver === "sandbox"
-      ? `${getSandboxProviderLabel(environment, capabilities)} sandbox provider`
+      ? `${getSandboxProviderLabel(environment, capabilities)} サンドボックスプロバイダー`
       : environment.driver === "local"
-        ? "Paperclip host"
+        ? "Paperclip ホスト"
         : formatEnvironmentDriver(environment.driver);
 
   return {
@@ -136,9 +136,9 @@ function describeEnvironment(
 
 function describeMissingEnvironment(environmentId: string): EnvironmentDescriptor {
   return {
-    label: "Unknown environment",
+    label: "不明な環境",
     detail: environmentId.slice(0, 8),
-    title: `Unknown environment - ${environmentId}`,
+    title: `不明な環境 - ${environmentId}`,
   };
 }
 
@@ -274,7 +274,7 @@ export function Agents() {
   }, [agents, environmentsById, environmentCapabilities, instanceDefaultEnvironmentId, instanceDefaultEnvironmentStatus]);
 
   useEffect(() => {
-    setBreadcrumbs([{ label: "Agents" }]);
+    setBreadcrumbs([{ label: "エージェント" }]);
   }, [setBreadcrumbs]);
 
   useEffect(() => {
@@ -284,7 +284,7 @@ export function Agents() {
   }, [navigate, requestedTab]);
 
   if (!selectedCompanyId) {
-    return <EmptyState icon={Bot} message="Select a company to view agents." />;
+    return <EmptyState icon={Bot} message="会社を選択するとエージェントが表示されます。" />;
   }
 
   // Keep a loaded list on screen through a failed refetch; only a real
@@ -297,7 +297,7 @@ export function Agents() {
       <QueryErrorState
         size="page"
         error={agentsView.error}
-        action="load agents"
+        action="エージェントの読み込み"
         onRetry={agentsView.retry}
         retrying={agentsView.isFetching}
       />
@@ -337,7 +337,7 @@ export function Agents() {
               variant="outline"
               onClick={() => setConfigureState(builtInState)}
             >
-              Set up
+              セットアップ
             </Button>
           </span>
         )}
@@ -360,7 +360,7 @@ export function Agents() {
         to={agentUrl(agent)}
         className="agent-roster-identity group py-3"
         leading={hasInvalidOrgChain ? (
-          <AlertTriangle className={uiStyle("h-3.5 w-3.5 text-amber-500", "h-3.5 w-3.5 text-warning")} aria-label="Invalid reporting chain" />
+          <AlertTriangle className={uiStyle("h-3.5 w-3.5 text-amber-500", "h-3.5 w-3.5 text-warning")} aria-label="無効なレポートライン" />
         ) : (
           <AgentAvatar agent={agent} size={32} />
         )}
@@ -371,7 +371,7 @@ export function Agents() {
             {showEnvironmentColumn && <span className="text-xs text-muted-foreground" title={resolveRenderedEnvironment(agent.id).title}>
               {resolveRenderedEnvironment(agent.id).label} · {resolveRenderedEnvironment(agent.id).detail}
             </span>}
-            {agent.lastHeartbeatAt && <span className="text-xs text-muted-foreground" title="Last heartbeat">{relativeTime(agent.lastHeartbeatAt)}</span>}
+            {agent.lastHeartbeatAt && <span className="text-xs text-muted-foreground" title="最終ハートビート">{relativeTime(agent.lastHeartbeatAt)}</span>}
           </div>
         )}
       />
@@ -397,15 +397,15 @@ export function Agents() {
         <div className="flex items-center gap-2">
           {/* View toggle */}
           {!forceListView && (
-            <div className="flex items-center border border-border" role="group" aria-label="View mode">
+            <div className="flex items-center border border-border" role="group" aria-label="表示モード">
               <button
                 className={cn(
                   "p-1.5 transition-colors",
                   effectiveView === "list" ? "bg-accent text-foreground" : "text-muted-foreground hover:bg-accent/50"
                 )}
                 onClick={() => setView("list")}
-                title="List view"
-                aria-label="List view"
+                title="リスト表示"
+                aria-label="リスト表示"
                 aria-pressed={effectiveView === "list"}
               >
                 <List className="h-3.5 w-3.5" />
@@ -416,8 +416,8 @@ export function Agents() {
                   effectiveView === "org" ? "bg-accent text-foreground" : "text-muted-foreground hover:bg-accent/50"
                 )}
                 onClick={() => setView("org")}
-                title="Org chart view"
-                aria-label="Org chart view"
+                title="組織図表示"
+                aria-label="組織図表示"
                 aria-pressed={effectiveView === "org"}
               >
                 <GitBranch className="h-3.5 w-3.5" />
@@ -426,7 +426,7 @@ export function Agents() {
           )}
           <Button size="sm" variant="outline" onClick={openNewAgent}>
             <Plus className="h-3.5 w-3.5 mr-1.5" />
-            New Agent
+            新しいエージェント
           </Button>
         </div>
       </div>
@@ -436,8 +436,8 @@ export function Agents() {
       {agents && agents.length === 0 && (
         <EmptyState
           icon={Bot}
-          message="Create your first agent to get started."
-          action="New Agent"
+          message="最初のエージェントを作成して始めましょう。"
+          action="新しいエージェント"
           onAction={openNewAgent}
         />
       )}
@@ -473,19 +473,19 @@ export function Agents() {
 
       {effectiveView === "org" && orgTree && orgTree.length > 0 && filteredOrg.length === 0 && (
         <p className="text-sm text-muted-foreground text-center py-8">
-          No agents match the selected filters.
+          選択したフィルターに一致するエージェントはありません。
         </p>
       )}
 
       {effectiveView === "org" && orgTree && orgTree.length === 0 && (
         <p className="text-sm text-muted-foreground text-center py-8">
-          No organizational hierarchy defined.
+          組織階層が定義されていません。
         </p>
       )}
       {effectiveView === "org" && orgTreeView.kind === "error" && (
         <QueryErrorState
           error={orgTreeView.error}
-          action="load the org chart"
+          action="組織図の読み込み"
           onRetry={orgTreeView.retry}
           retrying={orgTreeView.isFetching}
         />
@@ -539,7 +539,7 @@ function OrgTreeNode({
         className="group flex items-center gap-3 rounded-lg px-3 py-2 hover:bg-accent/50 transition-colors w-full text-left no-underline text-inherit"
       >
         {hasInvalidOrgChain ? (
-          <AlertTriangle className={uiStyle("h-3.5 w-3.5 shrink-0 text-amber-500", "h-3.5 w-3.5 shrink-0 text-warning")} aria-label="Invalid reporting chain" />
+          <AlertTriangle className={uiStyle("h-3.5 w-3.5 shrink-0 text-amber-500", "h-3.5 w-3.5 shrink-0 text-warning")} aria-label="無効なレポートライン" />
         ) : (
           <AgentAvatar agent={agent ?? node} size={24} />
         )}
@@ -565,7 +565,7 @@ function OrgTreeNode({
                   }}
                 >
                   <Button size="xs" variant="outline" onClick={() => onConfigureBuiltIn(builtInState)}>
-                    Set up
+                    セットアップ
                   </Button>
                 </span>
               )}

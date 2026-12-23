@@ -91,8 +91,8 @@ export function ApprovalDetail() {
 
   useEffect(() => {
     setBreadcrumbs([
-      { label: "Approvals", href: "/approvals" },
-      { label: approval?.id?.slice(0, 8) ?? approvalId ?? "Approval" },
+      { label: "承認", href: "/approvals" },
+      { label: approval?.id?.slice(0, 8) ?? approvalId ?? "承認" },
     ]);
   }, [setBreadcrumbs, approval, approvalId]);
 
@@ -117,7 +117,7 @@ export function ApprovalDetail() {
       refresh();
       navigate(`/approvals/${approvalId}?resolved=approved`, { replace: true });
     },
-    onError: (err) => setError(describeError(err, { action: "approve this request" }).body),
+    onError: (err) => setError(describeError(err, { action: "このリクエストを承認" }).body),
   });
 
   const rejectMutation = useMutation({
@@ -126,7 +126,7 @@ export function ApprovalDetail() {
       setError(null);
       refresh();
     },
-    onError: (err) => setError(describeError(err, { action: "reject this request" }).body),
+    onError: (err) => setError(describeError(err, { action: "このリクエストを却下" }).body),
   });
 
   const revisionMutation = useMutation({
@@ -135,7 +135,7 @@ export function ApprovalDetail() {
       setError(null);
       refresh();
     },
-    onError: (err) => setError(describeError(err, { action: "request a revision" }).body),
+    onError: (err) => setError(describeError(err, { action: "修正を依頼" }).body),
   });
 
   const resubmitMutation = useMutation({
@@ -144,7 +144,7 @@ export function ApprovalDetail() {
       setError(null);
       refresh();
     },
-    onError: (err) => setError(describeError(err, { action: "resubmit this request" }).body),
+    onError: (err) => setError(describeError(err, { action: "このリクエストを再提出" }).body),
   });
 
   const addCommentMutation = useMutation({
@@ -154,7 +154,7 @@ export function ApprovalDetail() {
       setError(null);
       refresh();
     },
-    onError: (err) => setError(err instanceof Error ? err.message : "Comment failed"),
+    onError: (err) => setError(err instanceof Error ? err.message : "コメントの送信に失敗しました"),
   });
 
   const deleteAgentMutation = useMutation({
@@ -164,26 +164,26 @@ export function ApprovalDetail() {
       refresh();
       navigate("/approvals");
     },
-    onError: (err) => setError(err instanceof Error ? err.message : "Delete failed"),
+    onError: (err) => setError(err instanceof Error ? err.message : "削除に失敗しました"),
   });
 
-  if (!approvalId) return <p className="text-sm text-muted-foreground">Approval not found.</p>;
+  if (!approvalId) return <p className="text-sm text-muted-foreground">承認が見つかりません。</p>;
   if (!isQueryViewSettled(approvalView.kind)) return <PageSkeleton variant="detail" />;
   if (approvalView.kind === "error") {
     if (approvalView.errorKind === "not_found") {
-      return <p className="text-sm text-muted-foreground">Approval not found.</p>;
+      return <p className="text-sm text-muted-foreground">承認が見つかりません。</p>;
     }
     return (
       <QueryErrorState
         size="page"
         error={approvalView.error}
-        action="load this approval"
+        action="この承認を読み込む"
         onRetry={approvalView.retry}
         retrying={approvalView.isFetching}
       />
     );
   }
-  if (!approval) return <p className="text-sm text-muted-foreground">Approval not found.</p>;
+  if (!approval) return <p className="text-sm text-muted-foreground">承認が見つかりません。</p>;
 
   const payload = approval.payload as Record<string, unknown>;
   const linkedAgentId = typeof payload.agentId === "string" ? payload.agentId : null;
@@ -197,17 +197,17 @@ export function ApprovalDetail() {
       ? {
           label:
             (linkedIssues?.length ?? 0) > 1
-              ? "Review linked tasks"
-              : "Review linked task",
+              ? "関連タスクを確認"
+              : "関連タスクを確認",
           to: `/issues/${primaryLinkedIssue.identifier ?? primaryLinkedIssue.id}`,
         }
       : linkedAgentId
         ? {
-            label: "Open hired agent",
+            label: "採用したエージェントを開く",
             to: `/agents/${linkedAgentId}`,
           }
         : {
-            label: "Back to approvals",
+            label: "承認一覧に戻る",
             to: "/approvals",
           };
 
@@ -222,9 +222,9 @@ export function ApprovalDetail() {
                 <Sparkles className={`h-3 w-3 ${uiStyle("text-green-500 dark:text-green-200", "text-success")} absolute -right-2 -top-1 animate-pulse`} />
               </div>
               <div>
-                <p className={uiStyle("text-sm text-green-800 dark:text-green-100 font-medium", "text-sm text-success font-medium")}>Approval confirmed</p>
+                <p className={uiStyle("text-sm text-green-800 dark:text-green-100 font-medium", "text-sm text-success font-medium")}>承認が完了しました</p>
                 <p className={uiStyle("text-xs text-green-700 dark:text-green-200/90", "text-xs text-success")}>
-                  Requesting agent was notified to review this approval and linked tasks.
+                  リクエスト元のエージェントに、この承認と関連タスクを確認するよう通知しました。
                 </p>
               </div>
             </div>
@@ -253,9 +253,9 @@ export function ApprovalDetail() {
         <div className="text-sm space-y-1">
           {approval.requestedByAgentId && (
             <div className="flex items-center gap-2">
-              <span className="text-muted-foreground text-xs">Requested by</span>
+              <span className="text-muted-foreground text-xs">リクエスト元</span>
               <AgentIdentity
-                agent={agents?.find((agent) => agent.id === approval.requestedByAgentId) ?? { id: approval.requestedByAgentId, name: "Agent" }}
+                agent={agents?.find((agent) => agent.id === approval.requestedByAgentId) ?? { id: approval.requestedByAgentId, name: "エージェント" }}
                 size="sm"
               />
             </div>
@@ -267,7 +267,7 @@ export function ApprovalDetail() {
             onClick={() => setShowRawPayload((v) => !v)}
           >
             <ChevronRight className={`h-3 w-3 transition-transform ${showRawPayload ? "rotate-90" : ""}`} />
-            See full request
+            リクエスト詳細を表示
           </button>
           {showRawPayload && (
             <pre className={cn("text-xs bg-muted/40 rounded-md p-3 overflow-x-auto", ANALYTICS_MASK_CLASS)}>
@@ -275,13 +275,13 @@ export function ApprovalDetail() {
             </pre>
           )}
           {approval.decisionNote && (
-            <p className="text-xs text-muted-foreground">Decision note: {approval.decisionNote}</p>
+            <p className="text-xs text-muted-foreground">決定メモ: {approval.decisionNote}</p>
           )}
         </div>
         {error && <p className="text-sm text-destructive">{error}</p>}
         {linkedIssues && linkedIssues.length > 0 && (
           <div className="pt-2 border-t border-border/60">
-            <p className="text-xs text-muted-foreground mb-1.5">Linked Tasks</p>
+            <p className="text-xs text-muted-foreground mb-1.5">関連タスク</p>
             <div className="space-y-1.5">
               {linkedIssues.map((issue) => (
                 <Link
@@ -297,7 +297,7 @@ export function ApprovalDetail() {
               ))}
             </div>
             <p className="text-(length:--text-micro) text-muted-foreground mt-2">
-              Linked tasks remain open until the requesting agent follows up and closes them.
+              関連タスクはリクエスト元のエージェントがフォローアップしてクローズするまでオープンのままになります。
             </p>
           </div>
         )}
@@ -311,7 +311,7 @@ export function ApprovalDetail() {
                 onClick={() => approveMutation.mutate()}
                 disabled={approveMutation.isPending}
               >
-                Approve
+                承認
               </Button>
               <Button
                 variant="destructive"
@@ -319,13 +319,13 @@ export function ApprovalDetail() {
                 onClick={() => rejectMutation.mutate()}
                 disabled={rejectMutation.isPending}
               >
-                Reject
+                却下
               </Button>
             </>
           )}
           {isBudgetApproval && approval.status === "pending" && (
             <p className="text-sm text-muted-foreground">
-              Resolve this budget stop from the budget controls on <Link to="/costs" className="underline underline-offset-2">/costs</Link>.
+              この予算停止は <Link to="/costs" className="underline underline-offset-2">/costs</Link> の予算コントロールから解消してください。
             </p>
           )}
           {approval.status === "pending" && (
@@ -335,7 +335,7 @@ export function ApprovalDetail() {
               onClick={() => revisionMutation.mutate()}
               disabled={revisionMutation.isPending}
             >
-              Request revision
+              修正を依頼
             </Button>
           )}
           {approval.status === "revision_requested" && (
@@ -345,7 +345,7 @@ export function ApprovalDetail() {
               onClick={() => resubmitMutation.mutate()}
               disabled={resubmitMutation.isPending}
             >
-              Mark resubmitted
+              再提出済みにする
             </Button>
           )}
           {approval.status === "rejected" && approval.type === "hire_agent" && linkedAgentId && (
@@ -354,19 +354,19 @@ export function ApprovalDetail() {
               variant="outline"
               className="text-destructive border-destructive/40"
               onClick={() => {
-                if (!window.confirm("Delete this disapproved agent? This cannot be undone.")) return;
+                if (!window.confirm("この不承認エージェントを削除しますか？この操作は取り消せません。")) return;
                 deleteAgentMutation.mutate(linkedAgentId);
               }}
               disabled={deleteAgentMutation.isPending}
             >
-              Delete disapproved agent
+              不承認エージェントを削除
             </Button>
           )}
         </div>
       </div>
 
       <div className="border border-border rounded-lg p-4 space-y-3">
-        <h3 className="text-sm font-medium">Comments ({comments?.length ?? 0})</h3>
+        <h3 className="text-sm font-medium">コメント ({comments?.length ?? 0})</h3>
         <div className="space-y-2">
           {(comments ?? []).map((comment: ApprovalComment) => (
             <div key={comment.id} className="border border-border/60 rounded-md p-3">
@@ -374,12 +374,12 @@ export function ApprovalDetail() {
                 {comment.authorAgentId ? (
                   <Link to={`/agents/${comment.authorAgentId}`} className="hover:underline">
                     <AgentIdentity
-                      agent={agents?.find((agent) => agent.id === comment.authorAgentId) ?? { id: comment.authorAgentId, name: "Agent" }}
+                      agent={agents?.find((agent) => agent.id === comment.authorAgentId) ?? { id: comment.authorAgentId, name: "エージェント" }}
                       size="sm"
                     />
                   </Link>
                 ) : (
-                  <Identity name={users.get(comment.authorUserId ?? "")?.label ?? "User"} avatarUrl={users.get(comment.authorUserId ?? "")?.image} size="sm" />
+                  <Identity name={users.get(comment.authorUserId ?? "")?.label ?? "ユーザー"} avatarUrl={users.get(comment.authorUserId ?? "")?.image} size="sm" />
                 )}
                 <span className="text-xs text-muted-foreground">
                   {new Date(comment.createdAt).toLocaleString()}
@@ -392,7 +392,7 @@ export function ApprovalDetail() {
         <Textarea
           value={commentBody}
           onChange={(e) => setCommentBody(e.target.value)}
-          placeholder="Add a comment..."
+          placeholder="コメントを追加..."
           rows={3}
         />
         <div className="flex justify-end">
@@ -401,7 +401,7 @@ export function ApprovalDetail() {
             onClick={() => addCommentMutation.mutate()}
             disabled={!commentBody.trim() || addCommentMutation.isPending}
           >
-            {addCommentMutation.isPending ? "Posting…" : "Post comment"}
+            {addCommentMutation.isPending ? "送信中…" : "コメントを投稿"}
           </Button>
         </div>
       </div>

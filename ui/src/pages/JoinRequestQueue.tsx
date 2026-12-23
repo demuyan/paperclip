@@ -23,9 +23,9 @@ export function JoinRequestQueue() {
 
   useEffect(() => {
     setBreadcrumbs([
-      { label: selectedCompany?.name ?? "Organization", href: "/dashboard" },
-      { label: "Inbox", href: "/inbox" },
-      { label: "Join Requests" },
+      { label: selectedCompany?.name ?? "組織", href: "/dashboard" },
+      { label: "受信トレイ", href: "/inbox" },
+      { label: "参加リクエスト" },
     ]);
   }, [selectedCompany?.name, setBreadcrumbs]);
 
@@ -50,7 +50,7 @@ export function JoinRequestQueue() {
       await queryClient.invalidateQueries({ queryKey: queryKeys.access.joinRequests(selectedCompanyId!, `${status}:${requestType}`) });
       await queryClient.invalidateQueries({ queryKey: queryKeys.access.companyMembers(selectedCompanyId!) });
       await queryClient.invalidateQueries({ queryKey: queryKeys.access.companyUserDirectory(selectedCompanyId!) });
-      pushToast({ title: "Join request approved", tone: "success" });
+      pushToast({ title: "参加リクエストを承認しました", tone: "success" });
     },
   });
 
@@ -58,23 +58,23 @@ export function JoinRequestQueue() {
     mutationFn: (requestId: string) => accessApi.rejectJoinRequest(selectedCompanyId!, requestId),
     onSuccess: async () => {
       await queryClient.invalidateQueries({ queryKey: queryKeys.access.joinRequests(selectedCompanyId!, `${status}:${requestType}`) });
-      pushToast({ title: "Join request rejected", tone: "success" });
+      pushToast({ title: "参加リクエストを却下しました", tone: "success" });
     },
   });
 
   if (!selectedCompanyId) {
-    return <div className="text-sm text-muted-foreground">Select an organization to review join requests.</div>;
+    return <div className="text-sm text-muted-foreground">参加リクエストを確認するには組織を選択してください。</div>;
   }
 
   if (requestsQuery.isLoading || requestsView.kind === "reconnecting") {
-    return <div className="text-sm text-muted-foreground">Loading join requests…</div>;
+    return <div className="text-sm text-muted-foreground">参加リクエストを読み込み中…</div>;
   }
 
   if (requestsView.kind === "error") {
     if (requestsView.errorKind === "forbidden") {
       return (
         <div className="text-sm text-destructive">
-          You do not have permission to review join requests for this organization.
+          この組織の参加リクエストを確認する権限がありません。
         </div>
       );
     }
@@ -82,7 +82,7 @@ export function JoinRequestQueue() {
       <QueryErrorState
         size="page"
         error={requestsView.error}
-        action="load join requests"
+        action="参加リクエストの読み込み"
         onRetry={requestsView.retry}
         retrying={requestsView.isFetching}
       />
@@ -94,16 +94,16 @@ export function JoinRequestQueue() {
       <div className="space-y-3">
         <div className="flex items-center gap-2">
           <UserPlus2 className="h-5 w-5 text-muted-foreground" />
-          <h1 className="text-lg font-semibold">Join Request Queue</h1>
+          <h1 className="text-lg font-semibold">参加リクエストキュー</h1>
         </div>
         <p className="max-w-3xl text-sm text-muted-foreground">
-          Review human and agent join requests outside the mixed inbox feed. This queue uses the same approval mutations as the inline inbox cards.
+          受信トレイのフィードとは別に、ユーザーおよびエージェントからの参加リクエストを確認できます。このキューは受信トレイ内のカードと同じ承認処理を使用します。
         </p>
       </div>
 
       <Card className="flex-row flex-wrap gap-3 p-4">
         <label className="space-y-2 text-sm">
-          <span className="font-medium">Status</span>
+          <span className="font-medium">ステータス</span>
           <select
             className={uiStyle("rounded-md border border-border bg-background px-3 py-2", "rounded-md border field-outline bg-background px-3 py-2")}
             value={status}
@@ -111,13 +111,13 @@ export function JoinRequestQueue() {
               setStatus(event.target.value as "pending_approval" | "approved" | "rejected")
             }
           >
-            <option value="pending_approval">Pending approval</option>
-            <option value="approved">Approved</option>
-            <option value="rejected">Rejected</option>
+            <option value="pending_approval">承認待ち</option>
+            <option value="approved">承認済み</option>
+            <option value="rejected">却下済み</option>
           </select>
         </label>
         <label className="space-y-2 text-sm">
-          <span className="font-medium">Request type</span>
+          <span className="font-medium">リクエスト種別</span>
           <select
             className={uiStyle("rounded-md border border-border bg-background px-3 py-2", "rounded-md border field-outline bg-background px-3 py-2")}
             value={requestType}
@@ -125,9 +125,9 @@ export function JoinRequestQueue() {
               setRequestType(event.target.value as "all" | "human" | "agent")
             }
           >
-            <option value="all">All</option>
-            <option value="human">Human</option>
-            <option value="agent">Agent</option>
+            <option value="all">すべて</option>
+            <option value="human">人間</option>
+            <option value="agent">エージェント</option>
           </select>
         </label>
       </Card>
@@ -135,7 +135,7 @@ export function JoinRequestQueue() {
       <div className="space-y-4">
         {(requestsQuery.data ?? []).length === 0 ? (
           <div className="rounded-xl border border-dashed border-border px-4 py-8 text-sm text-muted-foreground">
-            No join requests match the current filters.
+            現在のフィルターに一致する参加リクエストはありません。
           </div>
         ) : (
           requestsQuery.data!.map((request) => (
@@ -144,16 +144,16 @@ export function JoinRequestQueue() {
                 <div className="space-y-2">
                   <div className="flex flex-wrap items-center gap-2">
                     <Badge variant={request.status === "pending_approval" ? "secondary" : request.status === "approved" ? "outline" : "destructive"}>
-                      {request.status.replace("_", " ")}
+                      {request.status === "pending_approval" ? "承認待ち" : request.status === "approved" ? "承認済み" : "却下済み"}
                     </Badge>
-                    <Badge variant="outline">{request.requestType}</Badge>
+                    <Badge variant="outline">{request.requestType === "human" ? "人間" : "エージェント"}</Badge>
                     {request.adapterType ? <Badge variant="outline">{request.adapterType}</Badge> : null}
                   </div>
                   <div>
                     <div className="text-base font-medium">
                       {request.requestType === "human"
-                        ? request.requesterUser?.name || request.requestEmailSnapshot || request.requestingUserId || "Unknown human requester"
-                        : request.agentName || "Unknown agent requester"}
+                        ? request.requesterUser?.name || request.requestEmailSnapshot || request.requestingUserId || "不明なユーザー"
+                        : request.agentName || "不明なエージェント"}
                     </div>
                     <div className="text-sm text-muted-foreground">
                       {request.requestType === "human"
@@ -170,13 +170,13 @@ export function JoinRequestQueue() {
                       onClick={() => rejectMutation.mutate(request.id)}
                       disabled={rejectMutation.isPending}
                     >
-                      Reject
+                      却下
                     </Button>
                     <Button
                       onClick={() => approveMutation.mutate(request.id)}
                       disabled={approveMutation.isPending}
                     >
-                      Approve
+                      承認
                     </Button>
                   </div>
                 ) : null}
@@ -184,20 +184,20 @@ export function JoinRequestQueue() {
 
               <div className="mt-4 grid gap-3 text-sm text-muted-foreground md:grid-cols-2">
                 <div className="rounded-lg border border-border bg-background px-3 py-2">
-                  <div className="text-xs font-medium uppercase tracking-wide">Invite context</div>
+                  <div className="text-xs font-medium uppercase tracking-wide">招待情報</div>
                   <div className="mt-2">
                     {request.invite
-                      ? `${request.invite.allowedJoinTypes} join invite${request.invite.humanRole ? ` • default role ${request.invite.humanRole}` : ""}`
-                      : "Invite metadata unavailable"}
+                      ? `${request.invite.allowedJoinTypes} 参加招待${request.invite.humanRole ? ` • デフォルト権限 ${request.invite.humanRole}` : ""}`
+                      : "招待メタデータを利用できません"}
                   </div>
                   {request.invite?.inviteMessage ? (
                     <div className="mt-2 text-foreground">{request.invite.inviteMessage}</div>
                   ) : null}
                 </div>
                 <div className="rounded-lg border border-border bg-background px-3 py-2">
-                  <div className="text-xs font-medium uppercase tracking-wide">Request details</div>
-                  <div className="mt-2">Submitted {new Date(request.createdAt).toLocaleString()}</div>
-                  <div>Source IP {request.requestIp}</div>
+                  <div className="text-xs font-medium uppercase tracking-wide">リクエスト詳細</div>
+                  <div className="mt-2">送信日時 {new Date(request.createdAt).toLocaleString()}</div>
+                  <div>送信元IP {request.requestIp}</div>
                   {request.requestType === "agent" && request.capabilities ? <div>{request.capabilities}</div> : null}
                 </div>
               </div>

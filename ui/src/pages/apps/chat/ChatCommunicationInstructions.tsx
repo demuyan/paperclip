@@ -32,9 +32,9 @@ export function ChatCommunicationInstructions({ value, onSave }: {
       }
     }}>
       <div className="space-y-1">
-        <label id={`${id}-label`} htmlFor={id} className="text-sm font-semibold">Additional communication instructions</label>
+        <label id={`${id}-label`} htmlFor={id} className="text-sm font-semibold">追加のコミュニケーション指示</label>
         <p id={`${id}-help`} className="text-sm text-muted-foreground">
-          Applies to new conversations.
+          新しい会話に適用されます。
         </p>
       </div>
       <Textarea
@@ -44,16 +44,16 @@ export function ChatCommunicationInstructions({ value, onSave }: {
         disabled={pending}
         maxLength={4000}
         rows={4}
-        placeholder="For example: Keep replies brief and explain technical terms."
+        placeholder="例: 返信は簡潔にし、専門用語をわかりやすく説明してください。"
         onChange={(event) => { setDraft(event.target.value); setSaved(false); setError(null); }}
       />
       {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
       <div className="flex items-center justify-between gap-3">
         <div>
-          {dirty ? <Button type="button" variant="ghost" disabled={pending} onClick={() => { setDraft(null); setError(null); setSaved(false); }}>Cancel</Button>
-            : saved ? <span role="status" className="text-sm text-muted-foreground">Saved. Applies to new tasks.</span> : null}
+          {dirty ? <Button type="button" variant="ghost" disabled={pending} onClick={() => { setDraft(null); setError(null); setSaved(false); }}>キャンセル</Button>
+            : saved ? <span role="status" className="text-sm text-muted-foreground">保存しました。新しいタスクに適用されます。</span> : null}
         </div>
-        <Button type="submit" disabled={!dirty || pending}>{pending ? "Saving…" : "Save instructions"}</Button>
+        <Button type="submit" disabled={!dirty || pending}>{pending ? "保存中…" : "指示を保存"}</Button>
       </div>
     </form>
   );

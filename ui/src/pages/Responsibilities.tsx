@@ -78,8 +78,8 @@ function ProvenanceLine({
   const name = provenance.agentId ? agentName(provenance.agentId) : undefined;
   return (
     <p className="text-xs text-muted-foreground">
-      {name ? `Drafted by ${name} during onboarding.` : "Drafted during onboarding."}
-      {provenance.confirmedAt ? ` Confirmed by you on ${formatShortDate(provenance.confirmedAt)}.` : null}
+      {name ? `オンボーディング中に ${name} が下書きしました。` : "オンボーディング中に下書きされました。"}
+      {provenance.confirmedAt ? ` ${formatShortDate(provenance.confirmedAt)} にあなたが確認済みです。` : null}
     </p>
   );
 }
@@ -98,7 +98,7 @@ export function Responsibilities() {
     (!companiesLoading && !selectedCompanyId) ||
     (viewer.loaded && !viewer.userId);
   usePageContentReady(parentReady, null, { enabled: !mountsOwnerDashboard });
-  if (viewer.error) return <QueryErrorState error={viewer.error} action="load your dashboard" onRetry={() => { void viewer.retry(); }} />;
+  if (viewer.error) return <QueryErrorState error={viewer.error} action="ダッシュボードの読み込み" onRetry={() => { void viewer.retry(); }} />;
   if (!selectedCompanyId || !viewer.userId) return <PageSkeleton variant="dashboard" />;
   return <OwnerDashboard key={JSON.stringify([selectedCompanyId, viewer.userId])} selectedCompanyId={selectedCompanyId} ownerUserId={viewer.userId} />;
 }
@@ -127,7 +127,7 @@ function OwnerDashboard({ selectedCompanyId, ownerUserId }: { selectedCompanyId:
   useAgentlessOnboardingAutoOpen();
 
   useEffect(() => {
-    setBreadcrumbs([{ label: "Dashboard" }]);
+    setBreadcrumbs([{ label: "ダッシュボード" }]);
   }, [setBreadcrumbs]);
 
   const overviewQuery = useQuery({
@@ -202,28 +202,28 @@ function OwnerDashboard({ selectedCompanyId, ownerUserId }: { selectedCompanyId:
                 <ToolbarSearch
                   query={search}
                   onQueryChange={setSearch}
-                  label="Search your dashboard"
-                  placeholder="Search"
+                  label="ダッシュボードを検索"
+                  placeholder="検索"
                   inputType="search"
                 />
                 <ToolbarFilterPopover
                   activeCount={routineFilter === "all" ? 0 : 1}
                   onClear={clearRoutineFilter}
-                  label="Filter responsibilities"
-                  contentLabel="Filter responsibilities"
+                  label="責任を絞り込む"
+                  contentLabel="責任を絞り込む"
                   align="start"
                   contentClassName="w-56"
                   triggerDataAttr="data-outline-v2-filter"
                 >
                   <div className="task-filters-grid">
-                    <FilterGroup title="Routines" optionsKey="routines">
+                    <FilterGroup title="ルーティン" optionsKey="routines">
                       <FilterRow
-                        label="Has routines"
+                        label="ルーティンあり"
                         checked={routineFilter === "has_routines"}
                         onToggle={() => setRoutineFilter((current) => (current === "has_routines" ? "all" : "has_routines"))}
                       />
                       <FilterRow
-                        label="No routines"
+                        label="ルーティンなし"
                         checked={routineFilter === "no_routines"}
                         onToggle={() => setRoutineFilter((current) => (current === "no_routines" ? "all" : "no_routines"))}
                       />
@@ -236,10 +236,10 @@ function OwnerDashboard({ selectedCompanyId, ownerUserId }: { selectedCompanyId:
           ) : null
         ) : (
           <div className="flex min-w-0 flex-col gap-1">
-            <h1 className="text-2xl font-semibold text-foreground">Dashboard</h1>
+            <h1 className="text-2xl font-semibold text-foreground">ダッシュボード</h1>
             {view === "full" ? (
               <>
-                <p className="text-sm text-muted-foreground">What you own, whether each one is meeting its bar, and the work underneath.</p>
+                <p className="text-sm text-muted-foreground">あなたが担当している領域、それぞれの基準達成状況、および配下の作業を確認できます。</p>
                 {overview ? <ProvenanceLine responsibilities={overview.responsibilities} agentName={agentName} /> : null}
               </>
             ) : null}
@@ -248,26 +248,26 @@ function OwnerDashboard({ selectedCompanyId, ownerUserId }: { selectedCompanyId:
         <div className="flex flex-wrap items-center justify-end gap-2">
           {visiting ? (
             <Button variant="ghost" onClick={leave} data-dashboard-back="">
-              Back
+              戻る
             </Button>
           ) : null}
           {view === "outline_v2" ? (
             // The page's one primary action, last in the row after search.
             <Button onClick={() => setAddingArea(true)}>
               <Plus aria-hidden="true" />
-              New area
+              新しいエリア
             </Button>
           ) : null}
           {view === "full" || view === "board" ? (
             <>
               <Button variant="outline" onClick={() => setAddingArea(true)}>
                 <Plus aria-hidden="true" />
-                Add area
+                エリアを追加
               </Button>
               {isEmpty ? null : (
                 <Button onClick={() => openAdd(null)}>
                   <Plus aria-hidden="true" />
-                  Add responsibility
+                  責任を追加
                 </Button>
               )}
             </>
@@ -277,14 +277,14 @@ function OwnerDashboard({ selectedCompanyId, ownerUserId }: { selectedCompanyId:
 
       {restore.error ? (
         <p role="alert" className="text-sm text-destructive">
-          Couldn’t restore the area. {describeError(restore.error).body}
+          エリアを復元できませんでした。 {describeError(restore.error).body}
         </p>
       ) : null}
 
       <QueryView
         query={overviewQuery}
         size="page"
-        action="load your responsibilities"
+        action="責任の読み込み"
         loading={<PageSkeleton variant="dashboard" />}
       >
         {(loaded) => {
@@ -335,7 +335,7 @@ function OwnerDashboard({ selectedCompanyId, ownerUserId }: { selectedCompanyId:
         <div className="pointer-events-auto">
           {agentsView.kind === "error" ? (
             <div className="mb-2 rounded-lg border border-border bg-background px-4 py-3" data-dashboard-chat="error">
-              <QueryErrorState error={agentsView.error} size="inline" action="load your agents"
+              <QueryErrorState error={agentsView.error} size="inline" action="エージェントの読み込み"
                 onRetry={agentsView.retry} retrying={agentsView.isFetching} />
             </div>
           ) : null}

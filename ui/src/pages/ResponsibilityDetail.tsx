@@ -144,25 +144,25 @@ function ResponsibilityView({ responsibility, companyId }: { responsibility: Res
     <>
       {update.error ? (
         <p role="alert" className="text-sm text-destructive">
-          Couldn’t save the change. {describeError(update.error).body}
+          変更を保存できませんでした。 {describeError(update.error).body}
         </p>
       ) : null}
       {removed ? (
         <div role="status" className="flex flex-wrap items-center gap-2 text-sm text-muted-foreground">
-          <span>Removed “{removed.label}” from this responsibility. It still exists, and stays under any other responsibility it is filed under.</span>
+          <span>「{removed.label}」をこの責任から外しました。項目自体は残っており、他の責任への紐付けも維持されます。</span>
           <Button size="xs" variant="ghost" disabled={relink.isPending} onClick={() => relink.mutate(removed.relink)}>
-            Undo
+            元に戻す
           </Button>
         </div>
       ) : null}
       {unlink.error ? (
         <p role="alert" className="text-sm text-destructive">
-          Couldn’t remove it from this responsibility. {describeError(unlink.error).body}
+          この責任から外せませんでした。 {describeError(unlink.error).body}
         </p>
       ) : null}
       {relink.error ? (
         <p role="alert" className="text-sm text-destructive">
-          Couldn’t put it back. {describeError(relink.error).body}
+          元に戻せませんでした。 {describeError(relink.error).body}
         </p>
       ) : null}
     </>
@@ -190,7 +190,7 @@ function ResponsibilityView({ responsibility, companyId }: { responsibility: Res
         {visiting ? (
           <div className="mx-auto flex w-full max-w-5xl justify-end">
             <Button variant="ghost" onClick={leave} data-responsibility-back="">
-              Back
+              戻る
             </Button>
           </div>
         ) : null}
@@ -223,21 +223,20 @@ function ResponsibilityView({ responsibility, companyId }: { responsibility: Res
       <AlertDialog open={confirmDelete} onOpenChange={setConfirmDelete}>
         <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle>Delete {responsibility.title}?</AlertDialogTitle>
+            <AlertDialogTitle>{responsibility.title} を削除しますか？</AlertDialogTitle>
             <AlertDialogDescription>
-              This removes the responsibility, its bar and its number. The projects, tasks and routines filed under it
-              stay. To stop owning it but keep its history, let it go instead.
+              この操作により、責任・基準・数値が削除されます。紐付けられたプロジェクト、タスク、ルーティンは残ります。履歴を残したまま担当を外れる場合は、代わりに「手放す」を選択してください。
             </AlertDialogDescription>
           </AlertDialogHeader>
           {remove.error ? (
             <p role="alert" className="text-sm text-destructive">
-              Couldn’t delete it. {describeError(remove.error).body}
+              削除できませんでした。 {describeError(remove.error).body}
             </p>
           ) : null}
           <AlertDialogFooter className="items-center sm:justify-between">
-            <AlertDialogCancel>Keep it</AlertDialogCancel>
+            <AlertDialogCancel>残す</AlertDialogCancel>
             <Button variant="destructive" disabled={remove.isPending} onClick={() => remove.mutate()}>
-              {remove.isPending ? "Deleting…" : "Delete responsibility"}
+              {remove.isPending ? "削除中…" : "責任を削除"}
             </Button>
           </AlertDialogFooter>
         </AlertDialogContent>
@@ -271,7 +270,7 @@ function LegacyResponsibilityDetail({
 
   useEffect(() => {
     setBreadcrumbs([
-      { label: "Dashboard", href: "/responsibilities" },
+      { label: "ダッシュボード", href: "/responsibilities" },
       ...(title ? [{ label: title }] : []),
     ]);
   }, [setBreadcrumbs, title]);
@@ -281,7 +280,7 @@ function LegacyResponsibilityDetail({
       <QueryErrorState
         size="page"
         error={viewer.error}
-        action="load this responsibility"
+        action="この責任の読み込み"
         onRetry={() => { void viewer.retry(); }}
       />
     );
@@ -291,14 +290,14 @@ function LegacyResponsibilityDetail({
     <QueryView
       query={detailQuery}
       size="page"
-      action="load this responsibility"
+      action="この責任の読み込み"
       loading={<PageSkeleton variant="detail" />}
       notFound={
         <div className="mx-auto flex max-w-xl flex-col items-start gap-3 py-10">
-          <h1 className="text-xl font-semibold text-foreground">This responsibility is not available</h1>
-          <p className="text-sm text-muted-foreground">It may have been deleted, or it belongs to someone else.</p>
+          <h1 className="text-xl font-semibold text-foreground">この責任は利用できません</h1>
+          <p className="text-sm text-muted-foreground">削除されたか、他のユーザーの所有である可能性があります。</p>
           <Button asChild variant="outline">
-            <Link to="/responsibilities">Back to the dashboard</Link>
+            <Link to="/responsibilities">ダッシュボードに戻る</Link>
           </Button>
         </div>
       }
@@ -308,9 +307,9 @@ function LegacyResponsibilityDetail({
           <ResponsibilityView responsibility={responsibility} companyId={selectedCompanyId} />
         ) : (
           <div className="mx-auto flex max-w-xl flex-col items-start gap-3 py-10">
-            <h1 className="text-xl font-semibold text-foreground">This responsibility belongs to another organization</h1>
+            <h1 className="text-xl font-semibold text-foreground">この責任は別の組織に属しています</h1>
             <Button asChild variant="outline">
-              <Link to="/responsibilities">Back to the dashboard</Link>
+              <Link to="/responsibilities">ダッシュボードに戻る</Link>
             </Button>
           </div>
         )

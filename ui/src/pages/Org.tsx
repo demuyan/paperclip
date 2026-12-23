@@ -90,7 +90,7 @@ export function Org() {
   const { setBreadcrumbs } = useBreadcrumbs();
 
   useEffect(() => {
-    setBreadcrumbs([{ label: "Org Chart" }]);
+    setBreadcrumbs([{ label: "組織図" }]);
   }, [setBreadcrumbs]);
 
   const orgQuery = useQuery({
@@ -104,7 +104,7 @@ export function Org() {
   const orgView = useQueryView(orgQuery);
 
   if (!selectedCompanyId) {
-    return <EmptyState icon={GitBranch} message="Select an organization to view org chart." />;
+    return <EmptyState icon={GitBranch} message="組織図を表示するには組織を選択してください。" />;
   }
 
   // Keep a loaded chart on screen through a failed refetch; only a real
@@ -117,7 +117,7 @@ export function Org() {
       <QueryErrorState
         size="page"
         error={orgView.error}
-        action="load the org chart"
+        action="組織図の読み込み"
         onRetry={orgView.retry}
         retrying={orgView.isFetching}
       />
@@ -129,7 +129,7 @@ export function Org() {
       {data && data.length === 0 && (
         <EmptyState
           icon={GitBranch}
-          message="No agents in the organization. Create agents to build your org chart."
+          message="組織にエージェントがいません。エージェントを作成して組織図を構築してください。"
         />
       )}
 

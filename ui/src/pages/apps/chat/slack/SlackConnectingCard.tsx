@@ -13,9 +13,9 @@ export function slackConnectingLabel({
   needsAuthorization: boolean;
   creating: boolean;
 }) {
-  if (busy) return needsAuthorization ? "Opening Slack" : "Connecting";
-  if (creating) return "Setting up your Slack app";
-  return "Loading Slack";
+  if (busy) return needsAuthorization ? "Slack を開いています" : "接続中";
+  if (creating) return "Slack アプリをセットアップ中";
+  return "Slack を読み込み中";
 }
 
 export function SlackConnectingCard({
@@ -72,7 +72,7 @@ export function SlackConnectingCard({
             <span className="slack-connecting-ellipsis-dot slack-connecting-ellipsis-dot-3">.</span>
           </span>
         </h2>
-        <p className="text-xs text-muted-foreground">Please don&apos;t close this window</p>
+        <p className="text-xs text-muted-foreground">このウィンドウを閉じないでください</p>
       </div>
     </Card>
   );

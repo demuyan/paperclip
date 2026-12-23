@@ -143,14 +143,14 @@ function AgentAccessSection({
   return (
     <section className="flex flex-col gap-3">
       <div className="flex flex-wrap items-center justify-between gap-3 px-4">
-        <h2 className="text-sm text-muted-foreground">Which agents can use this connection?</h2>
-        {disabled ? <span className="text-xs text-muted-foreground">Saving…</span> : null}
+        <h2 className="text-sm text-muted-foreground">どのエージェントがこの接続を使用できますか？</h2>
+        {disabled ? <span className="text-xs text-muted-foreground">保存中…</span> : null}
       </div>
 
       {canManage ? (
         <div className="space-y-3">
           <RadioCardGroup
-            ariaLabel="Which agents can use this connection"
+            ariaLabel="どのエージェントがこの接続を使用できますか"
             value={access.mode}
             disabled={disabled}
             className="*:rounded-2xl sm:grid-cols-2"
@@ -164,16 +164,16 @@ function AgentAccessSection({
             options={[
               {
                 value: "specific",
-                title: "Just agents I pick",
+                title: "選択したエージェントのみ",
                 description: install.onAll
-                  ? "Unavailable while this connection is installed for every agent."
-                  : "Available only to selected agents.",
+                  ? "この接続がすべてのエージェントにインストールされている間は利用できません。"
+                  : "選択したエージェントのみが利用できます。",
                 disabled: install.onAll,
               },
               {
                 value: "all",
-                title: "Any agent",
-                description: "Available across your company.",
+                title: "すべてのエージェント",
+                description: "組織全体で利用できます。",
               },
             ]}
           />
@@ -184,11 +184,11 @@ function AgentAccessSection({
               selectedAgentIds={access.agentIds}
               disabled={disabled}
               triggerLabel={access.agentIds.size === 0
-                ? "Choose agents"
-                : `${access.agentIds.size} ${access.agentIds.size === 1 ? "agent" : "agents"} selected`}
-              emptyMessage="You cannot edit any agents yet."
+                ? "エージェントを選択"
+                : `${access.agentIds.size} 体のエージェントを選択済み`}
+              emptyMessage="編集可能なエージェントがまだありません。"
               isAgentDisabled={(agent) => requiredAgentIds.has(agent.id)}
-              getDescription={(agent) => requiredAgentIds.has(agent.id) ? "Required by this connection's install setting" : agent.title}
+              getDescription={(agent) => requiredAgentIds.has(agent.id) ? "この接続のインストール設定により必須" : agent.title}
               onChange={(agentIds) => onSave({
                 mode: "specific",
                 agentIds: new Set([...agentIds, ...requiredAgentIds]),
@@ -197,9 +197,9 @@ function AgentAccessSection({
           ) : null}
         </div>
       ) : access.mode === "all" ? (
-        <p className={NOTE}>Any agent can use this connection.</p>
+        <p className={NOTE}>すべてのエージェントがこの接続を使用できます。</p>
       ) : selectedAgents.length === 0 ? (
-        <p className={NOTE}>No agents can use this connection.</p>
+        <p className={NOTE}>この接続を使用できるエージェントはありません。</p>
       ) : (
         <div className="flex flex-col divide-y divide-border overflow-hidden rounded-2xl bg-muted/50">
           {selectedAgents.map((agent) => (
@@ -267,10 +267,10 @@ export function ActionsSection({
     <TooltipProvider>
     <section className="flex flex-col gap-3">
       <div className="flex min-h-8 flex-wrap items-center justify-between gap-2 px-4">
-        <h2 className="text-sm text-muted-foreground">Actions</h2>
+        <h2 className="text-sm text-muted-foreground">アクション</h2>
         {canConfigure ? (
           <div className="flex items-center gap-2">
-            {disabled ? <span className="text-xs text-muted-foreground">Saving…</span> : null}
+            {disabled ? <span className="text-xs text-muted-foreground">保存中…</span> : null}
             <Button
               variant="ghost"
               size="sm"
@@ -279,7 +279,7 @@ export function ActionsSection({
               disabled={refreshPending || disabled}
             >
               {refreshPending ? <Loader2 className="animate-spin" aria-hidden /> : <RefreshCw aria-hidden />}
-              Refresh actions
+              アクションを更新
             </Button>
           </div>
         ) : null}
@@ -304,31 +304,31 @@ export function ActionsSection({
           <div className="relative min-w-(--sz-12rem) flex-1">
             <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
             <Input
-              aria-label="Find an action"
-              placeholder="Find an action…"
+              aria-label="アクションを検索"
+              placeholder="アクションを検索…"
               className="pl-9"
               value={query}
               onChange={(event) => setQuery(event.target.value)}
             />
           </div>
-          <FilterChip label={`All ${readOnly.length + canChange.length}`} active={kindFilter === "all"} onClick={() => setKindFilter("all")} />
-          <FilterChip label={`Read ${readOnly.length}`} active={kindFilter === "read"} onClick={() => setKindFilter("read")} />
-          <FilterChip label={`Write ${canChange.length}`} active={kindFilter === "write"} onClick={() => setKindFilter("write")} />
+          <FilterChip label={`すべて ${readOnly.length + canChange.length}`} active={kindFilter === "all"} onClick={() => setKindFilter("all")} />
+          <FilterChip label={`読み取り ${readOnly.length}`} active={kindFilter === "read"} onClick={() => setKindFilter("read")} />
+          <FilterChip label={`書き込み ${canChange.length}`} active={kindFilter === "write"} onClick={() => setKindFilter("write")} />
         </div>
-        <p className="px-4 text-xs text-muted-foreground tabular-nums">{visibleCount} {visibleCount === 1 ? "match" : "matches"}, sorted A–Z</p>
+        <p className="px-4 text-xs text-muted-foreground tabular-nums">{visibleCount} 件一致（A–Z 順）</p>
       </div>
 
       {visibleCount === 0 ? (
         <div className={NOTE}>
-          No actions match “{query}”. Clear the search to see them all.
+          「{query}」に一致するアクションはありません。検索をクリアするとすべて表示されます。
         </div>
       ) : (
         <div className="flex flex-col gap-2">
           <ActionGroup
             key={`read:${needle}:${kindFilter}`}
             kind="read"
-            label="Read"
-            title={`Read (${visibleRead.length})`}
+            label="読み取り"
+            title={`読み取り (${visibleRead.length})`}
             actions={visibleRead}
             connectionId={connectionId}
             appName={appName}
@@ -343,8 +343,8 @@ export function ActionsSection({
           <ActionGroup
             key={`write:${needle}:${kindFilter}`}
             kind="write"
-            label="Write"
-            title={`Write (${visibleWrite.length})`}
+            label="書き込み"
+            title={`書き込み (${visibleWrite.length})`}
             actions={visibleWrite}
             connectionId={connectionId}
             appName={appName}
@@ -442,9 +442,9 @@ function ActionGroup({
           // connection's writes is one choice rather than one per action;
           // per-row overrides stay underneath.
           <label className="flex items-center gap-2 text-xs text-muted-foreground">
-            <span className="sr-only">{`Set every action in ${title}`}</span>
+            <span className="sr-only">{`${title} のすべてのアクションを設定`}</span>
             <select
-              aria-label={`Set every action in ${title}`}
+              aria-label={`${title} のすべてのアクションを設定`}
               value={groupValue}
               disabled={disabled}
               onChange={(event) => {
@@ -455,9 +455,9 @@ function ActionGroup({
               }}
               className="h-8 rounded-lg bg-transparent px-2 text-sm text-muted-foreground outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring"
             >
-              {groupValue === "" ? <option value="">Mixed</option> : null}
+              {groupValue === "" ? <option value="">混在</option> : null}
               {PERMISSION_OPTIONS.map((option) => (
-                <option key={option.value} value={option.value}>{`Set all: ${option.label}`}</option>
+                <option key={option.value} value={option.value}>{`すべて設定: ${option.label}`}</option>
               ))}
             </select>
           </label>
@@ -482,7 +482,7 @@ function ActionGroup({
       {visibleLimit < actions.length ? (
         <div className="border-t border-border px-2 py-2">
           <Button type="button" variant="ghost" size="sm" className="text-muted-foreground" onClick={() => setVisibleLimit(limit => limit + ACTION_PAGE_SIZE)}>
-            Show more {kind} actions
+            さらに{kind === "read" ? "読み取り" : "書き込み"}アクションを表示
           </Button>
         </div>
       ) : null}
@@ -496,9 +496,9 @@ const PERMISSION_OPTIONS: Array<{
   description: string;
   icon: typeof Ban;
 }> = [
-  { value: "off", label: "Off", description: "Agents cannot run this action.", icon: Ban },
-  { value: "ask", label: "Ask first", description: "A human must approve each call.", icon: ShieldQuestion },
-  { value: "allowed", label: "Allowed", description: "Runs without approval.", icon: Check },
+  { value: "off", label: "オフ", description: "エージェントはこのアクションを実行できません。", icon: Ban },
+  { value: "ask", label: "事前確認", description: "呼び出しごとに人間が承認する必要があります。", icon: ShieldQuestion },
+  { value: "allowed", label: "許可", description: "承認なしで実行されます。", icon: Check },
 ];
 
 const ActionRow = memo(function ActionRow({
@@ -551,7 +551,7 @@ const ActionRow = memo(function ActionRow({
                 glance to spot and one click to move. */}
             <span
               className="rounded-md bg-foreground/5 px-1.5 py-px text-xs text-muted-foreground"
-              title={`Paperclip classified this action as ${action.riskLevel}`}
+              title={`Paperclip はこのアクションを ${action.riskLevel} として分類しました`}
             >
               {action.riskLevel}
             </span>
@@ -580,7 +580,7 @@ const ActionRow = memo(function ActionRow({
           {canConfigure ? (
               <div
                 role="radiogroup"
-                aria-label={`${title} permission`}
+                aria-label={`${title} の権限`}
                 className="inline-flex rounded-lg bg-foreground/5 p-0.5"
               >
               {PERMISSION_OPTIONS.map((option) => {
@@ -620,7 +620,7 @@ const ActionRow = memo(function ActionRow({
           )}
           <Button type="button" size="sm" variant="ghost" className="text-muted-foreground" onClick={() => setTestOpen(true)}>
             <FlaskConical aria-hidden />
-            Test
+            テスト
           </Button>
         </div>
       </div>

@@ -79,10 +79,10 @@ export function AgentBudgetsPanel({ agent, companyId }: { agent: BudgetAgent; co
   return (
     <div className="space-y-4">
       {overview.error && !overview.data ? (
-        <p role="alert" className="text-sm text-destructive">Budget data could not be loaded. Showing the agent's saved monthly budget.</p>
+        <p role="alert" className="text-sm text-destructive">予算データを読み込めませんでした。保存されている月次予算を表示しています。</p>
       ) : null}
       {policy.error ? (
-        <p role="alert" className="text-sm text-destructive">Could not update {agent.name}'s budget. Review the amount and try again.</p>
+        <p role="alert" className="text-sm text-destructive">{agent.name} の予算を更新できませんでした。金額を確認してもう一度お試しください。</p>
       ) : null}
       {incidents.map((entry) => (
         <div key={entry.id} className="space-y-2">
@@ -96,8 +96,8 @@ export function AgentBudgetsPanel({ agent, companyId }: { agent: BudgetAgent; co
           />
           {incident.error && incident.variables?.incidentId === entry.id ? (
             <p role="alert" className="text-sm text-destructive">
-              {incident.variables.action === "keep_paused" ? "Could not keep this agent paused." : "Could not raise the budget and resume."}{" "}
-              {incident.error instanceof Error && incident.error.message ? incident.error.message : "Try again."}
+              {incident.variables.action === "keep_paused" ? "このエージェントの一時停止を維持できませんでした。" : "予算を引き上げて再開できませんでした。"}{" "}
+              {incident.error instanceof Error && incident.error.message ? incident.error.message : "もう一度お試しください。"}
             </p>
           ) : null}
         </div>

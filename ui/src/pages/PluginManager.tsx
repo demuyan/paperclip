@@ -45,7 +45,7 @@ function firstNonEmptyLine(value: string | null | undefined): string | null {
 }
 
 function getPluginErrorSummary(plugin: PluginRecord): string {
-  return firstNonEmptyLine(plugin.lastError) ?? "Plugin entered an error state without a stored error message.";
+  return firstNonEmptyLine(plugin.lastError) ?? "保存されたエラーメッセージがないまま、プラグインがエラー状態になりました。";
 }
 
 function isExperimentalPluginIdentity(input: {
@@ -68,7 +68,7 @@ function ExperimentalBadge() {
       variant="outline"
       className={uiStyle("border-amber-500/30 bg-amber-500/10 text-amber-700 hover:bg-amber-500/10 dark:text-amber-200", "border-warning/30 bg-warning-surface text-warning hover:bg-warning/15")}
     >
-      Experimental
+      実験的機能
     </Badge>
   );
 }
@@ -104,9 +104,9 @@ export function PluginManager() {
 
   useEffect(() => {
     setBreadcrumbs([
-      { label: selectedCompany?.name ?? "Organization", href: "/dashboard" },
-      { label: "Settings", href: "/company/settings" },
-      { label: "System plugins" },
+      { label: selectedCompany?.name ?? "組織", href: "/dashboard" },
+      { label: "設定", href: "/company/settings" },
+      { label: "システムプラグイン" },
     ]);
   }, [selectedCompany?.name, setBreadcrumbs]);
 
@@ -142,10 +142,10 @@ export function PluginManager() {
       invalidatePluginQueries();
       setInstallDialogOpen(false);
       setInstallPackage("");
-      pushToast({ title: "Plugin installed successfully", tone: "success" });
+      pushToast({ title: "プラグインをインストールしました", tone: "success" });
     },
     onError: (err: Error) => {
-      pushToast({ title: "Failed to install plugin", body: err.message, tone: "error" });
+      pushToast({ title: "プラグインのインストールに失敗しました", body: err.message, tone: "error" });
     },
   });
 
@@ -153,10 +153,10 @@ export function PluginManager() {
     mutationFn: (pluginId: string) => pluginsApi.uninstall(pluginId),
     onSuccess: () => {
       invalidatePluginQueries();
-      pushToast({ title: "Plugin uninstalled successfully", tone: "success" });
+      pushToast({ title: "プラグインをアンインストールしました", tone: "success" });
     },
     onError: (err: Error) => {
-      pushToast({ title: "Failed to uninstall plugin", body: err.message, tone: "error" });
+      pushToast({ title: "プラグインのアンインストールに失敗しました", body: err.message, tone: "error" });
     },
   });
 
@@ -164,10 +164,10 @@ export function PluginManager() {
     mutationFn: (pluginId: string) => pluginsApi.enable(pluginId),
     onSuccess: () => {
       invalidatePluginQueries();
-      pushToast({ title: "Plugin enabled", tone: "success" });
+      pushToast({ title: "プラグインを有効にしました", tone: "success" });
     },
     onError: (err: Error) => {
-      pushToast({ title: "Failed to enable plugin", body: err.message, tone: "error" });
+      pushToast({ title: "プラグインの有効化に失敗しました", body: err.message, tone: "error" });
     },
   });
 
@@ -175,10 +175,10 @@ export function PluginManager() {
     mutationFn: (pluginId: string) => pluginsApi.disable(pluginId),
     onSuccess: () => {
       invalidatePluginQueries();
-      pushToast({ title: "Plugin disabled", tone: "info" });
+      pushToast({ title: "プラグインを無効にしました", tone: "info" });
     },
     onError: (err: Error) => {
-      pushToast({ title: "Failed to disable plugin", body: err.message, tone: "error" });
+      pushToast({ title: "プラグインの無効化に失敗しました", body: err.message, tone: "error" });
     },
   });
 
@@ -200,14 +200,14 @@ export function PluginManager() {
   );
 
   if (isLoading || pluginsView.kind === "reconnecting") {
-    return <div className="p-4 text-sm text-muted-foreground">Loading plugins...</div>;
+    return <div className="p-4 text-sm text-muted-foreground">プラグインを読み込み中...</div>;
   }
   if (pluginsView.kind === "error") {
     return (
       <QueryErrorState
         size="page"
         error={pluginsView.error}
-        action="load plugins"
+        action="プラグインの読み込み"
         onRetry={pluginsView.retry}
         retrying={pluginsView.isFetching}
       />
@@ -219,26 +219,26 @@ export function PluginManager() {
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-2">
           <Puzzle className="h-6 w-6 text-muted-foreground" />
-          <h1 className="text-xl font-semibold">System plugins</h1>
+          <h1 className="text-xl font-semibold">システムプラグイン</h1>
         </div>
         
         <Dialog open={installDialogOpen} onOpenChange={setInstallDialogOpen}>
           <DialogTrigger asChild>
             <Button size="sm" className="gap-2">
               <Plus className="h-4 w-4" />
-              Install system plugin
+              システムプラグインをインストール
             </Button>
           </DialogTrigger>
           <DialogContent>
             <DialogHeader>
-              <DialogTitle>Install system plugin</DialogTitle>
+              <DialogTitle>システムプラグインをインストール</DialogTitle>
               <DialogDescription>
-                Enter the npm package name of the plugin you wish to install.
+                インストールするプラグインのnpmパッケージ名を入力してください。
               </DialogDescription>
             </DialogHeader>
             <div className="grid gap-4 py-4">
               <div className="grid gap-2">
-                <Label htmlFor="packageName">npm Package Name</Label>
+                <Label htmlFor="packageName">npmパッケージ名</Label>
                 <Input
                   id="packageName"
                   placeholder="@paperclipai/plugin-example"
@@ -248,12 +248,12 @@ export function PluginManager() {
               </div>
             </div>
             <DialogFooter>
-              <Button variant="outline" onClick={() => setInstallDialogOpen(false)}>Cancel</Button>
+              <Button variant="outline" onClick={() => setInstallDialogOpen(false)}>キャンセル</Button>
               <Button
                 onClick={() => installMutation.mutate({ packageName: installPackage })}
                 disabled={!installPackage || installMutation.isPending}
               >
-                {installMutation.isPending ? "Installing..." : "Install"}
+                {installMutation.isPending ? "インストール中..." : "インストール"}
               </Button>
             </DialogFooter>
           </DialogContent>
@@ -264,9 +264,9 @@ export function PluginManager() {
         <div className="flex items-start gap-3">
           <AlertTriangle className={uiStyle("mt-0.5 h-4 w-4 shrink-0 text-amber-700", "mt-0.5 h-4 w-4 shrink-0 text-warning")} />
           <div className="space-y-1 text-sm">
-            <p className="font-medium text-foreground">System plugins are alpha.</p>
+            <p className="font-medium text-foreground">システムプラグインはアルファ版です。</p>
             <p className="text-muted-foreground">
-              The plugin runtime and API surface are still changing. Expect breaking changes while this feature settles.
+              プラグインランタイムとAPI仕様は現在も変更中です。機能が安定するまで破壊的変更が行われる可能性があります。
             </p>
           </div>
         </div>
@@ -275,8 +275,8 @@ export function PluginManager() {
       <section className="space-y-3">
         <div className="flex items-center gap-2">
           <FlaskConical className="h-5 w-5 text-muted-foreground" />
-          <h2 className="text-base font-semibold">Available system plugins</h2>
-          <Badge variant="outline">Bundled</Badge>
+          <h2 className="text-base font-semibold">利用可能なシステムプラグイン</h2>
+          <Badge variant="outline">バンドル済み</Badge>
         </div>
 
         {installErrorMessage && (
@@ -286,17 +286,17 @@ export function PluginManager() {
         )}
 
         {bundledQuery.isLoading || bundledView.kind === "reconnecting" ? (
-          <div className="text-sm text-muted-foreground">Loading bundled plugins...</div>
+          <div className="text-sm text-muted-foreground">バンドル済みプラグインを読み込み中...</div>
         ) : bundledView.kind === "error" ? (
           <QueryErrorState
             error={bundledView.error}
-            action="load bundled plugins"
+            action="バンドル済みプラグインの読み込み"
             onRetry={bundledView.retry}
             retrying={bundledView.isFetching}
           />
         ) : bundledPlugins.length === 0 ? (
           <div className="rounded-md border border-dashed px-4 py-3 text-sm text-muted-foreground">
-            No bundled plugins were found in this checkout.
+            このチェックアウトにはバンドル済みプラグインが見つかりませんでした。
           </div>
         ) : (
           <Card className="block py-0">
@@ -315,7 +315,7 @@ export function PluginManager() {
                       <div className="flex flex-wrap items-center gap-2">
                         <span className="font-medium">{bundledPlugin.displayName}</span>
                         <Badge variant="outline">
-                          {bundledPlugin.tag === "first-party" ? "First-party" : "Example"}
+                          {bundledPlugin.tag === "first-party" ? "公式" : "サンプル"}
                         </Badge>
                         {isExperimentalPluginIdentity({
                           packageName: bundledPlugin.packageName,
@@ -330,13 +330,13 @@ export function PluginManager() {
                             {installedPlugin.status}
                           </Badge>
                         ) : (
-                          <Badge variant="secondary">Not installed</Badge>
+                          <Badge variant="secondary">未インストール</Badge>
                         )}
                       </div>
                       <p className="mt-1 text-sm text-muted-foreground">{bundledPlugin.description}</p>
                       <p className="mt-1 text-xs text-muted-foreground">{bundledPlugin.packageName}</p>
                       {installPending && !bundledPlugin.hasBuiltEntrypoints && (
-                        <p className="mt-2 text-xs text-muted-foreground">Building plugin...</p>
+                        <p className="mt-2 text-xs text-muted-foreground">プラグインをビルド中...</p>
                       )}
                     </div>
                     <div className="flex items-center gap-2 shrink-0">
@@ -349,12 +349,12 @@ export function PluginManager() {
                               disabled={enableMutation.isPending}
                               onClick={() => enableMutation.mutate(installedPlugin.id)}
                             >
-                              Enable
+                              有効化
                             </Button>
                           )}
                           <Button variant="outline" size="sm" asChild>
                             <Link to={`/company/settings/instance/plugins/${installedPlugin.id}`}>
-                              {installedPlugin.status === "ready" ? "Open Settings" : "Review"}
+                              {installedPlugin.status === "ready" ? "設定を開く" : "確認"}
                             </Link>
                           </Button>
                         </>
@@ -369,7 +369,7 @@ export function PluginManager() {
                             })
                           }
                         >
-                          {installPending ? "Installing..." : "Install"}
+                          {installPending ? "インストール中..." : "インストール"}
                         </Button>
                       )}
                     </div>
@@ -385,16 +385,16 @@ export function PluginManager() {
       <section className="space-y-3">
         <div className="flex items-center gap-2">
           <Puzzle className="h-5 w-5 text-muted-foreground" />
-          <h2 className="text-base font-semibold">Installed system plugins</h2>
+          <h2 className="text-base font-semibold">インストール済みシステムプラグイン</h2>
         </div>
 
         {!installedPlugins.length ? (
           <Card className="bg-muted/30">
             <CardContent className="flex flex-col items-center justify-center py-10">
               <Puzzle className="h-10 w-10 text-muted-foreground mb-4" />
-              <p className="text-sm font-medium">No system plugins installed</p>
+              <p className="text-sm font-medium">システムプラグインはインストールされていません</p>
               <p className="text-xs text-muted-foreground mt-1">
-                Install a plugin to extend functionality.
+                機能を拡張するにはプラグインをインストールしてください。
               </p>
             </CardContent>
           </Card>
@@ -416,8 +416,8 @@ export function PluginManager() {
                       {bundledByPackageName.has(plugin.packageName) && (
                         <Badge variant="outline">
                           {bundledByPackageName.get(plugin.packageName)?.tag === "first-party"
-                            ? "First-party"
-                            : "Example"}
+                            ? "公式"
+                            : "サンプル"}
                         </Badge>
                       )}
                       {isExperimentalPluginIdentity({
@@ -433,7 +433,7 @@ export function PluginManager() {
                       </p>
                     </div>
                     <p className="text-sm text-muted-foreground truncate mt-0.5" title={plugin.manifestJson.description}>
-                      {plugin.manifestJson.description || "No description provided."}
+                      {plugin.manifestJson.description || "説明はありません。"}
                     </p>
                     {plugin.status === "error" && (
                       <div className={`mt-3 rounded-md border ${uiStyle("border-red-500/25 bg-red-500/[0.06]", "border-destructive/30 bg-danger-surface")} px-3 py-2`}>
@@ -441,7 +441,7 @@ export function PluginManager() {
                           <div className="min-w-0 flex-1">
                             <div className={`flex items-center gap-2 text-sm font-medium ${uiStyle("text-red-700 dark:text-red-300", "text-destructive")}`}>
                               <AlertTriangle className="h-4 w-4 shrink-0" />
-                              <span>Plugin error</span>
+                              <span>プラグインエラー</span>
                             </div>
                             <p
                               className={uiStyle("mt-1 text-sm text-red-700/90 dark:text-red-200/90 break-words", "mt-1 text-sm text-destructive break-words")}
@@ -456,7 +456,7 @@ export function PluginManager() {
                             className={uiStyle("border-red-500/30 bg-background/60 text-red-700 hover:bg-red-500/10 hover:text-red-800 dark:text-red-200 dark:hover:text-red-100", "border-destructive/30 bg-background/60 text-destructive hover:bg-destructive/15 hover:text-foreground")}
                             onClick={() => setErrorDetailsPlugin(plugin)}
                           >
-                            View full error
+                            エラー全文を表示
                           </Button>
                         </div>
                       </div>
@@ -484,7 +484,7 @@ export function PluginManager() {
                           variant="outline"
                           size="icon-sm"
                           className="h-8 w-8"
-                          title={plugin.status === "ready" ? "Disable" : "Enable"}
+                          title={plugin.status === "ready" ? "無効化" : "有効化"}
                           onClick={() => {
                             if (plugin.status === "ready") {
                               disableMutation.mutate(plugin.id);
@@ -500,7 +500,7 @@ export function PluginManager() {
                           variant="outline"
                           size="icon-sm"
                           className="h-8 w-8 text-destructive hover:text-destructive"
-                          title="Uninstall"
+                          title="アンインストール"
                           onClick={() => {
                             setUninstallPluginId(plugin.id);
                             setUninstallPluginName(plugin.manifestJson.displayName ?? plugin.packageName);
@@ -513,7 +513,7 @@ export function PluginManager() {
                       <Button variant="outline" size="sm" className="mt-2 h-8" asChild>
                         <Link to={`/company/settings/instance/plugins/${plugin.id}`}>
                           <Settings className="h-4 w-4" />
-                          Configure
+                          設定
                         </Link>
                       </Button>
                     </div>
@@ -532,13 +532,13 @@ export function PluginManager() {
       >
         <DialogContent>
           <DialogHeader>
-            <DialogTitle>Uninstall Plugin</DialogTitle>
+            <DialogTitle>プラグインをアンインストール</DialogTitle>
             <DialogDescription>
-              Are you sure you want to uninstall <strong>{uninstallPluginName}</strong>? This action cannot be undone.
+              <strong>{uninstallPluginName}</strong> をアンインストールしてもよろしいですか？この操作は取り消せません。
             </DialogDescription>
           </DialogHeader>
           <DialogFooter>
-            <Button variant="outline" onClick={() => setUninstallPluginId(null)}>Cancel</Button>
+            <Button variant="outline" onClick={() => setUninstallPluginId(null)}>キャンセル</Button>
             <Button
               variant="destructive"
               disabled={uninstallMutation.isPending}
@@ -550,7 +550,7 @@ export function PluginManager() {
                 }
               }}
             >
-              {uninstallMutation.isPending ? "Uninstalling..." : "Uninstall"}
+              {uninstallMutation.isPending ? "アンインストール中..." : "アンインストール"}
             </Button>
           </DialogFooter>
         </DialogContent>
@@ -562,9 +562,9 @@ export function PluginManager() {
       >
         <DialogContent className="sm:max-w-2xl">
           <DialogHeader>
-            <DialogTitle>Error Details</DialogTitle>
+            <DialogTitle>エラー詳細</DialogTitle>
             <DialogDescription>
-              {errorDetailsPlugin?.manifestJson.displayName ?? errorDetailsPlugin?.packageName ?? "Plugin"} hit an error state.
+              {errorDetailsPlugin?.manifestJson.displayName ?? errorDetailsPlugin?.packageName ?? "プラグイン"} でエラーが発生しました。
             </DialogDescription>
           </DialogHeader>
           <div className="space-y-4">
@@ -573,24 +573,24 @@ export function PluginManager() {
                 <AlertTriangle className={uiStyle("mt-0.5 h-4 w-4 shrink-0 text-red-700 dark:text-red-300", "mt-0.5 h-4 w-4 shrink-0 text-destructive")} />
                 <div className="space-y-1 text-sm">
                   <p className={uiStyle("font-medium text-red-700 dark:text-red-300", "font-medium text-destructive")}>
-                    What errored
+                    エラー内容
                   </p>
                   <p className={uiStyle("text-red-700/90 dark:text-red-200/90 break-words", "text-destructive break-words")}>
-                    {errorDetailsPlugin ? getPluginErrorSummary(errorDetailsPlugin) : "No error summary available."}
+                    {errorDetailsPlugin ? getPluginErrorSummary(errorDetailsPlugin) : "エラーの概要はありません。"}
                   </p>
                 </div>
               </div>
             </div>
             <div className="space-y-2">
-              <p className="text-sm font-medium">Full error output</p>
+              <p className="text-sm font-medium">エラー出力全文</p>
               <pre className={cn("max-h-(--sz-50vh) overflow-auto rounded-md border bg-muted/40 p-3 text-xs leading-5 whitespace-pre-wrap break-words", ANALYTICS_MASK_CLASS)}>
-                {errorDetailsPlugin?.lastError ?? "No stored error message."}
+                {errorDetailsPlugin?.lastError ?? "保存されたエラーメッセージはありません。"}
               </pre>
             </div>
           </div>
           <DialogFooter>
             <Button variant="outline" onClick={() => setErrorDetailsPlugin(null)}>
-              Close
+              閉じる
             </Button>
           </DialogFooter>
         </DialogContent>

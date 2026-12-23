@@ -24,29 +24,29 @@ export function AppsReview() {
 
   useEffect(() => {
     setBreadcrumbs([
-      { label: "Plugins", href: "/apps" },
-      { label: "Reviews" },
+      { label: "プラグイン", href: "/apps" },
+      { label: "レビュー" },
     ]);
     return () => setBreadcrumbs([]);
   }, [setBreadcrumbs]);
 
   if (!selectedCompanyId) {
-    return <div className="p-6 text-sm text-muted-foreground">Select an organization to review approvals.</div>;
+    return <div className="p-6 text-sm text-muted-foreground">承認を確認するには組織を選択してください。</div>;
   }
 
   return (
     <div className="mx-auto flex w-full max-w-3xl flex-col gap-8 pb-16">
       <header className="flex flex-col gap-3">
         <Button asChild variant="ghost" size="sm" className="-ml-3 h-8 self-start text-muted-foreground">
-          <Link to="/apps"><ArrowLeft className="size-4" aria-hidden />Plugins</Link>
+          <Link to="/apps"><ArrowLeft className="size-4" aria-hidden />プラグイン</Link>
         </Button>
         <div className="flex flex-col gap-1">
-          <h1 className="text-2xl leading-8 font-semibold tracking-tight text-foreground">Reviews</h1>
+          <h1 className="text-2xl leading-8 font-semibold tracking-tight text-foreground">レビュー</h1>
           {queue.loaded ? (
             <p className="text-sm leading-5 text-muted-foreground">
               {queue.count === 0
-                ? "Nothing is waiting on you."
-                : `${queue.count} ${queue.count === 1 ? "request" : "requests"} from your plugins ${queue.count === 1 ? "is" : "are"} waiting on you.`}
+                ? "確認待ちのリクエストはありません。"
+                : `${queue.count}件のプラグインからのリクエストが確認待ちです。`}
             </p>
           ) : null}
         </div>

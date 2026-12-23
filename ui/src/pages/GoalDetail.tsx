@@ -43,8 +43,8 @@ export function GoalPropertiesToggleButton({
         panelVisible ? "opacity-0 pointer-events-none w-0 overflow-hidden" : "opacity-100",
       )}
       onClick={onShowProperties}
-      aria-label="Show properties"
-      title="Show properties"
+      aria-label="プロパティを表示"
+      title="プロパティを表示"
     >
       <SlidersHorizontal className="h-4 w-4" />
     </Button>
@@ -144,7 +144,7 @@ export function GoalDetail() {
 
   const uploadImage = useMutation({
     mutationFn: async (file: File) => {
-      if (!resolvedCompanyId) throw new Error("No organization selected");
+      if (!resolvedCompanyId) throw new Error("組織が選択されていません");
       return assetsApi.uploadImage(
         resolvedCompanyId,
         file,
@@ -163,8 +163,8 @@ export function GoalDetail() {
 
   useEffect(() => {
     setBreadcrumbs([
-      { label: "Goals", href: "/goals" },
-      { label: goal?.title ?? goalId ?? "Goal" }
+      { label: "目標", href: "/goals" },
+      { label: goal?.title ?? goalId ?? "目標" }
     ]);
   }, [setBreadcrumbs, goal, goalId]);
 
@@ -182,7 +182,7 @@ export function GoalDetail() {
 
   if (isLoading || goalView.kind === "reconnecting") return <PageSkeleton variant="detail" />;
   if (goalView.kind === "error") {
-    return <QueryErrorState size="page" error={error} action="load this goal" onRetry={goalView.retry} retrying={goalView.isFetching} />;
+    return <QueryErrorState size="page" error={error} action="この目標を読み込む" onRetry={goalView.retry} retrying={goalView.isFetching} />;
   }
   if (!goal) return null;
 
@@ -200,8 +200,8 @@ export function GoalDetail() {
               size="icon-xs"
               className="inline-flex md:hidden shrink-0"
               onClick={() => setMobilePropsOpen(true)}
-              aria-label="Properties"
-              title="Properties"
+              aria-label="プロパティ"
+              title="プロパティ"
             >
               <SlidersHorizontal className="h-4 w-4" />
             </Button>
@@ -224,7 +224,7 @@ export function GoalDetail() {
           onSave={(description) => updateGoal.mutate({ description })}
           as="p"
           className="text-sm text-muted-foreground"
-          placeholder="Add a description..."
+          placeholder="説明を追加..."
           multiline
           imageUploadHandler={async (file) => {
             const asset = await uploadImage.mutateAsync(file);
@@ -236,10 +236,10 @@ export function GoalDetail() {
       <Tabs defaultValue="children">
         <TabsList>
           <TabsTrigger value="children">
-            Sub-Goals ({childGoals.length})
+            サブ目標 ({childGoals.length})
           </TabsTrigger>
           <TabsTrigger value="projects">
-            Projects ({linkedProjects.length})
+            プロジェクト ({linkedProjects.length})
           </TabsTrigger>
         </TabsList>
 
@@ -251,11 +251,11 @@ export function GoalDetail() {
               onClick={() => openNewGoal({ parentId: goalId })}
             >
               <Plus className="h-3.5 w-3.5 mr-1.5" />
-              Sub Goal
+              サブ目標
             </Button>
           </div>
           {childGoals.length === 0 ? (
-            <p className="text-sm text-muted-foreground">No sub-goals.</p>
+            <p className="text-sm text-muted-foreground">サブ目標はありません。</p>
           ) : (
             <GoalTree goals={childGoals} goalLink={(g) => `/goals/${g.id}`} />
           )}
@@ -263,7 +263,7 @@ export function GoalDetail() {
 
         <TabsContent value="projects" className="mt-4">
           {linkedProjects.length === 0 ? (
-            <p className="text-sm text-muted-foreground">No linked projects.</p>
+            <p className="text-sm text-muted-foreground">関連プロジェクトはありません。</p>
           ) : (
             <div className="border border-border">
               {linkedProjects.map((project) => (
@@ -287,7 +287,7 @@ export function GoalDetail() {
           data-testid="mobile-goal-properties-sheet"
         >
           <SheetHeader>
-            <SheetTitle className="text-sm">Properties</SheetTitle>
+            <SheetTitle className="text-sm">プロパティ</SheetTitle>
           </SheetHeader>
           <ScrollArea className="flex-1 overflow-y-auto">
             <div className="px-4 pb-4">

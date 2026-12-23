@@ -104,8 +104,8 @@ export function buildRoutineGroups(
         const positionCompare = leftPosition - rightPosition;
         if (positionCompare !== 0) return positionCompare;
 
-        const labelCompare = (leftFolder?.name ?? "Unknown folder").localeCompare(
-          rightFolder?.name ?? "Unknown folder",
+        const labelCompare = (leftFolder?.name ?? "不明なフォルダ").localeCompare(
+          rightFolder?.name ?? "不明なフォルダ",
           undefined,
           { sensitivity: "base" },
         );
@@ -113,7 +113,7 @@ export function buildRoutineGroups(
       })
       .map((key) => ({
         key,
-        label: key === "__unfiled" ? "Unfiled" : (folderById.get(key)?.name ?? "Unknown folder"),
+        label: key === "__unfiled" ? "未分類" : (folderById.get(key)?.name ?? "不明なフォルダ"),
         items: groups[key]!,
       }));
   }
@@ -122,13 +122,13 @@ export function buildRoutineGroups(
     const groups = groupBy(routines, (routine) => routine.projectId ?? "__no_project");
     return Object.keys(groups)
       .sort((left, right) => {
-        const leftLabel = left === "__no_project" ? "No project" : (projectById.get(left)?.name ?? "Unknown project");
-        const rightLabel = right === "__no_project" ? "No project" : (projectById.get(right)?.name ?? "Unknown project");
+        const leftLabel = left === "__no_project" ? "プロジェクトなし" : (projectById.get(left)?.name ?? "不明なプロジェクト");
+        const rightLabel = right === "__no_project" ? "プロジェクトなし" : (projectById.get(right)?.name ?? "不明なプロジェクト");
         return leftLabel.localeCompare(rightLabel);
       })
       .map((key) => ({
         key,
-        label: key === "__no_project" ? "No project" : (projectById.get(key)?.name ?? "Unknown project"),
+        label: key === "__no_project" ? "プロジェクトなし" : (projectById.get(key)?.name ?? "不明なプロジェクト"),
         items: groups[key]!,
       }));
   }
@@ -136,13 +136,13 @@ export function buildRoutineGroups(
   const groups = groupBy(routines, (routine) => routine.assigneeAgentId ?? "__unassigned");
   return Object.keys(groups)
     .sort((left, right) => {
-      const leftLabel = left === "__unassigned" ? "Unassigned" : (agentById.get(left)?.name ?? "Unknown agent");
-      const rightLabel = right === "__unassigned" ? "Unassigned" : (agentById.get(right)?.name ?? "Unknown agent");
+      const leftLabel = left === "__unassigned" ? "未割り当て" : (agentById.get(left)?.name ?? "不明なエージェント");
+      const rightLabel = right === "__unassigned" ? "未割り当て" : (agentById.get(right)?.name ?? "不明なエージェント");
       return leftLabel.localeCompare(rightLabel);
     })
     .map((key) => ({
       key,
-      label: key === "__unassigned" ? "Unassigned" : (agentById.get(key)?.name ?? "Unknown agent"),
+      label: key === "__unassigned" ? "未割り当て" : (agentById.get(key)?.name ?? "不明なエージェント"),
       items: groups[key]!,
     }));
 }
@@ -164,7 +164,7 @@ export function buildRoutineSections(
     .filter((group) => group.items.length > 0)
     .map((group) => (
       builtInRoutines.length > 0 && groupByValue === "none" && group.key === "__all"
-        ? { ...group, label: "Custom routines" }
+        ? { ...group, label: "カスタムルーティン" }
         : group
     ));
 
@@ -174,7 +174,7 @@ export function buildRoutineSections(
     ...customGroups,
     {
       key: builtInRoutineGroupKey,
-      label: "Built-in routines",
+      label: "組み込みルーティン",
       items: builtInRoutines,
     },
   ];
@@ -210,7 +210,7 @@ export function Routines() {
   const folderSelection = normalizeFolderSelection(searchParams.get("folder"));
 
   useEffect(() => {
-    setBreadcrumbs([{ label: "Routines" }]);
+    setBreadcrumbs([{ label: "ルーティン" }]);
   }, [setBreadcrumbs]);
 
   const routinesQuery = useQuery({
@@ -281,8 +281,8 @@ export function Routines() {
           ]);
         } catch (moveError) {
           pushToast({
-            title: "Folder created, move failed",
-            body: describeError(moveError, { action: "move the selected routines" }).body,
+            title: "フォルダを作成しましたが、移動に失敗しました",
+            body: describeError(moveError, { action: "選択したルーティンの移動" }).body,
             tone: "error",
           });
           return;
@@ -290,12 +290,12 @@ export function Routines() {
       } else {
         setFolderSelection(folder.id);
       }
-      pushToast({ title: "Folder created", body: folder.name, tone: "success" });
+      pushToast({ title: "フォルダを作成しました", body: folder.name, tone: "success" });
     },
     onError: (mutationError) => {
       pushToast({
-        title: "Failed to save folder",
-        body: describeError(mutationError, { action: "save the folder" }).body,
+        title: "フォルダの保存に失敗しました",
+        body: describeError(mutationError, { action: "フォルダの保存" }).body,
         tone: "error",
       });
     },
@@ -310,8 +310,8 @@ export function Routines() {
     },
     onError: (mutationError) => {
       pushToast({
-        title: "Folder save failed",
-        body: describeError(mutationError, { action: "update the folder" }).body,
+        title: "フォルダの保存に失敗しました",
+        body: describeError(mutationError, { action: "フォルダの更新" }).body,
         tone: "error",
       });
     },
@@ -325,12 +325,12 @@ export function Routines() {
         queryClient.invalidateQueries({ queryKey: queryKeys.routines.list(selectedCompanyId!) }),
         queryClient.invalidateQueries({ queryKey: queryKeys.folders.list(selectedCompanyId!, "routine") }),
       ]);
-      pushToast({ title: "Folder deleted", body: "Items moved to Unfiled.", tone: "success" });
+      pushToast({ title: "フォルダを削除しました", body: "項目は「未分類」に移動されました。", tone: "success" });
     },
     onError: (mutationError) => {
       pushToast({
-        title: "Folder delete failed",
-        body: describeError(mutationError, { action: "delete the folder" }).body,
+        title: "フォルダの削除に失敗しました",
+        body: describeError(mutationError, { action: "フォルダの削除" }).body,
         tone: "error",
       });
     },
@@ -346,8 +346,8 @@ export function Routines() {
     },
     onError: (mutationError) => {
       pushToast({
-        title: "Move failed",
-        body: describeError(mutationError, { action: "move the routine" }).body,
+        title: "移動に失敗しました",
+        body: describeError(mutationError, { action: "ルーティンの移動" }).body,
         tone: "error",
       });
     },
@@ -375,8 +375,8 @@ export function Routines() {
     },
     onError: (mutationError) => {
       pushToast({
-        title: "Failed to update routine",
-        body: describeError(mutationError, { action: "update the routine" }).body,
+        title: "ルーティンの更新に失敗しました",
+        body: describeError(mutationError, { action: "ルーティンの更新" }).body,
         tone: "error",
       });
     },
@@ -412,8 +412,8 @@ export function Routines() {
     },
     onError: (mutationError) => {
       pushToast({
-        title: "Routine run failed",
-        body: describeError(mutationError, { action: "start the routine run" }).body,
+        title: "ルーティンの実行に失敗しました",
+        body: describeError(mutationError, { action: "ルーティン実行の開始" }).body,
         tone: "error",
       });
     },
@@ -445,7 +445,7 @@ export function Routines() {
   const recentRunsIssueLinkState = useMemo(
     () =>
       createIssueDetailLocationState(
-        "Recent Runs",
+        "最近の実行",
         buildRoutinesTabHref("runs"),
         "issues",
       ),
@@ -492,11 +492,11 @@ export function Routines() {
         queryClient.invalidateQueries({ queryKey: queryKeys.routines.list(selectedCompanyId!) }),
         queryClient.invalidateQueries({ queryKey: queryKeys.folders.list(selectedCompanyId!, "routine") }),
       ]);
-      pushToast({ title: "Routines moved", body: `${ids.length} routine${ids.length === 1 ? "" : "s"} filed.`, tone: "success" });
+      pushToast({ title: "ルーティンを移動しました", body: `${ids.length} 件のルーティンをフォルダに整理しました。`, tone: "success" });
     } catch (moveError) {
       pushToast({
-        title: "Failed to move routines",
-        body: describeError(moveError, { action: "move the selected routines" }).body,
+        title: "ルーティンの移動に失敗しました",
+        body: describeError(moveError, { action: "選択したルーティンの移動" }).body,
         tone: "error",
       });
     }
@@ -509,8 +509,8 @@ export function Routines() {
   function handleToggleEnabled(routine: RoutineListItem, enabled: boolean) {
     if (!enabled && !routine.assigneeAgentId) {
       pushToast({
-        title: "Default agent required",
-        body: "Set a default agent before enabling routine automation.",
+        title: "デフォルトのエージェントが必要です",
+        body: "ルーティンの自動化を有効にする前に、デフォルトのエージェントを設定してください。",
         tone: "warn",
       });
       return;
@@ -529,7 +529,7 @@ export function Routines() {
   }
 
   if (!selectedCompanyId) {
-    return <EmptyState placement="upper" icon={Repeat} message="Select a company to view routines." />;
+    return <EmptyState placement="upper" icon={Repeat} message="会社を選択するとルーティンが表示されます。" />;
   }
 
   // Keep loaded routines on screen through a failed refetch; only a real
@@ -541,7 +541,7 @@ export function Routines() {
   const emptyList = activeTab === "routines" && sortedRoutines.length === 0;
   return (
     <div className={cn("space-y-6", emptyList && "empty-state-page")}>
-      <h1 className="sr-only">Routines</h1>
+      <h1 className="sr-only">ルーティン</h1>
       <RoutinesToolbar
         showListControls={activeTab === "routines"}
         query={query} onQueryChange={query => updateRoutineView({ query })}
@@ -563,8 +563,8 @@ export function Routines() {
           value={activeTab}
           onValueChange={handleTabChange}
           items={[
-            { value: "routines", label: "Routines" },
-            { value: "runs", label: "Recent Runs" },
+            { value: "routines", label: "ルーティン" },
+            { value: "runs", label: "最近の実行" },
           ]}
         />
         <TabsContent value="routines" className="space-y-4">
@@ -573,7 +573,7 @@ export function Routines() {
               <FolderChip
                 result={railFolderResult}
                 selection={folderSelection}
-                allLabel="All routines"
+                allLabel="すべてのルーティン"
                 onClick={() => setMobileFoldersOpen(true)}
               />
             </div>
@@ -608,14 +608,14 @@ export function Routines() {
       {routinesView.kind === "error" ? (
         <QueryErrorState
           error={routinesView.error}
-          action="load routines"
+          action="ルーティンの読み込み"
           onRetry={routinesView.retry}
           retrying={routinesView.isFetching}
         />
       ) : null}
 
       {activeTab === "routines" && companyMembersView.kind === "error" ? (
-        <QueryErrorState error={companyMembersView.error} action="load responsible people" size="inline"
+        <QueryErrorState error={companyMembersView.error} action="担当者の読み込み" size="inline"
           onRetry={companyMembersView.retry} retrying={companyMembersView.isFetching} />
       ) : null}
 
@@ -625,8 +625,8 @@ export function Routines() {
             <FolderRail
               result={railFolderResult}
               selection={folderSelection}
-              allLabel="All routines"
-              itemLabelPlural="routines"
+              allLabel="すべてのルーティン"
+              itemLabelPlural="ルーティン"
               loading={foldersLoading}
               onSelect={setFolderSelection}
               onCreate={() => openCreateFolder()}
@@ -642,11 +642,11 @@ export function Routines() {
           <div className={cn("min-w-0 flex-1", emptyList && "flex flex-col")}>
           {routineViewState.groupBy === "folder" && hasRoutineFolders ? (
             <div className="mb-3 flex flex-wrap items-center gap-2">
-              {folderSelection === "all" ? <FolderIconHeader label="All routines" count={sortedRoutines.length} /> : (
+              {folderSelection === "all" ? <FolderIconHeader label="すべてのルーティン" count={sortedRoutines.length} /> : (
                 <div className="flex min-w-0 items-center gap-2 text-sm">
                   <FolderSwatch color={activeFolder?.color} />
-                  <span className="truncate font-medium">{folderSelection === "unfiled" ? "Unfiled" : activeFolder?.name ?? "Folder"}</span>
-                  <span className="text-muted-foreground">{sortedRoutines.length} routine{sortedRoutines.length === 1 ? "" : "s"}</span>
+                  <span className="truncate font-medium">{folderSelection === "unfiled" ? "未分類" : activeFolder?.name ?? "フォルダ"}</span>
+                  <span className="text-muted-foreground">{sortedRoutines.length} 件のルーティン</span>
                 </div>
               )}
             </div>
@@ -654,11 +654,11 @@ export function Routines() {
           {routineViewState.groupBy === "folder" && !hasRoutineFolders && !foldersLoading && visibleRoutines.length > 0 ? (
             <AllUnfiledBanner
               storageKey={`paperclip:routines-folder-nudge:${selectedCompanyId ?? "none"}`}
-              itemLabelPlural="routines"
+              itemLabelPlural="ルーティン"
               onCreateFolder={() => openCreateFolder()}
             />
           ) : null}
-          {canShowFolderRail ? <Button variant="ghost" size="sm" onClick={() => setSelectMode(current => !current)}>{selectMode ? "Done" : "Select"}</Button> : null}
+          {canShowFolderRail ? <Button variant="ghost" size="sm" onClick={() => setSelectMode(current => !current)}>{selectMode ? "完了" : "選択"}</Button> : null}
           {selectMode ? (
             <BulkBar
               selectedCount={selectedRoutineIds.length}
@@ -673,15 +673,15 @@ export function Routines() {
             />
           ) : null}
           {visibleRoutines.length === 0 && !routineViewState.statuses.length ? (
-            <EmptyState placement="upper" message="No active routines." action="New routine" onAction={openCreateRoutine} />
+            <EmptyState placement="upper" message="有効なルーティンはありません。" action="新しいルーティン" onAction={openCreateRoutine} />
           ) : sortedRoutines.length === 0 ? (
             <EmptyState placement="upper"
-              message={query.trim() ? "No routines match your search." : routineFilterKeys.some(key => routineViewState[key].length) || folderSelection === "all" ? "No routines match this view." : "This folder is empty."}
-              action={folderSelection !== "all" ? "New routine in this folder" : undefined}
+              message={query.trim() ? "検索条件に一致するルーティンがありません。" : routineFilterKeys.some(key => routineViewState[key].length) || folderSelection === "all" ? "この表示条件に一致するルーティンがありません。" : "このフォルダは空です。"}
+              action={folderSelection !== "all" ? "このフォルダに新しいルーティンを作成" : undefined}
               onAction={openCreateRoutine}
             />
           ) : (
-            <RoutineTable columns={routineViewState.columns} label="Routines" selectMode={selectMode} grouped>
+            <RoutineTable columns={routineViewState.columns} label="ルーティン" selectMode={selectMode} grouped>
               {routineSections.map((group) => {
                 const isOpen = !routineViewState.collapsedGroups.includes(group.key);
                 return (
@@ -732,13 +732,13 @@ export function Routines() {
                               const previousFolderId = routine.folderId ?? null;
                               moveRoutineToFolder.mutate({ itemId: routine.id, folderId });
                               pushToast({
-                                title: "Routine moved",
+                                title: "ルーティンを移動しました",
                                 body: folderId
-                                  ? `Moved "${routine.title}" to ${routineFolders?.folders.find((folder) => folder.id === folderId)?.name ?? "folder"}.`
-                                  : `Moved "${routine.title}" to Unfiled.`,
+                                  ? `「${routine.title}」を ${routineFolders?.folders.find((folder) => folder.id === folderId)?.name ?? "フォルダ"} に移動しました。`
+                                  : `「${routine.title}」を「未分類」に移動しました。`,
                                 tone: "success",
                                 action: {
-                                  label: "Undo",
+                                  label: "元に戻す",
                                   onClick: () => moveRoutineToFolder.mutate({ itemId: routine.id, folderId: previousFolderId }),
                                 },
                               });
@@ -771,7 +771,7 @@ export function Routines() {
       <DeleteFolderDialog
         open={deleteFolderTarget !== null}
         folder={deleteFolderTarget}
-        itemLabelPlural="routines"
+        itemLabelPlural="ルーティン"
         pending={deleteFolder.isPending}
         onOpenChange={(open) => {
           if (!open) setDeleteFolderTarget(null);
@@ -785,8 +785,8 @@ export function Routines() {
         onOpenChange={setMobileFoldersOpen}
         result={railFolderResult}
         selection={folderSelection}
-        allLabel="All routines"
-        itemLabelPlural="Routines"
+        allLabel="すべてのルーティン"
+        itemLabelPlural="ルーティン"
         onSelect={setFolderSelection}
         onCreate={() => openCreateFolder()}
       />
@@ -818,7 +818,7 @@ function FolderIconHeader({ label, count }: { label: string; count: number }) {
     <div className="flex min-w-0 items-center gap-2 text-sm">
       <Repeat className="h-3.5 w-3.5 text-muted-foreground" />
       <span className="truncate font-medium">{label}</span>
-      <span className="text-muted-foreground">{count} routine{count === 1 ? "" : "s"}</span>
+      <span className="text-muted-foreground">{count} 件のルーティン</span>
     </div>
   );
 }

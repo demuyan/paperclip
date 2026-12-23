@@ -78,11 +78,11 @@ type OrderedExecutionWorkspaceTabItem = {
 
 const DEFAULT_PLUGIN_DETAIL_TAB_ORDER = 100;
 const EXECUTION_WORKSPACE_BASE_TAB_ITEMS: OrderedExecutionWorkspaceTabItem[] = [
-  { value: "issues", label: "Tasks", order: 10 },
-  { value: "services", label: "Services", order: 20 },
-  { value: "configuration", label: "Configuration", order: 30 },
-  { value: "runtime_logs", label: "Runtime logs", order: 40 },
-  { value: "routines", label: "Routines", order: 60 },
+  { value: "issues", label: "タスク", order: 10 },
+  { value: "services", label: "サービス", order: 20 },
+  { value: "configuration", label: "設定", order: 30 },
+  { value: "runtime_logs", label: "ランタイムログ", order: 40 },
+  { value: "routines", label: "ルーティン", order: 60 },
 ];
 
 function isExecutionWorkspacePluginTab(value: string | null): value is ExecutionWorkspacePluginTab {
@@ -134,7 +134,7 @@ function formatJson(value: Record<string, unknown> | null | undefined) {
 }
 
 function formatOptionalDateTime(value: Date | string | null | undefined) {
-  return value ? formatDateTime(value) : "Never";
+  return value ? formatDateTime(value) : "未実行";
 }
 
 function normalizeText(value: string) {
@@ -151,14 +151,14 @@ function parseWorkspaceRuntimeJson(value: string) {
     if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) {
       return {
         ok: false as const,
-        error: "Workspace commands JSON must be a JSON object.",
+        error: "ワークスペースコマンド JSON は JSON オブジェクトである必要があります。",
       };
     }
     return { ok: true as const, value: parsed as Record<string, unknown> };
   } catch (error) {
     return {
       ok: false as const,
-      error: error instanceof Error ? error.message : "Invalid JSON.",
+      error: error instanceof Error ? error.message : "無効な JSON です。",
     };
   }
 }
@@ -189,7 +189,7 @@ export function readConfiguredRuntimeServicePorts(runtimeConfig: Record<string, 
       entries.push({
         collection,
         index,
-        name: typeof config.name === "string" && config.name.trim() ? config.name : `Service ${index + 1}`,
+        name: typeof config.name === "string" && config.name.trim() ? config.name : `サービス ${index + 1}`,
         port: typeof portValue === "number" ? portValue : null,
         invalidPort: (typeof portConfig === "number" || hasObjectPortValue)
           && (typeof portValue !== "number" || !Number.isInteger(portValue) || portValue < 1 || portValue > 65535),
@@ -246,7 +246,7 @@ export function getConfiguredRuntimeServicePortWarnings(services: ConfiguredRunt
   return Array.from(servicesByPort.entries())
     .filter(([, servicesForPort]) => servicesForPort.length > 1)
     .map(([port, servicesForPort]) =>
-      `Port ${port} is assigned to multiple services: ${servicesForPort.map((service) => service.name).join(", ")}.`,
+      `ポート ${port} は複数のサービスに割り当てられています: ${servicesForPort.map((service) => service.name).join(", ")}。`,
     );
 }
 
@@ -314,7 +314,7 @@ function validateForm(form: WorkspaceFormState) {
     try {
       new URL(repoUrl);
     } catch {
-      return "Repo URL must be a valid URL.";
+      return "リポジトリ URL は有効な URL である必要があります。";
     }
   }
 
@@ -324,7 +324,7 @@ function validateForm(form: WorkspaceFormState) {
       return runtimeJson.error;
     }
     const invalidPort = readConfiguredRuntimeServicePorts(runtimeJson.value).find((service) => service.invalidPort);
-    if (invalidPort) return `${invalidPort.name} has an invalid fixed port.`;
+    if (invalidPort) return `${invalidPort.name} の固定ポートが無効です。`;
   }
 
   return null;
@@ -353,21 +353,21 @@ function Field({
 function workspaceOperationPhaseLabel(phase: string) {
   switch (phase) {
     case "worktree_prepare":
-      return "Worktree setup";
+      return "ワークツリー準備";
     case "workspace_config_freshness":
-      return "Config freshness";
+      return "設定の鮮度確認";
     case "workspace_provision":
-      return "Provision";
+      return "プロビジョニング";
     case "workspace_seed":
-      return "Database seed";
+      return "データベースシード";
     case "workspace_runtime_provision":
-      return "Runtime provision";
+      return "ランタイムプロビジョニング";
     case "workspace_teardown":
-      return "Teardown";
+      return "ティアダウン";
     case "worktree_cleanup":
-      return "Worktree cleanup";
+      return "ワークツリークリーンアップ";
     case "workspace_finalize":
-      return "Finalize";
+      return "ファイナライズ";
     default:
       return phase;
   }
@@ -429,15 +429,15 @@ export function RuntimeProvisionStatusValue({
 }) {
   if (status.kind === "eager") {
     return (
-      <span className="text-sm text-muted-foreground">Eager · provisioned during workspace setup</span>
+      <span className="text-sm text-muted-foreground">即時 · ワークスペース準備時にプロビジョニング済み</span>
     );
   }
   if (status.kind === "deferred") {
     return (
       <div className="flex flex-col gap-1">
-        <StatusPill className={uiStyle("border-amber-500/40 text-amber-600 dark:text-amber-400", "border-warning/30 text-warning")}>Deferred</StatusPill>
+        <StatusPill className={uiStyle("border-amber-500/40 text-amber-600 dark:text-amber-400", "border-warning/30 text-warning")}>遅延</StatusPill>
         <span className="text-xs text-muted-foreground">
-          Runs once before the first runtime-service start.
+          最初のランタイムサービス開始前に一度だけ実行されます。
         </span>
       </div>
     );
@@ -446,24 +446,24 @@ export function RuntimeProvisionStatusValue({
     return (
       <StatusPill className="border-border text-muted-foreground">
         <Loader2 className="mr-1.5 h-3 w-3 animate-spin" />
-        Provisioning…
+        プロビジョニング中…
       </StatusPill>
     );
   }
   if (status.kind === "provisioned") {
     return (
       <StatusPill className={uiStyle("border-emerald-500/40 text-emerald-600 dark:text-emerald-400", "border-success/30 text-success")}>
-        Provisioned{status.at ? ` · ${formatDateTime(status.at)}` : ""}
+        プロビジョニング済み{status.at ? ` · ${formatDateTime(status.at)}` : ""}
       </StatusPill>
     );
   }
   return (
     <div className="flex flex-col gap-1">
       <StatusPill className="border-destructive/50 text-destructive">
-        Provisioning failed{status.at ? ` · ${formatDateTime(status.at)}` : ""}
+        プロビジョニング失敗{status.at ? ` · ${formatDateTime(status.at)}` : ""}
       </StatusPill>
       <button type="button" onClick={onViewLogs} className="self-start text-xs text-muted-foreground underline underline-offset-2 hover:text-foreground">
-        View runtime logs
+        ランタイムログを表示
       </button>
     </div>
   );
@@ -474,7 +474,7 @@ function MonoValue({ value, copy }: { value: string; copy?: boolean }) {
     <div className="inline-flex max-w-full items-start gap-2">
       <span className="break-all font-mono text-xs">{value}</span>
       {copy ? (
-        <CopyText text={value} className="shrink-0 text-muted-foreground hover:text-foreground" copiedLabel="Copied">
+        <CopyText text={value} className="shrink-0 text-muted-foreground hover:text-foreground" copiedLabel="コピーしました">
           <Copy className="h-3.5 w-3.5" />
         </CopyText>
       ) : null}
@@ -600,8 +600,8 @@ function WorkspaceRoutineRow({
           ) : null}
         </div>
         <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-muted-foreground">
-          <span>{routine.assigneeAgentId ? "Default agent set" : "Choose agent when running"}</span>
-          <span>Last run {formatOptionalDateTime(routine.lastRun?.triggeredAt ?? routine.lastTriggeredAt)}</span>
+          <span>{routine.assigneeAgentId ? "デフォルトエージェント設定済み" : "実行時にエージェントを選択"}</span>
+          <span>最終実行: {formatOptionalDateTime(routine.lastRun?.triggeredAt ?? routine.lastTriggeredAt)}</span>
           <span className="flex flex-wrap gap-1">
             {variableNames.map((name) => (
               <span key={name} className="rounded-sm bg-muted px-1.5 py-0.5 font-mono text-(length:--text-micro) text-muted-foreground">
@@ -619,7 +619,7 @@ function WorkspaceRoutineRow({
         onClick={() => onRunNow(routine)}
       >
         {isRunning ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Play className="mr-2 h-4 w-4" />}
-        {isRunning ? "Running..." : "Run now"}
+        {isRunning ? "実行中..." : "今すぐ実行"}
       </Button>
     </div>
   );
@@ -684,8 +684,8 @@ function ExecutionWorkspaceRoutinesList({
         queryClient.invalidateQueries({ queryKey: queryKeys.issues.list(workspace.companyId) }),
       ]);
       pushToast({
-        title: "Routine started",
-        body: "Paperclip created a run using this execution workspace.",
+        title: "ルーティンを開始しました",
+        body: "Paperclip がこの実行ワークスペースを使用して実行を作成しました。",
         tone: "success",
       });
     },
@@ -694,7 +694,7 @@ function ExecutionWorkspaceRoutinesList({
     },
     onError: (mutationError) => {
       pushToast({
-        title: "Routine run failed",
+        title: "ルーティンの実行に失敗しました",
         body: describeError(mutationError).body,
         tone: "error",
       });
@@ -705,19 +705,19 @@ function ExecutionWorkspaceRoutinesList({
     <>
       <Card className="rounded-none">
         <CardHeader>
-          <CardTitle>Workspace routines</CardTitle>
+          <CardTitle>ワークスペースルーティン</CardTitle>
           <CardDescription>
-            Routines that use workspace-specific variables can be run against this execution workspace.
+            ワークスペース固有の変数を使用するルーティンをこの実行ワークスペースに対して実行できます。
           </CardDescription>
         </CardHeader>
         <CardContent>
           {routinesView.kind === "loading" || routinesView.kind === "reconnecting" ? (
-            <p className="text-sm text-muted-foreground">Loading routines...</p>
+            <p className="text-sm text-muted-foreground">ルーティンを読み込み中...</p>
           ) : routinesView.kind === "error" ? (
             <QueryErrorState
               size="inline"
               error={routinesView.error}
-              action="load workspace routines"
+              action="ワークスペースルーティンを読み込む"
               onRetry={routinesView.retry}
               retrying={routinesView.isFetching}
             />
@@ -725,7 +725,7 @@ function ExecutionWorkspaceRoutinesList({
             <div className="flex flex-col items-center gap-2 py-10 text-center">
               <Repeat className="h-5 w-5 text-muted-foreground" />
               <p className="text-sm text-muted-foreground">
-                No routines use workspace-specific variables yet.
+                ワークスペース固有の変数を使用するルーティンはまだありません。
               </p>
             </div>
           ) : (
@@ -905,9 +905,9 @@ export function ExecutionWorkspaceDetail() {
   useEffect(() => {
     if (!workspace) return;
     const crumbs = [
-      { label: "Projects", href: "/projects" },
+      { label: "プロジェクト", href: "/projects" },
       ...(project ? [{ label: project.name, href: `/projects/${projectRef}` }] : []),
-      ...(project ? [{ label: "Workspaces", href: `/projects/${projectRef}/workspaces` }] : []),
+      ...(project ? [{ label: "ワークスペース", href: `/projects/${projectRef}/workspaces` }] : []),
       { label: workspace.name },
     ];
     setBreadcrumbs(crumbs);
@@ -965,12 +965,12 @@ export function ExecutionWorkspaceDetail() {
       setRuntimeActionErrorMessage(null);
       setRuntimeActionMessage(
         request.action === "run"
-          ? "Workspace job completed."
+          ? "ワークスペースジョブが完了しました。"
           : request.action === "stop"
-            ? "Workspace service stopped."
+            ? "ワークスペースサービスを停止しました。"
             : request.action === "restart"
-              ? "Workspace service restarted."
-              : "Workspace service started.",
+              ? "ワークスペースサービスを再起動しました。"
+              : "ワークスペースサービスを開始しました。",
       );
     },
     onError: (error) => {
@@ -989,14 +989,14 @@ export function ExecutionWorkspaceDetail() {
   usePageContentReady(workspaceView.kind === "error" ? true : workspaceReady && activeTabReady, null, { enabled: Boolean(workspaceId) && !redirectingWorkspaceTab });
 
   if (workspaceQuery.isLoading || workspaceView.kind === "reconnecting") {
-    return <p className="text-sm text-muted-foreground">Loading workspace…</p>;
+    return <p className="text-sm text-muted-foreground">ワークスペースを読み込み中…</p>;
   }
   if (workspaceView.kind === "error") {
     return (
       <QueryErrorState
         size="page"
         error={workspaceQuery.error}
-        action="load this workspace"
+        action="このワークスペースを読み込む"
         onRetry={workspaceView.retry}
         retrying={workspaceView.isFetching}
       />
@@ -1072,7 +1072,7 @@ export function ExecutionWorkspaceDetail() {
         <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
           <div className="min-w-0 space-y-2">
             <div className="text-xs font-medium uppercase tracking-(--tracking-eyebrow) text-muted-foreground">
-              Execution workspace
+              実行ワークスペース
             </div>
             <h1 className="truncate text-xl font-semibold sm:text-2xl">{workspace.name}</h1>
           </div>
@@ -1115,14 +1115,14 @@ export function ExecutionWorkspaceDetail() {
             pendingRequest={pendingRuntimeAction}
             serviceEmptyMessage={
               effectiveRuntimeConfig
-                ? "No services have been started for this execution workspace yet."
-                : "No workspace command config is defined for this execution workspace yet."
+                ? "この実行ワークスペースで開始されたサービスはまだありません。"
+                : "この実行ワークスペースにはコマンド設定がまだ定義されていません。"
             }
-            jobEmptyMessage="No one-shot jobs are configured for this execution workspace yet."
+            jobEmptyMessage="この実行ワークスペースには単発ジョブがまだ設定されていません。"
             disabledHint={
               canStartRuntimeServices
                 ? null
-                : "Execution workspaces need a working directory before local commands can run, and services also need runtime config."
+                : "実行ワークスペースでローカルコマンドを実行するには作業ディレクトリが必要で、サービスにはランタイム設定も必要です。"
             }
             onAction={(request) => runRuntimeControlRequests([request])}
           />
@@ -1130,9 +1130,9 @@ export function ExecutionWorkspaceDetail() {
           <div className="space-y-4 sm:space-y-6">
             <Card className="rounded-none">
               <CardHeader>
-                <CardTitle>Workspace settings</CardTitle>
+                <CardTitle>ワークスペース設定</CardTitle>
                 <CardDescription>
-                  Edit the concrete path, repo, branch, provisioning, teardown, and runtime overrides attached to this execution workspace. Saved changes affect future runs; Paperclip may refresh or replace a reused workspace when config changes.
+                  この実行ワークスペースに紐づくパス、リポジトリ、ブランチ、プロビジョニング、ティアダウン、およびランタイムの上書き設定を編集します。保存された変更は今後の実行に反映され、設定変更時に Paperclip が再利用ワークスペースを更新または置き換える場合があります。
                 </CardDescription>
                 <CardAction>
                   <Button
@@ -1142,7 +1142,7 @@ export function ExecutionWorkspaceDetail() {
                     onClick={() => setCloseDialogOpen(true)}
                     disabled={workspace.status === "archived"}
                   >
-                    {workspace.status === "cleanup_failed" ? "Retry close" : "Close workspace"}
+                    {workspace.status === "cleanup_failed" ? "終了を再試行" : "ワークスペースを終了"}
                   </Button>
                 </CardAction>
               </CardHeader>
@@ -1151,12 +1151,12 @@ export function ExecutionWorkspaceDetail() {
 
               <div className="space-y-6">
                 <div className="space-y-4">
-                  <div className="text-xs font-medium uppercase tracking-widest text-muted-foreground">General</div>
-                  <Field label="Workspace name">
+                  <div className="text-xs font-medium uppercase tracking-widest text-muted-foreground">一般</div>
+                  <Field label="ワークスペース名">
                     <Input
                       value={form.name}
                       onChange={(event) => setForm((current) => current ? { ...current, name: event.target.value } : current)}
-                      placeholder="Execution workspace name"
+                      placeholder="実行ワークスペース名"
                     />
                   </Field>
                 </div>
@@ -1164,9 +1164,9 @@ export function ExecutionWorkspaceDetail() {
                 <Separator />
 
                 <div className="space-y-4">
-                  <div className="text-xs font-medium uppercase tracking-widest text-muted-foreground">Source control</div>
+                  <div className="text-xs font-medium uppercase tracking-widest text-muted-foreground">ソース管理</div>
                   <div className="grid gap-4 sm:grid-cols-2">
-                    <Field label="Branch name" hint="Useful for isolated worktrees">
+                    <Field label="ブランチ名" hint="分離されたワークツリーに便利です">
                       <Input
                         className="font-mono"
                         value={form.branchName}
@@ -1175,7 +1175,7 @@ export function ExecutionWorkspaceDetail() {
                       />
                     </Field>
 
-                    <Field label="Base ref">
+                    <Field label="ベース ref">
                       <Input
                         className="font-mono"
                         value={form.baseRef}
@@ -1185,7 +1185,7 @@ export function ExecutionWorkspaceDetail() {
                     </Field>
                   </div>
 
-                  <Field label="Repo URL">
+                  <Field label="リポジトリ URL">
                     <Input
                       value={form.repoUrl}
                       onChange={(event) => setForm((current) => current ? { ...current, repoUrl: event.target.value } : current)}
@@ -1206,8 +1206,8 @@ export function ExecutionWorkspaceDetail() {
                 {!hideHostPaths && (
                   <>
                     <div className="space-y-4">
-                      <div className="text-xs font-medium uppercase tracking-widest text-muted-foreground">Paths</div>
-                      <Field label="Working directory">
+                      <div className="text-xs font-medium uppercase tracking-widest text-muted-foreground">パス</div>
+                      <Field label="作業ディレクトリ">
                         <Input
                           className="font-mono"
                           value={form.cwd}
@@ -1216,12 +1216,12 @@ export function ExecutionWorkspaceDetail() {
                         />
                       </Field>
 
-                      <Field label="Provider path / ref">
+                      <Field label="プロバイダーパス / ref">
                         <Input
                           className="font-mono"
                           value={form.providerRef}
                           onChange={(event) => setForm((current) => current ? { ...current, providerRef: event.target.value } : current)}
-                          placeholder="/path/to/worktree or provider ref"
+                          placeholder="/path/to/worktree またはプロバイダー ref"
                         />
                       </Field>
                     </div>
@@ -1240,8 +1240,8 @@ export function ExecutionWorkspaceDetail() {
                 {!hideHostPaths && (
                   <>
                     <div className="space-y-4">
-                      <div className="text-xs font-medium uppercase tracking-widest text-muted-foreground">Lifecycle commands</div>
-                      <Field label="Provision command" hint="Runs when Paperclip prepares this execution workspace">
+                      <div className="text-xs font-medium uppercase tracking-widest text-muted-foreground">ライフサイクルコマンド</div>
+                      <Field label="プロビジョニングコマンド" hint="Paperclip がこの実行ワークスペースを準備するときに実行されます">
                         <Textarea
                           className="min-h-20 font-mono"
                           value={form.provisionCommand}
@@ -1251,8 +1251,8 @@ export function ExecutionWorkspaceDetail() {
                       </Field>
 
                       <Field
-                        label="Runtime provision command"
-                        hint="Runs once before the first runtime-service start. Leave empty to keep eager provisioning."
+                        label="ランタイムプロビジョニングコマンド"
+                        hint="最初のランタイムサービス開始前に一度だけ実行されます。空のままにすると即時プロビジョニングになります。"
                       >
                         <Textarea
                           className="min-h-20 font-mono"
@@ -1262,7 +1262,7 @@ export function ExecutionWorkspaceDetail() {
                         />
                       </Field>
 
-                      <Field label="Teardown command" hint="Runs when the execution workspace is archived or cleaned up">
+                      <Field label="ティアダウンコマンド" hint="実行ワークスペースがアーカイブまたはクリーンアップされるときに実行されます">
                         <Textarea
                           className="min-h-20 font-mono"
                           value={form.teardownCommand}
@@ -1271,7 +1271,7 @@ export function ExecutionWorkspaceDetail() {
                         />
                       </Field>
 
-                      <Field label="Cleanup command" hint="Workspace-specific cleanup before teardown">
+                      <Field label="クリーンアップコマンド" hint="ティアダウン前のワークスペース固有のクリーンアップ">
                         <Textarea
                           className="min-h-16 font-mono"
                           value={form.cleanupCommand}
@@ -1286,19 +1286,19 @@ export function ExecutionWorkspaceDetail() {
                 )}
 
                 <div className="space-y-4">
-                  <div className="text-xs font-medium uppercase tracking-widest text-muted-foreground">Runtime config</div>
+                  <div className="text-xs font-medium uppercase tracking-widest text-muted-foreground">ランタイム設定</div>
                   <div className="rounded-md border border-dashed border-border/70 bg-background px-4 py-3">
                     <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between">
                       <div className="space-y-1">
                         <div className="text-sm font-medium text-foreground">
-                          Runtime config source
+                          ランタイム設定の継承元
                         </div>
                         <p className="text-sm text-muted-foreground">
                           {runtimeConfigSource === "execution_workspace"
-                            ? "This execution workspace currently overrides the project workspace runtime config."
+                            ? "この実行ワークスペースは現在、プロジェクトワークスペースのランタイム設定を上書きしています。"
                             : runtimeConfigSource === "project_workspace"
-                              ? "This execution workspace is inheriting the project workspace runtime config."
-                              : "No runtime config is currently defined on this execution workspace or its project workspace."}
+                              ? "この実行ワークスペースはプロジェクトワークスペースのランタイム設定を継承しています。"
+                              : "この実行ワークスペースおよびプロジェクトワークスペースには、現在ランタイム設定が定義されていません。"}
                         </p>
                       </div>
                       <Button
@@ -1314,18 +1314,18 @@ export function ExecutionWorkspaceDetail() {
                           } : current)
                         }
                       >
-                        Reset to inherit
+                        継承にリセット
                       </Button>
                     </div>
                   </div>
 
                   <details className="rounded-md border border-dashed border-border/70 bg-background px-4 py-3">
-                    <summary className="cursor-pointer text-sm font-medium">Advanced runtime JSON</summary>
+                    <summary className="cursor-pointer text-sm font-medium">高度なランタイム JSON</summary>
                     <p className="mt-2 text-sm text-muted-foreground">
-                      Override the inherited workspace command model only when this execution workspace truly needs different service or job behavior.
+                      この実行ワークスペースでサービスやジョブの動作を変える必要がある場合のみ、継承されたワークスペースコマンドモデルを上書きしてください。
                     </p>
                     <div className="mt-3">
-                      <Field label="Workspace commands JSON" hint="Legacy `services` arrays still work, but `commands` supports both services and jobs.">
+                      <Field label="ワークスペースコマンド JSON" hint="従来の `services` 配列も動作しますが、`commands` はサービスとジョブの両方をサポートします。">
                         <div className="mb-2 flex items-center gap-2 text-sm text-muted-foreground">
                           <input
                             id="inherit-runtime-config"
@@ -1343,7 +1343,7 @@ export function ExecutionWorkspaceDetail() {
                               });
                             }}
                           />
-                          <label htmlFor="inherit-runtime-config">Inherit project workspace runtime config</label>
+                          <label htmlFor="inherit-runtime-config">プロジェクトワークスペースのランタイム設定を継承</label>
                         </div>
                         <Textarea
                           className="min-h-64 font-mono sm:min-h-96"
@@ -1359,14 +1359,14 @@ export function ExecutionWorkspaceDetail() {
                   {configuredRuntimeServicePorts.length > 0 ? (
                     <div className="space-y-3 rounded-md border border-border bg-muted/20 p-4">
                       <div>
-                        <div className="text-sm font-medium">Service ports</div>
+                        <div className="text-sm font-medium">サービスポート</div>
                         <p className="mt-1 text-sm text-muted-foreground">
-                          Set a fixed port for a service or leave it blank to use its configured automatic behavior. Editing an inherited service creates an execution-workspace runtime override.
+                          サービスの固定ポートを設定するか、空欄のままにして自動割り当てを使用します。継承されたサービスを編集すると、実行ワークスペース用のランタイム上書きが作成されます。
                         </p>
                       </div>
                       <div className="grid gap-3 sm:grid-cols-2">
                         {configuredRuntimeServicePorts.map((service) => (
-                          <Field key={`${service.collection}-${service.index}`} label={service.name} hint="Fixed port">
+                          <Field key={`${service.collection}-${service.index}`} label={service.name} hint="固定ポート">
                             <Input
                               type="number"
                               min="1"
@@ -1401,7 +1401,7 @@ export function ExecutionWorkspaceDetail() {
                         </div>
                       ) : null}
                       <p className="text-sm text-muted-foreground">
-                        Paperclip checks fixed ports again when a service starts and rejects cross-workspace conflicts.
+                        Paperclip はサービス起動時に固定ポートを再確認し、ワークスペース間の競合を拒否します。
                       </p>
                     </div>
                   ) : null}
@@ -1411,7 +1411,7 @@ export function ExecutionWorkspaceDetail() {
               <div className="mt-6 flex flex-col items-stretch gap-3 sm:flex-row sm:flex-wrap sm:items-center">
                 <Button className="w-full sm:w-auto" disabled={!isDirty || updateWorkspace.isPending} onClick={saveChanges}>
                   {updateWorkspace.isPending ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : null}
-                  Save changes
+                  変更を保存
                 </Button>
                 <Button
                   variant="outline"
@@ -1424,33 +1424,33 @@ export function ExecutionWorkspaceDetail() {
                     setRuntimeActionMessage(null);
                   }}
                 >
-                  Reset
+                  リセット
                 </Button>
                 {errorMessage ? <p className="text-sm text-destructive">{errorMessage}</p> : null}
-                {!errorMessage && !isDirty ? <p className="text-sm text-muted-foreground">No unsaved changes.</p> : null}
+                {!errorMessage && !isDirty ? <p className="text-sm text-muted-foreground">未保存の変更はありません。</p> : null}
               </div>
               </CardContent>
             </Card>
 
             <Card className="rounded-none">
               <CardHeader>
-                <CardTitle>Workspace context</CardTitle>
-                <CardDescription>Linked objects and relationships</CardDescription>
+                <CardTitle>ワークスペースコンテキスト</CardTitle>
+                <CardDescription>関連オブジェクトと関係性</CardDescription>
               </CardHeader>
               <CardContent>
-              <DetailRow label="Project">
-                {project ? <Link to={`/projects/${projectRef}`} className="hover:underline">{project.name}</Link> : <MonoValue value={workspace.projectId ?? "No project"} />}
+              <DetailRow label="プロジェクト">
+                {project ? <Link to={`/projects/${projectRef}`} className="hover:underline">{project.name}</Link> : <MonoValue value={workspace.projectId ?? "プロジェクトなし"} />}
               </DetailRow>
-              <DetailRow label="Project workspace">
+              <DetailRow label="プロジェクトワークスペース">
                 {project && linkedProjectWorkspace ? (
                   <WorkspaceLink project={project} workspace={linkedProjectWorkspace} />
                 ) : workspace.projectWorkspaceId ? (
                   <MonoValue value={workspace.projectWorkspaceId} />
                 ) : (
-                  "None"
+                  "なし"
                 )}
               </DetailRow>
-              <DetailRow label="Source task">
+              <DetailRow label="元のタスク">
                 {sourceIssue ? (
                   <Link to={issueUrl(sourceIssue)} className="hover:underline">
                     {sourceIssue.identifier ?? sourceIssue.id} · {sourceIssue.title}
@@ -1458,10 +1458,10 @@ export function ExecutionWorkspaceDetail() {
                 ) : workspace.sourceIssueId ? (
                   <MonoValue value={workspace.sourceIssueId} />
                 ) : (
-                  "None"
+                  "なし"
                 )}
               </DetailRow>
-              <DetailRow label="Derived from">
+              <DetailRow label="派生元">
                 {derivedWorkspace ? (
                   <Link to={executionWorkspaceTabPath(derivedWorkspace.id, workspaceIsolationControlsVisible ? "configuration" : "issues")} className="hover:underline">
                     {derivedWorkspace.name}
@@ -1469,16 +1469,16 @@ export function ExecutionWorkspaceDetail() {
                 ) : workspace.derivedFromExecutionWorkspaceId ? (
                   <MonoValue value={workspace.derivedFromExecutionWorkspaceId} />
                 ) : (
-                  "None"
+                  "なし"
                 )}
               </DetailRow>
-              <DetailRow label="Runtime provisioning">
+              <DetailRow label="ランタイムプロビジョニング">
                 <RuntimeProvisionStatusValue
                   status={runtimeProvisionStatus}
                   onViewLogs={() => handleTabChange("runtime_logs")}
                 />
               </DetailRow>
-              <DetailRow label="Workspace ID">
+              <DetailRow label="ワークスペース ID">
                 <MonoValue value={workspace.id} />
               </DetailRow>
               </CardContent>
@@ -1486,45 +1486,45 @@ export function ExecutionWorkspaceDetail() {
 
             <Card className="rounded-none">
               <CardHeader>
-                <CardTitle>Concrete location</CardTitle>
-                <CardDescription>Paths and refs</CardDescription>
+                <CardTitle>具体的な場所</CardTitle>
+                <CardDescription>パスと ref</CardDescription>
               </CardHeader>
               <CardContent>
-              <DetailRow label="Working dir">
-                {workspace.cwd ? <MonoValue value={workspace.cwd} copy /> : "None"}
+              <DetailRow label="作業ディレクトリ">
+                {workspace.cwd ? <MonoValue value={workspace.cwd} copy /> : "なし"}
               </DetailRow>
-              <DetailRow label="Provider ref">
-                {workspace.providerRef ? <MonoValue value={workspace.providerRef} copy /> : "None"}
+              <DetailRow label="プロバイダー ref">
+                {workspace.providerRef ? <MonoValue value={workspace.providerRef} copy /> : "なし"}
               </DetailRow>
-              <DetailRow label="Repo URL">
+              <DetailRow label="リポジトリ URL">
                 {workspace.repoUrl && safeExternalHttpUrl(workspace.repoUrl) ? (
                   <div className="inline-flex max-w-full items-start gap-2">
                     <a href={workspace.repoUrl} target="_blank" rel="noreferrer" className="inline-flex min-w-0 items-center gap-1 break-all hover:underline">
                       {workspace.repoUrl}
                       <ExternalLink className="h-3.5 w-3.5 shrink-0" />
                     </a>
-                    <CopyText text={workspace.repoUrl} className="shrink-0 text-muted-foreground hover:text-foreground" copiedLabel="Copied">
+                    <CopyText text={workspace.repoUrl} className="shrink-0 text-muted-foreground hover:text-foreground" copiedLabel="コピーしました">
                       <Copy className="h-3.5 w-3.5" />
                     </CopyText>
                   </div>
                 ) : workspace.repoUrl ? (
                   <MonoValue value={workspace.repoUrl} copy />
                 ) : (
-                  "None"
+                  "なし"
                 )}
               </DetailRow>
-              <DetailRow label="Base ref">
-                {workspace.baseRef ? <MonoValue value={workspace.baseRef} copy /> : "None"}
+              <DetailRow label="ベース ref">
+                {workspace.baseRef ? <MonoValue value={workspace.baseRef} copy /> : "なし"}
               </DetailRow>
-              <DetailRow label="Branch">
-                {workspace.branchName ? <MonoValue value={workspace.branchName} copy /> : "None"}
+              <DetailRow label="ブランチ">
+                {workspace.branchName ? <MonoValue value={workspace.branchName} copy /> : "なし"}
               </DetailRow>
-              <DetailRow label="Opened">{formatDateTime(workspace.openedAt)}</DetailRow>
-              <DetailRow label="Last used">{formatDateTime(workspace.lastUsedAt)}</DetailRow>
-              <DetailRow label="Cleanup">
+              <DetailRow label="作成日時">{formatDateTime(workspace.openedAt)}</DetailRow>
+              <DetailRow label="最終使用">{formatDateTime(workspace.lastUsedAt)}</DetailRow>
+              <DetailRow label="クリーンアップ">
                 {workspace.cleanupEligibleAt
                   ? `${formatDateTime(workspace.cleanupEligibleAt)}${workspace.cleanupReason ? ` · ${workspace.cleanupReason}` : ""}`
-                  : "Not scheduled"}
+                  : "未スケジュール"}
               </DetailRow>
               </CardContent>
             </Card>
@@ -1532,17 +1532,17 @@ export function ExecutionWorkspaceDetail() {
         ) : activeTab === "runtime_logs" ? (
           <Card className="rounded-none">
             <CardHeader>
-              <CardTitle>Runtime and cleanup logs</CardTitle>
-              <CardDescription>Recent operations</CardDescription>
+              <CardTitle>ランタイムとクリーンアップのログ</CardTitle>
+              <CardDescription>最近の操作</CardDescription>
             </CardHeader>
             <CardContent>
             {(opsView.kind === "loading" || opsView.kind === "reconnecting") ? (
-              <p className="text-sm text-muted-foreground">Loading workspace operations…</p>
+              <p className="text-sm text-muted-foreground">ワークスペース操作を読み込み中…</p>
             ) : opsView.kind === "error" ? (
               <QueryErrorState
                 size="inline"
                 error={opsView.error}
-                action="load workspace operations"
+                action="ワークスペース操作を読み込む"
                 onRetry={opsView.retry}
                 retrying={opsView.isFetching}
               />
@@ -1569,7 +1569,7 @@ export function ExecutionWorkspaceDetail() {
                 ))}
               </div>
             ) : (
-              <p className="text-sm text-muted-foreground">No workspace operations have been recorded yet.</p>
+              <p className="text-sm text-muted-foreground">ワークスペース操作はまだ記録されていません。</p>
             )}
             </CardContent>
           </Card>
@@ -1579,10 +1579,10 @@ export function ExecutionWorkspaceDetail() {
               companyId={workspace.companyId}
               scopeKind="execution_workspace"
               scopeId={workspace.id}
-              title="Workspace summary"
-              description="Summarizer keeps the latest workspace status, next step, and operator-needed items here."
+              title="ワークスペース概要"
+              description="サマライザーが最新のワークスペース状況、次のステップ、対応が必要な項目をここに保持します。"
             />
-            {linkedIssuesView.kind === "error" ? <QueryErrorState error={linkedIssuesView.error} action="load workspace tasks" onRetry={linkedIssuesView.retry} retrying={linkedIssuesView.isFetching} /> : (
+            {linkedIssuesView.kind === "error" ? <QueryErrorState error={linkedIssuesView.error} action="ワークスペースのタスクを読み込む" onRetry={linkedIssuesView.retry} retrying={linkedIssuesView.isFetching} /> : (
             <ExecutionWorkspaceIssuesList
               companyId={workspace.companyId}
               workspace={workspace}
@@ -1601,7 +1601,7 @@ export function ExecutionWorkspaceDetail() {
           />
         ) : isExecutionWorkspacePluginTab(activeTab) && workspacePluginDetailSlotsLoading ? (
           <Card>
-            <CardContent className="py-6 text-sm text-muted-foreground">Loading workspace plugin...</CardContent>
+            <CardContent className="py-6 text-sm text-muted-foreground">ワークスペースプラグインを読み込み中...</CardContent>
           </Card>
         ) : isExecutionWorkspacePluginTab(activeTab) && workspacePluginDetailSlotsError ? (
           <Card>
@@ -1610,7 +1610,7 @@ export function ExecutionWorkspaceDetail() {
         ) : isExecutionWorkspacePluginTab(activeTab) ? (
           <MissingPluginTabPlaceholder
             defaultTabHref={executionWorkspaceTabPath(workspace.id, "issues")}
-            defaultTabLabel="Back to tasks"
+            defaultTabLabel="タスクに戻る"
           />
         ) : activeTab === "routines" ? (
           <ExecutionWorkspaceRoutinesList

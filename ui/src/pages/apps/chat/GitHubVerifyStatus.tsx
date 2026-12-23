@@ -44,23 +44,23 @@ export type GitHubVerifyView =
     };
 
 function verifyIssueHeading(checks: GitHubVerificationCheck[]): string {
-  if (checks.length !== 1) return "Action needed to finish GitHub setup";
+  if (checks.length !== 1) return "GitHub 設定を完了するには対応が必要です";
   switch (checks[0]!.code) {
     case "no_installation_repositories":
-      return "No repositories granted on GitHub";
+      return "GitHub でリポジトリが許可されていません";
     case "no_enabled_repositories":
-      return "No repositories enabled in Paperclip";
+      return "Paperclip で有効なリポジトリがありません";
     case "repositories_sync_failed":
-      return "Could not load repositories from GitHub";
+      return "GitHub からリポジトリを読み込めませんでした";
     case "installation_suspended":
-      return "GitHub App installation is suspended";
+      return "GitHub App のインストールが一時停止されています";
     case "installation_missing":
-      return "GitHub App installation is missing";
+      return "GitHub App のインストールが見つかりません";
     case "permissions_missing":
     case "permissions_required":
-      return "GitHub App permissions need approval";
+      return "GitHub App の権限の承認が必要です";
     case "repositories_inaccessible":
-      return "GitHub denied access to selected repositories";
+      return "GitHub が選択されたリポジトリへのアクセスを拒否しました";
     default:
       return checks[0]!.label;
   }
@@ -110,7 +110,7 @@ export function deriveGitHubVerifyView(
   if (busy || (isFetching && !waitingForWebhook)) {
     return {
       mode: "checking",
-      statusText: "Checking GitHub access…",
+      statusText: "GitHub アクセスを確認中…",
     };
   }
 
@@ -122,10 +122,10 @@ export function deriveGitHubVerifyView(
       safeGitHubAppInstallUrl(state.installationUrl) ??
       safeGitHubAppInstallUrl(bot.setup?.github?.installationUrl);
     const installLink = installUrl
-      ? { href: installUrl, label: "Install App on GitHub" }
+      ? { href: installUrl, label: "GitHub に App をインストール" }
       : null;
     const managementLink = managementUrl
-      ? { href: managementUrl, label: "Manage GitHub App installation" }
+      ? { href: managementUrl, label: "GitHub App のインストールを管理" }
       : null;
     const needsInstallationOnly = failedChecks.some(
       (check) => check.code === "installation_missing",
@@ -144,7 +144,7 @@ export function deriveGitHubVerifyView(
     if (hasPaperclipEnableIssue) {
       links.push({
         href: `/apps/chat/${bot.id}/access`,
-        label: "Open Access settings",
+        label: "アクセス設定を開く",
         external: false,
         primary: true,
       });
@@ -158,7 +158,7 @@ export function deriveGitHubVerifyView(
       if (hasRepositoryIssue) {
         links.push({
           href: `/apps/chat/${bot.id}/access`,
-          label: "Access settings",
+          label: "アクセス設定",
           external: false,
           primary: false,
         });
@@ -166,7 +166,7 @@ export function deriveGitHubVerifyView(
     }
     links.push({
       href: `/apps/chat/${bot.id}/settings`,
-      label: "Connection settings",
+      label: "接続設定",
       external: false,
       primary: false,
     });
@@ -182,8 +182,8 @@ export function deriveGitHubVerifyView(
   return {
     mode: "waiting",
     statusText: deliveryVerifiedWhileChecking
-      ? "GitHub delivery verified. Checking App and repository access…"
-      : state.message ?? "Checking GitHub access…",
+      ? "GitHub の配信が検証されました。App とリポジトリのアクセスを確認中…"
+      : state.message ?? "GitHub アクセスを確認中…",
     details: failedChecks.map((check) => check.detail),
     settingsHref: `/apps/chat/${bot.id}/settings`,
   };
@@ -273,7 +273,7 @@ export function GitHubVerifyStatus({ view }: { view: GitHubVerifyView }) {
         className="text-sm underline underline-offset-4"
         to={view.settingsHref}
       >
-        Connection settings
+        接続設定
       </Link>
     </>
   );

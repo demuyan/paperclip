@@ -262,7 +262,7 @@ describe("Settings pages content readiness", () => {
     await vi.waitFor(() => {
       expect(readPageContentGates().pendingContentCount).toBe(1);
     });
-    expect(container.textContent).toContain("Loading general settings...");
+    expect(container.textContent).toContain("全般設定を読み込み中...");
 
     await act(async () => {
       generalReq.resolve(sampleGeneral);

@@ -60,18 +60,18 @@ export function TelegramAvatarContent({
           src={avatarUrl}
           width={512}
           height={512}
-          alt={`${agentName}’s avatar`}
+          alt={`${agentName} のアバター`}
           className="size-36 shrink-0 rounded-lg bg-muted object-contain"
         />
         <div className="space-y-3">
           <div className="space-y-1">
             <h2 id={`${id}-download`} className="text-sm font-semibold">
               {compact
-                ? "Download your agent’s avatar"
-                : "1. Download your agent’s avatar"}
+                ? "エージェントのアバターをダウンロード"
+                : "1. エージェントのアバターをダウンロード"}
             </h2>
             <p className="text-xs text-muted-foreground">
-              PNG · 512 × 512 · Ready for Telegram
+              PNG · 512 × 512 · Telegram 用に準備済み
             </p>
           </div>
           <Button variant="outline" asChild>
@@ -89,12 +89,12 @@ export function TelegramAvatarContent({
               ) : (
                 <Download className="size-4" />
               )}
-              Download avatar
+              アバターをダウンロード
             </a>
           </Button>
           {downloadError && (
             <p role="alert" className="text-sm text-destructive">
-              Couldn’t download the avatar. Try downloading it again.
+              アバターをダウンロードできませんでした。もう一度お試しください。
             </p>
           )}
         </div>
@@ -108,17 +108,17 @@ export function TelegramAvatarContent({
               : "hidden"
           }
         >
-          How to set the bot picture in BotFather
+          BotFather でボットの画像を設定する方法
         </summary>
         <section aria-labelledby={`${id}-upload`} className="space-y-3">
           <div className="space-y-1">
             <h2 id={`${id}-upload`} className="text-sm font-semibold">
               {compact
-                ? "Upload it with BotFather"
-                : "2. Upload it with BotFather"}
+                ? "BotFather でアップロード"
+                : "2. BotFather でアップロード"}
             </h2>
             <p className="text-sm text-muted-foreground">
-              Telegram sets bot profile pictures through BotFather.
+              Telegram のボットプロフィール画像は BotFather を通じて設定します。
             </p>
           </div>
           <ol className="list-decimal space-y-2.5 pl-5 text-sm">
@@ -129,21 +129,18 @@ export function TelegramAvatarContent({
                 rel="noopener noreferrer"
                 className="underline underline-offset-4"
               >
-                Open @BotFather <ExternalLink className="inline size-3" />
+                @BotFather を開く <ExternalLink className="inline size-3" />
               </a>{" "}
-              and send <code className="font-mono">/setuserpic</code>.
+              から <code className="font-mono">/setuserpic</code> を送信します。
             </li>
             <li>
-              Choose{" "}
               <strong>
                 {cleanUsername ? `@${cleanUsername}` : agentName}
               </strong>
-              .
+              を選択します。
             </li>
             <li>
-              Send{" "}
-              <span className="break-all font-mono text-xs">{filename}</span> as
-              a photo (not as a file) to update the bot&apos;s avatar.
+              <span className="break-all font-mono text-xs">{filename}</span> をファイルではなく写真として送信し、ボットのアバターを更新します。
             </li>
           </ol>
         </section>
@@ -156,7 +153,7 @@ export function TelegramAvatarSettings(props: TelegramAvatarProps) {
   return (
     <details className="space-y-4 rounded-lg border border-border p-4">
       <summary className="cursor-pointer text-sm font-semibold">
-        Bot avatar
+        ボットアバター
       </summary>
       <div className="pt-3">
         <TelegramAvatarContent {...props} compact />

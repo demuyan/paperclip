@@ -171,7 +171,7 @@ function ClassicWhatNeedsMe() {
   );
 
   useEffect(() => {
-    setBreadcrumbs([{ label: "Decisions" }]);
+    setBreadcrumbs([{ label: "判断" }]);
   }, [setBreadcrumbs]);
 
   // Re-hydrate per-company preferences when the company changes.
@@ -591,7 +591,7 @@ function ClassicWhatNeedsMe() {
   }, [handleDismiss, keyboardItems, navigate, selectedAttentionId]);
 
   if (!selectedCompanyId) {
-    return <p className="text-sm text-muted-foreground">Select an organization first.</p>;
+    return <p className="text-sm text-muted-foreground">先に組織を選択してください。</p>;
   }
 
   // Keep a loaded feed on screen through a failed refetch; only a real
@@ -604,7 +604,7 @@ function ClassicWhatNeedsMe() {
       <QueryErrorState
         size="page"
         error={feedView.error}
-        action="load your decisions"
+        action="判断項目の読み込み"
         onRetry={feedView.retry}
         retrying={feedView.isFetching}
       />
@@ -621,7 +621,7 @@ function ClassicWhatNeedsMe() {
       <Sheet open={historyOpen} onOpenChange={setHistoryOpen}>
         <SheetContent side="right" className="w-full gap-0 overflow-y-auto sm:max-w-md" data-classic-decision-history>
           <SheetHeader>
-            <SheetTitle>Decision history</SheetTitle>
+            <SheetTitle>判断履歴</SheetTitle>
           </SheetHeader>
           <div className="p-4">
             {historyOpen && <DecisionHistoryPanel companyId={selectedCompanyId} agents={agents ?? []} userLabelMap={userLabelMap} />}
@@ -630,10 +630,10 @@ function ClassicWhatNeedsMe() {
       </Sheet>
       <div className="space-y-4">
         <div className="flex items-center justify-between gap-3">
-          <h1 className="text-xl font-bold">Decisions</h1>
+          <h1 className="text-xl font-bold">判断</h1>
           <Button variant="ghost" size="sm" onClick={() => setHistoryOpen(true)}>
             <History className="h-4 w-4" />
-            Decision history
+            判断履歴
           </Button>
         </div>
         <AttentionViewSwitch value={view} counts={viewCounts} onChange={setView} everyone={everyone} />
@@ -830,13 +830,13 @@ function ClassicWhatNeedsMe() {
 
           {agingItems.length > 0 && (
             <Curtain
-              label="Aging"
+              label="滞留中"
               count={agingItems.length}
               open={agingOpen}
               onToggle={() => setAgingOpen((prev) => !prev)}
             >
               <p className="text-xs text-muted-foreground">
-                Idle past {ATTENTION_AGING_DAYS} days — kept off the desk. Keep any you still want surfaced.
+                {ATTENTION_AGING_DAYS}日以上動きがないため、デスクから非表示にしています。引き続き表示したいものは保持してください。
               </p>
               {agingItems.map((item) => (
                 <AgingItemRow
@@ -862,13 +862,13 @@ function ClassicWhatNeedsMe() {
 
       <div className="space-y-4">
         <Curtain
-          label="Decided"
+          label="判断済み"
           count={decisionHistoryCount(decidedDecisions?.length)}
           open={decidedOpen}
           onToggle={() => setDecidedOpen((prev) => !prev)}
         >
           {decidedDecisionsLoading ? (
-            <p className="text-xs text-muted-foreground">Loading decided decisions…</p>
+            <p className="text-xs text-muted-foreground">判断済みの項目を読み込み中…</p>
           ) : (decidedDecisions?.length ?? 0) > 0 ? (
             decidedDecisions!.slice(0, DECISION_HISTORY_VISIBLE_LIMIT).map((decision) => (
               <DecisionResolver
@@ -880,18 +880,18 @@ function ClassicWhatNeedsMe() {
               />
             ))
           ) : (
-            <p className="text-xs text-muted-foreground">No decided decisions.</p>
+            <p className="text-xs text-muted-foreground">判断済みの項目はありません。</p>
           )}
         </Curtain>
 
         <Curtain
-          label="Expired"
+          label="期限切れ"
           count={decisionHistoryCount(expiredDecisions?.length)}
           open={expiredOpen}
           onToggle={() => setExpiredOpen((prev) => !prev)}
         >
           {expiredDecisionsLoading ? (
-            <p className="text-xs text-muted-foreground">Loading expired decisions…</p>
+            <p className="text-xs text-muted-foreground">期限切れの項目を読み込み中…</p>
           ) : (expiredDecisions?.length ?? 0) > 0 ? (
             expiredDecisions!.slice(0, DECISION_HISTORY_VISIBLE_LIMIT).map((decision) => (
               <DecisionResolver
@@ -903,7 +903,7 @@ function ClassicWhatNeedsMe() {
               />
             ))
           ) : (
-            <p className="text-xs text-muted-foreground">No expired decisions.</p>
+            <p className="text-xs text-muted-foreground">期限切れの項目はありません。</p>
           )}
         </Curtain>
       </div>
@@ -927,15 +927,14 @@ export function DecisionBundleHeader({
   originIssue: AttentionSubject | null;
   count: number;
 }) {
-  const noun = count === 1 ? "decision" : "decisions";
   return (
     <div className={`flex flex-wrap items-center gap-x-1.5 gap-y-0.5 rounded-sm border-l-2 ${uiStyle("border-violet-500/60 bg-violet-500/5", "border-review/30 bg-review-surface")} px-3 py-1.5 text-xs`}>
       <span className={uiStyle("font-semibold text-violet-800 dark:text-violet-200", "font-semibold text-review")}>
-        {agentName ?? "An agent"} proposed {count} {noun}
+        {agentName ?? "エージェント"}が {count} 件の判断を提案しました
       </span>
       {originIssue && (originIssue.identifier || originIssue.title) && (
         <span className="text-muted-foreground">
-          {"· from "}
+          {"· 関連: "}
           {originIssue.href ? (
             <a href={originIssue.href} className="hover:underline">
               {originIssue.identifier ?? originIssue.title}
@@ -946,17 +945,17 @@ export function DecisionBundleHeader({
         </span>
       )}
       {title && <span className="text-muted-foreground">· {title}</span>}
-      <span className="text-muted-foreground">· {count} pending</span>
+      <span className="text-muted-foreground">· {count} 件保留中</span>
     </div>
   );
 }
 
 const CAUGHT_UP_TEXT: Record<AttentionPersonalView, string> = {
-  mine: "You're all caught up.",
-  unassigned: "No cards need an owner.",
-  company: "No company alerts right now.",
-  archived: "Nothing archived.",
-  all: "No open cards for anyone.",
+  mine: "すべて対応済みです。",
+  unassigned: "担当者が必要なカードはありません。",
+  company: "現在、組織のアラートはありません。",
+  archived: "アーカイブされた項目はありません。",
+  all: "未処理のカードはありません。",
 };
 
 function CaughtUpNote({ filtered, view, snoozedBelow = false }: { filtered: boolean; view: AttentionPersonalView; snoozedBelow?: boolean }) {
@@ -964,22 +963,22 @@ function CaughtUpNote({ filtered, view, snoozedBelow = false }: { filtered: bool
     <div className="rounded-xl border border-dashed border-border py-10 text-center">
       <p className="text-sm font-medium text-foreground">
         {filtered
-          ? "No decisions match your search or filters."
-          : snoozedBelow ? "No archived cards. Snoozed cards are below." : CAUGHT_UP_TEXT[view]}
+          ? "検索条件やフィルターに一致する判断項目はありません。"
+          : snoozedBelow ? "アーカイブされたカードはありません。スヌーズ中のカードは下にあります。" : CAUGHT_UP_TEXT[view]}
       </p>
       {filtered && (
-        <p className="mt-1 text-xs text-muted-foreground">Adjust or clear your search and filters to see the rest.</p>
+        <p className="mt-1 text-xs text-muted-foreground">他の項目を表示するには、検索条件やフィルターを調整またはクリアしてください。</p>
       )}
     </div>
   );
 }
 
 const ZERO_STATE_DETAIL: Record<AttentionPersonalView, string> = {
-  mine: "Nothing needs a decision from you right now.",
-  unassigned: "Every open card has an owner.",
-  company: "No failed runs, agent errors, budget stops or join requests.",
-  archived: "Cards you archive or snooze for yourself show here. Restore one to see it again.",
-  all: "Nobody has a card waiting right now.",
+  mine: "現在、あなたの判断が必要な項目はありません。",
+  unassigned: "すべての未処理カードに担当者が割り当てられています。",
+  company: "失敗した実行、エージェントエラー、予算停止、参加リクエストはありません。",
+  archived: "アーカイブまたはスヌーズしたカードがここに表示されます。元に戻すと再び表示されます。",
+  all: "現在、待機中のカードはありません。",
 };
 
 function ZeroState({ view }: { view: AttentionPersonalView }) {
@@ -988,7 +987,7 @@ function ZeroState({ view }: { view: AttentionPersonalView }) {
       <div className={uiStyle("mb-4 rounded-full bg-green-500/10 p-4", "mb-4 rounded-full bg-success-surface p-4")}>
         <CheckCircle2 className={uiStyle("h-10 w-10 text-green-500", "h-10 w-10 text-success")} />
       </div>
-      <p className="text-lg font-semibold text-foreground">{view === "mine" ? "You're all caught up" : CAUGHT_UP_TEXT[view]}</p>
+      <p className="text-lg font-semibold text-foreground">{view === "mine" ? "すべて対応済みです" : CAUGHT_UP_TEXT[view]}</p>
       <p className="mt-1 flex items-center gap-1.5 text-sm text-muted-foreground">
         <Inbox className="h-4 w-4" />
         {ZERO_STATE_DETAIL[view]}

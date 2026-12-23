@@ -87,7 +87,7 @@ export function TelegramIdentityStep({
       ).searchParams.get("token");
       if (!token) {
         throw new Error(
-          "Could not create the account confirmation. Try again.",
+          "アカウント確認を作成できませんでした。もう一度お試しください。",
         );
       }
       await chatEndpointsApi.confirmIdentityLink(token);
@@ -101,11 +101,10 @@ export function TelegramIdentityStep({
   return (
     <div className="space-y-5">
       <div>
-        <h1 className="text-xl font-bold">Connect your Telegram account</h1>
+        <h1 className="text-xl font-bold">Telegram アカウントを接続</h1>
         <p className="mt-1 text-sm text-muted-foreground">
-          Open the bot in Telegram and tap Start (or send{" "}
-          <code className="font-mono">/connect</code>) so Paperclip can identify
-          your account. This won&apos;t start agent work.
+          Paperclip があなたのアカウントを識別できるよう、Telegram でボットを開いて「開始」をタップ（または{" "}
+          <code className="font-mono">/connect</code> を送信）してください。これによりエージェントの作業が開始されることはありません。
         </p>
       </div>
 
@@ -113,7 +112,7 @@ export function TelegramIdentityStep({
         <div>
           <Button asChild variant="outline">
             <a href={deepLink} target="_blank" rel="noopener noreferrer">
-              Open @{cleanUsername} in Telegram
+              Telegram で @{cleanUsername} を開く
               <ExternalLink className="size-4" />
             </a>
           </Button>
@@ -136,18 +135,18 @@ export function TelegramIdentityStep({
           }}
         >
           <Copy className="size-4" />
-          {copied ? "Copied" : "Copy command"}
+          {copied ? "コピーしました" : "コマンドをコピー"}
         </Button>
       </div>
       {copyError && (
         <p role="alert" className="text-sm text-destructive">
-          Couldn&apos;t copy the command. Select and copy it above.
+          コマンドをコピーできませんでした。上のテキストを選択してコピーしてください。
         </p>
       )}
 
       {identitiesView.kind === "error" ? (
         <p role="alert" className="text-sm text-destructive">
-          Couldn&apos;t check for your Telegram account. We&apos;ll keep trying.
+          Telegram アカウントを確認できませんでした。引き続き確認を試みます。
         </p>
       ) : candidates.length === 0 ? (
         <p
@@ -155,7 +154,7 @@ export function TelegramIdentityStep({
           className="flex items-center gap-2 text-sm text-muted-foreground"
         >
           <Loader2 className="size-4 animate-spin" />
-          Waiting for your connect command…
+          接続コマンドの送信を待っています…
         </p>
       ) : (
         <div
@@ -168,16 +167,13 @@ export function TelegramIdentityStep({
           <p className="text-sm">
             {linkedToMe ? (
               <>
-                Your Telegram account is linked to{" "}
-                <strong>{userLabel ?? "your Paperclip account"}</strong>. Future
-                messages will use your Paperclip permissions.
+                あなたの Telegram アカウントは{" "}
+                <strong>{userLabel ?? "あなたの Paperclip アカウント"}</strong> にリンクされました。今後のメッセージではあなたの Paperclip 権限が使用されます。
               </>
             ) : (
               <>
-                Choose your Telegram account below to link it to{" "}
-                <strong>{userLabel ?? "your Paperclip account"}</strong>. Only
-                confirm an account that belongs to you. Future messages will use
-                your Paperclip permissions.
+                以下からあなたの Telegram アカウントを選択して{" "}
+                <strong>{userLabel ?? "あなたの Paperclip アカウント"}</strong> にリンクしてください。ご自身のアカウントのみを確認してください。今後のメッセージではあなたの Paperclip 権限が使用されます。
               </>
             )}
           </p>
@@ -201,25 +197,24 @@ export function TelegramIdentityStep({
                 {mine ? (
                   <p role="status" className="flex items-center gap-2 text-sm">
                     <CheckCircle2 className="size-4 text-(--status-task-done)" />
-                    Linked to you
+                    あなたにリンク済み
                   </p>
                 ) : identity.status === "linked" ? (
                   <p className="text-sm text-muted-foreground">
-                    Linked to{" "}
-                    {identity.paperclipUserLabel ?? "another Paperclip account"}
+                    {identity.paperclipUserLabel ?? "別の Paperclip アカウント"}にリンク済み
                   </p>
                 ) : (
                   <Button
                     variant="outline"
                     disabled={!userId || link.isPending}
                     onClick={() => link.mutate(identity.principalId)}
-                    aria-label={`Link ${identity.externalLabel} to my Paperclip account`}
+                    aria-label={`${identity.externalLabel} を自分の Paperclip アカウントにリンク`}
                   >
                     {link.isPending &&
                       link.variables === identity.principalId && (
                         <Loader2 className="size-4 animate-spin" />
                       )}
-                    This is my Telegram account
+                    これは自分の Telegram アカウントです
                   </Button>
                 )}
               </div>
@@ -234,20 +229,18 @@ export function TelegramIdentityStep({
         sessionView.kind !== "reconnecting" &&
         healthView.kind !== "reconnecting" && (
           <p role="alert" className="text-sm text-destructive">
-            Sign in to Paperclip to link your Telegram account. Refresh this
-            page after signing in.
+            Telegram アカウントをリンクするには Paperclip にサインインしてください。サインイン後にこのページを更新してください。
           </p>
         )}
       {link.error ? (
         <p role="alert" className="text-sm text-destructive">
-          Couldn&apos;t link your account. Check that you are a member of this
-          company and try again.
+          アカウントをリンクできませんでした。この会社のメンバーであることを確認してもう一度お試しください。
         </p>
       ) : null}
 
       <SetupWizardFooter onSaveExit={onSaveExit} disabled={link.isPending}>
         <Button disabled={!linkedToMe} onClick={onConnected}>
-          Continue to message test
+          メッセージテストへ進む
         </Button>
       </SetupWizardFooter>
     </div>

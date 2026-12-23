@@ -56,8 +56,8 @@ export function AgentConnectionAccess({ connectionId, profiles, policies, catalo
 
   return <section className="flex flex-col gap-3">
     <div className="flex flex-col gap-1 px-4">
-      <h2 className="text-sm text-muted-foreground">Additional agent access</h2>
-      <p className="text-xs text-muted-foreground">These agents can use the listed actions in addition to the permissions above. Removing a grant restores their other permissions.</p>
+      <h2 className="text-sm text-muted-foreground">追加のエージェントアクセス</h2>
+      <p className="text-xs text-muted-foreground">これらのエージェントは、上記の権限に加えて一覧のアクションを使用できます。付与を削除すると元の権限に戻ります。</p>
     </div>
     {grants.map(profile => {
       const agentId = profile.metadata!.agentId as string;
@@ -66,11 +66,11 @@ export function AgentConnectionAccess({ connectionId, profiles, policies, catalo
       return <div key={profile.id} className="space-y-3 rounded-2xl bg-muted/50 p-4">
         <div className="flex items-center justify-between gap-4">
           <div className="flex items-center gap-3">
-            <AgentAvatar agent={agent ?? { id: agentId, name: "Agent" }} size={32} />
-            <span className="text-sm font-medium">{agent?.name ?? "Agent"}</span>
+            <AgentAvatar agent={agent ?? { id: agentId, name: "エージェント" }} size={32} />
+            <span className="text-sm font-medium">{agent?.name ?? "エージェント"}</span>
           </div>
           {canManage && <Button variant="outline" size="sm" disabled={pending !== null} onClick={() => void remove(profile.id)}>
-            {pending === profile.id ? "Removing…" : "Remove grant"}
+            {pending === profile.id ? "削除中…" : "付与を削除"}
           </Button>}
         </div>
         <ul className="space-y-2">
@@ -78,7 +78,7 @@ export function AgentConnectionAccess({ connectionId, profiles, policies, catalo
             const askFirst = approvalKeys.has(`${agentId}:${tool.id}`);
             return <li key={tool.id} className="flex items-center justify-between gap-4 text-sm">
               <span className="min-w-0 break-all">{actionLabel(tool)}</span>
-              <span className="shrink-0 text-muted-foreground">{askFirst ? "Ask first" : "Allowed"}</span>
+              <span className="shrink-0 text-muted-foreground">{askFirst ? "事前確認" : "許可"}</span>
             </li>;
           })}
         </ul>

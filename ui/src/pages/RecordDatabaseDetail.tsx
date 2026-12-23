@@ -1014,14 +1014,14 @@ export function RecordDatabaseDetail({ databasePath }: RecordDatabaseDetailProps
       <QueryErrorState
         size="page"
         error={dbQueryView.error}
-        action="load record database"
+        action="レコードデータベースの読み込み"
         onRetry={dbQueryView.retry}
         retrying={dbQueryView.isFetching}
       />
     );
   }
 
-  const singularLabel = database.singularName?.trim() || "record";
+  const singularLabel = database.singularName?.trim() || "レコード";
   const isPrivateDatabase = database.accessMode === "restricted";
   const canUpdateRecords = database.effectivePermissions?.update !== false;
   const activeSort = sorts[0] ?? { field: "position", direction: "asc" as const };
@@ -1046,7 +1046,7 @@ export function RecordDatabaseDetail({ databasePath }: RecordDatabaseDetailProps
               <Lock
                 role="img"
                 className="size-4 shrink-0 text-muted-foreground"
-                aria-label="Private database"
+                aria-label="非公開データベース"
               />
             ) : null}
           </h1>
@@ -1102,29 +1102,29 @@ export function RecordDatabaseDetail({ databasePath }: RecordDatabaseDetailProps
               type="button"
               variant="outline"
               size="xs"
-              aria-label={canManageSchema ? "Share database" : "View database access"}
+              aria-label={canManageSchema ? "データベースを共有" : "データベースのアクセス権を表示"}
               onClick={() => setShareDatabaseOpen(true)}
             >
               <Lock className="size-3" aria-hidden="true" />
-              <span>{canManageSchema ? "Share" : "Access"}</span>
+              <span>{canManageSchema ? "共有" : "アクセス権"}</span>
             </Button>
           ) : canManageSchema ? (
             <Button
               type="button"
               variant="ghost"
               size="xs"
-              aria-label="Share database"
+              aria-label="データベースを共有"
               onClick={() => setShareDatabaseOpen(true)}
               className="text-muted-foreground hover:text-foreground"
             >
-              Share
+              共有
             </Button>
           ) : null}
 
           <RecordViewSettingsPopover
             viewName={
               activeSavedView?.name ??
-              (currentLayout === "board" ? "Board" : "Default view")
+              (currentLayout === "board" ? "ボード" : "デフォルトビュー")
             }
             isSavedView={Boolean(activeSavedView)}
             canDeleteView={Boolean(
@@ -1192,7 +1192,7 @@ export function RecordDatabaseDetail({ databasePath }: RecordDatabaseDetailProps
         <QueryErrorState
           size="panel"
           error={recordsQueryView.error}
-          action="load records"
+          action="レコードの読み込み"
           onRetry={recordsQueryView.retry}
           retrying={recordsQueryView.isFetching}
         />
@@ -1219,9 +1219,9 @@ export function RecordDatabaseDetail({ databasePath }: RecordDatabaseDetailProps
           <div className="rounded-lg border border-border bg-card py-8">
             <EmptyState
               icon={Kanban}
-              title="No Status or Select property"
-              message="This database has no Status or Select property to group a board."
-              action="Switch to Table view"
+              title="ステータスまたはセレクトプロパティがありません"
+              message="このデータベースにはボードをグループ化するためのステータスまたはセレクトプロパティがありません。"
+              action="テーブルビューに切り替え"
               hideActionIcon
               onAction={() => handleChangeLayout("table")}
             />
@@ -1232,9 +1232,9 @@ export function RecordDatabaseDetail({ databasePath }: RecordDatabaseDetailProps
           {debouncedSearch || filters.length > 0 ? (
             <EmptyState
               icon={Database}
-              title="No matching records"
-              message="Adjust your search or clear active filters to see records."
-              action="Clear search & filters"
+              title="一致するレコードがありません"
+              message="検索条件を調整するか、有効なフィルターをクリアしてレコードを表示してください。"
+              action="検索とフィルターをクリア"
               hideActionIcon
               onAction={() => {
                 setSearch("");
@@ -1244,8 +1244,8 @@ export function RecordDatabaseDetail({ databasePath }: RecordDatabaseDetailProps
           ) : (
             <EmptyState
               icon={Database}
-              title="No records yet"
-              message="Records appear here as agents add them."
+              title="レコードはまだありません"
+              message="エージェントが追加するとここにレコードが表示されます。"
             />
           )}
         </div>

@@ -50,7 +50,7 @@ export function gitHubAppManifestAction(
       url.pathname,
     )
   )
-    throw new Error("GitHub returned an invalid registration address");
+    throw new Error("GitHub が無効な登録アドレスを返しました");
   return url.toString();
 }
 function GitHubAppManifestForm({
@@ -80,7 +80,7 @@ function GitHubAppManifestForm({
     >
       <input type="hidden" name="manifest" value={JSON.stringify(registration.manifest)} />
       <SetupWizardFooter onSaveExit={onSaveExit} disabled={disabled}>
-        <Button type="submit" disabled={disabled}>Continue to GitHub</Button>
+        <Button type="submit" disabled={disabled}>GitHub へ続行</Button>
       </SetupWizardFooter>
     </form>
   );
@@ -201,8 +201,8 @@ export function GitHubChatSetup() {
   }, [connected, bot, selectedAgent, state, queryClient, navigate]);
   useEffect(() => {
     setBreadcrumbs([
-      { label: "Plugins", href: "/apps" },
-      { label: "GitHub Code Review Bot" },
+      { label: "プラグイン", href: "/apps" },
+      { label: "GitHub コードレビューボット" },
     ]);
     return () => setBreadcrumbs([]);
   }, [setBreadcrumbs]);
@@ -285,17 +285,17 @@ export function GitHubChatSetup() {
   if (resume && !bot)
     return (
       <div className="mx-auto w-full max-w-3xl space-y-6 px-4 py-6 sm:px-6">
-        <h1 className="text-2xl font-semibold">Resume GitHub setup</h1>
+        <h1 className="text-2xl font-semibold">GitHub 設定を再開</h1>
         {currentView.kind === "error" ? (
           <p role="alert" className="text-sm text-destructive">
-            Could not load this connection. Try again to resume your draft.
+            この接続を読み込めませんでした。下書きを再開するにはもう一度お試しください。
           </p>
         ) : (
           <p role="status" className="text-sm text-muted-foreground">
-            Loading your draft…
+            下書きを読み込み中…
           </p>
         )}
-        {footer(currentView.kind === "error" ? "Try again" : undefined, async () => {
+        {footer(currentView.kind === "error" ? "再試行" : undefined, async () => {
           await current.refetch();
         })}
       </div>
@@ -306,7 +306,7 @@ export function GitHubChatSetup() {
       {authorization.fallback}
       {!identityOnly && (
         <SetupWizardNavigation
-          labels={reconnect ? ["Reconnect GitHub"] : ["Choose agent", "Connect GitHub"]}
+          labels={reconnect ? ["GitHub を再接続"] : ["エージェントを選択", "GitHub を接続"]}
           step={reconnect ? 0 : bot ? 1 : 0}
           availableStep={reconnect ? 0 : bot ? 1 : 0}
           onSelect={() => {}}
@@ -316,10 +316,10 @@ export function GitHubChatSetup() {
       )}
       <h1 className="text-2xl font-semibold">
         {!bot
-          ? "Choose agent"
+          ? "エージェントを選択"
           : identityOnly || state?.state === "identity"
-              ? "Connect your account"
-              : reconnect && existing ? "Reconnect GitHub" : "Connect GitHub"}
+              ? "アカウントを接続"
+              : reconnect && existing ? "GitHub を再接続" : "GitHub を接続"}
       </h1>
       <div className={cn("space-y-6", ANALYTICS_MASK_CLASS)}>
       {error ? (
@@ -330,7 +330,7 @@ export function GitHubChatSetup() {
         <QueryErrorState
           size="inline"
           error={setupReadFailure.error}
-          action="check GitHub setup"
+          action="GitHub 設定の確認"
           onRetry={setupReadFailure.retry}
           retrying={setupReadFailure.isFetching}
         />
@@ -374,7 +374,7 @@ export function GitHubChatSetup() {
             />
           )}
           {footer(
-            "Continue",
+            "続行",
             async () => {
               const created = await chatEndpointsApi.create(
                 selectedCompanyId!,
@@ -392,7 +392,7 @@ export function GitHubChatSetup() {
       ) : !identityOnly && !existing && (progress.isPending || progressView.kind === "reconnecting") ? (
         <>
           <p role="status" className="text-sm text-muted-foreground">
-            Checking your GitHub connection…
+            GitHub 接続を確認中…
           </p>
           {footer()}
         </>
@@ -429,18 +429,18 @@ export function GitHubChatSetup() {
           {identityOnly && identityLinked ? (
             <>
               <p role="status" className="text-sm">
-                GitHub account <strong className={ANALYTICS_MASK_CLASS}>{legacyIdentity?.login}</strong>{" "}
-                connected. You can now mention this bot on GitHub.
+                GitHub アカウント <strong className={ANALYTICS_MASK_CLASS}>{legacyIdentity?.login}</strong>{" "}
+                を接続しました。GitHub 上でこのボットをメンションできるようになりました。
               </p>
               {footer()}
             </>
           ) : state?.identity ? (
             <>
               <p className="text-sm">
-                Connect GitHub account <strong className={ANALYTICS_MASK_CLASS}>{state.identity.login}</strong>{" "}
-                to your Paperclip account.
+                GitHub アカウント <strong className={ANALYTICS_MASK_CLASS}>{state.identity.login}</strong>{" "}
+                を Paperclip アカウントに接続します。
               </p>
-              {footer("Confirm my account", async () => {
+              {footer("アカウントを確認", async () => {
                 await githubChatApi.confirmIdentity(
                   bot.id,
                   state.identity!.githubUserId,
@@ -451,13 +451,12 @@ export function GitHubChatSetup() {
           ) : (
             <>
               <p className="text-sm text-muted-foreground">
-                Link your GitHub account so your mentions use your Paperclip
-                permissions.
+                メンション時に Paperclip の権限が使用されるよう、GitHub アカウントをリンクしてください。
               </p>
               {(accounts.data?.length ?? 0) > 0 && (
                 <>
                   <Label htmlFor="github-personal-account">
-                    Existing GitHub connection
+                    既存の GitHub 接続
                   </Label>
                   <select
                     id="github-personal-account"
@@ -469,7 +468,7 @@ export function GitHubChatSetup() {
                       setIdentityLinked(false);
                     }}
                   >
-                    <option value="">Choose an account</option>
+                    <option value="">アカウントを選択</option>
                     {accounts.data
                       ?.filter(
                         (account) =>
@@ -486,7 +485,7 @@ export function GitHubChatSetup() {
                   </select>
                   {legacyIdentity && (
                     <p className="text-sm">
-                      GitHub account: <strong className={ANALYTICS_MASK_CLASS}>{legacyIdentity.login}</strong>
+                      GitHub アカウント: <strong className={ANALYTICS_MASK_CLASS}>{legacyIdentity.login}</strong>
                     </p>
                   )}
                 </>
@@ -496,15 +495,15 @@ export function GitHubChatSetup() {
                   className="text-sm underline"
                   to="/apps/connect?source=github"
                 >
-                  Add a personal GitHub connection, then return to this draft
+                  個人の GitHub 接続を追加してから、この下書きに戻ってください
                 </Link>
               )}
               {footer(
                 legacyAccount
                   ? legacyIdentity
-                    ? "Confirm my account"
-                    : "Check my account"
-                  : "Connect my GitHub account",
+                    ? "アカウントを確認"
+                    : "アカウントを確認"
+                  : "GitHub アカウントを接続",
                 async () => {
                   if (legacyAccount) {
                     const observed = await githubChatApi.identity(
@@ -531,14 +530,14 @@ export function GitHubChatSetup() {
       ) : state?.state === "install" ? (
         <>
           <p role="status" className="text-sm text-muted-foreground">
-            Waiting for GitHub installation or administrator approval…
+            GitHub でのインストールまたは管理者の承認を待機しています…
           </p>
           {installStateGitHubUrl && (
             <a
               className="inline-flex items-center gap-1 text-sm underline"
               href={installStateGitHubUrl} target="_blank" rel="noopener noreferrer"
             >
-              Continue installation on GitHub
+              GitHub でインストールを続行
               <ExternalLink className="size-3" />
             </a>
           )}
@@ -547,10 +546,9 @@ export function GitHubChatSetup() {
       ) : state?.state === "enrollment" ? (
         <>
           <p className="text-sm">
-            Paperclip Cloud receives GitHub events and securely delivers them to
-            this instance.
+            Paperclip Cloud が GitHub イベントを受信し、このインスタンスに安全に配信します。
           </p>
-          {footer("Connect Paperclip Cloud", async () => {
+          {footer("Paperclip Cloud を接続", async () => {
             authorization.reserve();
             const result = await toolsApi.startCloudConnectorEnrollment(
               selectedCompanyId!,
@@ -558,7 +556,7 @@ export function GitHubChatSetup() {
               `/apps/chat/connect${window.location.search}`,
             );
             if (!result.verificationUrl)
-              throw new Error("Cloud enrollment could not be started");
+              throw new Error("Cloud 登録を開始できませんでした");
             await authorization.open(result.verificationUrl);
           })}
         </>
@@ -568,29 +566,29 @@ export function GitHubChatSetup() {
             {state.message}
           </p>
           <Button variant="ghost" onClick={() => setExisting(true)}>
-            Use existing App credentials
+            既存の App 認証情報を使用
           </Button>
           {state.restartableRegistrationId && (
             <div className="flex items-center gap-2">
               <Checkbox id="github-app-not-created" checked={appNotCreated} disabled={busy}
                 onCheckedChange={(checked) => setAppNotCreated(checked === true)} />
-              <Label htmlFor="github-app-not-created">I haven't created this App on GitHub.</Label>
+              <Label htmlFor="github-app-not-created">この App をまだ GitHub 上で作成していません。</Label>
             </div>
           )}
           {state.restartableRegistrationId
-            ? footer("Continue to GitHub", async () => {
+            ? footer("GitHub へ続行", async () => {
                 const result = await githubChatApi.restartRegistration(bot.id, state.restartableRegistrationId!);
                 setAppNotCreated(false);
                 queryClient.setQueryData(["github-wizard", bot.id], result);
                 if (result.registration) setSubmitManifest(true);
               }, !appNotCreated)
-            : footer("Try again", refresh)}
+            : footer("再試行", refresh)}
         </>
       ) : verifyView ? (
         <>
           <GitHubVerifyStatus view={verifyView} />
           {footer(
-            verifyView.mode === "checking" ? "Checking…" : "Try again",
+            verifyView.mode === "checking" ? "確認中…" : "再試行",
             refresh,
             false,
             verifyView.mode === "checking",
@@ -599,7 +597,7 @@ export function GitHubChatSetup() {
       ) : (
         <>
           <div className="space-y-2">
-            <Label htmlFor="github-owner-type">GitHub account</Label>
+            <Label htmlFor="github-owner-type">GitHub アカウント</Label>
             <select
               id="github-owner-type"
               className={cn("w-full rounded-md border border-input bg-background px-3 py-2 text-sm", ANALYTICS_MASK_CLASS)}
@@ -613,32 +611,32 @@ export function GitHubChatSetup() {
                 else if (choice === "organization") setOwnerLogin("");
               }}
             >
-              <option value="personal">My account</option>
+              <option value="personal">自分のアカウント</option>
               {knownOrganizations.map((login) => (
                 <option key={login.toLowerCase()} value={`organization:${login}`}>{login}</option>
               ))}
-              <option value="organization">Another organization</option>
+              <option value="organization">別の組織 (Organization)</option>
             </select>
             {(repositoriesView.kind === "error" || connectedBotsView.kind === "error") && (
               <p role="alert" className="text-sm text-destructive">
-                Could not load some connected GitHub accounts. Choose Another organization to enter a name.
+                接続済みの GitHub アカウントの一部を読み込めませんでした。名前を入力するには「別の組織 (Organization)」を選択してください。
               </p>
             )}
           </div>
           {accountChoice === "organization" && (
             <div className="space-y-2">
-              <Label htmlFor="github-owner-login">Organization</Label>
+              <Label htmlFor="github-owner-login">組織 (Organization)</Label>
               <Input
                 id="github-owner-login"
                 disabled={busy || !!state?.registration}
                 value={ownerLogin}
                 onChange={(event) => setOwnerLogin(event.target.value)}
-                placeholder="GitHub organization name"
+                placeholder="GitHub 組織名"
               />
             </div>
           )}
           <div className="space-y-2">
-            <Label htmlFor="github-app-name">App name</Label>
+            <Label htmlFor="github-app-name">App 名</Label>
             <Input
               id="github-app-name"
               disabled={busy || !!state?.registration}
@@ -656,13 +654,13 @@ export function GitHubChatSetup() {
             className="text-sm text-muted-foreground underline"
             onClick={() => setExisting(true)}
           >
-            I already have an App
+            すでに App を持っています
           </button>
           {state?.registration ? (
             <GitHubAppManifestForm registration={state.registration} onSaveExit={exit}
               disabled={busy} autoSubmit={submitManifest} onSubmit={() => setSubmitManifest(false)} />
           ) : footer(
-            "Continue to GitHub",
+            "GitHub へ続行",
             async () => {
               const result = await githubChatApi.registration(bot.id, appInput());
               queryClient.setQueryData(["github-wizard", bot.id], result);

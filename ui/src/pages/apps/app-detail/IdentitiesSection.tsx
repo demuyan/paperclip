@@ -190,7 +190,7 @@ export function IdentitiesSection({
       <section className="flex flex-col gap-3">
         <IdentitiesHeading />
         <InlineBanner tone="warning" compact>
-          We couldn't load who this connection acts as. Reload the page to try again.
+          この接続の実行主体を読み込めませんでした。ページを再読み込みしてもう一度お試しください。
         </InlineBanner>
       </section>
     );
@@ -203,18 +203,18 @@ export function IdentitiesSection({
       : sharedWithAgents;
     return (
       <section className="flex flex-col gap-3">
-        <h2 className={GROUP_LABEL}>GitHub identity</h2>
+        <h2 className={GROUP_LABEL}>GitHub ID</h2>
         <p className="px-4 text-sm text-muted-foreground">
           {identityAgents.length > 1
-            ? "These agents use this GitHub account for everyone’s work, instead of the person giving instructions."
-            : "This agent uses this GitHub account for everyone’s work, instead of the person giving instructions."}
+            ? "これらのエージェントは、指示を出した人ではなく、この GitHub アカウントを全員の作業に使用します。"
+            : "このエージェントは、指示を出した人ではなく、この GitHub アカウントを全員の作業に使用します。"}
         </p>
         <IdentityRow
-          title={github ? <span className={ANALYTICS_MASK_CLASS}>@{github.login}</span> : "Dedicated GitHub account"}
+          title={github ? <span className={ANALYTICS_MASK_CLASS}>@{github.login}</span> : "専用 GitHub アカウント"}
           status={agentGrant?.status ?? null}
           detail={identityAgents.length > 0 ? (
             <span>
-              {identityAgents.length > 1 ? "Used by " : "Used only by "}
+              {identityAgents.length > 1 ? "使用エージェント: " : "専用エージェント: "}
               {identityAgents.map((agent, index) => (
                 <Fragment key={agent.id}>
                   {index > 0 ? ", " : null}
@@ -227,11 +227,11 @@ export function IdentitiesSection({
                 </Fragment>
               ))}
             </span>
-          ) : "Dedicated to one agent"}
+          ) : "1 つのエージェント専用"}
           actions={!agentGrant && dedicatedAgent && capabilities?.canConfigure ? (
             <Button size="sm" disabled={connectPending} onClick={() => onConnectAgent(dedicatedAgent.id)}>
               {connectPending ? <Loader2 className="mr-1.5 h-3.5 w-3.5 animate-spin" /> : null}
-              Connect dedicated account
+              専用アカウントを接続
             </Button>
           ) : null}
         />
@@ -242,12 +242,12 @@ export function IdentitiesSection({
               selectedAgentIds={sharedAgentIds}
               pending={shareAgents.pending}
               triggerLabel={identityAgents.length > 1
-                ? `Shared with ${identityAgents.length - 1} ${identityAgents.length === 2 ? "agent" : "agents"}`
-                : "Share this account with other agents"}
-              emptyMessage="No other agents yet."
+                ? `${identityAgents.length - 1} 体のエージェントと共有中`
+                : "他のエージェントとこのアカウントを共有"}
+              emptyMessage="他のエージェントはまだありません。"
               onSave={(agentIds) => {
                 if (agentIds.size > DEDICATED_ACCOUNT_SHARE_LIMIT) {
-                  setShareLimitError(`Share this account with ${DEDICATED_ACCOUNT_SHARE_LIMIT} agents or fewer. Nothing was saved.`);
+                  setShareLimitError(`このアカウントを共有できるのは ${DEDICATED_ACCOUNT_SHARE_LIMIT} 体までです。変更は保存されませんでした。`);
                   return;
                 }
                 setShareLimitError(null);
@@ -294,13 +294,13 @@ export function IdentitiesSection({
           personalGrant ? null : (
             <IdentityRow
               id="personal-identity"
-              title="Personal account"
+              title="個人アカウント"
               status={null}
-              detail="Personal identity"
+              detail="個人 ID"
               actions={capabilities?.canConnectAsCurrentUser ? (
                   <Button size="sm" disabled={connectPending} onClick={onConnectAsMe}>
                     {connectPending ? <Loader2 className="mr-1.5 h-3.5 w-3.5 animate-spin" /> : null}
-                    Connect as me
+                    自分として接続
                   </Button>
                 ) : null}
             />
@@ -310,18 +310,18 @@ export function IdentitiesSection({
             orgGrant.capabilities?.canEditAudience ? (
               <div className="flex justify-end px-4">
                   <Button size="sm" variant="outline" onClick={() => onOpenAudience(orgGrant.id)}>
-                    Manage access
+                    アクセス権を管理
                   </Button>
               </div>
             ) : null
           ) : (
             <IdentityRow
-              title="Organization account"
+              title="組織アカウント"
               status={null}
-              detail="Organization identity"
+              detail="組織 ID"
               actions={capabilities?.canCreateOrganizationGrant ? (
                   <Button size="sm" disabled={connectPending} onClick={onConnectOrganization}>
-                    Connect organization identity
+                    組織 ID を接続
                   </Button>
                 ) : null}
             />
@@ -362,17 +362,17 @@ function GitHubConnectionSummary({
       ? github.installationUrl
       : null;
   const repositoryWarning = github.repositorySelection === "all"
-    ? "All current and future repositories"
+    ? "現在および今後のすべてのリポジトリ"
     : github.repositorySelection === "mixed"
-      ? "Mixed access; scope varies by installation"
+      ? "混在アクセス（範囲はインストールごとに異なります）"
       : null;
   const repositorySummary = github.repositorySelection === "none"
-    ? "No repositories selected"
-    : `${github.repositoryCount} selected ${github.repositoryCount === 1 ? "repository" : "repositories"}`;
+    ? "選択されたリポジトリはありません"
+    : `${github.repositoryCount} 件のリポジトリを選択済み`;
   return (
     <div className="divide-y divide-border overflow-hidden rounded-2xl bg-muted/50">
       <div className="flex min-h-11 items-center justify-between gap-4 px-4 py-2">
-        <div className="text-sm text-muted-foreground">GitHub account</div>
+        <div className="text-sm text-muted-foreground">GitHub アカウント</div>
         <a className={cn("truncate text-sm text-foreground hover:underline", ANALYTICS_MASK_CLASS)} href={`https://github.com/${encodeURIComponent(github.login)}`} target="_blank" rel="noreferrer">
           @{github.login}
         </a>
@@ -380,7 +380,7 @@ function GitHubConnectionSummary({
       <div className="space-y-3 px-4 py-3">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="min-w-0">
-            <div className="text-sm font-medium text-foreground">Repositories</div>
+            <div className="text-sm font-medium text-foreground">リポジトリ</div>
             {repositoryWarning ? (
               <div
                 role="note"
@@ -395,41 +395,41 @@ function GitHubConnectionSummary({
           </div>
           <div className="flex items-center gap-2">
             {onRefreshAccess && configurationUrl ? (
-              <Button size="icon-sm" variant="ghost" aria-label="Refresh access" title="Refresh access" disabled={refreshPending} onClick={onRefreshAccess}>
+              <Button size="icon-sm" variant="ghost" aria-label="アクセスを更新" title="アクセスを更新" disabled={refreshPending} onClick={onRefreshAccess}>
                 {refreshPending ? <Loader2 className="animate-spin" aria-hidden="true" /> : <RefreshCw aria-hidden="true" />}
               </Button>
             ) : null}
             {configurationUrl ? (
               <Button asChild size="sm" variant="outline">
-                <a href={configurationUrl} target="_blank" rel="noreferrer">Add More Repos on GitHub</a>
+                <a href={configurationUrl} target="_blank" rel="noreferrer">GitHub でリポジトリを追加</a>
               </Button>
             ) : onRefreshAccess ? (
               <Button size="sm" variant="outline" disabled={refreshPending} onClick={onRefreshAccess}>
                 {refreshPending ? <Loader2 className="animate-spin" aria-hidden="true" /> : <RefreshCw aria-hidden="true" />}
-                Load GitHub configuration
+                GitHub 設定を読み込む
               </Button>
             ) : null}
           </div>
         </div>
         {github.repositories ? (
-          github.repositories.length ? <ul aria-label="Accessible GitHub repositories" tabIndex={0} className={cn("max-h-(--sz-github-repository-list) space-y-2 overflow-y-auto text-sm", ANALYTICS_MASK_CLASS)}>
+          github.repositories.length ? <ul aria-label="アクセス可能な GitHub リポジトリ" tabIndex={0} className={cn("max-h-(--sz-github-repository-list) space-y-2 overflow-y-auto text-sm", ANALYTICS_MASK_CLASS)}>
             {github.repositories.map((repository) => (
               <li key={repository.id}>
                 <a className="flex items-center gap-2 text-muted-foreground hover:underline" href={`https://github.com/${repository.fullName.split("/").map(encodeURIComponent).join("/")}`} target="_blank" rel="noreferrer">
                   <GithubIcon className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
                   <span className="break-all">{repository.fullName}</span>
-                  {repository.private === true ? <Lock className="h-3 w-3 shrink-0" role="img" aria-label="Private repository" /> : null}
+                  {repository.private === true ? <Lock className="h-3 w-3 shrink-0" role="img" aria-label="プライベートリポジトリ" /> : null}
                 </a>
               </li>
             ))}
           </ul> : <p role="status" className="text-sm text-muted-foreground">
-            No accessible repositories.
+            アクセス可能なリポジトリはありません。
           </p>
         ) : (
-          <p className="text-sm text-muted-foreground">Refresh access to load the current repository list.</p>
+          <p className="text-sm text-muted-foreground">アクセスを更新して現在のリポジトリ一覧を読み込んでください。</p>
         )}
         {configurationUrl ? <p className="text-xs text-muted-foreground">
-          Missing an organization or repository? <a href={configurationUrl} target="_blank" rel="noreferrer" className="text-foreground hover:underline">Configure access on GitHub</a>, then refresh this list.
+          組織やリポジトリが見つかりませんか？ <a href={configurationUrl} target="_blank" rel="noreferrer" className="text-foreground hover:underline">GitHub でアクセスを設定</a>してから、この一覧を更新してください。
         </p> : null}
       </div>
     </div>
@@ -437,7 +437,7 @@ function GitHubConnectionSummary({
 }
 
 function IdentitiesHeading() {
-  return <h2 className={GROUP_LABEL}>Which humans can use this credential?</h2>;
+  return <h2 className={GROUP_LABEL}>どのユーザーがこの認証情報を使用できますか？</h2>;
 }
 
 function HumanAccessCards({
@@ -462,7 +462,7 @@ function HumanAccessCards({
   return (
     <div className="space-y-3">
       <RadioCardGroup
-        ariaLabel="Which humans can use this credential"
+        ariaLabel="どのユーザーがこの認証情報を使用できますか"
         value={personal ? "personal" : restricted ? "selected" : "company"}
         className="*:rounded-2xl sm:grid-cols-2"
         onValueChange={(next) => {
@@ -473,22 +473,22 @@ function HumanAccessCards({
         options={personal ? [
           {
             value: "personal",
-            title: "Just me",
-            description: "Only you can use this connection.",
+            title: "自分のみ",
+            description: "あなただけがこの接続を使用できます。",
             icon: <UserRound className="h-4 w-4" />,
           },
         ] : [
           {
             value: "selected",
-            title: "Humans I pick",
-            description: "Only selected people in your company.",
+            title: "選択したメンバー",
+            description: "組織内の選択したユーザーのみ。",
             icon: <UserRound className="h-4 w-4" />,
             disabled: !canEditAudience,
           },
           {
             value: "company",
-            title: "Any human in the company",
-            description: "Anyone in your company can use this connection.",
+            title: "組織内のすべてのメンバー",
+            description: "組織内の誰でもこの接続を使用できます。",
             icon: <Building2 className="h-4 w-4" />,
             disabled: !canEditAudience,
           },
@@ -568,7 +568,7 @@ export function AudienceDialog({
     <Dialog open onOpenChange={(open) => { if (!open) onCancel(); }}>
       <DialogContent className={ANALYTICS_MASK_CLASS}>
         <DialogHeader>
-          <DialogTitle>Who can use this identity</DialogTitle>
+          <DialogTitle>この ID を使用できるユーザー</DialogTitle>
           <DialogDescription className={ANALYTICS_MASK_CLASS}>
             {grantAccountLabel(grant)} · {appName}
           </DialogDescription>
@@ -576,19 +576,19 @@ export function AudienceDialog({
 
         <div className="space-y-3">
           <RadioCardGroup
-            ariaLabel="Who can use this identity"
+            ariaLabel="この ID を使用できるユーザー"
             value={scope}
             onValueChange={(next) => setScope(next as "all" | "selected")}
             options={[
               {
                 value: "all",
-                title: "All organization members",
-                description: "Anyone in this organization can have work use this identity.",
+                title: "すべての組織メンバー",
+                description: "この組織内の誰でもこの ID を使用して作業できます。",
               },
               {
                 value: "selected",
-                title: "Selected members",
-                description: "Only the people you choose.",
+                title: "選択したメンバー",
+                description: "あなたが選択したユーザーのみ。",
               },
             ]}
           />
@@ -603,14 +603,13 @@ export function AudienceDialog({
               selectedUserIds={selected}
               onChange={setSelected}
               triggerLabel={selected.size === 0
-                ? "Choose people"
-                : `${selected.size} ${selected.size === 1 ? "person" : "people"} selected`}
+                ? "メンバーを選択"
+                : `${selected.size} 人を選択済み`}
             />
           ) : null}
 
           <p className="text-xs text-muted-foreground">
-            This controls whose work can use the identity. It does not change which agents have the
-            connection.
+            誰の作業でこの ID を使用できるかを制御します。どのエージェントがこの接続を持つかは変更されません。
           </p>
 
           {error ? (
@@ -622,14 +621,14 @@ export function AudienceDialog({
 
         <DialogFooter>
           <Button variant="ghost" onClick={onCancel} disabled={pending}>
-            Cancel
+            キャンセル
           </Button>
           <Button
             disabled={pending || !canSave}
             onClick={() => onSave(scope === "all" ? [] : [...selected])}
           >
             {pending ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : null}
-            Save audience
+            対象者を保存
           </Button>
         </DialogFooter>
       </DialogContent>
@@ -667,16 +666,16 @@ export function RevokeGrantDialog({
   const personal = grant.kind === "user";
   const title = personal
     ? isOwnIdentity
-      ? `Revoke your ${providerName} identity?`
-      : `Revoke this ${providerName} identity?`
-    : "Revoke the organization identity?";
+      ? `あなたの ${providerName} ID を取り消しますか？`
+      : `この ${providerName} ID を取り消しますか？`
+    : "組織 ID を取り消しますか？";
   const body = personal
     ? isOwnIdentity
-      ? "Agents will stop acting as you. Work that needs this identity can ask you to connect again."
-      : "Agents will stop acting as this person. They can connect again themselves; no one else can do it for them."
+      ? "エージェントはあなたとして動作しなくなります。この ID を必要とする作業では再接続を求められる場合があります。"
+      : "エージェントはこのユーザーとして動作しなくなります。本人のみが再接続でき、他の人が代わりに行うことはできません。"
     : credentialPolicy === "per_user"
-      ? "Installed agents lose this shared identity immediately."
-      : "Eligible members and installed agents will lose this shared identity immediately.";
+      ? "インストール済みのエージェントはこの共有 ID を直ちに失います。"
+      : "対象メンバーおよびインストール済みのエージェントはこの共有 ID を直ちに失います。";
 
   return (
     <AlertDialog open onOpenChange={(open) => { if (!open) onCancel(); }}>
@@ -688,7 +687,7 @@ export function RevokeGrantDialog({
         {children}
         <AlertDialogFooter>
           <AlertDialogCancel disabled={pending} autoFocus>
-            Cancel
+            キャンセル
           </AlertDialogCancel>
           <AlertDialogAction
             disabled={pending}
@@ -697,7 +696,7 @@ export function RevokeGrantDialog({
               onConfirm();
             }}
           >
-            Revoke identity
+            ID を取り消す
           </AlertDialogAction>
         </AlertDialogFooter>
       </AlertDialogContent>

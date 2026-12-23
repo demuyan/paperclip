@@ -33,8 +33,8 @@ export function GitHubSponsorSelect({
       value={value}
       groups={[{ id: "sponsors", options }]}
       onValueChange={onChange}
-      placeholder="Select a member"
-      searchPlaceholder="Search members…"
+      placeholder="メンバーを選択"
+      searchPlaceholder="メンバーを検索…"
       triggerAriaLabel={label}
       disabled={!access || options.length === 0}
       renderValue={(option) => option

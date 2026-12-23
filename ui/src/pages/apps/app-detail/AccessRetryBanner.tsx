@@ -28,14 +28,14 @@ export function AccessRetryBanner({ message, error, pending, onRetry }: {
   const recoveryUrl = githubAccessRecoveryUrl(error);
   return (
     <div role="status">
-      <p>{message || "GitHub access could not be checked. Try again."}</p>
+      <p>{message || "GitHub のアクセスを確認できませんでした。もう一度お試しください。"}</p>
       {recoveryUrl ? (
         <Button asChild variant="outline">
-          <a href={recoveryUrl} target="_blank" rel="noreferrer">Open installation settings on GitHub</a>
+          <a href={recoveryUrl} target="_blank" rel="noreferrer">GitHub でインストール設定を開く</a>
         </Button>
       ) : null}
       <Button variant="outline" disabled={pending} onClick={onRetry}>
-        Retry access
+        アクセスを再試行
       </Button>
     </div>
   );

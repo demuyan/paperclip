@@ -326,11 +326,18 @@ type CreatorOption = {
 };
 
 function runFailureMessage(run: HeartbeatRun): string {
-  return runFailureSummaryLine(run) ?? "Run exited with an error.";
+  return runFailureSummaryLine(run) ?? "実行がエラーで終了しました。";
 }
 
 function approvalStatusLabel(status: Approval["status"]): string {
-  return status.replaceAll("_", " ");
+  const labels: Record<string, string> = {
+    pending: "保留中",
+    approved: "承認済み",
+    rejected: "却下",
+    revision_requested: "修正依頼",
+    cancelled: "キャンセル",
+  };
+  return labels[status] ?? status.replaceAll("_", " ");
 }
 
 function readIssueIdFromRun(run: HeartbeatRun): string | null {
@@ -354,7 +361,7 @@ export function formatJoinRequestInboxLabel(
   },
 ) {
   if (joinRequest.requestType !== "human") {
-    return `Agent join request${joinRequest.agentName ? `: ${joinRequest.agentName}` : ""}`;
+    return `エージェント参加リクエスト${joinRequest.agentName ? `: ${joinRequest.agentName}` : ""}`;
   }
 
   const requesterName = nonEmptyLabel(joinRequest.requesterUser?.name);
@@ -367,7 +374,7 @@ export function formatJoinRequestInboxLabel(
   if (requesterEmail) return requesterEmail;
   if (requesterName) return requesterName;
   if (requesterId) return requesterId;
-  return "Human join request";
+  return "ユーザー参加リクエスト";
 }
 
 
@@ -413,18 +420,18 @@ export function FailedRunInboxRow({
   const interruption = issue?.interruption;
   useSecondTick(interruption?.state === "retry_scheduled");
   const retrySeconds = Math.max(0, Math.ceil((Date.parse(interruption?.nextRetryAt ?? "") - Date.now()) / 1000));
-  const displayError = isRetrying ? "Thinking"
+  const displayError = isRetrying ? "思考中"
     : interruption?.retryWait ? interruption.retryWait.message
-    : interruption?.state === "working" ? "Thinking"
-    : interruption?.state === "retry_scheduled" ? `Trying again in ${retrySeconds}s…`
-      : interruption?.state === "failed" ? "Couldn’t finish this attempt. Your message is saved."
+    : interruption?.state === "working" ? "思考中"
+    : interruption?.state === "retry_scheduled" ? `${retrySeconds}秒後に再試行…`
+      : interruption?.state === "failed" ? "この試行を完了できませんでした。メッセージは保存されています。"
         : interruption?.state === "waiting_for_user" ? ({
-          approval: "Approval required", question: "Respond to the pending question", reconnect: "Sign in to AI account", provider_billing: "Review provider billing and usage", assign_agent: "Assign an agent", choose_model: "Choose a supported model",
-          resume: "Work is paused", budget: "Budget limit reached",
-          project_access: "Agent needs project access",
-          confirm_owner_stop: "Confirm the previous server stopped",
-          confirm_run_stopped: "Confirm the previous run stopped",
-          unblock: "The agent needs your help",
+          approval: "承認が必要です", question: "保留中の質問に回答してください", reconnect: "AIアカウントにサインインしてください", provider_billing: "プロバイダーの請求と使用状況を確認してください", assign_agent: "エージェントを割り当ててください", choose_model: "対応しているモデルを選択してください",
+          resume: "作業は一時停止中です", budget: "予算上限に達しました",
+          project_access: "エージェントにプロジェクトへのアクセス権が必要です",
+          confirm_owner_stop: "前のサーバーが停止したことを確認してください",
+          confirm_run_stopped: "前の実行が停止したことを確認してください",
+          unblock: "エージェントがあなたの助けを必要としています",
         }[interruption.userAction ?? "resume"]) : runFailureMessage(run);
   const retryAvailable = !interruption || (interruption.canRetry && interruption.retryAction !== "move_forward");
   const showUnreadSlot = unreadState !== null;
@@ -446,7 +453,7 @@ export function FailedRunInboxRow({
                   "inline-flex h-4 w-4 items-center justify-center rounded-full transition-colors",
                   uiStyle("hover:bg-blue-500/20", "hover:bg-selected"),
                 )}
-                aria-label="Mark as read"
+                aria-label="既読にする"
               >
                 <span className={cn(
                   "block h-2 w-2 rounded-full transition-opacity duration-300",
@@ -481,7 +488,7 @@ export function FailedRunInboxRow({
                   <span className={ANALYTICS_WORK_CONTENT_CLASS}>{issue.title}</span>
                 </>
               ) : (
-                <>Failed run{linkedAgentName ? ` — ${linkedAgentName}` : ""}</>
+                <>失敗した実行{linkedAgentName ? ` — ${linkedAgentName}` : ""}</>
               )}
             </span>
             <span className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-muted-foreground">
@@ -505,14 +512,14 @@ export function FailedRunInboxRow({
             disabled={isRetrying}
           >
             <RotateCcw className="mr-1.5 h-3.5 w-3.5" />
-            {isRetrying ? "Thinking" : "Retry"}
+            {isRetrying ? "思考中" : "再試行"}
           </Button>}
           {!showUnreadSlot && (
             <button
               type="button"
               onClick={onDismiss}
               className="rounded-md p-1 text-muted-foreground opacity-0 transition-opacity hover:bg-accent hover:text-foreground group-hover:opacity-100"
-              aria-label="Dismiss"
+              aria-label="閉じる"
             >
               <X className="h-4 w-4" />
             </button>
@@ -529,14 +536,14 @@ export function FailedRunInboxRow({
           disabled={isRetrying}
         >
           <RotateCcw className="mr-1.5 h-3.5 w-3.5" />
-          {isRetrying ? "Thinking" : "Retry"}
+          {isRetrying ? "思考中" : "再試行"}
         </Button>}
         {!showUnreadSlot && (
           <button
             type="button"
             onClick={onDismiss}
             className="rounded-md p-1 text-muted-foreground hover:bg-accent hover:text-foreground"
-            aria-label="Dismiss"
+            aria-label="閉じる"
           >
             <X className="h-4 w-4" />
           </button>
@@ -595,7 +602,7 @@ function ApprovalInboxRow({
                   "inline-flex h-4 w-4 items-center justify-center rounded-full transition-colors",
                   uiStyle("hover:bg-blue-500/20", "hover:bg-selected"),
                 )}
-                aria-label="Mark as read"
+                aria-label="既読にする"
               >
                 <span className={cn(
                   "block h-2 w-2 rounded-full transition-opacity duration-300",
@@ -626,8 +633,8 @@ function ApprovalInboxRow({
             </span>
             <span className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-muted-foreground">
               <span className="capitalize">{approvalStatusLabel(approval.status)}</span>
-              {requesterName ? <span>requested by {requesterName}</span> : null}
-              <span>updated {timeAgo(approval.updatedAt)}</span>
+              {requesterName ? <span>{requesterName} がリクエスト</span> : null}
+              <span>更新 {timeAgo(approval.updatedAt)}</span>
             </span>
           </span>
         </Link>
@@ -644,7 +651,7 @@ function ApprovalInboxRow({
                   onClick={onApprove}
                   disabled={isPending}
                 >
-                  Approve
+                  承認
                 </Button>
                 <Button
                   variant="destructive"
@@ -653,7 +660,7 @@ function ApprovalInboxRow({
                   onClick={onReject}
                   disabled={isPending}
                 >
-                  Reject
+                  却下
                 </Button>
               </>
             ) : null}
@@ -668,7 +675,7 @@ function ApprovalInboxRow({
             onClick={onApprove}
             disabled={isPending}
           >
-            Approve
+            承認
           </Button>
           <Button
             variant="destructive"
@@ -677,7 +684,7 @@ function ApprovalInboxRow({
             onClick={onReject}
             disabled={isPending}
           >
-            Reject
+            却下
           </Button>
         </div>
       ) : null}
@@ -728,7 +735,7 @@ function JoinRequestInboxRow({
                   "inline-flex h-4 w-4 items-center justify-center rounded-full transition-colors",
                   uiStyle("hover:bg-blue-500/20", "hover:bg-selected"),
                 )}
-                aria-label="Mark as read"
+                aria-label="既読にする"
               >
                 <span className={cn(
                   "block h-2 w-2 rounded-full transition-opacity duration-300",
@@ -752,8 +759,8 @@ function JoinRequestInboxRow({
               {label}
             </span>
             <span className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-muted-foreground">
-              <span>requested {timeAgo(joinRequest.createdAt)} from IP {joinRequest.requestIp}</span>
-              {joinRequest.adapterType && <span>adapter: {joinRequest.adapterType}</span>}
+              <span>{timeAgo(joinRequest.createdAt)} に IP {joinRequest.requestIp} からリクエスト</span>
+              {joinRequest.adapterType && <span>アダプター: {joinRequest.adapterType}</span>}
             </span>
           </span>
         </div>
@@ -767,7 +774,7 @@ function JoinRequestInboxRow({
             onClick={onApprove}
             disabled={isPending}
           >
-            Approve
+            承認
           </Button>
           <Button
             variant="destructive"
@@ -776,7 +783,7 @@ function JoinRequestInboxRow({
             onClick={onReject}
             disabled={isPending}
           >
-            Reject
+            却下
           </Button>
         </div>
       </div>
@@ -787,7 +794,7 @@ function JoinRequestInboxRow({
           onClick={onApprove}
           disabled={isPending}
         >
-          Approve
+          承認
         </Button>
         <Button
           variant="destructive"
@@ -796,7 +803,7 @@ function JoinRequestInboxRow({
           onClick={onReject}
           disabled={isPending}
         >
-          Reject
+          却下
         </Button>
       </div>
     </div>
@@ -814,7 +821,7 @@ function InboxCollectionToolbar({
   if (streamlined) {
     return (
       <CollectionToolbar
-        className={ariaLabel === "Tasks controls" ? "mobile-task-toolbar" : undefined}
+        className={ariaLabel === "Tasks controls" || ariaLabel === "タスクのコントロール" ? "mobile-task-toolbar" : undefined}
         ariaLabel={ariaLabel}
         context={context}
         search={search}
@@ -873,7 +880,7 @@ export function Inbox(props: InboxSurfaceProps = {}) {
 function StreamlinedInbox({
   tab: tabOverride,
   toolbarContext,
-  surfaceLabel = "Inbox",
+  surfaceLabel = "受信トレイ",
 }: InboxSurfaceProps) {
   const streamlinedUiEnabled = true;
   const { selectedCompanyId } = useCompany();
@@ -916,7 +923,7 @@ function StreamlinedInbox({
       : "mine";
   const tab: InboxTab = tabOverride ?? pathTab;
   const canArchiveFromTab = isMineInboxTab(tab);
-  const isTasksUnread = surfaceLabel === "Tasks" && tab === "unread";
+  const isTasksUnread = (surfaceLabel === "Tasks" || surfaceLabel === "タスク") && tab === "unread";
   const issueLinkState = useMemo(
     () =>
       createIssueDetailLocationState(
@@ -1350,7 +1357,7 @@ function StreamlinedInbox({
     if (currentUserId) {
       options.set(`user:${currentUserId}`, {
         id: `user:${currentUserId}`,
-        label: currentUserId === "local-board" ? "Local user" : "Me",
+        label: currentUserId === "local-board" ? "ローカルユーザー" : "自分",
         kind: "user",
         searchText: currentUserId === "local-board" ? "board me human local-board" : `me user human ${currentUserId}`,
       });
@@ -1987,7 +1994,7 @@ function StreamlinedInbox({
       navigate(`/approvals/${id}?resolved=approved`);
     },
     onError: (err) => {
-      setActionError(describeError(err, { action: "approve this request" }).body);
+      setActionError(describeError(err, { action: "このリクエストを承認" }).body);
     },
   });
 
@@ -1998,7 +2005,7 @@ function StreamlinedInbox({
       queryClient.invalidateQueries({ queryKey: queryKeys.approvals.list(selectedCompanyId!) });
     },
     onError: (err) => {
-      setActionError(describeError(err, { action: "reject this request" }).body);
+      setActionError(describeError(err, { action: "このリクエストを却下" }).body);
     },
   });
 
@@ -2079,8 +2086,8 @@ function StreamlinedInbox({
     },
     onError: (error) => {
       pushToast({
-        title: "Run retry failed",
-        body: error instanceof Error ? error.message : "Unable to retry run",
+        title: "実行の再試行に失敗しました",
+        body: error instanceof Error ? error.message : "実行を再試行できませんでした",
         tone: "error",
       });
     },
@@ -2372,7 +2379,7 @@ function StreamlinedInbox({
     selectedIndex,
     canArchive: canArchiveFromTab,
     canArchiveTask: canArchiveTaskFromTab,
-    gmailArchiveShortcut: surfaceLabel === "Tasks",
+    gmailArchiveShortcut: surfaceLabel === "Tasks" || surfaceLabel === "タスク",
     nonInboxSearchIssueIds,
     archivingIssueIds,
     undoableArchiveIssueIds,
@@ -2387,7 +2394,7 @@ function StreamlinedInbox({
     selectedIndex,
     canArchive: canArchiveFromTab,
     canArchiveTask: canArchiveTaskFromTab,
-    gmailArchiveShortcut: surfaceLabel === "Tasks",
+    gmailArchiveShortcut: surfaceLabel === "Tasks" || surfaceLabel === "タスク",
     nonInboxSearchIssueIds,
     archivingIssueIds,
     undoableArchiveIssueIds,
@@ -2762,7 +2769,7 @@ function StreamlinedInbox({
   );
 
   if (!selectedCompanyId) {
-    return <EmptyState placement={surfaceLabel === "Inbox" ? "upper" : "center"} icon={InboxIcon} message={`Select an organization to view ${surfaceLabel.toLowerCase()}.`} />;
+    return <EmptyState placement={surfaceLabel === "Inbox" || surfaceLabel === "受信トレイ" ? "upper" : "center"} icon={InboxIcon} message={`${surfaceLabel}を表示するには組織を選択してください。`} />;
   }
 
   const markAllReadIssues = (tab === "mine" ? visibleMineIssues : unreadTouchedIssues)
@@ -2783,32 +2790,32 @@ function StreamlinedInbox({
       issueFilters.statuses.includes(status as IssueFilterState["statuses"][number]),
     );
   const issueFilterFeedback = issueFilters.liveOnly
-    ? "Live runs only — tasks currently connected to an agent run."
+    ? "ライブ実行のみ — 現在エージェント実行に接続されているタスクです。"
     : activeStatusFilterApplied
-      ? "Active statuses — open tasks, whether or not an agent is running."
+      ? "アクティブなステータス — エージェントの実行有無に関わらず未完了のタスクです。"
       : null;
   return (
     <div className="space-y-6">
       <IssueRowDetailsNotice
         error={optionalSourceError ?? rowDetailsError}
-        message={optionalSourceError ? "Some inbox items couldn’t load. Showing available items." : undefined}
-        retryLabel={optionalSourceError ? "Retry missing items" : undefined}
+        message={optionalSourceError ? "一部の受信トレイ項目を読み込めませんでした。利用可能な項目を表示しています。" : undefined}
+        retryLabel={optionalSourceError ? "不足している項目を再試行" : undefined}
         onRetry={optionalSourceError ? retryFailedSources : () => void retryRowDetails()}
       />
       <InboxCollectionToolbar
         streamlined={streamlinedUiEnabled}
-        ariaLabel={`${surfaceLabel} controls`}
+        ariaLabel={`${surfaceLabel}のコントロール`}
         context={toolbarContext ?? (
           <Tabs value={tab} onValueChange={(value) => navigate(`/inbox/${value}`)}>
             <PageTabBar
               value={tab}
               onValueChange={(value) => navigate(`/inbox/${value}`)}
               items={[
-                { value: "mine", label: "Mine" },
-                { value: "recent", label: "Recent" },
-                { value: "unread", label: "Unread" },
-                { value: "blocked", label: "Blocked" },
-                { value: "all", label: "All" },
+                { value: "mine", label: "自分" },
+                { value: "recent", label: "最近" },
+                { value: "unread", label: "未読" },
+                { value: "blocked", label: "ブロック中" },
+                { value: "all", label: "すべて" },
               ]}
             />
           </Tabs>
@@ -2818,7 +2825,7 @@ function StreamlinedInbox({
             <Search className="pointer-events-none absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-muted-foreground" />
             <Input
               type="search"
-              placeholder={`Search ${surfaceLabel.toLowerCase()}…`}
+              placeholder={`${surfaceLabel}を検索…`}
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               onKeyDown={(e) => {
@@ -2869,7 +2876,7 @@ function StreamlinedInbox({
                     variant="outline"
                     size="icon"
                     className={cn("h-8 w-8 shrink-0", blockedGroupBy !== "none" && "bg-accent")}
-                    title="Group"
+                    title="グループ"
                   >
                     <Layers className="h-3.5 w-3.5" />
                   </Button>
@@ -2905,7 +2912,7 @@ function StreamlinedInbox({
                   }));
                 }}
                 onResetColumns={() => setIssueColumns(DEFAULT_INBOX_ISSUE_COLUMNS)}
-                title="Choose which columns stay visible"
+                title="表示する列を選択"
                 iconOnly
               />
               <Popover>
@@ -2915,7 +2922,7 @@ function StreamlinedInbox({
                     variant="outline"
                     size="icon"
                     className="h-8 w-8 shrink-0"
-                    title="Sort"
+                    title="並び替え"
                   >
                     <ArrowUpDown className="h-3.5 w-3.5" />
                   </Button>
@@ -2948,7 +2955,7 @@ function StreamlinedInbox({
                 size="icon"
                 className={cn("inline-flex h-8 w-8 shrink-0", nestingEnabled && "bg-accent")}
                 onClick={toggleNesting}
-                title={nestingEnabled ? "Disable parent-child nesting" : "Enable parent-child nesting"}
+                title={nestingEnabled ? "親子ネストを無効にする" : "親子ネストを有効にする"}
               >
                 <ListTree className="h-3.5 w-3.5" />
               </Button>
@@ -2988,7 +2995,7 @@ function StreamlinedInbox({
                     variant="outline"
                     size="icon"
                     className={cn("h-8 w-8 shrink-0", groupBy !== "none" && "bg-accent")}
-                    title="Group"
+                    title="グループ"
                   >
                     <Layers className="h-3.5 w-3.5" />
                   </Button>
@@ -2996,11 +3003,11 @@ function StreamlinedInbox({
                 <PopoverContent align="end" className="w-40 p-2">
                   <div className="space-y-0.5">
                     {([
-                      ["none", "None"],
-                      ["type", "Type"],
-                      ["assignee", "Responsible"],
-                      ["project", "Project"],
-                      ...(isolatedWorkspacesEnabled ? ([["workspace", "Workspace"]] as const) : []),
+                      ["none", "なし"],
+                      ["type", "種別"],
+                      ["assignee", "担当者"],
+                      ["project", "プロジェクト"],
+                      ...(isolatedWorkspacesEnabled ? ([["workspace", "ワークスペース"]] as const) : []),
                     ] as const).map(([value, label]) => (
                       <button
                         key={value}
@@ -3030,7 +3037,7 @@ function StreamlinedInbox({
                   }));
                 }}
                 onResetColumns={() => setIssueColumns(DEFAULT_INBOX_ISSUE_COLUMNS)}
-                title="Choose which columns stay visible"
+                title="表示する列を選択"
                 iconOnly
                 rowPresentation={streamlinedUiEnabled ? "task" : "legacy"}
               />
@@ -3044,19 +3051,19 @@ function StreamlinedInbox({
                     onClick={() => setShowMarkAllReadConfirm(true)}
                     disabled={markAllReadMutation.isPending}
                   >
-                    {markAllReadMutation.isPending ? "Marking…" : "Mark all as read"}
+                    {markAllReadMutation.isPending ? "既読にしています…" : "すべて既読にする"}
                   </Button>
                   <Dialog open={showMarkAllReadConfirm} onOpenChange={setShowMarkAllReadConfirm}>
                     <DialogContent className="sm:max-w-md">
                       <DialogHeader>
-                        <DialogTitle>Mark all as read?</DialogTitle>
+                        <DialogTitle>すべて既読にしますか？</DialogTitle>
                         <DialogDescription>
-                          This will mark {unreadIssueIds.length} unread {unreadIssueIds.length === 1 ? "item" : "items"} as read.
+                          {unreadIssueIds.length} 件の未読項目を既読にします。
                         </DialogDescription>
                       </DialogHeader>
                       <DialogFooter>
                         <Button variant="outline" onClick={() => setShowMarkAllReadConfirm(false)}>
-                          Cancel
+                          キャンセル
                         </Button>
                         <Button
                           onClick={() => {
@@ -3064,7 +3071,7 @@ function StreamlinedInbox({
                             markAllReadMutation.mutate(unreadIssueIds);
                           }}
                         >
-                          Mark all as read
+                          すべて既読にする
                         </Button>
                       </DialogFooter>
                     </DialogContent>
@@ -3084,8 +3091,8 @@ function StreamlinedInbox({
 
       {listError && (
         <div role="alert" className="flex items-center gap-2 text-sm text-destructive">
-          <p>Unable to load the inbox: {describeError(listError).body}</p>
-          <Button variant="outline" size="sm" onClick={() => { retryFailedSources(); if (externalObjectSummariesError) retryExternalObjectSummaries(); }}>Retry</Button>
+          <p>受信トレイを読み込めません: {describeError(listError).body}</p>
+          <Button variant="outline" size="sm" onClick={() => { retryFailedSources(); if (externalObjectSummariesError) retryExternalObjectSummaries(); }}>再試行</Button>
         </div>
       )}
       {actionError && <p className="text-sm text-destructive">{actionError}</p>}
@@ -3124,14 +3131,14 @@ function StreamlinedInbox({
           icon={searchQuery.trim() ? Search : InboxIcon}
           message={
             searchQuery.trim()
-              ? "No inbox items match your search."
+              ? "検索条件に一致する受信トレイ項目はありません。"
               : tab === "mine"
-              ? "Inbox zero."
+              ? "受信トレイは空です。"
               : tab === "unread"
-              ? "No new inbox items."
+              ? "新しい受信トレイ項目はありません。"
               : tab === "recent"
-                ? "No recent inbox items."
-                : "No inbox items match these filters."
+                ? "最近の受信トレイ項目はありません。"
+                : "これらのフィルターに一致する受信トレイ項目はありません。"
           }
         />
       )}
@@ -3249,7 +3256,7 @@ function StreamlinedInbox({
                                 type="button"
                                 data-slot="icon-button"
                                 className="inline-flex w-4 shrink-0 items-center justify-center"
-                                aria-label={isExpanded ? "Collapse sub-tasks" : "Expand sub-tasks"}
+                                aria-label={isExpanded ? "サブタスクを折りたたむ" : "サブタスクを展開"}
                                 onClick={(event) => {
                                   event.preventDefault();
                                   event.stopPropagation();
@@ -3276,7 +3283,7 @@ function StreamlinedInbox({
                       ) : undefined}
                       titleSuffix={hasChildren && !isExpanded ? (
                         <span className="ml-1.5 text-xs text-muted-foreground">
-                          ({childCount} sub-task{childCount !== 1 ? "s" : ""})
+                          ({childCount} 件のサブタスク)
                         </span>
                       ) : undefined}
                       mobileTitleMeta={streamlinedUiEnabled ? issueActivityTimestamp(issue) : undefined}
@@ -3356,7 +3363,7 @@ function StreamlinedInbox({
                       >
                         <div className="h-px flex-1 bg-border/80" />
                         <span className="shrink-0 text-(length:--text-micro) font-semibold uppercase tracking-wide text-muted-foreground">
-                          {group.searchSection === "archived" ? "Archived" : "Other results"}
+                          {group.searchSection === "archived" ? "アーカイブ済み" : "その他の結果"}
                         </span>
                         <div className="h-px flex-1 bg-border/80" />
                       </div>,
@@ -3393,8 +3400,8 @@ function StreamlinedInbox({
                               variant="ghost"
                               size="icon-xs"
                               className="-mr-2 text-muted-foreground"
-                              title={`New task in ${group.label}`}
-                              aria-label={`New task in ${group.label}`}
+                              title={`${group.label} に新規タスクを作成`}
+                              aria-label={`${group.label} に新規タスクを作成`}
                               onClick={(event) => {
                                 event.stopPropagation();
                                 openCreateIssueForGroup(group);
@@ -3464,7 +3471,7 @@ function StreamlinedInbox({
                             className={`shrink-0 text-(length:--text-micro) font-medium uppercase tracking-wider ${uiStyle("text-muted-foreground/70", "text-muted-foreground")}`}
                             data-date-group-label=""
                           >
-                            Earlier
+                            それ以前
                           </span>
                         </div>,
                       );
@@ -3685,7 +3692,7 @@ function StreamlinedInbox({
           {showSeparatorBefore("alerts") && <Separator />}
           <div>
             <h3 className="mb-3 text-sm font-semibold uppercase tracking-wide text-muted-foreground">
-              Alerts
+              アラート
             </h3>
             <div className="divide-y divide-border border border-border">
               {showAggregateAgentError && (
@@ -3697,14 +3704,14 @@ function StreamlinedInbox({
                     <AlertTriangle className={uiStyle("h-4 w-4 shrink-0 text-red-600 dark:text-red-400", "h-4 w-4 shrink-0 text-destructive")} />
                     <span className="text-sm">
                       <span className="font-medium">{dashboard!.agents.error}</span>{" "}
-                      {dashboard!.agents.error === 1 ? "agent has" : "agents have"} errors
+                      体のエージェントでエラーが発生しています
                     </span>
                   </Link>
                   <button
                     type="button"
                     onClick={() => dismissAlert("alert:agent-errors")}
                     className="rounded-md p-1 text-muted-foreground opacity-0 transition-opacity hover:bg-accent hover:text-foreground group-hover/alert:opacity-100"
-                    aria-label="Dismiss"
+                    aria-label="閉じる"
                   >
                     <X className="h-3.5 w-3.5" />
                   </button>
@@ -3718,16 +3725,16 @@ function StreamlinedInbox({
                   >
                     <AlertTriangle className={uiStyle("h-4 w-4 shrink-0 text-yellow-400", "h-4 w-4 shrink-0 text-warning")} />
                     <span className="text-sm">
-                      Budget at{" "}
+                      今月の予算使用率が{" "}
                       <span className="font-medium">{dashboard!.costs.monthUtilizationPercent}%</span>{" "}
-                      utilization this month
+                      に達しています
                     </span>
                   </Link>
                   <button
                     type="button"
                     onClick={() => dismissAlert("alert:budget")}
                     className="rounded-md p-1 text-muted-foreground opacity-0 transition-opacity hover:bg-accent hover:text-foreground group-hover/alert:opacity-100"
-                    aria-label="Dismiss"
+                    aria-label="閉じる"
                   >
                     <X className="h-3.5 w-3.5" />
                   </button>

@@ -10,10 +10,10 @@ export function ConnectorsToolbar({ query, onQueryChange, source, onSourceChange
   /** A category page searches inside one category, so the source tabs do not apply. */
   hideSources?: boolean;
 }) {
-  return <header data-canonical-toolbar="connectors" role="toolbar" aria-label="Connectors controls" className="flex flex-wrap items-center gap-3">
+  return <header data-canonical-toolbar="connectors" role="toolbar" aria-label="コネクタ操作" className="flex flex-wrap items-center gap-3">
     {hideSources ? null : <CatalogSourceFilters source={source} onChange={onSourceChange} />}
     <div className="ml-auto w-full sm:w-80 [&_.design-task-search]:w-full!">
-      <ToolbarSearch query={query} onQueryChange={onQueryChange} label="Search plugins" placeholder="Search plugins…" inputType="search" />
+      <ToolbarSearch query={query} onQueryChange={onQueryChange} label="プラグインを検索" placeholder="プラグインを検索…" inputType="search" />
     </div>
   </header>;
 }

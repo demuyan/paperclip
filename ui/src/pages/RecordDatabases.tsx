@@ -210,8 +210,8 @@ export function RecordDatabases({ folderPrefix = null }: RecordDatabasesProps) {
       pushToast({
         title:
           accessMode === "restricted"
-            ? `${db.name} is now private`
-            : `${db.name} is now open to the company`,
+            ? `${db.name} を非公開にしました`
+            : `${db.name} を社内に公開しました`,
         tone: "success",
       });
     },
@@ -237,7 +237,7 @@ export function RecordDatabases({ folderPrefix = null }: RecordDatabasesProps) {
       <QueryErrorState
         size="page"
         error={databasesQuery.error}
-        action="load record databases"
+        action="レコードデータベースの読み込み"
         onRetry={queryView.retry}
         retrying={queryView.isFetching}
       />
@@ -248,7 +248,7 @@ export function RecordDatabases({ folderPrefix = null }: RecordDatabasesProps) {
     <div className={cn("space-y-5 pb-16 md:pb-8", ANALYTICS_WORK_CONTENT_CLASS)}>
       <div className="space-y-1">
         <h1 className="text-xl font-semibold text-foreground">
-          {normalizedFolder ? normalizedFolder.split("/").pop() : "Databases"}
+          {normalizedFolder ? normalizedFolder.split("/").pop() : "データベース"}
         </h1>
       </div>
 
@@ -279,10 +279,10 @@ export function RecordDatabases({ folderPrefix = null }: RecordDatabasesProps) {
               onChange={(e) => setSearch(e.target.value)}
               placeholder={
                 normalizedFolder
-                  ? `Search in ${normalizedFolder}…`
-                  : "Search databases…"
+                  ? `${normalizedFolder} 内を検索…`
+                  : "データベースを検索…"
               }
-              aria-label="Search databases"
+              aria-label="データベースを検索"
               className="pl-8"
             />
           </div>
@@ -291,21 +291,21 @@ export function RecordDatabases({ folderPrefix = null }: RecordDatabasesProps) {
             <div className="rounded-lg border border-border bg-card py-8">
               <EmptyState
                 icon={Database}
-                title="No databases yet"
-                message="Databases appear here when agents create them."
+                title="データベースはまだありません"
+                message="エージェントが作成するとここにデータベースが表示されます。"
               />
             </div>
           ) : filteredDatabases.length === 0 ? (
             <div className="rounded-lg border border-border bg-card py-8">
               <EmptyState
                 icon={Database}
-                title="No matching databases"
+                title="一致するデータベースがありません"
                 message={
                   search.trim()
-                    ? `No databases match "${search.trim()}".`
-                    : `No active databases under "${normalizedFolder}/".`
+                    ? `「${search.trim()}」に一致するデータベースはありません。`
+                    : `「${normalizedFolder}/」配下にアクティブなデータベースはありません。`
                 }
-                action={search.trim() ? "Clear search" : "All databases"}
+                action={search.trim() ? "検索をクリア" : "すべてのデータベース"}
                 hideActionIcon
                 onAction={() => {
                   if (search.trim()) {
@@ -321,11 +321,11 @@ export function RecordDatabases({ folderPrefix = null }: RecordDatabasesProps) {
               <table className="w-full border-collapse text-left text-sm">
                 <thead>
                   <tr className="border-b border-border bg-muted/40 text-xs text-muted-foreground">
-                    <th className="px-3.5 py-2.5 font-medium">Database</th>
-                    <th className="px-3.5 py-2.5 text-right font-medium">Records</th>
-                    <th className="hidden px-3.5 py-2.5 text-right font-medium sm:table-cell">Updated</th>
+                    <th className="px-3.5 py-2.5 font-medium">データベース</th>
+                    <th className="px-3.5 py-2.5 text-right font-medium">レコード数</th>
+                    <th className="hidden px-3.5 py-2.5 text-right font-medium sm:table-cell">更新日時</th>
                     <th className="w-10 px-2 py-2.5 text-right font-medium">
-                      <span className="sr-only">Actions</span>
+                      <span className="sr-only">操作</span>
                     </th>
                   </tr>
                 </thead>
@@ -351,7 +351,7 @@ export function RecordDatabases({ folderPrefix = null }: RecordDatabasesProps) {
                             {isPrivate ? (
                               <span
                                 role="img"
-                                aria-label="Private database"
+                                aria-label="非公開データベース"
                                 className="inline-flex items-center text-muted-foreground"
                               >
                                 <Lock className="size-3.5 shrink-0" aria-hidden="true" />
@@ -377,7 +377,7 @@ export function RecordDatabases({ folderPrefix = null }: RecordDatabasesProps) {
                                 type="button"
                                 variant="ghost"
                                 size="icon-xs"
-                                aria-label={`Actions for ${db.name}`}
+                                aria-label={`${db.name} の操作`}
                                 className="opacity-100 transition-opacity sm:opacity-0 sm:group-hover:opacity-100 focus-visible:opacity-100 data-[state=open]:opacity-100"
                               >
                                 <MoreHorizontal className="size-4" />
@@ -391,7 +391,7 @@ export function RecordDatabases({ folderPrefix = null }: RecordDatabasesProps) {
                                 }}
                               >
                                 <Users className="size-3.5" />
-                                {canManage ? "Share…" : "View access"}
+                                {canManage ? "共有…" : "アクセス権を表示"}
                               </DropdownMenuItem>
                               {canManage ? (
                                 isPrivate ? (
@@ -402,7 +402,7 @@ export function RecordDatabases({ folderPrefix = null }: RecordDatabasesProps) {
                                     }}
                                   >
                                     <Globe className="size-3.5" />
-                                    Open to company…
+                                    社内に公開…
                                   </DropdownMenuItem>
                                 ) : (
                                   <DropdownMenuItem
@@ -415,7 +415,7 @@ export function RecordDatabases({ folderPrefix = null }: RecordDatabasesProps) {
                                     }}
                                   >
                                     <Lock className="size-3.5" />
-                                    Make private
+                                    非公開にする
                                   </DropdownMenuItem>
                                 )
                               ) : null}
@@ -427,7 +427,7 @@ export function RecordDatabases({ folderPrefix = null }: RecordDatabasesProps) {
                                   }}
                                 >
                                   <Pencil className="size-3.5" />
-                                  Edit database
+                                  データベースを編集
                                 </DropdownMenuItem>
                               ) : null}
                               {canArchive ? (
@@ -444,7 +444,7 @@ export function RecordDatabases({ folderPrefix = null }: RecordDatabasesProps) {
                                     }}
                                   >
                                     <Trash2 className="size-3.5" />
-                                    Archive database
+                                    データベースをアーカイブ
                                   </DropdownMenuItem>
                                 </>
                               ) : null}
@@ -505,7 +505,7 @@ export function RecordDatabases({ folderPrefix = null }: RecordDatabasesProps) {
       />
 
       <OpenDatabaseConfirmDialog
-        databaseName={confirmOpenDatabase?.name ?? "database"}
+        databaseName={confirmOpenDatabase?.name ?? "データベース"}
         open={Boolean(confirmOpenDatabase)}
         pending={changeAccessModeMutation.isPending}
         onOpenChange={(open) => {
@@ -576,7 +576,7 @@ export function RecordDetail() {
           : recordQuery.data?.databasePath
             ? { path: recordQuery.data.databasePath, name: recordQuery.data.databasePath }
             : null,
-        recordTitle: recordQuery.data?.title ?? "Record",
+        recordTitle: recordQuery.data?.title ?? "レコード",
       }),
     [databaseQuery.data, recordQuery.data?.databasePath, recordQuery.data?.title],
   );
@@ -606,7 +606,7 @@ export function RecordDetail() {
       <QueryErrorState
         size="page"
         error={recordQuery.error}
-        action="load record"
+        action="レコードの読み込み"
         onRetry={recordView.retry}
         retrying={recordView.isFetching}
       />
@@ -716,7 +716,7 @@ export function RecordPathRoute() {
   useEffect(() => {
     if (resolution?.kind === "not_found") {
       setBreadcrumbs([
-        { label: "Databases", href: "/records" },
+        { label: "データベース", href: "/records" },
         { label: normalizedSplat },
       ]);
     }
@@ -740,7 +740,7 @@ export function RecordPathRoute() {
       <QueryErrorState
         size="page"
         error={databasesQuery.error}
-        action="resolve record database path"
+        action="レコードデータベースパスの解決"
         onRetry={queryView.retry}
         retrying={queryView.isFetching}
       />
@@ -759,15 +759,15 @@ export function RecordPathRoute() {
     <div className={cn("space-y-4 py-8", ANALYTICS_WORK_CONTENT_CLASS)}>
       <EmptyState
         icon={Database}
-        title="Database or folder not found"
-        message={`No active record database or folder exists at "${normalizedSplat}".`}
-        description="Check the slash-path or return to Databases to browse folders and create a new database."
+        title="データベースまたはフォルダが見つかりません"
+        message={`「${normalizedSplat}」にアクティブなレコードデータベースまたはフォルダはありません。`}
+        description="スラッシュ区切りのパスを確認するか、データベース一覧に戻ってフォルダを参照・新規作成してください。"
       />
       <div className="flex justify-center">
         <Button asChild variant="outline">
           <Link to="/records">
             <ArrowLeft className="size-4" />
-            Back to Databases
+            データベース一覧に戻る
           </Link>
         </Button>
       </div>

@@ -67,7 +67,7 @@ function TypingBubble() {
           `bg-card border border-border text-foreground ${uiStyle("[border-radius:14px_14px_14px_4px]", "rounded-2xl rounded-bl-tail")}`,
         )}
       >
-        <span className="typing-dots" aria-label="typing">
+        <span className="typing-dots" aria-label="入力中">
           <span />
           <span />
           <span />
@@ -83,7 +83,7 @@ export function BoardChat() {
   const queryClient = useQueryClient();
 
   useEffect(() => {
-    setBreadcrumbs([{ label: "Conference Room" }]);
+    setBreadcrumbs([{ label: "会議室" }]);
   }, [setBreadcrumbs]);
 
   const splitContainerRef = useRef<HTMLDivElement>(null);
@@ -525,7 +525,7 @@ export function BoardChat() {
       setInput("");
       setStreamingText("");
       setErrorText("");
-      setStatusText("Connecting...");
+      setStatusText("接続中...");
 
       try {
         const controller = new AbortController();
@@ -543,10 +543,10 @@ export function BoardChat() {
         clearTimeout(fetchTimeout);
 
         if (!res.ok || !res.body) {
-          throw new Error("Conference Room stream not available");
+          throw new Error("会議室ストリームを利用できません");
         }
 
-        setStatusText("Thinking...");
+        setStatusText("思考中...");
 
         const reader = res.body.getReader();
         const decoder = new TextDecoder();
@@ -576,7 +576,7 @@ export function BoardChat() {
               } else if (event.type === "error") {
                 setErrorText(
                   event.message ||
-                    "The Conference Room assistant couldn't respond. Please try again.",
+                    "会議室アシスタントが応答できませんでした。もう一度お試しください。",
                 );
                 setStatusText("");
               } else if (event.type === "done") {
@@ -604,7 +604,7 @@ export function BoardChat() {
         console.error("Conference Room error:", err);
         setStatusText("");
         setErrorText(
-          "The Conference Room assistant is unavailable right now. Please try again in a moment.",
+          "現在、会議室アシスタントは利用できません。しばらくしてからもう一度お試しください。",
         );
       } finally {
         setSending(false);
@@ -628,9 +628,9 @@ export function BoardChat() {
     return (
       <div className="flex items-center justify-center h-full">
         <div className="text-center max-w-sm">
-          <h2 className="text-lg font-semibold">No organization selected</h2>
+          <h2 className="text-lg font-semibold">組織が選択されていません</h2>
           <p className="text-sm text-muted-foreground mt-2">
-            Select an organization to start chatting with the Conference Room assistant.
+            会議室アシスタントとチャットを始めるには組織を選択してください。
           </p>
         </div>
       </div>
@@ -659,10 +659,10 @@ export function BoardChat() {
             />
             <div className="min-w-0 flex-1">
               <h3 className="text-sm font-semibold">
-                {ceoAgent?.name ?? "Conference Room"}
+                {ceoAgent?.name ?? "会議室"}
               </h3>
               <p className="text-xs text-muted-foreground">
-                {selectedCompany?.name ?? "Your organization"}
+                {selectedCompany?.name ?? "あなたの組織"}
               </p>
             </div>
             <div className="flex shrink-0 items-center gap-0.5">
@@ -673,12 +673,12 @@ export function BoardChat() {
                     variant="ghost"
                     size="icon-sm"
                     className="text-muted-foreground"
-                    aria-label="chat history"
+                    aria-label="チャット履歴"
                   >
                     <History className="h-4 w-4" />
                   </Button>
                 </TooltipTrigger>
-                <TooltipContent side="bottom">chat history</TooltipContent>
+                <TooltipContent side="bottom">チャット履歴</TooltipContent>
               </Tooltip>
               <Tooltip>
                 <TooltipTrigger asChild>
@@ -687,12 +687,12 @@ export function BoardChat() {
                     variant="ghost"
                     size="icon-sm"
                     className="text-muted-foreground"
-                    aria-label="new chat"
+                    aria-label="新しいチャット"
                   >
                     <MessageSquarePlus className="h-4 w-4" />
                   </Button>
                 </TooltipTrigger>
-                <TooltipContent side="bottom">new chat</TooltipContent>
+                <TooltipContent side="bottom">新しいチャット</TooltipContent>
               </Tooltip>
             </div>
           </div>
@@ -717,11 +717,11 @@ export function BoardChat() {
                 const ceoName = ceoAgent.name;
                 const companyName = selectedCompany.name;
                 const missionLine = missionText
-                  ? ` — your mission is "${missionText}".`
-                  : ".";
+                  ? `（ミッション：「${missionText}」）`
+                  : "";
                 const welcomeBody =
-                  `Welcome to **${companyName}**! I'm ${ceoName}, your team lead. I've read through what you shared in the wizard${missionLine}\n\n` +
-                  `Here are a few things I can help you put on paper right now. Pick one below and I'll draft it for you using everything you told us.`;
+                  `**${companyName}** へようこそ！チームリードの ${ceoName} です。ウィザードで共有いただいた内容は確認しました${missionLine}。\n\n` +
+                  `今すぐ形にできることをいくつか挙げてみました。以下から1つ選んでいただければ、これまでの情報をもとに下書きを作成します。`;
 
                 const userHasReplied = sortedComments.some(
                   (c) => !c.authorAgentId && c.authorUserId !== "board-concierge",
@@ -729,20 +729,20 @@ export function BoardChat() {
 
                 const chips: Array<{ label: string; prompt: string }> = [
                   {
-                    label: "Draft an Organization Brief",
-                    prompt: `Draft a one-page Organization Brief for ${companyName} — include our mission, team roster, and first priorities.`,
+                    label: "組織ブリーフを作成する",
+                    prompt: `${companyName} の1ページの組織ブリーフを作成してください。ミッション、チーム構成、最初の優先事項を含めてください。`,
                   },
                   {
-                    label: "Create a hiring plan",
-                    prompt: `Create a hiring plan for ${companyName}. List the next roles to hire, in priority order, with a short rationale for each.`,
+                    label: "採用計画を作成する",
+                    prompt: `${companyName} の採用計画を作成してください。次に採用すべき役割を優先度順に並べ、それぞれ簡潔な理由を添えてください。`,
                   },
                   {
-                    label: "Outline our first 30 days",
-                    prompt: `Outline our first 30 days. Break it into weekly priorities with who owns what.`,
+                    label: "最初の30日間の計画を立てる",
+                    prompt: `最初の30日間の計画を立ててください。週ごとの優先事項と担当者を整理してください。`,
                   },
                   {
-                    label: "Write an intro pitch",
-                    prompt: `Write a short intro pitch for ${companyName} that I could reuse for investors, customers, or recruits.`,
+                    label: "紹介ピッチを書く",
+                    prompt: `${companyName} の短い紹介ピッチを作成してください。投資家、顧客、採用候補者向けに使い回せる形にしてください。`,
                   },
                 ];
 
@@ -802,7 +802,7 @@ export function BoardChat() {
                 const agent = comment.authorAgentId
                   ? agentMap.get(comment.authorAgentId) ?? null
                   : ceoAgent ?? null;
-                const agentName = agent?.name ?? "Assistant";
+                const agentName = agent?.name ?? "アシスタント";
                 return (
                   <div key={comment.id} className="flex flex-col items-start">
                     <AgentBubbleHeader agent={agent ?? { id: comment.authorAgentId ?? undefined, name: agentName }} />
@@ -878,7 +878,7 @@ export function BoardChat() {
               {sending && (
                 <div className="flex items-center gap-2 pl-1 text-xs text-muted-foreground">
                   <img src="/paperclip-thinking.svg" alt="" className="inline-block shrink-0" style={{ width: 14, height: 14 }} />
-                  <span>{statusText || "Thinking..."}</span>
+                  <span>{statusText || "思考中..."}</span>
                   {elapsedSec > 0 && (
                     <span className="opacity-50">{elapsedSec.toFixed(1)}s</span>
                   )}
@@ -913,7 +913,7 @@ export function BoardChat() {
             <button
               type="button"
               onClick={() => scrollToLatest("smooth")}
-              aria-label="Jump to latest messages"
+              aria-label="最新のメッセージへ移動"
               // design-allow(card-pattern): floating scroll-to-bottom <button>, not a content card (C5a Run 3)
               className="absolute bottom-24 left-1/2 z-20 grid h-8 w-8 -translate-x-1/2 place-items-center rounded-full border border-border bg-card text-foreground shadow-md transition-colors duration-150 hover:bg-accent hover:border-muted-foreground/30"
             >
@@ -939,12 +939,12 @@ export function BoardChat() {
               value={input}
               onChange={setInput}
               onSubmit={handleSend}
-              placeholder="Ask anything about your organization..."
+              placeholder="組織について何でも聞いてください..."
               submitKey="enter"
               surface="translucent"
               submitting={sending}
               disabled={sending}
-              sendLabel="Send message"
+              sendLabel="メッセージを送信"
               className="pointer-events-auto"
             />
           </div>
@@ -954,7 +954,7 @@ export function BoardChat() {
         <div
           role="separator"
           aria-orientation="vertical"
-          aria-label="Resize Conference Room chat and agent feed"
+          aria-label="会議室チャットとエージェントフィードのサイズを変更"
           className="group relative hidden w-3 shrink-0 cursor-col-resize bg-background md:flex"
           onMouseDown={handleSplitDragStart}
         >
@@ -979,7 +979,7 @@ export function BoardChat() {
               size="icon"
               variant="secondary"
               className="fixed bottom-20 right-4 z-20 h-10 w-10 rounded-full shadow-lg"
-              aria-label="Open agent feed"
+              aria-label="エージェントフィードを開く"
             >
               <Activity className="h-4 w-4" />
             </Button>

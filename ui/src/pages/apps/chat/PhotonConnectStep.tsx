@@ -46,10 +46,9 @@ export function PhotonConnectStep({
   return (
     <div className="space-y-5">
       <div className="space-y-2">
-        <h1 className="text-xl font-bold">Connect iMessage Photon</h1>
+        <h1 className="text-xl font-bold">iMessage Photon を接続</h1>
         <p className="text-sm text-muted-foreground">
-          Connect {agentName} to Photon Cloud. Pro supports direct messages through
-          a shared line. Dedicated numbers also support individually enabled groups.
+          {agentName} を Photon Cloud に接続します。Pro では共有回線を通じたダイレクトメッセージに対応しています。専用番号では個別に有効化されたグループにも対応します。
         </p>
         <p className="text-sm">
           <a
@@ -58,7 +57,7 @@ export function PhotonConnectStep({
             target="_blank"
             rel="noreferrer"
           >
-            Photon dashboard
+            Photon ダッシュボード
           </a>
           {" · "}
           <a
@@ -67,19 +66,18 @@ export function PhotonConnectStep({
             target="_blank"
             rel="noreferrer"
           >
-            Photon line setup
+            Photon 回線設定
           </a>
         </p>
       </div>
       {repairing && (
         <p className="text-sm text-muted-foreground">
-          Reconnect keeps this project and{" "}
-          {endpoint.photonAllocation === "shared" ? "shared DM allocation" : endpoint.botExternalId ?? "dedicated number"}. Leave the secret blank
-          to reuse the saved connection.
+          再接続ではこのプロジェクトと{" "}
+          {endpoint.photonAllocation === "shared" ? "共有 DM 割り当て" : endpoint.botExternalId ?? "専用番号"} が維持されます。保存済みの接続を再利用する場合はシークレットを空欄にしてください。
         </p>
       )}
       <label className="grid gap-2 text-sm font-medium">
-        Project ID
+        プロジェクト ID
         <Input
           value={projectId}
           autoComplete="off"
@@ -91,7 +89,7 @@ export function PhotonConnectStep({
         />
       </label>
       <label className="grid gap-2 text-sm font-medium">
-        Project secret
+        プロジェクトシークレット
         <Input
           type="password"
           value={projectSecret}
@@ -110,7 +108,7 @@ export function PhotonConnectStep({
         }
         onClick={() => inspection.mutate()}
       >
-        {inspection.isPending ? "Inspecting Photon…" : "Inspect Photon project"}
+        {inspection.isPending ? "Photon を確認中…" : "Photon プロジェクトを確認"}
       </Button>
       {inspection.error ? (
         <p role="alert" className="text-sm text-destructive">
@@ -120,20 +118,18 @@ export function PhotonConnectStep({
       {inspection.data && (
         <fieldset className="space-y-3">
           <legend className="text-sm font-medium">
-            {inspection.data.allocation === "shared" ? "Shared DMs" : "Dedicated numbers"} in {inspection.data.projectName}
+            {inspection.data.projectName} の{inspection.data.allocation === "shared" ? "共有 DM" : "専用番号"}
           </legend>
           {!inspection.data.eligible && (
             <p role="alert" className="text-sm text-destructive">
               {inspection.data.allocation === "shared"
-                ? "This shared project already belongs to another channel. Use a separate Photon project for each agent."
-                : "No eligible dedicated number is available. Check the line allocation in Photon and existing Paperclip channels."}
+                ? "この共有プロジェクトはすでに別のチャンネルに属しています。エージェントごとに別の Photon プロジェクトを使用してください。"
+                : "利用可能な専用番号がありません。Photon の回線割り当てと既存の Paperclip チャンネルを確認してください。"}
             </p>
           )}
           {inspection.data.allocation === "shared" && inspection.data.eligible && (
             <p className="text-sm text-muted-foreground">
-              Direct messages only. Enroll each test sender in your Photon project's Users page,
-              then use the number Photon assigns to that sender. Paperclip identity linking is
-              still required. Groups cannot be enabled on this channel.
+              ダイレクトメッセージのみ対応します。Photon プロジェクトの Users ページで各テスト送信者を登録し、Photon がその送信者に割り当てた番号を使用してください。Paperclip の ID リンクも引き続き必要です。このチャンネルではグループを有効にできません。
             </p>
           )}
           {inspection.data.lines.map((line) => (
@@ -181,10 +177,10 @@ export function PhotonConnectStep({
           }
         >
           {pending
-            ? "Connecting…"
+            ? "接続中…"
             : repairing
-              ? "Reconnect Photon"
-              : inspection.data?.allocation === "shared" ? "Connect shared DMs" : "Connect selected number"}
+              ? "Photon を再接続"
+              : inspection.data?.allocation === "shared" ? "共有 DM を接続" : "選択した番号を接続"}
         </Button>
       </div>
     </div>

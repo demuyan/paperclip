@@ -122,19 +122,19 @@ function environmentEditPath(environmentId: string) {
 // the block before the user hits it.
 function environmentDeleteBlockMessage(impact: EnvironmentDeleteBlastRadius): string | null {
   if (impact.staticReferences.isManagedLocal) {
-    return "Cannot delete the managed local environment.";
+    return "マネージドローカル環境は削除できません。";
   }
   if (impact.staticReferences.isInstanceDefault) {
-    return "Cannot delete the current instance default environment. Set a new default environment before deleting this one.";
+    return "現在のインスタンスデフォルト環境は削除できません。削除する前に新しいデフォルト環境を設定してください。";
   }
   if (impact.pendingCleanupLeaseCount > 0) {
-    return "Cannot delete this environment while a sandbox cleanup is pending. Wait for the cleanup sweep to destroy the orphan sandbox, then retry.";
+    return "サンドボックスのクリーンアップが保留中の間は、この環境を削除できません。クリーンアップ処理によって孤立したサンドボックスが破棄されるまで待ってから再試行してください。";
   }
   if (impact.reusableSandboxLeaseCount > 0) {
     if (impact.reusableSandboxLeaseHolders.some(holder => holder.leasePolicy === "retain_on_failure")) {
-      return "Cannot delete this environment while it keeps a failed run's workspace copy (a stopped sandbox kept for file recovery). Deleting the environment with consent destroys that sandbox and the files only it holds.";
+      return "失敗した実行のワークスペースコピー（ファイル復旧用に保持されている停止済みサンドボックス）が保持されている間は、この環境を削除できません。同意して環境を削除すると、そのサンドボックスとそこにのみ保存されているファイルが破棄されます。";
     }
-    return "Cannot delete this environment while it has a reusable sandbox lease. Remove the associated execution workspace or issue so Paperclip can destroy the sandbox, then retry.";
+    return "再利用可能なサンドボックスリースが残っている間は、この環境を削除できません。関連する実行ワークスペースまたはタスクを削除してPaperclipがサンドボックスを破棄できるようにしてから、再試行してください。";
   }
   return null;
 }
@@ -304,7 +304,7 @@ function createEnvironmentFormFromEnvironment(environment: Environment): Environ
   };
 }
 
-const DISCARD_ENVIRONMENT_CHANGES_MESSAGE = "Discard unsaved environment changes?";
+const DISCARD_ENVIRONMENT_CHANGES_MESSAGE = "保存されていない環境の変更を破棄しますか？";
 
 function stableJsonStringify(value: unknown): string {
   if (Array.isArray(value)) {
@@ -384,7 +384,7 @@ function formatBootSourceDriftSummary(
         `${entry.path} \`${formatBootSourceDriftValue(entry.from)}\` -> \`${formatBootSourceDriftValue(entry.to)}\``,
     );
   if (parts.length === 0) return null;
-  return `Base image changed: ${parts.join("; ")}`;
+  return `ベースイメージが変更されました: ${parts.join("; ")}`;
 }
 
 function readConnectionCommand(payload: EnvironmentCustomImageConnectionPayload | null | undefined): string | null {
@@ -399,17 +399,17 @@ function setupConnectionFallbackMessage(input: {
   isLoading: boolean;
 }): string | null {
   if (input.refreshError) {
-    return "Setup connection details could not be refreshed. You can still finish or cancel this setup.";
+    return "セットアップ接続の詳細を更新できませんでした。このセットアップを完了またはキャンセルすることは可能です。";
   }
   if (input.isLoading) return null;
   if (!input.payload) {
-    return "Connection details are not available yet. You can still finish or cancel this setup.";
+    return "接続詳細はまだ利用できません。このセットアップを完了またはキャンセルすることは可能です。";
   }
   if (input.payload.type !== "ssh") {
-    return "Browser terminal is not available for this provider connection. Use the provider setup instructions, then finish or cancel here.";
+    return "このプロバイダー接続ではブラウザターミナルを利用できません。プロバイダーのセットアップ手順に従って操作したあと、ここで完了またはキャンセルしてください。";
   }
   if (!readConnectionCommand(input.payload)) {
-    return "Connection details are not available yet. You can still finish or cancel this setup.";
+    return "接続詳細はまだ利用できません。このセットアップを完了またはキャンセルすることは可能です。";
   }
   return null;
 }
@@ -460,16 +460,16 @@ function parseTerminalFrame(raw: string): Record<string, unknown> | null {
 function customImageTerminalStatusCopy(state: CustomImageTerminalConnectionState) {
   switch (state) {
     case "connecting":
-      return "Connecting";
+      return "接続中";
     case "connected":
-      return "Connected";
+      return "接続済み";
     case "closed":
-      return "Closed";
+      return "切断済み";
     case "error":
-      return "Connection failed";
+      return "接続失敗";
     case "idle":
     default:
-      return "Ready to connect";
+      return "接続準備完了";
   }
 }
 
@@ -481,20 +481,20 @@ function customImageTerminalCloseReasonCopy(reason: unknown) {
     && reason !== "setup_finished"
     && reason !== "setup_cancelled"
   ) {
-    return typeof reason === "string" && reason.trim() ? "Terminal closed." : null;
+    return typeof reason === "string" && reason.trim() ? "ターミナルが閉じられました。" : null;
   }
 
   switch (reason) {
     case "expired":
-      return "Setup session expired.";
+      return "セットアップセッションの有効期限が切れました。";
     case "ssh_closed":
-      return "SSH session closed.";
+      return "SSHセッションが閉じられました。";
     case "server_shutdown":
-      return "Terminal server shut down.";
+      return "ターミナルサーバーがシャットダウンしました。";
     case "setup_finished":
-      return "Setup session finished.";
+      return "セットアップセッションが完了しました。";
     case "setup_cancelled":
-      return "Setup session cancelled.";
+      return "セットアップセッションがキャンセルされました。";
     default:
       return null;
   }
@@ -676,7 +676,7 @@ function EnvironmentCustomImageBrowserTerminal({
   const connectTerminal = useCallback(async () => {
     if (typeof WebSocket === "undefined") {
       setConnectionState("error");
-      setErrorMessage("Browser terminal is unavailable in this browser.");
+      setErrorMessage("このブラウザではブラウザターミナルを利用できません。");
       return;
     }
 
@@ -724,7 +724,7 @@ function EnvironmentCustomImageBrowserTerminal({
 
         if (frame.type === "error") {
           setConnectionState("error");
-          setErrorMessage(typeof frame.message === "string" ? frame.message : "Terminal connection failed.");
+          setErrorMessage(typeof frame.message === "string" ? frame.message : "ターミナル接続に失敗しました。");
           return;
         }
 
@@ -743,7 +743,7 @@ function EnvironmentCustomImageBrowserTerminal({
       socket.onerror = () => {
         if (socketRef.current !== socket) return;
         setConnectionState("error");
-        setErrorMessage("Terminal websocket connection failed.");
+        setErrorMessage("ターミナルのWebSocket接続に失敗しました。");
       };
     } catch (error) {
       setConnectionState("error");
@@ -773,13 +773,13 @@ function EnvironmentCustomImageBrowserTerminal({
       <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border/60 px-3 py-2">
         <div className="flex min-w-0 items-center gap-2 text-xs">
           <Terminal className="h-3.5 w-3.5 text-muted-foreground" />
-          <span className="font-medium">Browser terminal</span>
+          <span className="font-medium">ブラウザターミナル</span>
           <span className="text-muted-foreground">{customImageTerminalStatusCopy(connectionState)}</span>
         </div>
         <div className="flex items-center gap-2">
           {terminalInteractive ? (
             <Button size="sm" variant="ghost" onClick={disconnectTerminal}>
-              Disconnect
+              切断
             </Button>
           ) : (
             <Button
@@ -789,7 +789,7 @@ function EnvironmentCustomImageBrowserTerminal({
               disabled={connectionState === "connecting"}
             >
               <Terminal className="mr-1.5 h-3.5 w-3.5" />
-              {connectionState === "closed" || connectionState === "error" ? "Reconnect" : "Open terminal"}
+              {connectionState === "closed" || connectionState === "error" ? "再接続" : "ターミナルを開く"}
             </Button>
           )}
         </div>
@@ -798,7 +798,7 @@ function EnvironmentCustomImageBrowserTerminal({
         <div
           ref={terminalElementRef}
           data-testid={`custom-image-terminal-screen-${sessionId}`}
-          aria-label="Custom image browser terminal"
+          aria-label="カスタムイメージブラウザターミナル"
           role="application"
           tabIndex={0}
           onFocus={() => xtermRef.current?.focus()}
@@ -819,22 +819,22 @@ function capabilityState(capability: EnvironmentProviderCapability | null | unde
   if (!capability || capability.status !== "supported" || !capability.supportsInteractiveSetup) {
     return {
       kind: "unsupported" as const,
-      label: "Unsupported provider",
-      reason: "This provider does not advertise interactive template setup.",
+      label: "非対応のプロバイダー",
+      reason: "このプロバイダーはインタラクティブなテンプレートセットアップに対応していません。",
     };
   }
 
   if (!capability.supportsTemplateCapture) {
     return {
       kind: "capture_unavailable" as const,
-      label: "Setup capture unavailable",
-      reason: "This provider advertises setup, but image capture is unavailable.",
+      label: "セットアップキャプチャ利用不可",
+      reason: "このプロバイダーはセットアップに対応していますが、イメージキャプチャが利用できません。",
     };
   }
 
   return {
     kind: "supported" as const,
-    label: "Template setup",
+    label: "テンプレートセットアップ",
     reason: null,
   };
 }
@@ -842,21 +842,21 @@ function capabilityState(capability: EnvironmentProviderCapability | null | unde
 function sessionStatusCopy(status: EnvironmentCustomImageSetupSession["status"]) {
   switch (status) {
     case "starting":
-      return "Setup starting";
+      return "セットアップ開始中";
     case "waiting_for_user":
-      return "Setup running";
+      return "セットアップ実行中";
     case "capturing":
-      return "Capturing template";
+      return "テンプレートをキャプチャ中";
     case "promoted":
-      return "Template captured";
+      return "テンプレートをキャプチャしました";
     case "cancelled":
-      return "Setup cancelled";
+      return "セットアップをキャンセルしました";
     case "timed_out":
-      return "Setup expired";
+      return "セットアップの有効期限が切れました";
     case "failed":
-      return "Setup failed";
+      return "セットアップに失敗しました";
     default:
-      return "Setup status";
+      return "セットアップステータス";
   }
 }
 
@@ -884,11 +884,11 @@ function relinkDriftWarning(conflict: EnvironmentCustomImageRelinkConflict): str
       (entry) => entry.from !== undefined || entry.to !== undefined,
     );
     if (valued) {
-      return `The base image changed: ${valued.path} ${formatRelinkDriftValue(valued.from)} -> ${formatRelinkDriftValue(valued.to)}.`;
+      return `ベースイメージが変更されました: ${valued.path} ${formatRelinkDriftValue(valued.from)} -> ${formatRelinkDriftValue(valued.to)}。`;
     }
-    return "The base image changed since this image was captured.";
+    return "このイメージをキャプチャした後にベースイメージが変更されました。";
   }
-  return "The server cannot verify the boot source; the snapshot will override the current base image.";
+  return "サーバーがブートソースを検証できません。スナップショットで現在のベースイメージが上書きされます。";
 }
 
 function EnvironmentImageTemplatePanel({
@@ -950,14 +950,14 @@ function EnvironmentImageTemplatePanel({
       }));
       setSessionResult(result);
       pushToast({
-        title: "Setup session started",
-        body: "Connect details are available while the session is active.",
+        title: "セットアップセッションを開始しました",
+        body: "セッションが有効な間、接続詳細を確認できます。",
         tone: "success",
       });
     },
     onError: (error) => {
       pushToast({
-        title: "Failed to start setup",
+        title: "セットアップの開始に失敗しました",
         body: describeError(error).body,
         tone: "error",
       });
@@ -975,14 +975,14 @@ function EnvironmentImageTemplatePanel({
       setSessionResult({ session: result.session, connectionPayload: null });
       invalidateOverview();
       pushToast({
-        title: "Template captured",
-        body: "Future runs can use the promoted template.",
+        title: "テンプレートをキャプチャしました",
+        body: "今後の実行で昇格されたテンプレートを使用できます。",
         tone: "success",
       });
     },
     onError: (error) => {
       pushToast({
-        title: "Failed to capture template",
+        title: "テンプレートのキャプチャに失敗しました",
         body: describeError(error).body,
         tone: "error",
       });
@@ -1001,14 +1001,14 @@ function EnvironmentImageTemplatePanel({
       setSessionResult({ session, connectionPayload: null });
       invalidateOverview();
       pushToast({
-        title: "Setup cancelled",
-        body: "The active template was not changed.",
+        title: "セットアップをキャンセルしました",
+        body: "アクティブなテンプレートは変更されませんでした。",
         tone: "success",
       });
     },
     onError: (error) => {
       pushToast({
-        title: "Failed to cancel setup",
+        title: "セットアップのキャンセルに失敗しました",
         body: describeError(error).body,
         tone: "error",
       });
@@ -1025,14 +1025,14 @@ function EnvironmentImageTemplatePanel({
       }));
       invalidateOverview();
       pushToast({
-        title: "Template rolled back",
-        body: "Future runs will use the previous template.",
+        title: "テンプレートをロールバックしました",
+        body: "今後の実行では以前のテンプレートが使用されます。",
         tone: "success",
       });
     },
     onError: (error) => {
       pushToast({
-        title: "Failed to roll back template",
+        title: "テンプレートのロールバックに失敗しました",
         body: describeError(error).body,
         tone: "error",
       });
@@ -1049,7 +1049,7 @@ function EnvironmentImageTemplatePanel({
         if (error instanceof ApiError && error.status === 409) {
           const conflict = (error.body as { details?: EnvironmentCustomImageRelinkConflict } | null)?.details;
           const warning = conflict ? relinkDriftWarning(conflict) : describeError(error).body;
-          if (!window.confirm(`${warning}\n\nRelink this image anyway?`)) {
+          if (!window.confirm(`${warning}\n\nこのイメージを強制的に再リンクしますか？`)) {
             throw new RelinkConfirmationDeclined();
           }
           return await environmentsApi.relinkCustomImageTemplate(environment.id, companyId, {
@@ -1068,15 +1068,15 @@ function EnvironmentImageTemplatePanel({
       }));
       invalidateOverview();
       pushToast({
-        title: "Template relinked",
-        body: "Runs use the captured image again.",
+        title: "テンプレートを再リンクしました",
+        body: "実行で再びキャプチャ済みイメージが使用されます。",
         tone: "success",
       });
     },
     onError: (error) => {
       if (error instanceof RelinkConfirmationDeclined) return;
       pushToast({
-        title: "Failed to relink template",
+        title: "テンプレートの再リンクに失敗しました",
         body: describeError(error).body,
         tone: "error",
       });
@@ -1093,14 +1093,14 @@ function EnvironmentImageTemplatePanel({
       }));
       invalidateOverview();
       pushToast({
-        title: "Template disabled",
-        body: "Future runs will use the base provider configuration.",
+        title: "テンプレートを無効にしました",
+        body: "今後の実行ではベースプロバイダー設定が使用されます。",
         tone: "success",
       });
     },
     onError: (error) => {
       pushToast({
-        title: "Failed to disable template",
+        title: "テンプレートの無効化に失敗しました",
         body: describeError(error).body,
         tone: "error",
       });
@@ -1119,7 +1119,7 @@ function EnvironmentImageTemplatePanel({
   if (overviewQuery.isLoading || overviewView.kind === "reconnecting") {
     return (
       <div className="mt-3 border-t border-border/60 pt-3 text-xs text-muted-foreground">
-        Loading template setup...
+        テンプレートセットアップを読み込み中...
       </div>
     );
   }
@@ -1130,7 +1130,7 @@ function EnvironmentImageTemplatePanel({
         <QueryErrorState
           size="inline"
           error={overviewQuery.error}
-          action="load the template setup"
+          action="テンプレートセットアップの読み込み"
           onRetry={overviewView.retry}
           retrying={overviewView.isFetching}
         />
@@ -1175,7 +1175,7 @@ function EnvironmentImageTemplatePanel({
           <div className="min-w-0 space-y-1">
             <div className="text-xs font-medium">{sessionStatusCopy(session.status)}</div>
             <div className="text-xs text-muted-foreground">
-              {providerDisplayName}{sessionExpiresAt ? ` · expires ${sessionExpiresAt}` : ""}
+              {providerDisplayName}{sessionExpiresAt ? ` · 有効期限 ${sessionExpiresAt}` : ""}
             </div>
           </div>
           <div className="flex flex-wrap items-center gap-2">
@@ -1186,7 +1186,7 @@ function EnvironmentImageTemplatePanel({
               disabled={isMutating || session.status !== "waiting_for_user"}
             >
               <Check className="mr-1.5 h-3.5 w-3.5" />
-              Finished
+              完了
             </Button>
             <Button
               size="sm"
@@ -1195,13 +1195,13 @@ function EnvironmentImageTemplatePanel({
               disabled={isMutating}
             >
               <X className="mr-1.5 h-3.5 w-3.5" />
-              Cancel
+              キャンセル
             </Button>
           </div>
         </div>
         {isCapturing ? (
           <div className="mt-2 text-xs text-muted-foreground">
-            Capture is in progress. If this state remains after a refresh or interrupted request, cancel it to return to the active template controls.
+            キャプチャが進行中です。再読み込みやリクエスト中断後もこの状態が続く場合は、キャンセルしてアクティブなテンプレート操作に戻ってください。
           </div>
         ) : null}
         {session.status === "waiting_for_user" && connectionPayload?.type === "ssh" ? (
@@ -1210,7 +1210,7 @@ function EnvironmentImageTemplatePanel({
         {session.status === "waiting_for_user" && connectionCommand ? (
           <details className="mt-2 rounded-md border border-border/60 bg-muted/20 px-3 py-2 text-xs text-muted-foreground">
             <summary className="cursor-pointer select-none font-medium text-foreground">
-              SSH command fallback
+              SSHコマンド（代替手段）
             </summary>
             <code className={cn("mt-2 block overflow-x-auto whitespace-nowrap text-(length:--text-micro) leading-5", ANALYTICS_NO_CAPTURE_CLASS)}>
               {connectionCommand}
@@ -1237,7 +1237,7 @@ function EnvironmentImageTemplatePanel({
       <div className="mt-3 border-t border-border/60 pt-3" data-testid={`custom-image-template-state-${environment.id}`}>
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div className="min-w-0 space-y-1">
-            <div className="text-xs font-medium">Active template</div>
+            <div className="text-xs font-medium">アクティブなテンプレート</div>
             <div className="text-xs text-muted-foreground">
               {providerDisplayName} · {activeTemplate.templateKind}
               {" · "}
@@ -1249,8 +1249,8 @@ function EnvironmentImageTemplatePanel({
               >
                 {templateRef ?? `id ${formatShortId(activeTemplate.id)}`}
               </span>
-              {capturedAt ? ` · captured ${capturedAt}` : ""}
-              {lastUsedAt ? ` · last used ${lastUsedAt}` : ""}
+              {capturedAt ? ` · キャプチャ日時 ${capturedAt}` : ""}
+              {lastUsedAt ? ` · 最終使用日時 ${lastUsedAt}` : ""}
             </div>
             {templateOutOfSync ? (
               <div
@@ -1258,8 +1258,8 @@ function EnvironmentImageTemplatePanel({
                 data-testid={`custom-image-template-out-of-sync-${environment.id}`}
               >
                 {bootSourceDriftSummary
-                  ? `Not in use — ${bootSourceDriftSummary}. Runs fall back to the base configuration until you relink this image or capture a new one.`
-                  : "Not in use — the environment configuration changed since this image was captured. Runs fall back to the base configuration until you relink this image or capture a new one."}
+                  ? `未使用 — ${bootSourceDriftSummary}。このイメージを再リンクするか新しいイメージをキャプチャするまで、実行はベース設定にフォールバックします。`
+                  : "未使用 — このイメージをキャプチャした後に環境設定が変更されました。このイメージを再リンクするか新しいイメージをキャプチャするまで、実行はベース設定にフォールバックします。"}
               </div>
             ) : null}
           </div>
@@ -1271,7 +1271,7 @@ function EnvironmentImageTemplatePanel({
               disabled={isMutating}
             >
               <RefreshCw className="mr-1.5 h-3.5 w-3.5" />
-              Refresh
+              更新
             </Button>
             <Button
               size="sm"
@@ -1281,7 +1281,7 @@ function EnvironmentImageTemplatePanel({
               data-testid={`custom-image-template-relink-${environment.id}`}
             >
               <Link2 className="mr-1.5 h-3.5 w-3.5" />
-              Relink
+              再リンク
             </Button>
             <Button
               size="sm"
@@ -1290,7 +1290,7 @@ function EnvironmentImageTemplatePanel({
               disabled={isMutating}
             >
               <RotateCcw className="mr-1.5 h-3.5 w-3.5" />
-              Rollback
+              ロールバック
             </Button>
             <Button
               size="sm"
@@ -1299,7 +1299,7 @@ function EnvironmentImageTemplatePanel({
               disabled={isMutating}
             >
               <Trash2 className="mr-1.5 h-3.5 w-3.5" />
-              Disable
+              無効化
             </Button>
           </div>
         </div>
@@ -1311,11 +1311,11 @@ function EnvironmentImageTemplatePanel({
     <div className="mt-3 border-t border-border/60 pt-3" data-testid={`custom-image-template-state-${environment.id}`}>
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="space-y-1">
-          <div className="text-xs font-medium">Not configured</div>
+          <div className="text-xs font-medium">未設定</div>
           <div className="text-xs text-muted-foreground">
             {latestSession
               ? sessionStatusCopy(latestSession.status)
-              : `Capture a custom ${providerDisplayName} image with your tools already logged in.`}
+              : `ツールにログイン済みの状態でカスタム ${providerDisplayName} イメージをキャプチャします。`}
           </div>
           {latestSession?.failureReason ? (
             <div className="text-xs text-destructive">{latestSession.failureReason}</div>
@@ -1328,7 +1328,7 @@ function EnvironmentImageTemplatePanel({
           disabled={isMutating}
         >
           <Play className="mr-1.5 h-3.5 w-3.5" />
-          Configure image
+          イメージを設定
         </Button>
       </div>
     </div>
@@ -1365,13 +1365,13 @@ export function CompanyEnvironments({ mode = "list" }: CompanyEnvironmentsProps)
 
   useEffect(() => {
     const crumbs = [
-      { label: "Settings", href: "/company/settings" },
+      { label: "設定", href: "/company/settings" },
       isEnvironmentFormPage
-        ? { label: "Environments", href: ENVIRONMENTS_PATH }
-        : { label: "Environments" },
+        ? { label: "環境", href: ENVIRONMENTS_PATH }
+        : { label: "環境" },
     ];
-    if (mode === "create") crumbs.push({ label: "Add environment" });
-    if (mode === "edit") crumbs.push({ label: "Edit environment" });
+    if (mode === "create") crumbs.push({ label: "環境を追加" });
+    if (mode === "edit") crumbs.push({ label: "環境を編集" });
     setBreadcrumbs(crumbs);
   }, [isEnvironmentFormPage, mode, setBreadcrumbs]);
 
@@ -1455,7 +1455,7 @@ export function CompanyEnvironments({ mode = "list" }: CompanyEnvironmentsProps)
   const { data: secrets } = useQuery(companySecretsQueryOptions(selectedCompanyId));
   const createSecret = useMutation({
     mutationFn: (input: { name: string; value: string }) => {
-      if (!selectedCompanyId) throw new Error("Select an organization to create secrets");
+      if (!selectedCompanyId) throw new Error("シークレットを作成するには組織を選択してください");
       return secretsApi.create(selectedCompanyId, input);
     },
     onSuccess: async () => {
@@ -1478,7 +1478,7 @@ export function CompanyEnvironments({ mode = "list" }: CompanyEnvironmentsProps)
   // shape the floor admits.
   const managedEnvironmentEnvVarsMutation = useMutation({
     mutationFn: async (envVars: EnvironmentFormState["envVars"]) => {
-      if (!editingEnvironmentId) throw new Error("No environment selected");
+      if (!editingEnvironmentId) throw new Error("環境が選択されていません");
       return await environmentsApi.update(editingEnvironmentId, { envVars }, selectedCompanyId);
     },
     onSuccess: async (environment) => {
@@ -1493,14 +1493,14 @@ export function CompanyEnvironments({ mode = "list" }: CompanyEnvironmentsProps)
       setEnvironmentVariablesDirty(false);
       navigate(ENVIRONMENTS_PATH, { replace: true });
       pushToast({
-        title: "Environment variables updated",
-        body: `${environment.name} will inject the updated variables into future runs.`,
+        title: "環境変数を更新しました",
+        body: `${environment.name} は今後の実行で更新された環境変数を注入します。`,
         tone: "success",
       });
     },
     onError: (error) => {
       pushToast({
-        title: "Failed to save environment variables",
+        title: "環境変数の保存に失敗しました",
         body: describeError(error).body,
         tone: "error",
       });
@@ -1515,7 +1515,7 @@ export function CompanyEnvironments({ mode = "list" }: CompanyEnvironmentsProps)
         return await environmentsApi.update(editingEnvironmentId, body, selectedCompanyId);
       }
 
-      if (!selectedCompanyId) throw new Error("Select a company to create environments");
+      if (!selectedCompanyId) throw new Error("環境を作成するには組織を選択してください");
       return await environmentsApi.create(selectedCompanyId!, body);
     },
     onSuccess: async (environment) => {
@@ -1536,28 +1536,28 @@ export function CompanyEnvironments({ mode = "list" }: CompanyEnvironmentsProps)
       draftEnvironmentProbeMutation.reset();
       navigate(ENVIRONMENTS_PATH, { replace: true });
       pushToast({
-        title: wasEditing ? "Environment updated" : "Environment created",
-        body: `${environment.name} is ready.`,
+        title: wasEditing ? "環境を更新しました" : "環境を作成しました",
+        body: `${environment.name} の準備が整いました。`,
         tone: "success",
       });
       const reconciliation = (environment as EnvironmentUpdateResult).customImageReconciliation;
       if (reconciliation?.action === "relinked") {
         pushToast({
-          title: "Custom image kept active",
-          body: "The captured image was re-linked to the updated configuration automatically.",
+          title: "カスタムイメージを有効のままにしました",
+          body: "キャプチャ済みイメージは更新された設定に自動的に再リンクされました。",
           tone: "info",
         });
       } else if (reconciliation?.action === "detached") {
         pushToast({
-          title: "Custom image no longer applies",
-          body: "This change alters what the captured image was built from. Runs use the base configuration until you capture a new image.",
+          title: "カスタムイメージが適用されなくなりました",
+          body: "この変更により、キャプチャ済みイメージの構築元が変更されました。新しいイメージをキャプチャするまで、実行はベース設定を使用します。",
           tone: "warn",
         });
       }
     },
     onError: (error) => {
       pushToast({
-        title: "Failed to save environment",
+        title: "環境の保存に失敗しました",
         body: describeError(error).body,
         tone: "error",
       });
@@ -1570,14 +1570,14 @@ export function CompanyEnvironments({ mode = "list" }: CompanyEnvironmentsProps)
     onSuccess: async () => {
       await queryClient.invalidateQueries({ queryKey: queryKeys.instance.settings });
       pushToast({
-        title: "Default environment updated",
-        body: "Agent inheritance now follows the updated instance default.",
+        title: "デフォルト環境を更新しました",
+        body: "エージェントの継承は更新されたインスタンスのデフォルトに従います。",
         tone: "success",
       });
     },
     onError: (error) => {
       pushToast({
-        title: "Failed to update default environment",
+        title: "デフォルト環境の更新に失敗しました",
         body: describeError(error).body,
         tone: "error",
       });
@@ -1621,11 +1621,11 @@ export function CompanyEnvironments({ mode = "list" }: CompanyEnvironmentsProps)
       navigate(ENVIRONMENTS_PATH, { replace: true });
       const destroyedCount = environment.destroyedReusableSandboxLeaseCount ?? 0;
       pushToast({
-        title: "Environment deleted",
+        title: "環境を削除しました",
         body:
           destroyedCount > 0
-            ? `${environment.name} was deleted. Destroyed ${destroyedCount === 1 ? "1 reusable sandbox" : `${destroyedCount} reusable sandboxes`}.`
-            : `${environment.name} was deleted.`,
+            ? `${environment.name} を削除しました。再利用可能なサンドボックスを ${destroyedCount} 件破棄しました。`
+            : `${environment.name} を削除しました。`,
         tone: "success",
       });
     },
@@ -1639,7 +1639,7 @@ export function CompanyEnvironments({ mode = "list" }: CompanyEnvironmentsProps)
         queryKey: ["environment-delete-blast-radius", input.environment.id],
       });
       pushToast({
-        title: "Failed to delete environment",
+        title: "環境の削除に失敗しました",
         body: describeError(error).body,
         tone: "error",
       });
@@ -1660,7 +1660,7 @@ export function CompanyEnvironments({ mode = "list" }: CompanyEnvironmentsProps)
         [environmentId]: probe,
       }));
       pushToast({
-        title: probe.ok ? "Environment probe passed" : "Environment probe failed",
+        title: probe.ok ? "環境プローブに合格しました" : "環境プローブに失敗しました",
         body: probe.summary,
         tone: probe.ok ? "success" : "error",
       });
@@ -1677,7 +1677,7 @@ export function CompanyEnvironments({ mode = "list" }: CompanyEnvironmentsProps)
         },
       }));
       pushToast({
-        title: "Environment probe failed",
+        title: "環境プローブに失敗しました",
         body: describeError(error).body,
         tone: "error",
       });
@@ -1686,20 +1686,20 @@ export function CompanyEnvironments({ mode = "list" }: CompanyEnvironmentsProps)
 
   const draftEnvironmentProbeMutation = useMutation({
     mutationFn: async (form: EnvironmentFormState) => {
-      if (!selectedCompanyId) throw new Error("Select a company to test environments");
+      if (!selectedCompanyId) throw new Error("環境をテストするには組織を選択してください");
       const body = buildEnvironmentPayload(form);
       return await environmentsApi.probeConfig(selectedCompanyId, body);
     },
     onSuccess: (probe) => {
       pushToast({
-        title: probe.ok ? "Draft probe passed" : "Draft probe failed",
+        title: probe.ok ? "下書きプローブに合格しました" : "下書きプローブに失敗しました",
         body: probe.summary,
         tone: probe.ok ? "success" : "error",
       });
     },
     onError: (error) => {
       pushToast({
-        title: "Draft probe failed",
+        title: "下書きプローブに失敗しました",
         body: describeError(error).body,
         tone: "error",
       });
@@ -1955,7 +1955,7 @@ export function CompanyEnvironments({ mode = "list" }: CompanyEnvironmentsProps)
   if (deleteBlastRadius && !deleteBlockMessage) {
     if (deleteBlastRadius.staticReferences.agentDefaultCount > agentsUsingEnvironment.length) {
       deleteImpactNotes.push(
-        "Other references to this environment (agents in other organizations or terminated agents) fall back to the instance default.",
+        "この環境へのその他の参照（他の組織のエージェントや終了済みエージェント）は、インスタンスのデフォルトにフォールバックします。",
       );
     }
     const selectionCount =
@@ -1964,16 +1964,16 @@ export function CompanyEnvironments({ mode = "list" }: CompanyEnvironmentsProps)
       deleteBlastRadius.staticReferences.projectSelectionCount;
     if (selectionCount > 0) {
       deleteImpactNotes.push(
-        `${selectionCount} workspace, issue, or project environment ${selectionCount === 1 ? "selection" : "selections"} will be cleared.`,
+        `${selectionCount} 件のワークスペース、タスク、またはプロジェクトの環境選択がクリアされます。`,
       );
     }
     if (deleteBlastRadius.staticReferences.secretBindingCount > 0) {
       deleteImpactNotes.push(
-        `${deleteBlastRadius.staticReferences.secretBindingCount} secret ${deleteBlastRadius.staticReferences.secretBindingCount === 1 ? "binding" : "bindings"} will be removed.`,
+        `${deleteBlastRadius.staticReferences.secretBindingCount} 件のシークレットバインディングが削除されます。`,
       );
     }
     if (deleteBlastRadius.activeRuntimeUse.hasActiveRuntimeUse) {
-      deleteImpactNotes.push("Active runs or sandbox leases currently resolve to this environment.");
+      deleteImpactNotes.push("現在、アクティブな実行またはサンドボックスリースがこの環境を参照しています。");
     }
   }
   // One row per workspace holding blocking sandbox leases (several leases can
@@ -1999,7 +1999,7 @@ export function CompanyEnvironments({ mode = "list" }: CompanyEnvironmentsProps)
             holder.executionWorkspaceName
             ?? holder.issueIdentifier
             ?? holder.issueTitle
-            ?? "Workspace no longer on record",
+            ?? "記録に存在しないワークスペース",
           issueLabels: issueLabel ? [issueLabel] : [],
           leaseCount: 1,
         });
@@ -2009,14 +2009,14 @@ export function CompanyEnvironments({ mode = "list" }: CompanyEnvironmentsProps)
   })();
 
   if (!selectedCompanyId) {
-    return <div className="text-sm text-muted-foreground">Select an organization context to manage environment secrets and bindings.</div>;
+    return <div className="text-sm text-muted-foreground">環境シークレットとバインディングを管理するには組織コンテキストを選択してください。</div>;
   }
 
   if (!environmentsEnabled) {
     return (
       <div className="max-w-6xl space-y-4">
         <div className="text-sm text-muted-foreground">
-          Enable Environments in instance experimental settings to manage shared execution targets.
+          共有実行ターゲットを管理するには、インスタンスの実験的設定で「環境機能を有効化」をオンにしてください。
         </div>
       </div>
     );
@@ -2028,10 +2028,10 @@ export function CompanyEnvironments({ mode = "list" }: CompanyEnvironmentsProps)
       <div className="space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <label className="flex flex-wrap items-center gap-3 text-sm font-medium">
-            <span>Default</span>
+            <span>デフォルト</span>
             <span>
               <select
-                aria-label="Default environment"
+                aria-label="デフォルト環境"
                 className={`min-w-(--sz-12rem) max-w-full rounded-md border ${uiStyle("border-border bg-transparent px-2.5 py-1.5 text-sm font-normal outline-none", "field-outline bg-transparent px-2.5 py-1.5 text-sm font-normal")}`}
                 value={instanceDefaultEnvironmentId}
                 onChange={(event) =>
@@ -2044,11 +2044,11 @@ export function CompanyEnvironments({ mode = "list" }: CompanyEnvironmentsProps)
                   // placeholder only renders while no default is stamped yet.
                   instanceDefaultEnvironmentId === "" ? (
                     <option value="" disabled>
-                      Select environment
+                      環境を選択
                     </option>
                   ) : null
                 ) : (
-                  <option value="">Local</option>
+                  <option value="">ローカル</option>
                 )}
                 {nonLocalEnvironments.map((environment) => (
                   <option key={environment.id} value={environment.id}>
@@ -2059,18 +2059,18 @@ export function CompanyEnvironments({ mode = "list" }: CompanyEnvironmentsProps)
             </span>
           </label>
           <Button size="icon-sm" variant="ghost" asChild>
-            <Link to={`${ENVIRONMENTS_PATH}/new`} aria-label="Add environment" title="Add environment">
+            <Link to={`${ENVIRONMENTS_PATH}/new`} aria-label="環境を追加" title="環境を追加">
               <Plus className="h-4 w-4" />
             </Link>
           </Button>
         </div>
 
         {environmentsQuery.isLoading || environmentsView.kind === "reconnecting" ? (
-          <QueryPlaceholder label="Loading environments" />
+          <QueryPlaceholder label="環境を読み込み中" />
         ) : environmentsView.kind === "error" ? (
           <QueryErrorState
             error={environmentsQuery.error}
-            action="load environments"
+            action="環境の読み込み"
             onRetry={environmentsView.retry}
             retrying={environmentsView.isFetching}
           />
@@ -2096,7 +2096,7 @@ export function CompanyEnvironments({ mode = "list" }: CompanyEnvironmentsProps)
                       {isPlatformManagedEnvironment(environment) ? (
                         <span className="inline-flex items-center gap-1 rounded-full bg-muted px-2 py-0.5 text-xs font-normal text-muted-foreground">
                           <Lock className="h-3 w-3" aria-hidden />
-                          Managed by Paperclip
+                          Paperclip により管理
                         </span>
                       ) : null}
                       {environment.driver === "sandbox" && environment.config.provider === "azure-foundry" ? (() => {
@@ -2127,14 +2127,14 @@ export function CompanyEnvironments({ mode = "list" }: CompanyEnvironmentsProps)
                         disabled={testingEnvironmentId === environment.id}
                       >
                         {testingEnvironmentId === environment.id
-                          ? "Testing..."
+                          ? "テスト中..."
                           : environment.driver === "ssh"
-                            ? "Test connection"
-                            : "Test provider"}
+                            ? "接続をテスト"
+                            : "プロバイダーをテスト"}
                       </Button>
                     ) : null}
                     <Button size="sm" variant="ghost" asChild>
-                      <Link to={environmentEditPath(environment.id)}>Edit</Link>
+                      <Link to={environmentEditPath(environment.id)}>編集</Link>
                     </Button>
                   </div>
                 </div>
@@ -2164,23 +2164,23 @@ export function CompanyEnvironments({ mode = "list" }: CompanyEnvironmentsProps)
         environmentsView.kind === "error" ? (
           <QueryErrorState
             error={environmentsQuery.error}
-            action="load the environment"
+            action="環境の読み込み"
             onRetry={environmentsView.retry}
             retrying={environmentsView.isFetching}
           />
         ) : (
           <div className="text-sm text-muted-foreground">
-            Loading environment...
+            環境を読み込み中...
           </div>
         )
       ) : null}
 
       {isEnvironmentFormPage && mode === "edit" && environments !== undefined && !editingEnvironment ? (
         <div className="space-y-3 text-sm">
-          <div className="font-medium">Environment not found</div>
-          <div className="text-muted-foreground">The environment may have been removed or is not available in this organization.</div>
+          <div className="font-medium">環境が見つかりません</div>
+          <div className="text-muted-foreground">環境が削除されたか、この組織では利用できない可能性があります。</div>
           <Button size="sm" variant="outline" asChild>
-            <Link to={ENVIRONMENTS_PATH}>Back to environments</Link>
+            <Link to={ENVIRONMENTS_PATH}>環境一覧に戻る</Link>
           </Button>
         </div>
       ) : null}
@@ -2193,7 +2193,7 @@ export function CompanyEnvironments({ mode = "list" }: CompanyEnvironmentsProps)
               <Button size="sm" variant="ghost" asChild>
                 <Link to={ENVIRONMENTS_PATH}>
                   <ArrowLeft className="mr-1.5 h-3.5 w-3.5" />
-                  Environments
+                  環境
                 </Link>
               </Button>
             </div>
@@ -2201,21 +2201,20 @@ export function CompanyEnvironments({ mode = "list" }: CompanyEnvironmentsProps)
               <h1 className="text-lg font-semibold">{editingEnvironment.name}</h1>
               <span className="inline-flex items-center gap-1 rounded-full bg-muted px-2 py-0.5 text-xs text-muted-foreground">
                 <Lock className="h-3 w-3" aria-hidden />
-                Managed by Paperclip
+                Paperclip により管理
               </span>
             </div>
             <p className="mt-1 max-w-3xl text-sm text-muted-foreground">
-              {editingEnvironment.description ?? "Your agent runs on a computer managed by Paperclip."}
+              {editingEnvironment.description ?? "エージェントは Paperclip が管理するコンピューター上で実行されます。"}
             </p>
             <p className="mt-1 max-w-3xl text-xs text-muted-foreground">
-              This environment is provisioned and maintained for you. You can add environment
-              variables for your agents; its name and configuration are managed by Paperclip.
+              この環境は自動的にプロビジョニングおよび保守されます。エージェント用の環境変数を追加できますが、名前と設定は Paperclip によって管理されます。
             </p>
           </div>
           <div className="py-4">
             <Field
-              label="Environment variables"
-              hint="Injected into runs that resolve through this environment. Use plain values or organization secrets."
+              label="環境変数"
+              hint="この環境を通じて解決される実行に注入されます。プレーンな値または組織シークレットを使用してください。"
             >
               <EnvironmentVariablesEditor
                 ref={environmentVariablesEditorRef}
@@ -2241,7 +2240,7 @@ export function CompanyEnvironments({ mode = "list" }: CompanyEnvironmentsProps)
               onClick={closeEnvironmentForm}
               disabled={managedEnvironmentEnvVarsMutation.isPending}
             >
-              Cancel
+              キャンセル
             </Button>
             <Button
               onClick={() => {
@@ -2250,7 +2249,7 @@ export function CompanyEnvironments({ mode = "list" }: CompanyEnvironmentsProps)
               }}
               disabled={managedEnvironmentEnvVarsMutation.isPending}
             >
-              {managedEnvironmentEnvVarsMutation.isPending ? "Saving..." : "Save environment variables"}
+              {managedEnvironmentEnvVarsMutation.isPending ? "保存中..." : "環境変数を保存"}
             </Button>
           </div>
         </div>
@@ -2266,7 +2265,7 @@ export function CompanyEnvironments({ mode = "list" }: CompanyEnvironmentsProps)
               <Button size="sm" variant="ghost" asChild>
                 <Link to={ENVIRONMENTS_PATH}>
                   <ArrowLeft className="mr-1.5 h-3.5 w-3.5" />
-                  Environments
+                  環境
                 </Link>
               </Button>
               {editingEnvironment ? (
@@ -2274,8 +2273,8 @@ export function CompanyEnvironments({ mode = "list" }: CompanyEnvironmentsProps)
                   size="icon-sm"
                   variant="ghost"
                   className="text-muted-foreground hover:text-destructive"
-                  aria-label={`Delete ${editingEnvironment.name}`}
-                  title="Delete environment"
+                  aria-label={`${editingEnvironment.name} を削除`}
+                  title="環境を削除"
                   data-testid="environment-delete-button"
                   onClick={() => {
                     setReassignEnvironmentTargetId("");
@@ -2286,12 +2285,12 @@ export function CompanyEnvironments({ mode = "list" }: CompanyEnvironmentsProps)
                 </Button>
               ) : null}
             </div>
-            <h1 className="text-lg font-semibold">{editingEnvironmentId ? "Edit environment" : "Add environment"}</h1>
+            <h1 className="text-lg font-semibold">{editingEnvironmentId ? "環境を編集" : "環境を追加"}</h1>
           </div>
 
           <div className="py-4">
             <div className="space-y-4">
-              <Field label="Name" hint="Operator-facing name for this execution target.">
+              <Field label="名前" hint="この実行ターゲットのオペレーター向け表示名。">
                 <input
                   className={`w-full rounded-md border ${uiStyle("border-border bg-transparent px-2.5 py-1.5 text-sm outline-none", "field-outline bg-transparent px-2.5 py-1.5 text-sm")}`}
                   type="text"
@@ -2299,7 +2298,7 @@ export function CompanyEnvironments({ mode = "list" }: CompanyEnvironmentsProps)
                   onChange={(e) => setEnvironmentForm((current) => ({ ...current, name: e.target.value }))}
                 />
               </Field>
-              <Field label="Description" hint="Optional note about what this machine is for.">
+              <Field label="説明" hint="このマシンの用途に関する任意のメモ。">
                 <input
                   className={`w-full rounded-md border ${uiStyle("border-border bg-transparent px-2.5 py-1.5 text-sm outline-none", "field-outline bg-transparent px-2.5 py-1.5 text-sm")}`}
                   type="text"
@@ -2307,7 +2306,7 @@ export function CompanyEnvironments({ mode = "list" }: CompanyEnvironmentsProps)
                   onChange={(e) => setEnvironmentForm((current) => ({ ...current, description: e.target.value }))}
                 />
               </Field>
-              <Field label="Driver" hint="Choose where agent tasks run. SSH connects to a machine you own.">
+              <Field label="ドライバー" hint="エージェントタスクの実行場所を選択します。SSHは所有するマシンに接続します。">
                 <select
                   className={`w-full rounded-md border ${uiStyle("border-border bg-transparent px-2.5 py-1.5 text-sm outline-none", "field-outline bg-transparent px-2.5 py-1.5 text-sm")}`}
                   value={environmentForm.driver}
@@ -2332,11 +2331,11 @@ export function CompanyEnvironments({ mode = "list" }: CompanyEnvironmentsProps)
                     }))}
                 >
                   {sandboxCreationEnabled || environmentForm.driver === "sandbox" ? (
-                    <option value="sandbox">Sandbox</option>
+                    <option value="sandbox">サンドボックス</option>
                   ) : null}
                   <option value="ssh">SSH</option>
                   {environmentForm.driver === "local" ? (
-                    <option value="local">Local</option>
+                    <option value="local">ローカル</option>
                   ) : null}
                 </select>
               </Field>
@@ -2344,17 +2343,17 @@ export function CompanyEnvironments({ mode = "list" }: CompanyEnvironmentsProps)
               {environmentForm.driver === "ssh" ? (
                 <div className="grid gap-3 md:grid-cols-2">
                   <div className="md:col-span-2">
-                    {environmentForm.sshNetwork === "tailscale" || hasConnectedTailnet ? <Field label="Network" hint="Choose how Paperclip reaches this SSH server.">
-                      <select aria-label="SSH network" className={`w-full rounded-md border ${uiStyle("border-border", "field-outline")} bg-transparent px-2.5 py-1.5 text-sm`} value={environmentForm.sshNetwork}
+                    {environmentForm.sshNetwork === "tailscale" || hasConnectedTailnet ? <Field label="ネットワーク" hint="PaperclipがこのSSHサーバーに到達する方法を選択します。">
+                      <select aria-label="SSHネットワーク" className={`w-full rounded-md border ${uiStyle("border-border", "field-outline")} bg-transparent px-2.5 py-1.5 text-sm`} value={environmentForm.sshNetwork}
                         onChange={event => setEnvironmentForm(current => ({ ...current, sshNetwork: event.target.value === "tailscale" ? "tailscale" : "direct",
                           tailscaleConnectionId: "", tailscaleDeviceId: "", tailscaleAuthKeySecretId: "", sshHost: "", sshPrivateKey: "", sshPrivateKeySecretId: "", sshKnownHosts: "" }))}>
-                        <option value="direct">Direct connection</option>
+                        <option value="direct">直接接続</option>
                         <option value="tailscale">Tailscale</option>
                       </select>
                     </Field> : null}
                     {tailscaleConnections.error ? <p role="alert" className="text-sm text-destructive">{describeError(tailscaleConnections.error, { action: "load Tailscale connections" }).body}</p> : null}
                     {tailscaleConnections.data !== undefined && !hasConnectedTailnet && environmentForm.sshNetwork === "direct" ?
-                      <p className="text-sm text-muted-foreground"><Link className="underline" to="/apps/tailscale">Connect Tailscale Network</Link> to choose machines from your tailnet.</p> : null}
+                      <p className="text-sm text-muted-foreground"><Link className="underline" to="/apps/tailscale">Tailscaleネットワークを接続</Link> してテールネットからマシンを選択してください。</p> : null}
                   </div>
                   {environmentForm.sshNetwork === "tailscale" && selectedCompanyId ? (
                     <div className="md:col-span-2">
@@ -2366,7 +2365,7 @@ export function CompanyEnvironments({ mode = "list" }: CompanyEnvironmentsProps)
                         onChange={selection => setEnvironmentForm(current => ({ ...current, tailscaleConnectionId: selection.connectionId, tailscaleDeviceId: selection.deviceId, sshHost: selection.host, sshPrivateKey: "", sshPrivateKeySecretId: "", sshKnownHosts: "" }))} />
                     </div>
                   ) : null}
-                  <Field label="Host" hint={environmentForm.sshNetwork === "tailscale" ? "Tailscale IP address or MagicDNS name of your machine." : "DNS name or IP address for the remote machine."}>
+                  <Field label="ホスト" hint={environmentForm.sshNetwork === "tailscale" ? "マシンのTailscale IPアドレスまたはMagicDNS名。" : "リモートマシンのDNS名またはIPアドレス。"}>
                     <input
                       className={`w-full rounded-md border ${uiStyle("border-border bg-transparent px-2.5 py-1.5 text-sm outline-none", "field-outline bg-transparent px-2.5 py-1.5 text-sm")}`}
                       type="text"
@@ -2375,7 +2374,7 @@ export function CompanyEnvironments({ mode = "list" }: CompanyEnvironmentsProps)
                       onChange={(e) => setEnvironmentForm((current) => ({ ...current, sshHost: e.target.value }))}
                     />
                   </Field>
-                  <Field label="Port" hint="Defaults to 22.">
+                  <Field label="ポート" hint="デフォルトは 22 です。">
                     <input
                       className={`w-full rounded-md border ${uiStyle("border-border bg-transparent px-2.5 py-1.5 text-sm outline-none", "field-outline bg-transparent px-2.5 py-1.5 text-sm")}`}
                       type="number"
@@ -2385,7 +2384,7 @@ export function CompanyEnvironments({ mode = "list" }: CompanyEnvironmentsProps)
                       onChange={(e) => setEnvironmentForm((current) => ({ ...current, sshPort: e.target.value }))}
                     />
                   </Field>
-                  <Field label="Username" hint="SSH username.">
+                  <Field label="ユーザー名" hint="SSHユーザー名。">
                     <input
                       className={`w-full rounded-md border ${uiStyle("border-border bg-transparent px-2.5 py-1.5 text-sm outline-none", "field-outline bg-transparent px-2.5 py-1.5 text-sm")}`}
                       type="text"
@@ -2400,7 +2399,7 @@ export function CompanyEnvironments({ mode = "list" }: CompanyEnvironmentsProps)
                     the platform-managed environment owns; an SSH environment the
                     user configured is outside that contract.
                   */}
-                  <Field label="Remote workspace path" hint="Absolute path that Paperclip will verify during SSH connection tests.">
+                  <Field label="リモートワークスペースパス" hint="SSH接続テスト時にPaperclipが検証する絶対パス。">
                     <input
                       className={`w-full rounded-md border ${uiStyle("border-border bg-transparent px-2.5 py-1.5 text-sm outline-none", "field-outline bg-transparent px-2.5 py-1.5 text-sm")}`}
                       type="text"
@@ -2410,7 +2409,7 @@ export function CompanyEnvironments({ mode = "list" }: CompanyEnvironmentsProps)
                         setEnvironmentForm((current) => ({ ...current, sshRemoteWorkspacePath: e.target.value }))}
                     />
                   </Field>
-                  <Field label="Private key" hint="Optional PEM private key. Leave blank to rely on the server's SSH agent or default keychain.">
+                  <Field label="秘密鍵" hint="任意のPEM秘密鍵。空欄にするとサーバーのSSHエージェントまたはデフォルトキーチェーンを使用します。">
                     <div className="space-y-2">
                       <select
                         className={`w-full rounded-md border ${uiStyle("border-border bg-transparent px-2.5 py-1.5 text-sm outline-none", "field-outline bg-transparent px-2.5 py-1.5 text-sm")}`}
@@ -2422,7 +2421,7 @@ export function CompanyEnvironments({ mode = "list" }: CompanyEnvironmentsProps)
                             sshPrivateKey: e.target.value ? "" : current.sshPrivateKey,
                           }))}
                       >
-                        <option value="">No saved secret</option>
+                        <option value="">保存済みシークレットなし</option>
                         {(secrets ?? []).map((secret) => (
                           <option key={secret.id} value={secret.id}>{secret.name}</option>
                         ))}
@@ -2435,7 +2434,7 @@ export function CompanyEnvironments({ mode = "list" }: CompanyEnvironmentsProps)
                       />
                     </div>
                   </Field>
-                  <Field label="Known hosts" hint="Optional known_hosts block used when strict host key checking is enabled.">
+                  <Field label="Known hosts" hint="厳格なホストキーチェックが有効な場合に使用される任意の known_hosts ブロック。">
                     <textarea
                       className={`h-32 w-full rounded-md border ${uiStyle("border-border bg-transparent px-2.5 py-1.5 text-xs font-mono outline-none", "field-outline bg-transparent px-2.5 py-1.5 text-xs font-mono")}`}
                       value={environmentForm.sshKnownHosts}
@@ -2443,11 +2442,11 @@ export function CompanyEnvironments({ mode = "list" }: CompanyEnvironmentsProps)
                     />
                   </Field>
                   <details className="md:col-span-2">
-                    <summary className="cursor-pointer text-sm font-medium">Advanced</summary>
+                    <summary className="cursor-pointer text-sm font-medium">詳細設定</summary>
                     <div className="pt-3">
                       <ToggleField
-                        label="Use authentication configured on the remote machine"
-                        hint="Use the remote user's provider login instead of the agent's Paperclip AI account."
+                        label="リモートマシンに設定された認証を使用"
+                        hint="エージェントのPaperclip AIアカウントではなく、リモートユーザーのプロバイダーログインを使用します。"
                         checked={environmentForm.sshUseHostAuth}
                         onChange={(checked) => setEnvironmentForm((current) => ({ ...current, sshUseHostAuth: checked }))}
                       />
@@ -2455,8 +2454,8 @@ export function CompanyEnvironments({ mode = "list" }: CompanyEnvironmentsProps)
                   </details>
                   <div className="md:col-span-2">
                     <ToggleField
-                      label="Strict host key checking"
-                      hint="Keep this on unless you deliberately want probe-time host key acceptance disabled."
+                      label="厳格なホストキーチェック"
+                      hint="プローブ時のホストキー受け入れを意図的に無効にする場合を除き、オンのままにしてください。"
                       checked={environmentForm.sshStrictHostKeyChecking}
                       onChange={(checked) =>
                         setEnvironmentForm((current) => ({ ...current, sshStrictHostKeyChecking: checked }))}
@@ -2467,7 +2466,7 @@ export function CompanyEnvironments({ mode = "list" }: CompanyEnvironmentsProps)
 
               {environmentForm.driver === "sandbox" ? (
                 <div className="space-y-3">
-                  <Field label="Provider" hint="Installed run-capable sandbox provider plugins appear here.">
+                  <Field label="プロバイダー" hint="実行可能なインストール済みサンドボックスプロバイダープラグインがここに表示されます。">
                     <select
                       className={`w-full rounded-md border ${uiStyle("border-border bg-transparent px-2.5 py-1.5 text-sm outline-none", "field-outline bg-transparent px-2.5 py-1.5 text-sm")}`}
                       value={environmentForm.sandboxProvider}
@@ -2525,8 +2524,8 @@ export function CompanyEnvironments({ mode = "list" }: CompanyEnvironmentsProps)
                           </span>
                         </div>
                         <Field
-                          label="Saved Microsoft Foundry Connection"
-                          hint="Select a connected Microsoft Foundry project to supply Project Endpoint, Entra credentials, Blob snapshot storage, and BYO AKS settings automatically."
+                          label="保存済み Microsoft Foundry 接続"
+                          hint="接続済みの Microsoft Foundry プロジェクトを選択すると、Project Endpoint、Entra認証情報、Blobスナップショットストレージ、BYO AKS設定が自動的に入力されます。"
                         >
                           <Select
                             value={selectedConnId || "__manual__"}
@@ -2569,20 +2568,20 @@ export function CompanyEnvironments({ mode = "list" }: CompanyEnvironmentsProps)
                               });
                             }}
                           >
-                            <SelectTrigger aria-label="Saved Microsoft Foundry Connection" className="w-full">
+                            <SelectTrigger aria-label="保存済み Microsoft Foundry 接続" className="w-full">
                               <SelectValue
                                 placeholder={
                                   foundryConns.length > 0
-                                    ? "Configure manually or select a saved Foundry connection..."
-                                    : "No saved Microsoft Foundry connections yet (enter fields below or connect in Connectors)"
+                                    ? "手動で設定するか、保存済みの Foundry 接続を選択..."
+                                    : "保存済みの Microsoft Foundry 接続はまだありません（下のフィールドに入力するか、コネクターで接続してください）"
                                 }
                               />
                             </SelectTrigger>
                             <SelectContent>
                               <SelectItem value="__manual__">
                                 {foundryConns.length > 0
-                                  ? "Configure manually or select a saved Foundry connection..."
-                                  : "No saved Microsoft Foundry connections yet (enter fields below or connect in Connectors)"}
+                                  ? "手動で設定するか、保存済みの Foundry 接続を選択..."
+                                  : "保存済みの Microsoft Foundry 接続はまだありません（下のフィールドに入力するか、コネクターで接続してください）"}
                               </SelectItem>
                               {foundryConns.map((conn) => {
                                 const isDup =
@@ -2610,12 +2609,12 @@ export function CompanyEnvironments({ mode = "list" }: CompanyEnvironmentsProps)
                     />
                   ) : (
                     <div className="text-xs text-muted-foreground">
-                      This provider does not declare additional configuration fields.
+                      このプロバイダーは追加の設定フィールドを宣言していません。
                     </div>
                   )}
                   <ToggleField
-                    label="Stream run logs"
-                    hint="Stream the agent CLI's output live while runs execute (recommended). Turn off to deliver output only when the run finishes."
+                    label="実行ログをストリーミング"
+                    hint="実行中にエージェントCLIの出力をリアルタイムでストリーミングします（推奨）。オフにすると実行終了時にのみ出力が配信されます。"
                     checked={environmentForm.sandboxConfig.streamRunLogs !== false}
                     onChange={(checked) =>
                       setEnvironmentForm((current) => ({
@@ -2631,10 +2630,9 @@ export function CompanyEnvironments({ mode = "list" }: CompanyEnvironmentsProps)
               environmentForm.driver === "sandbox" &&
               selectedCompanyId ? (
                 <div className="space-y-2 py-3">
-                  <div className="text-sm font-medium">Custom image</div>
+                  <div className="text-sm font-medium">カスタムイメージ</div>
                   <div className="text-xs text-muted-foreground">
-                    Start a setup sandbox, SSH in to customize the instance, then capture the
-                    running machine as a reusable image for future runs.
+                    セットアップ用サンドボックスを起動し、SSHで接続してインスタンスをカスタマイズしたあと、実行中のマシンを今後の実行用の再利用可能なイメージとしてキャプチャします。
                   </div>
                   <EnvironmentImageTemplatePanel
                     environment={editingEnvironment}
@@ -2646,8 +2644,8 @@ export function CompanyEnvironments({ mode = "list" }: CompanyEnvironmentsProps)
               ) : null}
 
               <Field
-                label="Environment variables"
-                hint="Injected into runs that resolve through this environment. Use plain values or organization secrets."
+                label="環境変数"
+                hint="この環境を通じて解決される実行に注入されます。プレーンな値または組織シークレットを使用してください。"
               >
                 <EnvironmentVariablesEditor
                   ref={environmentVariablesEditorRef}
@@ -2681,7 +2679,7 @@ export function CompanyEnvironments({ mode = "list" }: CompanyEnvironmentsProps)
               onClick={closeEnvironmentForm}
               disabled={environmentMutation.isPending}
             >
-              Cancel
+              キャンセル
             </Button>
             {environmentForm.driver !== "local" ? (
               <Button
@@ -2691,9 +2689,9 @@ export function CompanyEnvironments({ mode = "list" }: CompanyEnvironmentsProps)
                   if (flushed) draftEnvironmentProbeMutation.mutate(flushed);
                 }}
                 disabled={draftEnvironmentProbeMutation.isPending || !environmentFormValid || (environmentForm.driver === "ssh" && environmentForm.sshNetwork === "tailscale")}
-                title={environmentForm.driver === "ssh" && environmentForm.sshNetwork === "tailscale" ? "Save this environment, then test its connection from the list." : undefined}
+                title={environmentForm.driver === "ssh" && environmentForm.sshNetwork === "tailscale" ? "この環境を保存してから、一覧から接続をテストしてください。" : undefined}
               >
-                {draftEnvironmentProbeMutation.isPending ? "Testing..." : "Test"}
+                {draftEnvironmentProbeMutation.isPending ? "テスト中..." : "テスト"}
               </Button>
             ) : null}
             <Button
@@ -2705,11 +2703,11 @@ export function CompanyEnvironments({ mode = "list" }: CompanyEnvironmentsProps)
             >
               {environmentMutation.isPending
                 ? editingEnvironmentId
-                  ? "Saving..."
-                  : "Creating..."
+                  ? "保存中..."
+                  : "作成中..."
                 : editingEnvironmentId
-                  ? "Save environment"
-                  : "Create environment"}
+                  ? "環境を保存"
+                  : "環境を作成"}
             </Button>
           </div>
 
@@ -2723,32 +2721,32 @@ export function CompanyEnvironments({ mode = "list" }: CompanyEnvironmentsProps)
             >
               <AlertDialogContent data-testid="environment-delete-dialog">
                 <AlertDialogHeader>
-                  <AlertDialogTitle>Delete {editingEnvironment.name}?</AlertDialogTitle>
+                  <AlertDialogTitle>{editingEnvironment.name} を削除しますか？</AlertDialogTitle>
                   <AlertDialogDescription>
                     {deleteUsageLoading
-                      ? "Checking what uses this environment..."
+                      ? "この環境を使用しているリソースを確認中..."
                       : deleteUsageError
-                        ? "Could not check what uses this environment. Close this dialog and retry."
+                        ? "この環境を使用しているリソースを確認できませんでした。このダイアログを閉じて再試行してください。"
                         : deleteBlockMessage
                           ?? ([
                             reusableLeaseOnlyBlock && deleteBlastRadius
-                              ? `${deleteBlastRadius.reusableSandboxLeaseCount === 1 ? "1 reusable sandbox" : `${deleteBlastRadius.reusableSandboxLeaseCount} reusable sandboxes`} will be destroyed; the workspaces holding them stay open and provision a fresh sandbox on their next run.`
+                              ? `${deleteBlastRadius.reusableSandboxLeaseCount} 件の再利用可能なサンドボックスが破棄されます。これらを保持しているワークスペースは開いたままとなり、次回の実行時に新しいサンドボックスがプロビジョニングされます。`
                               : null,
                             reusableLeaseOnlyBlock && retainedFailureSourceCount > 0
-                              ? `${retainedFailureSourceCount === 1 ? "1 of them is" : `${retainedFailureSourceCount} of them are`} a failed run's workspace copy kept for file recovery; destroying it loses the files only it holds.`
+                              ? `そのうち ${retainedFailureSourceCount} 件はファイル復旧用に保持されている失敗した実行のワークスペースコピーです。破棄すると、そのコピーにのみ保存されているファイルが失われます。`
                               : null,
                             agentsUsingEnvironment.length > 0
-                              ? `${agentsUsingEnvironment.length === 1 ? "1 agent uses" : `${agentsUsingEnvironment.length} agents use`} this environment as their default. Choose the environment those agents should be reassigned to.`
+                              ? `${agentsUsingEnvironment.length} 件のエージェントがこの環境をデフォルトとして使用しています。それらのエージェントを再割り当てする環境を選択してください。`
                               : null,
                           ]
                             .filter(Boolean)
                             .join(" ")
-                            || "This environment will be permanently deleted and future runs stop resolving to it.")}
+                            || "この環境は完全に削除され、今後の実行では参照されなくなります。")}
                   </AlertDialogDescription>
                 </AlertDialogHeader>
                 {reusableLeaseHolderGroups.length > 0 ? (
                   <div className="space-y-1.5" data-testid="environment-delete-lease-holders">
-                    <div className="text-xs font-medium text-muted-foreground">Sandbox leases held by</div>
+                    <div className="text-xs font-medium text-muted-foreground">サンドボックスリースを保持しているワークスペース</div>
                     <ul className="space-y-1">
                       {reusableLeaseHolderGroups.map((group) => (
                         <li key={group.workspaceId ?? group.label} className="text-sm">
@@ -2764,7 +2762,7 @@ export function CompanyEnvironments({ mode = "list" }: CompanyEnvironmentsProps)
                           )}
                           <span className="text-xs text-muted-foreground">
                             {" "}
-                            · {group.leaseCount === 1 ? "1 sandbox lease" : `${group.leaseCount} sandbox leases`}
+                            · {group.leaseCount} 件のサンドボックスリース
                             {group.issueLabels.length > 0 ? ` · ${group.issueLabels.join(", ")}` : ""}
                           </span>
                         </li>
@@ -2772,8 +2770,8 @@ export function CompanyEnvironments({ mode = "list" }: CompanyEnvironmentsProps)
                     </ul>
                     <div className="text-xs text-muted-foreground">
                       {reusableLeaseOnlyBlock
-                        ? "Deleting destroys these sandboxes; the workspaces stay open."
-                        : "Close these workspaces to let Paperclip destroy their sandboxes, then retry the delete."}
+                        ? "削除するとこれらのサンドボックスは破棄されますが、ワークスペースは開いたままになります。"
+                        : "これらのワークスペースを閉じてPaperclipがサンドボックスを破棄できるようにしてから、削除を再試行してください。"}
                     </div>
                   </div>
                 ) : null}
@@ -2782,19 +2780,19 @@ export function CompanyEnvironments({ mode = "list" }: CompanyEnvironmentsProps)
                     {agentsUsingEnvironment.length > 0 ? (
                       <label className="block space-y-1.5 text-sm">
                         <span className="font-medium">
-                          Reassign {agentsUsingEnvironment.length === 1 ? "agent" : "agents"} to
+                          エージェントの再割り当て先
                         </span>
                         <select
-                          aria-label="Reassign agents to environment"
+                          aria-label="エージェントの再割り当て先環境"
                           data-testid="environment-delete-reassign-select"
                           className={`w-full rounded-md border ${uiStyle("border-border bg-transparent px-2.5 py-1.5 text-sm font-normal outline-none", "field-outline bg-transparent px-2.5 py-1.5 text-sm font-normal")}`}
                           value={reassignEnvironmentTargetId}
                           onChange={(event) => setReassignEnvironmentTargetId(event.target.value)}
                         >
                           <option value="">
-                            Default: {instanceDefaultEnvironment
+                            デフォルト: {instanceDefaultEnvironment
                               ? `${instanceDefaultEnvironment.name} · ${instanceDefaultEnvironment.driver}`
-                              : "Local"}
+                              : "ローカル"}
                           </option>
                           {reassignTargetEnvironments.map((environment) => (
                             <option key={environment.id} value={environment.id}>
@@ -2803,7 +2801,7 @@ export function CompanyEnvironments({ mode = "list" }: CompanyEnvironmentsProps)
                           ))}
                         </select>
                         <span className="block text-xs text-muted-foreground">
-                          Affected: {agentsUsingEnvironment.map((agent) => agent.name).join(", ")}
+                          影響を受けるエージェント: {agentsUsingEnvironment.map((agent) => agent.name).join(", ")}
                         </span>
                       </label>
                     ) : null}
@@ -2817,7 +2815,7 @@ export function CompanyEnvironments({ mode = "list" }: CompanyEnvironmentsProps)
                   </div>
                 ) : null}
                 <AlertDialogFooter>
-                  <AlertDialogCancel disabled={deleteEnvironmentMutation.isPending}>Cancel</AlertDialogCancel>
+                  <AlertDialogCancel disabled={deleteEnvironmentMutation.isPending}>キャンセル</AlertDialogCancel>
                   <AlertDialogAction
                     className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
                     data-testid="environment-delete-confirm"
@@ -2838,10 +2836,10 @@ export function CompanyEnvironments({ mode = "list" }: CompanyEnvironmentsProps)
                     }}
                   >
                     {deleteEnvironmentMutation.isPending
-                      ? "Deleting..."
+                      ? "削除中..."
                       : reusableLeaseOnlyBlock && deleteBlastRadius
-                        ? `Destroy ${deleteBlastRadius.reusableSandboxLeaseCount === 1 ? "1 sandbox" : `${deleteBlastRadius.reusableSandboxLeaseCount} sandboxes`} and delete`
-                        : "Delete environment"}
+                        ? `${deleteBlastRadius.reusableSandboxLeaseCount} 件のサンドボックスを破棄して削除`
+                        : "環境を削除"}
                   </AlertDialogAction>
                 </AlertDialogFooter>
               </AlertDialogContent>

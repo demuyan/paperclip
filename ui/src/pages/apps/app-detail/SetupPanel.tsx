@@ -40,10 +40,10 @@ export function SetupPanel({
   return (
     <div className="space-y-10">
       {identities}
-      <SetupLinkSection title="Agents" summary={agentsSummary} onClick={onOpenPermissions} />
+      <SetupLinkSection title="エージェント" summary={agentsSummary} onClick={onOpenPermissions} />
       <SetupLinkSection
-        title="Actions"
-        summary={permissionsLoading ? "Loading permissions…" : permissionsSummary ?? "Manage permissions"}
+        title="アクション"
+        summary={permissionsLoading ? "権限を読み込み中…" : permissionsSummary ?? "権限を管理"}
         onClick={onOpenPermissions}
       />
       {appDefinitionSlug(galleryEntry) === "google-sheets" && (
@@ -111,22 +111,22 @@ function PostHogConfigurationSection({ connection }: { connection: ToolConnectio
   const config = raw && typeof raw === "object" && !Array.isArray(raw)
     ? raw as Record<string, unknown>
     : {};
-  const method = connection.config?.connectionMethodKey === "mcp-oauth" ? "PostHog sign-in" : "Personal API key";
-  const features = typeof config.features === "string" ? config.features : "None";
-  const tools = typeof config.tools === "string" && config.tools ? config.tools : "None";
+  const method = connection.config?.connectionMethodKey === "mcp-oauth" ? "PostHog サインイン" : "個人用 API キー";
+  const features = typeof config.features === "string" ? config.features : "なし";
+  const tools = typeof config.tools === "string" && config.tools ? config.tools : "なし";
   const rows = [
-    ["Connection method", method],
-    ["Project pin", typeof config.projectId === "string" ? config.projectId : "Use active project"],
-    ["Read-only mode", config.readOnly === true ? "On" : "Off"],
-    ["Feature groups", features],
-    ["Individual tools", tools],
-    ["Response mode", typeof config.mode === "string" ? config.mode : "tools"],
+    ["接続方法", method],
+    ["プロジェクト固定", typeof config.projectId === "string" ? config.projectId : "アクティブなプロジェクトを使用"],
+    ["読み取り専用モード", config.readOnly === true ? "オン" : "オフ"],
+    ["機能グループ", features],
+    ["個別ツール", tools],
+    ["レスポンスモード", typeof config.mode === "string" ? config.mode : "tools"],
   ];
   return (
     <section>
-      <h2 className="text-sm font-bold text-foreground">PostHog access scope</h2>
+      <h2 className="text-sm font-bold text-foreground">PostHog アクセス範囲</h2>
       <p className="mt-0.5 text-sm text-muted-foreground">
-        PostHog uses its normal account defaults unless you narrow the optional controls below.
+        下のオプション設定で絞り込まない限り、PostHog は通常のアカウントデフォルトを使用します。
       </p>
       <dl className="mt-4 divide-y divide-border">
         {rows.map(([label, value]) => (
@@ -167,15 +167,15 @@ function GoogleSheetsAllowlistSection({
   return (
     <section>
       <div>
-        <h2 className="text-sm font-bold text-foreground">Sheets agents can use</h2>
+        <h2 className="text-sm font-bold text-foreground">エージェントが使用できるシート</h2>
         <p className="mt-0.5 text-sm text-muted-foreground">
-          Agents can only use the sheets listed here.
+          エージェントはここに登録されたシートのみを使用できます。
         </p>
       </div>
 
       <div className="mt-4 space-y-2">
         {ids.length === 0 ? (
-          <div className="text-sm text-muted-foreground">No sheets are connected yet.</div>
+          <div className="text-sm text-muted-foreground">シートはまだ接続されていません。</div>
         ) : (
           ids.map((id) => {
             const sheetUrl = googleSheetsUrlForId(id);
@@ -187,7 +187,7 @@ function GoogleSheetsAllowlistSection({
                   rel="noreferrer"
                   className="min-w-0 flex-1 text-sm font-medium text-foreground underline-offset-2 hover:underline"
                 >
-                  <span className="block truncate">Open sheet</span>
+                  <span className="block truncate">シートを開く</span>
                   <span className="block truncate font-mono text-xs font-normal text-muted-foreground">
                     {sheetUrl}
                   </span>
@@ -200,10 +200,10 @@ function GoogleSheetsAllowlistSection({
                   size="sm"
                   variant="outline"
                   disabled={disabled || ids.length <= 1}
-                  title={ids.length <= 1 ? "Add another sheet before removing this one." : undefined}
+                  title={ids.length <= 1 ? "このシートを削除する前に別のシートを追加してください。" : undefined}
                   onClick={() => saveIds(ids.filter((current) => current !== id))}
                 >
-                  Remove
+                  削除
                 </Button>
               </div>
             );
@@ -228,18 +228,18 @@ function GoogleSheetsAllowlistSection({
           onClick={() => {
             const parsed = parseGoogleSheetIds(draft);
             if (parsed.ids.length === 0) {
-              setError("Paste a Google Sheets link.");
+              setError("Google スプレッドシートのリンクを貼り付けてください。");
               return;
             }
             if (parsed.invalidCount > 0) {
-              setError("That doesn't look like a Google Sheets link.");
+              setError("Google スプレッドシートのリンクではないようです。");
               return;
             }
             saveIds(Array.from(new Set([...ids, ...parsed.ids])));
             setDraft("");
           }}
         >
-          Add sheet
+          シートを追加
         </Button>
       </div>
       {error && <div className="mt-2 text-xs text-destructive">{error}</div>}
@@ -265,10 +265,10 @@ export function QuarantinedActionsReview({
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
           <div className={uiStyle("text-sm font-semibold text-amber-800 dark:text-amber-200", "text-sm font-semibold text-warning")}>
-            Review {count} new {count === 1 ? "action" : "actions"}
+            {count} 件の新しいアクションをレビュー
           </div>
           <p className={uiStyle("mt-1 text-xs text-amber-700 dark:text-amber-300", "mt-1 text-xs text-warning")}>
-            Turn on the actions agents may use. Anything left off stays blocked when you save.
+            エージェントが使用できるアクションをオンにしてください。オフのままのものは保存時にブロックされたままになります。
           </p>
         </div>
         <div className="flex items-center gap-2">
@@ -278,7 +278,7 @@ export function QuarantinedActionsReview({
             disabled={disabled}
             onClick={() => setEnabledIds(new Set(entries.map((entry) => entry.id)))}
           >
-            Turn all on
+            すべてオンにする
           </button>
           <button
             type="button"
@@ -286,7 +286,7 @@ export function QuarantinedActionsReview({
             disabled={disabled}
             onClick={() => setEnabledIds(new Set())}
           >
-            Turn all off
+            すべてオフにする
           </button>
         </div>
       </div>
@@ -303,7 +303,7 @@ export function QuarantinedActionsReview({
                 )}
               </div>
               <ToggleSwitch
-                aria-label={`${label} allowed`}
+                aria-label={`${label} を許可`}
                 checked={enabled}
                 disabled={disabled}
                 onCheckedChange={(next) => {
@@ -321,15 +321,15 @@ export function QuarantinedActionsReview({
       </div>
       {visibleLimit < count ? (
         <Button type="button" variant="outline" size="sm" onClick={() => setVisibleLimit(limit => limit + ACTION_PAGE_SIZE)}>
-          Show more new actions
+          さらに新しいアクションを表示
         </Button>
       ) : null}
       <div className="flex items-center justify-between gap-3">
         <span className={uiStyle("text-xs text-amber-700 dark:text-amber-300", "text-xs text-warning")}>
-          {selectedIds.length} of {count} will be on
+          {count} 件中 {selectedIds.length} 件をオンにします
         </span>
         <Button size="sm" disabled={disabled} onClick={() => onSubmit(selectedIds)}>
-          {disabled ? "Saving…" : "Save choices"}
+          {disabled ? "保存中…" : "選択を保存"}
         </Button>
       </div>
     </section>

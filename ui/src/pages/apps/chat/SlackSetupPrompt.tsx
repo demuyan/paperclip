@@ -37,5 +37,5 @@ export function buildSlackSetupPrompt(instanceUrl: string) {
 }
 
 export function SlackSetupPrompt({ instanceUrl = window.location.origin }: { instanceUrl?: string }) {
-  return <SetupPrompt prompt={buildSlackSetupPrompt(instanceUrl)} description="Paste this into your agent to configure your Slack bot." />;
+  return <SetupPrompt prompt={buildSlackSetupPrompt(instanceUrl)} description="これをエージェントに貼り付けて Slack ボットを設定してください。" />;
 }

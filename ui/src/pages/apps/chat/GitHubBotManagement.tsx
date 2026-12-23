@@ -86,13 +86,13 @@ export function GitHubRepositoryAccess({
   return (
     <section className="space-y-3">
       <div className="flex items-center justify-between gap-3">
-        <h2 className="text-base font-semibold">Repositories</h2>
+        <h2 className="text-base font-semibold">リポジトリ</h2>
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
             <Button
               variant="ghost"
               size="icon"
-              aria-label="Manage repositories"
+              aria-label="リポジトリを管理"
             >
               <MoreHorizontal className="size-4" />
             </Button>
@@ -100,40 +100,39 @@ export function GitHubRepositoryAccess({
           <DropdownMenuContent className={ANALYTICS_MASK_CLASS} align="end">
             <DropdownMenuItem asChild>
               <a href={managementUrl} target="_blank" rel="noreferrer">
-                Manage on GitHub
+                GitHub で管理
                 <ExternalLink className="size-4" />
               </a>
             </DropdownMenuItem>
             <DropdownMenuItem disabled={pending} onClick={onRefresh}>
               <RefreshCw className="size-4" />
-              Refresh repositories
+              リポジトリを更新
             </DropdownMenuItem>
           </DropdownMenuContent>
         </DropdownMenu>
       </div>
       <p className="text-xs text-muted-foreground">
-        Choose where the bot can receive messages and use tools. Repository
-        changes save immediately.
+        ボットがメッセージを受信しツールを使用できる場所を選択します。リポジトリの変更は即座に保存されます。
       </p>
       <div className="flex flex-wrap items-center gap-3">
         <div className="relative min-w-0 flex-1 basis-48">
           <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
-          <Input aria-label="Search repositories" placeholder="Search repositories" className="pl-9"
+          <Input aria-label="リポジトリを検索" placeholder="リポジトリを検索" className="pl-9"
             value={search} maxLength={200} onChange={(event) => setSearch(event.target.value)} />
         </div>
         <Button variant="outline" size="sm" disabled={pending || list.isFetching || !summary || !summary.totalCount || (!disableAll && !summary.availableCount)}
-          aria-label={`${disableAll ? "Disable" : "Enable"} all repositories`}
+          aria-label={`すべてのリポジトリを${disableAll ? "無効化" : "有効化"}`}
           onClick={() => onToggleAll(!disableAll)}>
-          {disableAll ? "Disable all" : "Enable all"}
+          {disableAll ? "すべて無効化" : "すべて有効化"}
         </Button>
       </div>
       {summary && <p className="text-xs text-muted-foreground">
-        {summary.enabledCount} of {summary.totalCount} repositories enabled. Toggle all applies across the entire connection.
+        {summary.enabledCount} / {summary.totalCount} 件のリポジトリが有効です。「すべて切り替え」は接続全体に適用されます。
       </p>}
       {listView.kind === "error" && (
-        <QueryErrorState error={list.error} action="load repositories" onRetry={listView.retry} retrying={listView.isFetching} />
+        <QueryErrorState error={list.error} action="リポジトリの読み込み" onRetry={listView.retry} retrying={listView.isFetching} />
       )}
-      <div ref={scroller} role="region" aria-label="Repositories" tabIndex={0}
+      <div ref={scroller} role="region" aria-label="リポジトリ" tabIndex={0}
         className="max-h-96 overflow-y-auto overscroll-contain border-y border-border">
         <div className="divide-y divide-border">
         {rows.map((resource) => (
@@ -148,12 +147,12 @@ export function GitHubRepositoryAccess({
               description={
                 resource.availability === "available"
                   ? undefined
-                  : "Unavailable on GitHub. Update the App’s installation access, then refresh."
+                  : "GitHub で利用できません。App のインストールアクセスを更新してから、再読み込みしてください。"
               }
               onChange={(enabled) => onChange(resource.id, enabled)}
             />
             <details className="text-sm">
-              <summary className="cursor-pointer text-muted-foreground">Task defaults</summary>
+              <summary className="cursor-pointer text-muted-foreground">タスクのデフォルト</summary>
               <div className="pt-3">
                 <ChatExecutionDefaults
                   companyId={companyId}
@@ -171,15 +170,15 @@ export function GitHubRepositoryAccess({
           </div>
         ))}
         </div>
-        {list.isPending || listView.kind === "reconnecting" ? <p role="status" className="py-4 text-sm text-muted-foreground">Loading repositories…</p> : (listView.kind === "ready" || listView.kind === "stale") && rows.length === 0 && (
+        {list.isPending || listView.kind === "reconnecting" ? <p role="status" className="py-4 text-sm text-muted-foreground">リポジトリを読み込み中…</p> : (listView.kind === "ready" || listView.kind === "stale") && rows.length === 0 && (
           <p className="py-4 text-sm text-muted-foreground">
-            {search ? "No repositories match your search." : "No repositories available. Add repository access on GitHub, then refresh."}
+            {search ? "検索に一致するリポジトリがありません。" : "利用可能なリポジトリがありません。GitHub でリポジトリアクセスを追加してから更新してください。"}
           </p>
         )}
         {list.hasNextPage && <div ref={more} className="flex justify-center py-2">
           <Button variant="ghost" size="sm" disabled={pending || list.isFetching}
             onClick={() => void list.fetchNextPage({ cancelRefetch: false })}>
-            {list.isFetchingNextPage ? "Loading repositories…" : "Load more repositories"}
+            {list.isFetchingNextPage ? "リポジトリを読み込み中…" : "さらにリポジトリを読み込む"}
           </Button>
         </div>}
       </div>
@@ -242,7 +241,7 @@ export function GitHubBotManagement({
     return (
       <QueryErrorState
         error={query.error}
-        action="load the bot configuration"
+        action="ボット設定の読み込み"
         onRetry={configurationView.retry}
         retrying={configurationView.isFetching}
       />
@@ -250,7 +249,7 @@ export function GitHubBotManagement({
   if (!record)
     return (
       <p role="status" className="text-sm text-muted-foreground">
-        Loading configuration…
+        設定を読み込み中…
       </p>
     );
   const config = record.configuration;
@@ -274,7 +273,7 @@ export function GitHubBotManagement({
                   await client.invalidateQueries({ queryKey: ["github-bot-repositories", endpoint.id] });
                   await client.invalidateQueries({ queryKey: ["github-bot-repository-pages", endpoint.id] });
                   setNotice(
-                    "Repository access refreshed. New repositories stay disabled.",
+                    "リポジトリアクセスを更新しました。新しいリポジトリは無効のままになります。",
                   );
                 })
               }
@@ -302,14 +301,13 @@ export function GitHubBotManagement({
             {!config.toolsEnabled && (
               <div className="space-y-2">
                 <p className="text-sm text-muted-foreground">
-                  This saved bot has GitHub tools disabled, so it cannot start
-                  work or respond.
+                  この保存済みボットは GitHub ツールが無効になっているため、作業を開始したり応答したりできません。
                 </p>
                 <Button
                   variant="outline"
                   onClick={() => edit({ ...config, toolsEnabled: true })}
                 >
-                  Enable bot tools
+                  ボットツールを有効にする
                 </Button>
               </div>
             )}
@@ -318,7 +316,7 @@ export function GitHubBotManagement({
                 className="text-xs text-muted-foreground underline underline-offset-4"
                 to={`/apps/${endpoint.connectionId}`}
               >
-                Manage tool permissions
+                ツール権限を管理
               </Link>
             )}
           </>
@@ -359,7 +357,7 @@ export function GitHubBotManagement({
               setError("");
             }}
           >
-            Discard changes
+            変更を破棄
           </Button>
           <Button
             disabled={pending || !scoreValid}
@@ -377,11 +375,11 @@ export function GitHubBotManagement({
                 setDraft(null);
                 setScoreText(null);
                 setAutomaticMode(null);
-                setNotice("Changes saved.");
+                setNotice("変更を保存しました。");
               })
             }
           >
-            {pending ? "Saving…" : "Save changes"}
+            {pending ? "保存中…" : "変更を保存"}
           </Button>
         </div>
       )}
@@ -399,20 +397,20 @@ export function gitHubReviewResultLabel(review: GitHubTaskReview) {
   const completed = review.state === "completed" && review.assessment?.complete;
   const conclusion = review.conclusion
     ? {
-        success: "Passed",
-        failure: "Below threshold",
-        neutral: "Report only",
-        action_required: "Action required",
+        success: "合格",
+        failure: "しきい値未満",
+        neutral: "レポートのみ",
+        action_required: "要対応",
       }[review.conclusion]
-    : "Awaiting check";
+    : "チェック待機中";
   const state = {
-    queued: "Queued",
-    running: "Reviewing",
-    completed: "Incomplete",
-    incomplete: "Incomplete",
-    error: "Review failed",
-    superseded: "Superseded",
-    manual_required: "Action required",
+    queued: "待機中",
+    running: "レビュー中",
+    completed: "未完了",
+    incomplete: "未完了",
+    error: "レビュー失敗",
+    superseded: "置き換え済み",
+    manual_required: "要対応",
   }[review.state];
   return completed ? `${review.assessment!.score}/5 · ${conclusion}` : state;
 }
@@ -425,7 +423,7 @@ function ReviewResult({ review }: { review: GitHubTaskReview }) {
           {gitHubReviewResultLabel(review)}
         </span>
         <span className="text-xs text-muted-foreground">
-          Commit <code>{review.headSha.slice(0, 7)}</code> ·{" "}
+          コミット <code>{review.headSha.slice(0, 7)}</code> ·{" "}
           {formatDateTime(review.updatedAt)}
         </span>
       </div>
@@ -435,7 +433,7 @@ function ReviewResult({ review }: { review: GitHubTaskReview }) {
         </MarkdownBody>
       ) : (
         <p className="text-sm text-muted-foreground">
-          No assessment has been submitted yet.
+          評価はまだ提出されていません。
         </p>
       )}
       <div className="flex flex-wrap items-center gap-4 text-xs text-muted-foreground">
@@ -443,7 +441,7 @@ function ReviewResult({ review }: { review: GitHubTaskReview }) {
           className="underline underline-offset-4"
           to={`/issues/${review.issueId}`}
         >
-          Paperclip task
+          Paperclip タスク
         </Link>
         {review.summaryUrl && (
           <a
@@ -452,7 +450,7 @@ function ReviewResult({ review }: { review: GitHubTaskReview }) {
             target="_blank"
             rel="noreferrer"
           >
-            GitHub comment
+            GitHub コメント
           </a>
         )}
         {review.checkUrl && (
@@ -462,27 +460,27 @@ function ReviewResult({ review }: { review: GitHubTaskReview }) {
             target="_blank"
             rel="noreferrer"
           >
-            Check
+            チェック
           </a>
         )}
       </div>
-      <section className="space-y-4 text-sm" aria-label="Review evidence">
+      <section className="space-y-4 text-sm" aria-label="レビューの根拠">
         <div className="space-y-3">
           {review.runId && (
             <Link
               className="text-xs underline underline-offset-4"
               to={`/issues/${review.issueId}?runId=${review.runId}`}
             >
-              Agent run
+              エージェント実行
             </Link>
           )}
           {review.assessment && (
             <>
-              <h3 className="font-medium">Rationale</h3>
+              <h3 className="font-medium">根拠</h3>
               <MarkdownBody>{review.assessment.rationale}</MarkdownBody>
               {review.assessment.findings.length > 0 && (
                 <section className="space-y-3">
-                  <h3 className="font-medium">Findings</h3>
+                  <h3 className="font-medium">指摘事項</h3>
                   {review.assessment.findings.map((finding) => (
                     <div
                       key={finding.key}
@@ -496,10 +494,10 @@ function ReviewResult({ review }: { review: GitHubTaskReview }) {
                   ))}
                 </section>
               )}
-              <h3 className="font-medium">Coverage</h3>
+              <h3 className="font-medium">対象範囲</h3>
               <p className="text-xs text-muted-foreground">
-                {review.assessment.coverage.reviewedPaths.length} files reviewed
-                · {review.assessment.coverage.omittedPaths.length} omitted
+                {review.assessment.coverage.reviewedPaths.length} 件のファイルをレビュー
+                · {review.assessment.coverage.omittedPaths.length} 件を除外
               </p>
               {review.assessment.coverage.limitations.map((limit, index) => (
                 <p key={index} className="text-xs text-muted-foreground">
@@ -525,13 +523,13 @@ export function GitHubReviewList({
     return (
       <EmptyState
         icon={GitPullRequest}
-        message="No reviews yet"
-        description="Mention the bot on a pull request, or enable automatic events in Settings."
+        message="レビューはまだありません"
+        description="プルリクエストでボットをメンションするか、設定で自動イベントを有効にしてください。"
       />
     );
   return (
     <ul
-      aria-label="Reviews"
+      aria-label="レビュー"
       className="divide-y divide-border border-y border-border"
     >
       {orderedGitHubReviews(reviews).map((review) => (
@@ -542,7 +540,7 @@ export function GitHubReviewList({
           >
             <div className="min-w-0 flex-1 basis-48 space-y-1">
               <p className="break-words font-medium">
-                {review.event.title || `Pull request #${review.pullNumber}`}
+                {review.event.title || `プルリクエスト #${review.pullNumber}`}
               </p>
               <p className="break-all text-xs text-muted-foreground">
                 {review.repository} #{review.pullNumber} ·{" "}
@@ -578,11 +576,11 @@ export function GitHubReviewDetail({
         className="text-sm text-muted-foreground hover:underline"
         to={`/apps/chat/${endpointId}/reviews`}
       >
-        ← All reviews
+        ← すべてのレビュー
       </Link>
       <header className="space-y-2">
         <h2 className="text-lg font-semibold">
-          {review.event.title || `Pull request #${review.pullNumber}`}
+          {review.event.title || `プルリクエスト #${review.pullNumber}`}
         </h2>
         <a
           className="break-all text-sm text-muted-foreground hover:underline"
@@ -614,13 +612,13 @@ export function GitHubReviews({
   const missingReview = (
     <div className="space-y-3">
       <p role="alert" className="text-sm text-muted-foreground">
-        This review was not found in this connection.
+        この接続ではこのレビューが見つかりませんでした。
       </p>
       <Link
         to={`/apps/chat/${endpointId}/reviews`}
         className="text-sm underline"
       >
-        All reviews
+        すべてのレビュー
       </Link>
     </div>
   );
@@ -629,7 +627,7 @@ export function GitHubReviews({
     return (
       <QueryErrorState
         error={query.error}
-        action={reviewId ? "load the review" : "load reviews"}
+        action={reviewId ? "レビューの読み込み" : "レビュー一覧の読み込み"}
         onRetry={view.retry}
         retrying={view.isFetching}
       />
@@ -638,7 +636,7 @@ export function GitHubReviews({
   if (query.isPending || view.kind === "reconnecting")
     return (
       <p role="status" className="text-sm text-muted-foreground">
-        Loading reviews…
+        レビューを読み込み中…
       </p>
     );
   if (reviewId) {

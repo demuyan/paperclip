@@ -21,7 +21,7 @@ export function SlackCapabilitiesView({
   return (
     <section className="space-y-3">
       <p className="text-sm text-muted-foreground">
-        Read, search, and act in Slack. Some actions require approval.
+        Slack で読み取り、検索、操作を実行します。一部の操作には承認が必要です。
       </p>
       {error && (
         <p role="alert" className="text-sm text-destructive">
@@ -30,7 +30,7 @@ export function SlackCapabilitiesView({
       )}
       {!capabilities && !error && (
         <p role="status" className="text-sm text-muted-foreground">
-          Checking Slack permissions…
+          Slack 権限を確認中…
         </p>
       )}
       {capabilities && (
@@ -38,20 +38,19 @@ export function SlackCapabilitiesView({
           {capabilities.missingScopes.length > 0 && (
             <div className="rounded-lg border border-border bg-muted p-3 space-y-2">
               <p className="text-sm font-medium">
-                Add permissions to unlock more tools
+                権限を追加してさらに多くのツールをアンロック
               </p>
               <p className="text-sm">
-                Your existing connection still works. In{" "}
+                既存の接続は引き続き機能します。{" "}
                 <a
                   className="underline underline-offset-4"
                   href="https://api.slack.com/apps"
                   target="_blank"
                   rel="noreferrer"
                 >
-                  Slack app settings
+                  Slack アプリ設定
                 </a>
-                , choose your app, open OAuth &amp; Permissions, add these Bot
-                Token Scopes, then reinstall the app to your workspace.
+                でアプリを選択し、OAuth &amp; Permissions を開いてこれらの Bot Token Scopes を追加し、ワークスペースにアプリを再インストールしてください。
               </p>
               <p className="text-xs font-mono break-words">
                 {capabilities.missingScopes.join(", ")}
@@ -98,11 +97,9 @@ export function SlackSearchView({
   };
   return (
     <section className="space-y-3">
-      <h3 className="text-sm font-semibold">Your Slack search access</h3>
+      <h3 className="text-sm font-semibold">Slack 検索アクセス</h3>
       <p className="text-sm text-muted-foreground">
-        Optional personal authorization enables private search on supported
-        runtimes. It cannot read channels the bot hasn’t joined or let the bot
-        write as you. Basic channel reading works without it.
+        任意の個人認可により、サポートされているランタイムでプライベート検索が有効になります。ボットが参加していないチャンネルを読み取ったり、あなたの代わりにボットが書き込んだりすることはできません。基本的なチャンネルの読み取りはこれなしで動作します。
       </p>
       {!status.nativeSearchAvailable && (
         <p role="status" className="text-sm text-muted-foreground">
@@ -111,14 +108,14 @@ export function SlackSearchView({
       )}
       {status.connected ? (
         <div className="flex items-center justify-between gap-3">
-          <span className="text-sm">Slack search connected</span>
+          <span className="text-sm">Slack 検索に接続済み</span>
           <Button
             variant="outline"
             size="sm"
             disabled={pending}
             onClick={() => void perform(onDisconnect)}
           >
-            Disconnect search
+            検索の接続を解除
           </Button>
         </div>
       ) : (
@@ -127,19 +124,18 @@ export function SlackSearchView({
           disabled={pending || !status.configured}
           onClick={() => void perform(onConnect)}
         >
-          Connect Slack search
+          Slack 検索を接続
         </Button>
       )}
       {!status.configured && (
         <p className="text-sm text-muted-foreground">
-          A connection manager needs to configure your Slack app’s OAuth
-          credentials first.
+          先に接続マネージャーが Slack アプリの OAuth 認証情報を設定する必要があります。
         </p>
       )}
       {status.canConfigure && (
         <details className="text-sm">
           <summary className="cursor-pointer text-muted-foreground">
-            OAuth app configuration for connection managers
+            接続マネージャー向け OAuth アプリ設定
           </summary>
           <form
             className="mt-3 space-y-3"
@@ -152,14 +148,12 @@ export function SlackSearchView({
             }}
           >
             <p className="text-sm">
-              In Slack app settings, add this redirect URL under OAuth &amp;
-              Permissions. Add user scopes <code>search:read.public</code>,{" "}
-              <code>search:read.private</code> and{" "}
-              <code>search:read.files</code>. Find Client ID and Client Secret
-              under Basic Information.
+              Slack アプリ設定の OAuth &amp; Permissions でこのリダイレクト URL を追加してください。ユーザースコープ <code>search:read.public</code>、{" "}
+              <code>search:read.private</code>、および{" "}
+              <code>search:read.files</code> を追加してください。Client ID と Client Secret は Basic Information にあります。
             </p>
             <p className="text-xs font-mono break-all">
-              {status.redirectUri ?? "Configure a public HTTPS URL first."}
+              {status.redirectUri ?? "先に公開 HTTPS URL を設定してください。"}
             </p>
             <div className="space-y-2">
               <label htmlFor={`${id}-client`}>Client ID</label>
@@ -185,7 +179,7 @@ export function SlackSearchView({
                 size="sm"
                 disabled={pending || !clientId || !clientSecret}
               >
-                Save OAuth configuration
+                OAuth 設定を保存
               </Button>
             </div>
           </form>
@@ -239,7 +233,7 @@ export function SlackSearchAccess({
     return (
       <QueryErrorState
         error={query.error}
-        action="load Slack search access"
+        action="Slack 検索アクセスの読み込み"
         onRetry={view.retry}
         retrying={view.isFetching}
       />
@@ -247,7 +241,7 @@ export function SlackSearchAccess({
   if (!query.data)
     return (
       <p role="status" className="text-sm text-muted-foreground">
-        Loading search access…
+        検索アクセスを読み込み中…
       </p>
     );
   return (<>

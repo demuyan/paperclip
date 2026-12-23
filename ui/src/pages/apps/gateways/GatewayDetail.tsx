@@ -103,8 +103,8 @@ export function GatewayDetail() {
   useEffect(() => {
     if (!gateway) return;
     setBreadcrumbs([
-      { label: "Plugins", href: "/apps" },
-      { label: "Gateways", href: "/apps/gateways" },
+      { label: "プラグイン", href: "/apps" },
+      { label: "ゲートウェイ", href: "/apps/gateways" },
       { label: gateway.name },
     ]);
     return () => setBreadcrumbs([]);
@@ -117,25 +117,25 @@ export function GatewayDetail() {
       }),
     onSuccess: async (updated) => {
       pushToast({
-        title: updated.status === "active" ? "Gateway on" : "Gateway off",
+        title: updated.status === "active" ? "ゲートウェイをオンにしました" : "ゲートウェイをオフにしました",
         body:
           updated.status === "active"
-            ? `${updated.name} is exposing its tools again.`
-            : `${updated.name} is off — every client goes silent.`,
+            ? `${updated.name} が再びツールを公開しています。`
+            : `${updated.name} はオフになりました — すべてのクライアントとの通信が停止します。`,
         tone: "success",
       });
       await queryClient.invalidateQueries({ queryKey: gatewaysQueryKey(selectedCompanyId!) });
     },
     onError: (error) =>
       pushToast({
-        title: "Couldn't update the gateway",
+        title: "ゲートウェイを更新できませんでした",
         body: describeError(error).body,
         tone: "error",
       }),
   });
 
   if (!selectedCompanyId) {
-    return <div className="p-6 text-sm text-muted-foreground">Select an organization to manage gateways.</div>;
+    return <div className="p-6 text-sm text-muted-foreground">ゲートウェイを管理するには組織を選択してください。</div>;
   }
   if (!activeTab) {
     return <Navigate replace to={gatewayTabHref(gatewayId, "overview")} />;
@@ -154,7 +154,7 @@ export function GatewayDetail() {
       <QueryErrorState
         size="page"
         error={gatewaysQuery.error}
-        action="load the gateway"
+        action="ゲートウェイの読み込み"
         onRetry={gatewaysView.retry}
         retrying={gatewaysView.isFetching}
       />
@@ -163,9 +163,9 @@ export function GatewayDetail() {
   if (!gateway) {
     return (
       <div className="max-w-3xl p-6">
-        <p className="text-sm text-muted-foreground">We couldn’t find that gateway.</p>
+        <p className="text-sm text-muted-foreground">そのゲートウェイが見つかりませんでした。</p>
         <Button className="mt-4" variant="outline" onClick={() => navigate("/apps/gateways")}>
-          Back to gateways
+          ゲートウェイ一覧に戻る
         </Button>
       </div>
     );
@@ -177,7 +177,7 @@ export function GatewayDetail() {
         <div className="min-w-0">
           <div className="text-xs text-muted-foreground">
             <Link to="/apps/gateways" className="hover:underline">
-              Apps · Gateways
+              アプリ · ゲートウェイ
             </Link>
           </div>
           <h1 className="mt-1 text-2xl font-bold tracking-tight">{gateway.name}</h1>
@@ -186,16 +186,16 @@ export function GatewayDetail() {
         <div className="flex items-center gap-2">
           <Button variant="outline" onClick={() => setEditing(true)}>
             <Pencil className="mr-1.5 h-4 w-4" />
-            Edit
+            編集
           </Button>
           <Button onClick={() => setSnippetOpen(true)}>
             <Send className="mr-1.5 h-4 w-4" />
-            Client snippets
+            クライアントスニペット
           </Button>
         </div>
       </div>
 
-      <nav className="flex items-center gap-6 overflow-x-auto border-b border-border text-sm" aria-label="Gateway tabs">
+      <nav className="flex items-center gap-6 overflow-x-auto border-b border-border text-sm" aria-label="ゲートウェイタブ">
         {GATEWAY_TABS.map((item) => {
           const isActive = item.key === activeTab;
           return (

@@ -170,9 +170,9 @@ export function SidebarAccountMenu({
 
   const signOutMutation = useSignOut({ onSignedOut: closeNavigationChrome });
 
-  const displayName = session?.user.name?.trim() || "User";
+  const displayName = session?.user.name?.trim() || "ユーザー";
   const secondaryLabel =
-    session?.user.email?.trim() || (deploymentMode === "authenticated" ? "Signed in" : "Local workspace");
+    session?.user.email?.trim() || (deploymentMode === "authenticated" ? "サインイン中" : "ローカルワークスペース");
   const initials = deriveInitials(displayName);
   const profileHref = userProfilePath(session?.user);
 
@@ -196,7 +196,7 @@ export function SidebarAccountMenu({
               "flex min-w-0 items-center gap-2.5 rounded-lg text-left text-(length:--text-compact) font-medium text-foreground/80 transition-colors hover:bg-accent/50 hover:text-foreground",
               "flex-1 px-2 py-1.5",
             )}
-            aria-label="Open account menu"
+            aria-label="アカウントメニューを開く"
           >
             <Avatar size="sm">
               {session?.user.image ? <AvatarImage src={session.user.image} alt={displayName} /> : null}
@@ -217,7 +217,7 @@ export function SidebarAccountMenu({
             <div className="relative flex items-start gap-3">
               <Link
                 to={profileHref}
-                aria-label="View profile"
+                aria-label="プロフィールを表示"
                 onClick={closeNavigationChrome}
                 className="absolute inset-0 rounded-xl transition-colors hover:bg-accent/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
               />
@@ -272,8 +272,8 @@ export function SidebarAccountMenu({
                     fallback={
                       index === 0 && showInvite && inviteHref ? (
                         <MenuAction
-                          label="Invite"
-                          description="Invite people to your organization."
+                          label="招待"
+                          description="組織にメンバーを招待します。"
                           icon={UserPlus}
                           href={inviteHref}
                           onClick={closeNavigationChrome}
@@ -284,16 +284,16 @@ export function SidebarAccountMenu({
                 ))}
               {showStandaloneInvite && inviteHref ? (
                 <MenuAction
-                  label="Invite"
-                  description="Invite people to your organization."
+                  label="招待"
+                  description="組織にメンバーを招待します。"
                   icon={UserPlus}
                   href={inviteHref}
                   onClick={closeNavigationChrome}
                 />
               ) : null}
               <MenuAction
-                label="Documentation"
-                description="Open Paperclip docs in a new tab."
+                label="ドキュメント"
+                description="新しいタブで Paperclip ドキュメントを開きます。"
                 icon={BookOpen}
                 href={DOCS_URL}
                 external
@@ -315,10 +315,10 @@ export function SidebarAccountMenu({
                   </span>
                   <span className="min-w-0 flex-1">
                     <span className="block text-sm font-medium text-foreground">
-                      {signOutMutation.isPending ? "Signing out..." : "Sign out"}
+                      {signOutMutation.isPending ? "サインアウト中..." : "サインアウト"}
                     </span>
                     <span className="block text-xs text-muted-foreground">
-                      End this browser session.
+                      このブラウザセッションを終了します。
                     </span>
                   </span>
                 </button>
@@ -350,13 +350,13 @@ export function SidebarAccountMenu({
                 href={FEEDBACK_URL}
                 target="_blank"
                 rel="noreferrer"
-                aria-label="Share feedback"
+                aria-label="フィードバックを送信"
                 className="flex size-8 shrink-0 items-center justify-center rounded-lg text-muted-foreground/50 transition-colors hover:bg-accent/50 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
               >
                 <Flag className="h-4 w-4" aria-hidden="true" />
               </a>
             </TooltipTrigger>
-            <TooltipContent side="top">Share feedback</TooltipContent>
+            <TooltipContent side="top">フィードバックを送信</TooltipContent>
           </Tooltip>
         ) : null}
       </div>

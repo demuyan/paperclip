@@ -31,12 +31,12 @@ export function TelegramSettingsSection({
 
   return (
     <div className="space-y-3">
-      <h2 className="text-lg font-semibold">Start a conversation in Telegram</h2>
+      <h2 className="text-lg font-semibold">Telegram で会話を始める</h2>
       <div className="space-y-3 rounded-lg border border-border p-3 text-sm">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="min-w-0">
             <p className="text-xs font-medium text-muted-foreground">
-              Direct message link
+              ダイレクトメッセージリンク
             </p>
             <a
               href={dmUrl}
@@ -53,18 +53,18 @@ export function TelegramSettingsSection({
             onClick={() => {
               void copyTextToClipboard(dmUrl).then(
                 () => setLinkCopied(true),
-                () => pushToast({ title: "Couldn't copy link", tone: "error" }),
+                () => pushToast({ title: "リンクをコピーできませんでした", tone: "error" }),
               );
             }}
           >
             {linkCopied ? <Check className="size-4" /> : <Copy className="size-4" />}
-            {linkCopied ? "Copied" : "Copy link"}
+            {linkCopied ? "コピーしました" : "リンクをコピー"}
           </Button>
         </div>
         <div className="flex flex-wrap items-center justify-between gap-2 border-t border-border pt-3">
           <div className="min-w-0">
             <p className="text-xs font-medium text-muted-foreground">
-              Group or forum trigger
+              グループ / フォーラムのトリガー
             </p>
             <code className="font-mono text-sm">{groupCommand}</code>
           </div>
@@ -75,7 +75,7 @@ export function TelegramSettingsSection({
               void copyTextToClipboard(groupCommand).then(
                 () => setCommandCopied(true),
                 () =>
-                  pushToast({ title: "Couldn't copy command", tone: "error" }),
+                  pushToast({ title: "コマンドをコピーできませんでした", tone: "error" }),
               );
             }}
           >
@@ -84,16 +84,14 @@ export function TelegramSettingsSection({
             ) : (
               <Copy className="size-4" />
             )}
-            {commandCopied ? "Copied" : "Copy command"}
+            {commandCopied ? "コピーしました" : "コマンドをコピー"}
           </Button>
         </div>
         <p className="text-xs text-muted-foreground">
-          Telegram&apos;s default privacy mode does not deliver ordinary
-          mentions in groups. Start or continue group work with{" "}
-          <code className="font-mono">/task@{cleanUsername}</code> or reply
-          directly to a bot message.
+          Telegram のデフォルトのプライバシーモードでは、グループ内の通常のメンションは配信されません。グループで作業を開始・継続するには{" "}
+          <code className="font-mono">/task@{cleanUsername}</code> を使用するか、ボットのメッセージに直接返信してください。
           {telegramTransport === "long_polling"
-            ? " Connected via local long-polling."
+            ? " ローカルのロングポーリングで接続されています。"
             : ""}
         </p>
       </div>
@@ -114,24 +112,23 @@ export function TelegramInviteDialog({
 
   const cleanUsername = botUsername?.replace(/^@/, "") ?? "your_bot";
   const connectDeepLink = telegramBotLink(botUsername, "connect");
-  const inviteText = `Talk to ${assignedAgentName} in Telegram: ${connectDeepLink}\nTap Start (or send /connect in a direct message with @${cleanUsername}), then open the bot's private link and sign in to Paperclip to confirm your account. If you're new to the organization, request access for an admin to approve.`;
+  const inviteText = `Telegram で ${assignedAgentName} と話す: ${connectDeepLink}\n「開始」をタップ（または @${cleanUsername} とのダイレクトメッセージで /connect を送信）し、ボットのプライベートリンクを開いて Paperclip にサインインしてアカウントを確認してください。組織に初めて参加する場合は、管理者にアクセス承認をリクエストしてください。`;
 
   return (
     <Dialog>
       <DialogTrigger asChild>
-        <Button>Invite people</Button>
+        <Button>メンバーを招待</Button>
       </DialogTrigger>
       <DialogContent className={ANALYTICS_MASK_CLASS}>
         <DialogHeader>
-          <DialogTitle>Invite people to talk to {assignedAgentName}</DialogTitle>
+          <DialogTitle>{assignedAgentName} と会話するメンバーを招待</DialogTitle>
           <DialogDescription>
-            Share these instructions with someone on Telegram.
+            Telegram 上の相手に以下の手順を共有してください。
           </DialogDescription>
         </DialogHeader>
         <div className="space-y-4 text-sm">
           <ol className="list-decimal space-y-3 pl-5">
             <li>
-              Open{" "}
               <a
                 href={connectDeepLink}
                 target="_blank"
@@ -140,21 +137,17 @@ export function TelegramInviteDialog({
               >
                 {connectDeepLink}
               </a>{" "}
-              and tap <strong>Start</strong> (or send{" "}
-              <code className="font-mono">/connect</code> in a direct message
-              with <code className="font-mono">@{cleanUsername}</code>).
+              を開いて <strong>開始</strong> をタップします（または <code className="font-mono">@{cleanUsername}</code> とのダイレクトメッセージで <code className="font-mono">/connect</code> を送信します）。
             </li>
             <li>
-              Open the bot&apos;s private link and sign in to Paperclip to
-              confirm your Telegram account.
+              ボットのプライベートリンクを開き、Paperclip にサインインして Telegram アカウントを確認します。
             </li>
             <li>
-              If you&apos;re new to this organization, request access and wait
-              for an admin to approve.
+              この組織に初めて参加する場合は、アクセスをリクエストして管理者の承認を待ちます。
             </li>
           </ol>
           <p className="text-muted-foreground">
-            The confirmation link is personal and expires after 15 minutes.
+            確認リンクは個人専用で、15 分後に期限切れになります。
           </p>
           <div className="flex flex-wrap items-center justify-between gap-3">
             <Button
@@ -163,7 +156,7 @@ export function TelegramInviteDialog({
                 void copyTextToClipboard(connectDeepLink).then(
                   () => setLinkCopied(true),
                   () =>
-                    pushToast({ title: "Couldn't copy link", tone: "error" }),
+                    pushToast({ title: "リンクをコピーできませんでした", tone: "error" }),
                 );
               }}
             >
@@ -172,7 +165,7 @@ export function TelegramInviteDialog({
               ) : (
                 <Copy className="size-4" />
               )}
-              {linkCopied ? "Copied" : "Copy link"}
+              {linkCopied ? "コピーしました" : "リンクをコピー"}
             </Button>
             <Button
               onClick={() => {
@@ -180,7 +173,7 @@ export function TelegramInviteDialog({
                   () => setInviteCopied(true),
                   () =>
                     pushToast({
-                      title: "Couldn't copy invitation",
+                      title: "招待をコピーできませんでした",
                       tone: "error",
                     }),
                 );
@@ -191,7 +184,7 @@ export function TelegramInviteDialog({
               ) : (
                 <Copy className="size-4" />
               )}
-              {inviteCopied ? "Invitation copied" : "Copy invitation"}
+              {inviteCopied ? "招待をコピーしました" : "招待をコピー"}
             </Button>
           </div>
         </div>

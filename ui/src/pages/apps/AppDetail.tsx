@@ -154,10 +154,10 @@ export function AppDetail(props: { renderActions?: (connection: ToolConnection) 
     refetchOnWindowFocus: false,
   });
   const view = useQueryView(connection);
-  if (connection.isPending || view.kind === "reconnecting") return <p role="status">Loading connection…</p>;
+  if (connection.isPending || view.kind === "reconnecting") return <p role="status">接続を読み込み中…</p>;
   if (view.kind === "error" && view.errorKind === "not_found") return <AppNotFound />;
   if (view.kind === "error") {
-    return <QueryErrorState size="page" error={connection.error} action="load the connection" onRetry={view.retry} retrying={view.isFetching} />;
+    return <QueryErrorState size="page" error={connection.error} action="接続を読み込む" onRetry={view.retry} retrying={view.isFetching} />;
   }
   const pluginKey = connection.data && aiConnectionRouterPluginKey(connection.data);
   // Keyed so page state, such as a failed refresh's recovery link, never carries over to another connection.
@@ -302,13 +302,13 @@ function StandardAppDetail({ renderActions, renderAgentSettings, renderConnectio
     : grantsQuery.data?.capabilities.canConfigure === true;
   const grantsPending = grantsQuery.isLoading || grantsView.kind === "reconnecting";
   const reconnectUnavailableMessage = grantsPending
-    ? "Checking who can reconnect this identity…"
+    ? "このIDを再接続できるユーザーを確認中…"
     : grantsView.kind === "error"
-      ? "We couldn't verify who can reconnect this identity. Reload the page to try again."
+      ? "このIDを再接続できるユーザーを確認できませんでした。ページを再読み込みしてもう一度お試しください。"
       : managedIdentityGrant?.kind === "user"
         && managedPersonalUserId !== grantsQuery.data?.currentUserId
-        ? "The person this connection belongs to must reconnect it."
-        : "You don't have permission to reconnect this identity.";
+        ? "この接続の所有者が再接続する必要があります。"
+        : "このIDを再接続する権限がありません。";
   const logoEntry = useMemo(
     () => galleryEntryFor((galleryQuery.data?.apps ?? []) as AppGalleryDisplayEntry[], connection, application),
     [galleryQuery.data, connection, application],
@@ -331,10 +331,10 @@ function StandardAppDetail({ renderActions, renderAgentSettings, renderConnectio
   const owner = connection ? connectionOwnerProfile(connection, userProfileById) : null;
   const baseAppName = connection
     ? logoEntry ? appDefinitionName(logoEntry) : humanizeConnectionDisplayName(connection)
-    : "App";
+    : "アプリ";
   const appName = connection
     ? connectionDisplayNameForOwner(connection, baseAppName, owner)
-    : "App";
+    : "アプリ";
   // A connection made from the catalog belongs to a plugin page; anything else goes back to the marketplace.
   const pluginHref = logoEntry ? appPluginHref(appGalleryPluginKey(appDefinitionSlug(logoEntry))) : null;
   const successNoticeShownFor = useRef<string | null>(null);
@@ -353,8 +353,8 @@ function StandardAppDetail({ renderActions, renderAgentSettings, renderConnectio
       ? consumeSkillSourceReturn(connection.companyId)
       : null;
     pushToast({
-      title: `${appName} connected`,
-      body: skillSourcePath ? "Choose a repository to import your skills." : "The connection is ready. Review permissions or test an action below.",
+      title: `${appName} を接続しました`,
+      body: skillSourcePath ? "スキルをインポートするリポジトリを選択してください。" : "接続の準備が整いました。下の権限を確認するか、アクションをテストしてください。",
       tone: "success",
     });
     navigate(skillSourcePath ?? appTabHref(connection.id, "permissions"), { replace: true });
@@ -363,7 +363,7 @@ function StandardAppDetail({ renderActions, renderAgentSettings, renderConnectio
   useEffect(() => {
     if (!activeTab) return;
     setBreadcrumbs([
-      { label: "Plugins", href: "/apps" },
+      { label: "プラグイン", href: "/apps" },
       ...(pluginHref ? [{ label: baseAppName, href: pluginHref }] : []),
       { label: appName },
     ]);
@@ -385,7 +385,7 @@ function StandardAppDetail({ renderActions, renderAgentSettings, renderConnectio
     connectionId,
     connection,
     catalog,
-    onError: error => pushToast({ title: "Couldn't save that", body: describeError(error).body, tone: "error" }),
+    onError: error => pushToast({ title: "保存できませんでした", body: describeError(error).body, tone: "error" }),
   });
   const profile = useMemo(
     () => (profilesQuery.data?.profiles ?? []).find((p) => p.profileKey === `app:${connectionId}`),
@@ -421,7 +421,7 @@ function StandardAppDetail({ renderActions, renderAgentSettings, renderConnectio
     [connectionId, connection?.applicationId, active, profilesQuery.data?.profiles, policiesQuery.data?.policies, agents],
   );
   const dedicatedSharing = useDedicatedAccountSharing(connectionId, agentsQuery.data, grantsQuery.data?.dedicatedAgentIds,
-    (error) => pushToast({ title: "Couldn't share this account", body: describeError(error).body, tone: "error" }));
+    (error) => pushToast({ title: "このアカウントを共有できませんでした", body: describeError(error).body, tone: "error" }));
   const disconnectRemote = useMutation({
     mutationFn: () => toolsApi.archiveConnection(connectionId),
     onSuccess: (removed) => {
@@ -430,13 +430,13 @@ function StandardAppDetail({ renderActions, renderAgentSettings, renderConnectio
       queryClient.invalidateQueries({ queryKey: queryKeys.tools.applications(selectedCompanyId!) });
       queryClient.invalidateQueries({ queryKey: queryKeys.apps.attention(selectedCompanyId!) });
       pushToast(connectionRemovalToast({
-        title: "Disconnected",
-        body: "The connection was removed and agents can no longer use it.",
+        title: "切断しました",
+        body: "接続が削除され、エージェントは利用できなくなりました。",
         providerAccess: removed?.removal?.providerAccess,
       }));
       navigate("/apps");
     },
-    onError: (error) => pushToast({ title: "Couldn't disconnect", body: describeError(error).body, tone: "error" }),
+    onError: (error) => pushToast({ title: "切断できませんでした", body: describeError(error).body, tone: "error" }),
   });
   const [renaming, setRenaming] = useState(false);
   const [nameDraft, setNameDraft] = useState("");
@@ -450,7 +450,7 @@ function StandardAppDetail({ renderActions, renderAgentSettings, renderConnectio
     },
     onError: (error) =>
       pushToast({
-        title: "Couldn't rename the app",
+        title: "アプリ名を変更できませんでした",
         body: describeError(error).body,
         tone: "error",
       }),
@@ -556,16 +556,16 @@ function StandardAppDetail({ renderActions, renderAgentSettings, renderConnectio
       queryClient.invalidateQueries({ queryKey: queryKeys.tools.connections(selectedCompanyId!) });
       queryClient.invalidateQueries({ queryKey: queryKeys.apps.attention(selectedCompanyId!) });
       pushToast({
-        title: updated.enabled ? `${appName} resumed` : `${appName} paused`,
+        title: updated.enabled ? `${appName} を再開しました` : `${appName} を一時停止しました`,
         body: updated.enabled
-          ? "Agents can use this app again."
-          : "Agents can’t use this app while it’s paused.",
+          ? "エージェントがこのアプリを再び利用できます。"
+          : "一時停止中はエージェントがこのアプリを利用できません。",
         tone: "success",
       });
     },
     onError: (error) =>
       pushToast({
-        title: "Couldn't update the connection",
+        title: "接続を更新できませんでした",
         body: describeError(error).body,
         tone: "error",
       }),
@@ -585,7 +585,7 @@ function StandardAppDetail({ renderActions, renderAgentSettings, renderConnectio
         const message = oauthStartFailureMessage(error, describeError(error).body);
         setSignInError(message);
         pushToast({
-          title: "Couldn't start sign-in",
+          title: "サインインを開始できませんでした",
           body: message,
           tone: "error",
         });
@@ -597,7 +597,7 @@ function StandardAppDetail({ renderActions, renderAgentSettings, renderConnectio
       const message = oauthStartFailureMessage(error, describeError(error).body);
       setSignInError(message);
       pushToast({
-        title: "Couldn't start sign-in",
+        title: "サインインを開始できませんでした",
         body: message,
         tone: "error",
       });
@@ -619,7 +619,7 @@ function StandardAppDetail({ renderActions, renderAgentSettings, renderConnectio
       setSignInError(null);
       clearOAuthReturnParams();
       const subjectUserId = grantsQuery.data?.currentUserId;
-      if (!subjectUserId) throw new Error("Sign in again to connect your own account.");
+      if (!subjectUserId) throw new Error("自分のアカウントを接続するには再度サインインしてください。");
       const start = await toolsApi.startPersonalAuthorization(selectedCompanyId!, connectionId, {
         subjectUserId,
         returnTo: appTabHref(connectionId, "permissions"),
@@ -635,7 +635,7 @@ function StandardAppDetail({ renderActions, renderAgentSettings, renderConnectio
         const message = oauthStartFailureMessage(error, describeError(error).body);
         setSignInError(message);
         pushToast({
-          title: "Couldn't start sign-in",
+          title: "サインインを開始できませんでした",
           body: message,
           tone: "error",
         });
@@ -647,7 +647,7 @@ function StandardAppDetail({ renderActions, renderAgentSettings, renderConnectio
       const message = oauthStartFailureMessage(error, describeError(error).body);
       setSignInError(message);
       pushToast({
-        title: "Couldn't start sign-in",
+        title: "サインインを開始できませんでした",
         body: message,
         tone: "error",
       });
@@ -671,8 +671,8 @@ function StandardAppDetail({ renderActions, renderAgentSettings, renderConnectio
       queryClient.invalidateQueries({ queryKey: queryKeys.tools.connections(selectedCompanyId) });
       queryClient.invalidateQueries({ queryKey: queryKeys.apps.attention(selectedCompanyId) });
       pushToast({
-        title: `${appName} connected`,
-        body: "Sign-in finished and tools are ready.",
+        title: `${appName} を接続しました`,
+        body: "サインインが完了し、ツールの準備が整いました。",
         tone: "success",
       });
     };
@@ -686,7 +686,7 @@ function StandardAppDetail({ renderActions, renderAgentSettings, renderConnectio
     const poll = async () => {
       if (cancelled) return;
       if (Date.now() - pendingOAuthAttempt.startedAt >= OAUTH_POLL_TIMEOUT_MS) {
-        failWaiting("Sign-in timed out before completing. Try signing in again.");
+        failWaiting("完了前にサインインがタイムアウトしました。もう一度サインインしてください。");
         return;
       }
       try {
@@ -783,10 +783,10 @@ function StandardAppDetail({ renderActions, renderAgentSettings, renderConnectio
       invalidateGrants();
       setAudienceOpenGrantId(null);
       pushToast({
-        title: "Audience saved",
+        title: "対象範囲を保存しました",
         body: (grant.members?.length ?? 0) === 0
-          ? "Every organization member can use this identity."
-          : `${grant.members?.length} ${grant.members?.length === 1 ? "member" : "members"} can use this identity.`,
+          ? "組織のすべてのメンバーがこのIDを使用できます。"
+          : `${grant.members?.length}人のメンバーがこのIDを使用できます。`,
         tone: "success",
       });
     },
@@ -806,16 +806,16 @@ function StandardAppDetail({ renderActions, renderAgentSettings, renderConnectio
       queryClient.invalidateQueries({ queryKey: queryKeys.tools.connections(selectedCompanyId!) });
       queryClient.invalidateQueries({ queryKey: queryKeys.apps.attention(selectedCompanyId!) });
       pushToast({
-        title: `Found ${result.discoveredCount} ${result.discoveredCount === 1 ? "action" : "actions"}`,
+        title: `${result.discoveredCount}件のアクションが見つかりました`,
         body: result.quarantinedCount > 0
-          ? `${result.quarantinedCount} new ${result.quarantinedCount === 1 ? "action needs" : "actions need"} your OK.`
+          ? `${result.quarantinedCount}件の新しいアクションが確認待ちです。`
           : undefined,
         tone: "success",
       });
     },
     onError: (error) =>
       pushToast({
-        title: "Couldn't refresh actions",
+        title: "アクションを更新できませんでした",
         body: describeError(error).body,
         tone: "error",
       }),
@@ -827,8 +827,8 @@ function StandardAppDetail({ renderActions, renderAgentSettings, renderConnectio
       queryClient.invalidateQueries({ queryKey: queryKeys.tools.connectionGrants(connectionId) });
       queryClient.invalidateQueries({ queryKey: queryKeys.apps.attention(selectedCompanyId!) });
       pushToast({
-        title: "GitHub access refreshed",
-        body: "Account, installation, and repository access are current.",
+        title: "GitHubアクセスを更新しました",
+        body: "アカウント、インストール、リポジトリへのアクセスが最新の状態です。",
         tone: "success",
       });
     },
@@ -838,7 +838,7 @@ function StandardAppDetail({ renderActions, renderAgentSettings, renderConnectio
       queryClient.invalidateQueries({ queryKey: queryKeys.tools.connection(connectionId) });
       queryClient.invalidateQueries({ queryKey: queryKeys.apps.attention(selectedCompanyId!) });
       pushToast({
-        title: "Couldn't refresh GitHub access",
+        title: "GitHubアクセスを更新できませんでした",
         body: describeError(error).body,
         tone: "error",
       });
@@ -883,7 +883,7 @@ function StandardAppDetail({ renderActions, renderAgentSettings, renderConnectio
   }
 
   if (!selectedCompanyId) {
-    return <div className="p-6 text-sm text-muted-foreground">Select an organization to manage apps.</div>;
+    return <div className="p-6 text-sm text-muted-foreground">アプリを管理するには組織を選択してください。</div>;
   }
   if (connectionQuery.isLoading || connectionView.kind === "reconnecting") {
     return (
@@ -896,7 +896,7 @@ function StandardAppDetail({ renderActions, renderAgentSettings, renderConnectio
   }
   if (connectionView.kind === "error" && connectionView.errorKind === "not_found") return <AppNotFound />;
   if (connectionView.kind === "error") {
-    return <AppReadError size="page" action="load the connection" failure={connectionView} />;
+    return <AppReadError size="page" action="接続を読み込む" failure={connectionView} />;
   }
   if (!connection) return <AppNotFound />;
 
@@ -904,10 +904,10 @@ function StandardAppDetail({ renderActions, renderAgentSettings, renderConnectio
     return <div className="max-w-4xl space-y-6 pb-12">
       <h1 className={cn("text-xl font-semibold", ANALYTICS_MASK_CLASS)}>{appName}</h1>
       <section role="status" className="space-y-3 rounded-lg border border-border bg-muted p-4">
-        <h2 className="text-sm font-semibold">Connection retired</h2>
+        <h2 className="text-sm font-semibold">廃止された接続</h2>
         <p className="text-sm text-muted-foreground">{RETIRED_COMPOSIO_MESSAGE}</p>
-        <p className="text-sm text-muted-foreground">Remove each obsolete connection separately. Removing this one does not remove other connections.</p>
-        <Button variant="outline" onClick={() => navigate("/apps/connect?source=composio")}>Add Composio MCP connection</Button>
+        <p className="text-sm text-muted-foreground">古い接続はそれぞれ個別に削除してください。この接続を削除しても他の接続は削除されません。</p>
+        <Button variant="outline" onClick={() => navigate("/apps/connect?source=composio")}>Composio MCP接続を追加</Button>
       </section>
       {grantsQuery.data?.capabilities.canConfigure === true && <DangerZone
         appName={appName}
@@ -956,7 +956,7 @@ function StandardAppDetail({ renderActions, renderAgentSettings, renderConnectio
     if (connection.credentialPolicy === "per_agent") {
       const agentId = selectedDedicatedAgentId;
       if (!agentId) {
-        setSignInError("Choose which agent owns this connection before signing in.");
+        setSignInError("サインインする前に、この接続を所有するエージェントを選択してください。");
         return;
       }
       workspaceGate.run(connection, (services) => {
@@ -970,7 +970,7 @@ function StandardAppDetail({ renderActions, renderAgentSettings, renderConnectio
       startOAuth.mutate(services ? { workspaceServices: services } : undefined);
     });
   };
-  const status: StatusInfo = aiGrantRevoked ? { label: "Revoked", tone: "attention" } : statusFor(connection);
+  const status: StatusInfo = aiGrantRevoked ? { label: "取り消し済み", tone: "attention" } : statusFor(connection);
   const catalogAuthFailure = catalogView.kind === "error" && isCatalogAuthError(catalogView.error);
   const needsReconnect = !isSetupIncomplete && (
     connection.requiresReauthorization
@@ -1014,7 +1014,7 @@ function StandardAppDetail({ renderActions, renderAgentSettings, renderConnectio
     <div className="mx-auto flex w-full max-w-3xl flex-col gap-8 pb-12">
       {workspaceGate.dialog}
       <div className="flex flex-col gap-4">
-      <ConnectionBackLink label={pluginHref ? baseAppName : "Plugins"} href={pluginHref ?? "/apps"} />
+      <ConnectionBackLink label={pluginHref ? baseAppName : "プラグイン"} href={pluginHref ?? "/apps"} />
       <AppDetailHeader
         appName={appName}
         connection={connection}
@@ -1058,15 +1058,15 @@ function StandardAppDetail({ renderActions, renderAgentSettings, renderConnectio
           <div className="flex flex-wrap items-center gap-2">
             {canReconnect && connection.authKind === "oauth" ? (
               <Button size="sm" onClick={startSignInForConnection} disabled={startOAuth.isPending || startPersonalAuth.isPending}>
-                Try signing in again
+                再度サインインを試す
               </Button>
             ) : null}
             {canReconnect && customMcpChangeAuthHref ? (
               <Button size="sm" variant="outline" asChild>
-                <Link to={customMcpChangeAuthHref}>Change sign-in method</Link>
+                <Link to={customMcpChangeAuthHref}>サインイン方法を変更</Link>
               </Button>
             ) : null}
-            <Button size="sm" variant="ghost" onClick={() => { setSignInError(null); clearOAuthReturnParams(); }}>Dismiss</Button>
+            <Button size="sm" variant="ghost" onClick={() => { setSignInError(null); clearOAuthReturnParams(); }}>閉じる</Button>
           </div>
         </section>
       )}
@@ -1077,12 +1077,12 @@ function StandardAppDetail({ renderActions, renderAgentSettings, renderConnectio
         >
           <div className="flex items-center gap-2 text-muted-foreground">
             <Loader2 className="size-4 animate-spin" aria-hidden />
-            <span>Waiting for sign-in to finish in the new tab…</span>
+            <span>新しいタブでサインインが完了するのを待っています…</span>
           </div>
           <div className="flex flex-wrap items-center gap-2">
             {authorization.fallback}
             <Button type="button" size="sm" variant="ghost" onClick={cancelPendingOAuth}>
-              Cancel
+              キャンセル
             </Button>
           </div>
         </section>
@@ -1114,7 +1114,7 @@ function StandardAppDetail({ renderActions, renderAgentSettings, renderConnectio
       {activeTab === "review" && (
         isSetupIncomplete
           ? <section className="rounded-lg border border-border bg-muted/40 px-4 py-4 text-sm text-muted-foreground">
-              Finish connecting {baseAppName} on the Permissions tab before reviewing its actions.
+              アクションを確認する前に、「権限」タブで {baseAppName} の接続を完了してください。
             </section>
           : reviewFailure
           ? <AppReadError failure={reviewFailure} onRetry={() => {
@@ -1219,9 +1219,9 @@ function StandardAppDetail({ renderActions, renderAgentSettings, renderConnectio
                   replaceAudience.mutate({ grantId: grant.id, memberUserIds })}
               />
               {connection.config?.sourceTemplateKey === "composio" ? <p className="px-4 text-sm text-muted-foreground">
-                These permissions apply to all apps available through this Composio connection. Manage app accounts and sign-in in Composio.
+                これらの権限は、このComposio接続で利用可能なすべてのアプリに適用されます。アプリアカウントとサインインはComposioで管理してください。
               </p> : null}
-              {connection.config?.sourceTemplateKey !== "composio" && isRemoteMcpConnectorMethod(connection.config?.sourceTemplateKey, connection.config?.connectionMethodKey) && <p className="px-4 text-sm text-muted-foreground">Paperclip controls access to the tools listed here. App and action permissions inside these tools are managed in {baseAppName}.</p>}
+              {connection.config?.sourceTemplateKey !== "composio" && isRemoteMcpConnectorMethod(connection.config?.sourceTemplateKey, connection.config?.connectionMethodKey) && <p className="px-4 text-sm text-muted-foreground">Paperclipはここに一覧表示されたツールへのアクセスを制御します。これらのツール内のアプリおよびアクション権限は {baseAppName} で管理されます。</p>}
               <PermissionsPanel
                 afterAgentAccess={<>{instructionsTemplate && <ConnectionInstructionsSettings key={connection.id} connection={connection} provider={instructionsTemplate.provider} template={instructionsTemplate.template} canConfigure={grantsQuery.data?.capabilities?.canConfigure ?? false} />}{renderAgentSettings?.(connection)}</>}
                 actions={actionsContent}
@@ -1241,7 +1241,7 @@ function StandardAppDetail({ renderActions, renderAgentSettings, renderConnectio
                 refreshPending={refreshTools.isPending}
                 permissionChangeWarning={
                   connection.credentialPolicy === "per_agent" && managedIdentityGrant?.providerTenant?.github
-                    ? "Shell Git and gh use this account for the run and are not constrained by per-tool Ask-first controls."
+                    ? "シェルのGitとghは実行時にこのアカウントを使用するため、ツールごとの事前確認設定による制限を受けません。"
                     : undefined
                 }
                 onSaveAccess={(next) => apply({ access: connection.connectionPurpose === "ai" || connection.connectionPurpose === "tool" ? next : accessIncludingInstalls(next, install) })}
@@ -1364,17 +1364,17 @@ export function AppDetailHeader({
             }}
           >
             <Input
-              aria-label="App name"
+              aria-label="アプリ名"
               value={nameDraft}
               onChange={(event) => onNameDraftChange(event.target.value)}
               className="h-9 w-64 text-lg font-semibold"
               autoFocus
             />
             <Button type="submit" size="sm" disabled={renamePending || !nameDraft.trim()}>
-              {renamePending ? <Loader2 className="size-3.5 animate-spin" /> : "Save"}
+              {renamePending ? <Loader2 className="size-3.5 animate-spin" /> : "保存"}
             </Button>
             <Button type="button" size="sm" variant="ghost" onClick={onRenameCancel} disabled={renamePending}>
-              Cancel
+              キャンセル
             </Button>
           </form>
         ) : (
@@ -1384,7 +1384,7 @@ export function AppDetailHeader({
               variant="ghost"
               size="icon-sm"
               className="shrink-0 text-muted-foreground"
-              aria-label="Rename app"
+              aria-label="アプリ名を変更"
               disabled={!canRename}
               onClick={onRenameStart}
             >
@@ -1396,7 +1396,7 @@ export function AppDetailHeader({
           <StatusBadge status={status} />
           {connection.config?.provider !== "agentmail" && actionCount !== null && (
             <span className="tabular-nums">
-              {actionCount} {actionCount === 1 ? "action" : "actions"} available
+              {actionCount}件のアクションが利用可能
             </span>
           )}
           {hint ? <span>{hint}</span> : null}
@@ -1412,7 +1412,7 @@ export function AppDetailHeader({
 export function ConnectionBackLink({ label, href }: { label: string; href: string }) {
   return (
     <Button asChild variant="ghost" size="sm" className="-ml-3 h-8 self-start text-muted-foreground">
-      <Link to={href} aria-label={`Back to ${label}`}>
+      <Link to={href} aria-label={`${label} に戻る`}>
         <ArrowLeft aria-hidden />
         {label}
       </Link>
@@ -1441,7 +1441,7 @@ function ConnectionTabs({
   });
   const waiting = (counts.data?.pendingActionRequestCount ?? 0) + ((counts.data?.quarantinedCatalogEntryCount ?? 0) > 0 ? 1 : 0);
   return (
-    <nav aria-label="Connection sections" className="flex items-center gap-1">
+    <nav aria-label="接続セクション" className="flex items-center gap-1">
       {APP_TABS.map((tab) => (
         <Link
           key={tab.key}
@@ -1456,7 +1456,7 @@ function ConnectionTabs({
           {tab.key === "review" && waiting > 0 ? (
             <span className="inline-flex h-5 items-center rounded-md bg-(--status-task-todo)/15 px-1.5 text-xs font-normal text-(--status-task-icon-todo) tabular-nums">
               {waiting}
-              <span className="sr-only"> needing review</span>
+              <span className="sr-only"> 件の確認待ち</span>
             </span>
           ) : null}
         </Link>
@@ -1469,7 +1469,7 @@ function ToolsLoading({ mcpActions = false }: { mcpActions?: boolean }) {
   return (
     <div className="flex items-center gap-2 py-8 text-sm text-muted-foreground" role="status">
       <Loader2 className="h-4 w-4 animate-spin" />
-      {mcpActions ? "Loading MCP actions, this may take a minute." : "Loading tools…"}
+      {mcpActions ? "MCPアクションを読み込み中…しばらくかかる場合があります。" : "ツールを読み込み中…"}
     </div>
   );
 }
@@ -1556,18 +1556,18 @@ type StatusInfo = { label: string; tone: "connected" | "attention" | "paused" };
 
 function statusFor(connection: ToolConnection): StatusInfo {
   if (isFirstSignInDraft(connection)) {
-    return { label: "Setup incomplete", tone: "attention" };
+    return { label: "設定未完了", tone: "attention" };
   }
   if (connection.status === "draft") {
-    return { label: "Needs attention", tone: "attention" };
+    return { label: "要対応", tone: "attention" };
   }
   if (connection.enabled === false || connection.status === "disabled") {
-    return { label: "Paused", tone: "paused" };
+    return { label: "一時停止", tone: "paused" };
   }
   if (isAttentionHealthStatus(connection.healthStatus) || (connection.connectionPurpose === "ai" && (connection.healthStatus !== "ok" || aiSubscriptionNeedsIsolatedLogin(connection.config)))) {
-    return { label: "Needs attention", tone: "attention" };
+    return { label: "要対応", tone: "attention" };
   }
-  return { label: "Connected", tone: "connected" };
+  return { label: "接続済み", tone: "connected" };
 }
 
 function StatusBadge({ status }: { status: StatusInfo }) {

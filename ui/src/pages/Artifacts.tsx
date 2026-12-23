@@ -257,16 +257,16 @@ export function Artifacts() {
   useEffect(() => {
     if (viewingSelectedStack && selectedGroup) {
       setBreadcrumbs([
-        { label: "Artifacts", href: "/artifacts" },
+        { label: "成果物", href: "/artifacts" },
         { label: `${selectedGroup.issue.identifier} · ${selectedGroup.title}` },
       ]);
     } else {
-      setBreadcrumbs([{ label: "Artifacts" }]);
+      setBreadcrumbs([{ label: "成果物" }]);
     }
   }, [setBreadcrumbs, viewingSelectedStack, selectedGroup]);
 
   if (!selectedCompanyId) {
-    return <EmptyState icon={Package} message="Select an organization to view artifacts." />;
+    return <EmptyState icon={Package} message="成果物を表示する組織を選択してください。" />;
   }
 
   const showGroupCards = viewingStackList;
@@ -275,15 +275,15 @@ export function Artifacts() {
 
   const emptyMessage = showGroupCards
     ? searching
-      ? "No artifact stacks match this search."
-      : "No artifact stacks yet."
+      ? "検索条件に一致する成果物スタックはありません。"
+      : "成果物スタックはまだありません。"
     : searching
-      ? "No artifacts match this search."
+      ? "検索条件に一致する成果物はありません。"
       : viewingSelectedStack
-        ? "No artifacts in this stack match the current filters."
+        ? "現在のフィルターに一致する成果物はスタック内にありません。"
         : kind === "all"
-          ? "No artifacts yet. Outputs attached to tasks will appear here."
-          : "No artifacts of this type yet.";
+          ? "成果物はまだありません。タスクに添付された出力がここに表示されます。"
+          : "この種類の成果物はまだありません。";
 
   return (
     <div className="w-full max-w-6xl space-y-5">
@@ -306,7 +306,7 @@ export function Artifacts() {
             className="inline-flex items-center gap-1 rounded-md px-2 py-1 text-xs font-medium text-muted-foreground transition-colors hover:bg-accent/50 hover:text-foreground"
           >
             <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
-            All stacks
+            すべてのスタック
           </Link>
           {selectedGroup ? (
             <span className="truncate text-muted-foreground">
@@ -324,7 +324,7 @@ export function Artifacts() {
       ) : artifactsView.kind === "error" ? (
         <QueryErrorState
           error={artifactsView.error}
-          action="load artifacts"
+          action="成果物を読み込む"
           onRetry={artifactsView.retry}
           retrying={artifactsView.isFetching}
         />
@@ -364,7 +364,7 @@ export function Artifacts() {
           )}
           {preview.modal}
           <div ref={loadMoreRef} className="flex min-h-10 items-center justify-center pb-2 text-xs text-muted-foreground">
-            {isFetchingNextPage ? "Loading more artifacts..." : hasNextPage ? null : isFetching ? "Updating artifacts..." : null}
+            {isFetchingNextPage ? "さらに成果物を読み込み中..." : hasNextPage ? null : isFetching ? "成果物を更新中..." : null}
           </div>
         </>
       ) : (
@@ -380,11 +380,11 @@ export function Artifacts() {
           </div>
           <div ref={loadMoreRef} className="flex min-h-10 items-center justify-center pb-2 text-xs text-muted-foreground">
             {isFetchingNextPage
-              ? "Loading more artifacts..."
+              ? "さらに成果物を読み込み中..."
               : hasNextPage
                 ? null
                 : isFetching
-                  ? "Updating artifacts..."
+                  ? "成果物を更新中..."
                   : null}
           </div>
         </>

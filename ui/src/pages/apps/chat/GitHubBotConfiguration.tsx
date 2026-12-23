@@ -59,12 +59,12 @@ import { cn } from "@/lib/utils";
 export const githubSelectClass =
   "w-full rounded-md border border-input bg-background px-3 py-2 text-sm";
 const eventLabels = {
-  opened: "New pull request",
-  synchronize: "Updated commits",
-  reopened: "Reopened",
-  ready_for_review: "Ready for review",
-  mention: "Mention",
-  comment: "Follow-up comment",
+  opened: "新しいプルリクエスト",
+  synchronize: "コミットの更新",
+  reopened: "再開",
+  ready_for_review: "レビュー準備完了",
+  mention: "メンション",
+  comment: "フォローアップコメント",
 };
 function GitHubHelp({
   label,
@@ -79,7 +79,7 @@ function GitHubHelp({
       <TooltipTrigger asChild>
         <button
           type="button"
-          aria-label={`About ${label}`}
+          aria-label={`${label} について`}
           className="inline-flex shrink-0 items-center text-muted-foreground hover:text-foreground"
           onClick={() => setOpen(true)}
         >
@@ -193,7 +193,7 @@ function GitHubPassingScore({
   useEffect(() => { onValidityChange?.(valid); }, [valid, onValidityChange]);
   return (
     <div className="space-y-3 py-3">
-      <Label htmlFor={id}>Passing score</Label>
+      <Label htmlFor={id}>合格スコア</Label>
       <div className="flex flex-wrap items-center gap-4">
         <div className="flex items-center gap-2">
           <Input id={id} type="number" min={1} max={5} step={1} required
@@ -206,25 +206,25 @@ function GitHubPassingScore({
               if (next.trim() && Number.isInteger(score) && score >= 1 && score <= 5)
                 onChange(score as 1 | 2 | 3 | 4 | 5);
             }} />
-          <span className="text-sm text-muted-foreground">out of 5</span>
+          <span className="text-sm text-muted-foreground">/ 5 点</span>
         </div>
         <Label className="flex items-center gap-2 text-sm font-normal">
-          <Checkbox aria-label="Report only" checked={value === null}
+          <Checkbox aria-label="レポートのみ" checked={value === null}
             onCheckedChange={(checked) => { setText("5"); onChange(checked === true ? null : 5); }} />
-          Report only
+          レポートのみ
         </Label>
       </div>
-      {!valid && <p id={`${id}-error`} role="alert" className="text-xs text-destructive">Enter a whole number from 1 to 5.</p>}
+      {!valid && <p id={`${id}-error`} role="alert" className="text-xs text-destructive">1 〜 5 の整数を入力してください。</p>}
       <p id={`${id}-help`} className="text-xs text-muted-foreground">
         {value === null
-          ? "Publishes a neutral check without a score requirement. GitHub can accept neutral checks for merging."
-          : "Paperclip passes the check when a complete review of the latest commit meets this score. Lower scores fail. This does not approve the PR."}
+          ? "スコア要件なしで中立 (neutral) チェックを公開します。GitHub では中立チェックでもマージを許可できます。"
+          : "最新コミットの完全なレビューがこのスコアを満たすと、Paperclip はチェックを合格にします。それ未満のスコアは失敗になります。これは PR を承認 (Approve) するものではありません。"}
       </p>
       <p className="text-xs text-muted-foreground">
-        To block merging, require the <strong>{effectiveCheckName}</strong> check from this App in your GitHub branch rules.{" "}
+        マージをブロックするには、GitHub のブランチ保護ルールでこの App の <strong>{effectiveCheckName}</strong> チェックを必須にしてください。{" "}
         <a className="underline hover:text-foreground"
           href="https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-rulesets/creating-rulesets-for-a-repository"
-          target="_blank" rel="noreferrer">Configure on GitHub</a>
+          target="_blank" rel="noreferrer">GitHub で設定</a>
       </p>
     </div>
   );
@@ -294,24 +294,23 @@ export function GitHubPolicyEditor({
           id={`${id}-github-instructions-heading`}
           className="text-base font-semibold"
         >
-          Instructions
+          指示
         </h2>
         <MarkdownEditor
           readOnly={readOnly}
-          ariaLabel="Agent instructions"
+          ariaLabel="エージェントの指示"
           contentClassName="min-h-32"
           value={policy.instructions}
-          placeholder="What should this agent do on GitHub?"
+          placeholder="GitHub でこのエージェントに何をさせますか？"
           onChange={(value) => set("instructions", value)}
         />
         <p className="text-xs text-muted-foreground">
-          Included in every GitHub task. Type / to select a skill for the agent
-          to use.
+          すべての GitHub タスクに含まれます。/ を入力してエージェントが使用するスキルを選択できます。
         </p>
-        <GitHubSettingsDisclosure title="Event-specific instructions">
+        <GitHubSettingsDisclosure title="イベント固有の指示">
           <div className="grid gap-3 pt-3">
             <Label htmlFor={`${id}-github-prompt-event`} className="sr-only">
-              Event
+              イベント
             </Label>
             <select
               id={`${id}-github-prompt-event`}
@@ -324,12 +323,12 @@ export function GitHubPolicyEditor({
                   {eventLabels[event]}
                 </option>
               ))}
-              <option value="issue_opened">New issue</option>
+              <option value="issue_opened">新しい Issue</option>
             </select>
             <MarkdownEditor
               key={prompt}
               readOnly={readOnly}
-              ariaLabel={`${prompt === "issue_opened" ? "New issue" : eventLabels[prompt]} instructions`}
+              ariaLabel={`${prompt === "issue_opened" ? "新しい Issue" : eventLabels[prompt]} の指示`}
               contentClassName="min-h-32"
               value={
                 prompt === "issue_opened"
@@ -346,7 +345,7 @@ export function GitHubPolicyEditor({
               }
             />
             <p className="text-xs text-muted-foreground">
-              Added to the main instructions for this event. Type / to select a skill for the agent to use.
+              このイベントのメインの指示に追加されます。/ を入力してエージェントが使用するスキルを選択できます。
             </p>
           </div>
         </GitHubSettingsDisclosure>
@@ -359,25 +358,25 @@ export function GitHubPolicyEditor({
           id={`${id}-github-triggers-heading`}
           className="text-base font-semibold"
         >
-          When to run
+          実行タイミング
         </h2>
         <div className="flex items-start gap-3 py-2">
           <AtSign className="mt-0.5 size-4 shrink-0 text-muted-foreground" />
           <div className="space-y-1">
-            <p className="text-sm font-medium">When mentioned</p>
+            <p className="text-sm font-medium">メンション時</p>
             <p className="text-xs text-muted-foreground">
-              Authorized people can always @mention this bot.{" "}
+              認可されたユーザーはいつでもこのボットを @メンションできます。{" "}
               {accessHref && (
                 <Link className="underline underline-offset-4" to={accessHref}>
-                  Manage people in Access
+                  アクセス設定でユーザーを管理
                 </Link>
               )}
             </p>
           </div>
         </div>
         <GitHubToggle
-          label="Run automatically"
-          description="Start work without a mention when an allowed person creates an issue or updates a pull request."
+          label="自動実行"
+          description="許可されたユーザーが Issue を作成またはプルリクエストを更新したときに、メンションなしで作業を開始します。"
           checked={policy.invocation !== "mentions_only"}
           onChange={(enabled) =>
             set("invocation", enabled ? (rememberedAutomaticMode ?? automaticMode.current) : "mentions_only")
@@ -387,7 +386,7 @@ export function GitHubPolicyEditor({
           <div className="space-y-4">
             <div
               className="grid gap-x-6 gap-y-3 sm:grid-cols-2"
-              aria-label="Automatic events"
+              aria-label="自動イベント"
             >
               {GITHUB_REVIEW_EVENTS.slice(0, 4).map((event) => (
                 <Label
@@ -415,71 +414,70 @@ export function GitHubPolicyEditor({
                     set("issueOpened", enabled === true)
                   }
                 />
-                New issues
+                新しい Issue
               </Label>
             </div>
             <p className="text-xs text-muted-foreground">
-              Runs for authorized authors in Access. Use the author filters below to limit whose issues and PRs start work.
+              アクセス設定で認可された作成者に対して実行されます。以下の作成者フィルターを使用して、作業を開始する Issue や PR の対象を絞り込めます。
             </p>
-            <GitHubSettingsDisclosure title="Automatic review filters">
+            <GitHubSettingsDisclosure title="自動レビューフィルター">
               <div>
                 <GitHubToggle
-                  label="Include draft PRs"
+                  label="ドラフト PR を含める"
                   checked={policy.reviewDrafts}
                   onChange={(value) => set("reviewDrafts", value)}
                 />
                 <GitHubToggle
-                  label="Include bot authors"
-                  description="The account also needs a sponsor and external-contributor automatic runs enabled in Access."
+                  label="ボット作成者を含める"
+                  description="アクセス設定でスポンサーと外部コントリビューターの自動実行も有効にする必要があります。"
                   checked={policy.reviewBotAuthors}
                   onChange={(value) => set("reviewBotAuthors", value)}
                 />
               </div>
-              <GitHubSettingsDisclosure title="Authors">
+              <GitHubSettingsDisclosure title="作成者">
                 <div className="grid gap-4 sm:grid-cols-2">
                   {filterField(
                     "includeAuthors",
-                    "Included authors",
-                    "Leave empty for all authorized authors. One username or glob per line.",
+                    "含める作成者",
+                    "空欄にするとすべての認可された作成者が対象になります。1 行に 1 つのユーザー名または glob パターン。",
                   )}
                   {filterField(
                     "excludeAuthors",
-                    "Excluded authors",
-                    "One username or glob per line.",
+                    "除外する作成者",
+                    "1 行に 1 つのユーザー名または glob パターン。",
                   )}
                 </div>
               </GitHubSettingsDisclosure>
-              <GitHubSettingsDisclosure title="Branches">
+              <GitHubSettingsDisclosure title="ブランチ">
                 <div className="grid gap-4 sm:grid-cols-2">
                   {filterField(
                     "targetBranches",
-                    "Target branches",
-                    "Leave empty for all branches. Supports * and **.",
+                    "対象ブランチ",
+                    "空欄にするとすべてのブランチが対象になります。* と ** が使えます。",
                   )}
                   {filterField(
                     "excludedBranches",
-                    "Excluded branches",
-                    "Supports * and **.",
+                    "除外ブランチ",
+                    "* と ** が使えます。",
                   )}
                 </div>
               </GitHubSettingsDisclosure>
-              <GitHubSettingsDisclosure title="Labels">
+              <GitHubSettingsDisclosure title="ラベル">
                 <div className="grid gap-4 sm:grid-cols-2">
                   {filterField(
                     "requiredLabels",
-                    "Required labels",
-                    "All listed labels must be present.",
+                    "必須ラベル",
+                    "記載されたすべてのラベルが付いている必要があります。",
                   )}
                   {filterField(
                     "excludedLabels",
-                    "Excluded labels",
-                    "Any listed label prevents automatic review.",
+                    "除外ラベル",
+                    "記載されたいずれかのラベルが付いている場合、自動レビューを行いません。",
                   )}
                 </div>
               </GitHubSettingsDisclosure>
               <p className="text-xs text-muted-foreground">
-                Reviews requested by @mention bypass these scheduling filters.
-                Repository access and ignored files still apply.
+                @メンションでリクエストされたレビューはこれらのスケジュールフィルターを回避します。リポジトリアクセスと無視するファイルは引き続き適用されます。
               </p>
             </GitHubSettingsDisclosure>
           </div>
@@ -493,22 +491,22 @@ export function GitHubPolicyEditor({
           id={`${id}-github-results-heading`}
           className="text-base font-semibold"
         >
-          Review results
+          レビュー結果
         </h2>
         <div className="grid gap-x-8 sm:grid-cols-2">
           <GitHubToggle
-            label="Post a review summary"
+            label="レビューサマリーを投稿"
             checked={policy.publishSummary}
             onChange={(value) => set("publishSummary", value)}
           />
           <GitHubToggle
-            label="Post inline findings"
+            label="インライン指摘を投稿"
             checked={policy.publishInline}
             onChange={(value) => set("publishInline", value)}
           />
         </div>
         <div className="space-y-2 py-2">
-          <Label htmlFor={`${id}-github-check-name`}>Check name</Label>
+          <Label htmlFor={`${id}-github-check-name`}>チェック名</Label>
           <Input
             id={`${id}-github-check-name`}
             className="max-w-sm"
@@ -521,9 +519,8 @@ export function GitHubPolicyEditor({
             }}
           />
           <p className="text-xs text-muted-foreground">
-            Shown in GitHub’s PR checks list. Leave blank to use{" "}
-            <strong>{DEFAULT_GITHUB_REVIEW_CHECK_NAME}</strong>. Use a distinct
-            name when multiple review bots run on the same repository.
+            GitHub の PR チェック一覧に表示されます。空欄にすると{" "}
+            <strong>{DEFAULT_GITHUB_REVIEW_CHECK_NAME}</strong> が使用されます。同じリポジトリで複数のレビューボットを実行する場合は別の名前を指定してください。
           </p>
         </div>
         <GitHubPassingScore value={policy.ratingThreshold} text={scoreText} onTextChange={onScoreTextChange}
@@ -531,18 +528,18 @@ export function GitHubPolicyEditor({
           onChange={(value) => set("ratingThreshold", value)} onValidityChange={onValidityChange} />
       </section>
       <div className="divide-y divide-border">
-        <GitHubSettingsDisclosure title="Ignored files">
+        <GitHubSettingsDisclosure title="無視するファイル">
           {filterField(
             "ignoredPaths",
-            "File patterns",
-            "Excluded from all reviews, including @mentions. One pattern per line; supports * and **.",
+            "ファイルパターン",
+            "@メンションを含むすべてのレビューから除外されます。1 行に 1 パターン、* と ** が使えます。",
           )}
         </GitHubSettingsDisclosure>
-        <GitHubSettingsDisclosure title="Inline comment options">
+        <GitHubSettingsDisclosure title="インラインコメントオプション">
           <div className="grid gap-4 sm:grid-cols-2">
             <div className="space-y-2">
               <Label htmlFor={`${id}-github-categories`}>
-                Finding categories
+                指摘カテゴリ
               </Label>
               <GitHubListInput
                 id={`${id}-github-categories`}
@@ -553,7 +550,7 @@ export function GitHubPolicyEditor({
             </div>
             <div className="space-y-2">
               <Label htmlFor={`${id}-github-severity`}>
-                Minimum inline severity
+                最小インライン重要度
               </Label>
               <select
                 id={`${id}-github-severity`}
@@ -572,26 +569,25 @@ export function GitHubPolicyEditor({
                 <option value="error">Error</option>
               </select>
               <p className="text-xs text-muted-foreground">
-                Hidden findings still count in the assessment.
+                非表示の指摘も評価には含まれます。
               </p>
             </div>
           </div>
         </GitHubSettingsDisclosure>
-        <GitHubSettingsDisclosure title="Approvals and change requests">
+        <GitHubSettingsDisclosure title="承認と変更リクエスト">
           <p className="text-xs text-muted-foreground">
-            Optional formal decisions on GitHub. Scores, comments, and checks
-            still work when these are off.
+            GitHub 上での任意の正式なレビュー判断です。これらがオフでも、スコア、コメント、チェックは機能します。
           </p>
           <div>
             <GitHubToggle
-              label="Allow approvals"
-              help="Lets the agent submit an Approve review on GitHub after a complete assessment. The agent must explicitly choose it; a 5/5 score or passing check does not approve the PR. Off still allows scores, comments, and checks."
+              label="承認 (Approve) を許可"
+              help="完全な評価後にエージェントが GitHub で Approve レビューを送信できるようにします。エージェントが明示的に選択する必要があり、5/5 のスコアやチェック合格だけでは PR は承認されません。オフでもスコア、コメント、チェックは機能します。"
               checked={policy.allowApprove}
               onChange={(value) => set("allowApprove", value)}
             />
             <GitHubToggle
-              label="Allow request changes"
-              help="Lets the agent submit a Request changes review on GitHub after a complete assessment. This is a formal review decision and may prevent merging under your repository rules. Off still allows findings, comments, and a failing check."
+              label="変更リクエスト (Request changes) を許可"
+              help="完全な評価後にエージェントが GitHub で Request changes レビューを送信できるようにします。これは正式なレビュー判断であり、リポジトリのルールによってはマージがブロックされる場合があります。オフでも指摘、コメント、失敗チェックは機能します。"
               checked={policy.allowRequestChanges}
               onChange={(value) => set("allowRequestChanges", value)}
             />
@@ -737,32 +733,32 @@ export function GitHubAccessEditor({
               <p className={cn("break-words text-sm font-medium", ANALYTICS_MASK_CLASS)}>@{person.login}</p>
               <p className="text-xs text-muted-foreground">
                 {person.kind === "guest"
-                  ? `Sponsored by ${memberName(person.sponsorUserId)}`
-                  : (identity?.paperclipUserLabel ?? "Company member")}
+                  ? `${memberName(person.sponsorUserId)} がスポンサー`
+                  : (identity?.paperclipUserLabel ?? "会社メンバー")}
               </p>
               {!linked && (
                 <p className="mt-1 text-xs text-destructive">
-                  GitHub account needs linking.
+                  GitHub アカウントのリンクが必要です。
                 </p>
               )}
             </div>
             <div className="flex items-center gap-5">
               <div className="flex flex-col items-center gap-2">
-                <span className="text-xs text-muted-foreground">Mentions</span>
+                <span className="text-xs text-muted-foreground">メンション</span>
                 {person.kind === "guest" ||
                 configuration.memberAccess === "all_linked" ? (
                   <span
                     className="flex h-5 items-center gap-1 text-xs"
-                    aria-label={`Mentions ${linked ? "allowed" : "unavailable"} for @${person.login}`}
+                    aria-label={`@${person.login} のメンションは${linked ? "許可済み" : "利用不可"}`}
                   >
                     {linked && (
                       <Check className="size-3.5 text-muted-foreground" />
                     )}
-                    {linked ? "Allowed" : "Unlinked"}
+                    {linked ? "許可" : "未リンク"}
                   </span>
                 ) : (
                   <ToggleSwitch
-                    aria-label={`Allow mentions from @${person.login}`}
+                    aria-label={`@${person.login} からのメンションを許可`}
                     checked={mentions}
                     disabled={!linked}
                     onCheckedChange={(enabled) =>
@@ -776,7 +772,7 @@ export function GitHubAccessEditor({
                   <Button
                     size="icon"
                     variant="ghost"
-                    aria-label={`Manage @${person.login}`}
+                    aria-label={`@${person.login} を管理`}
                   >
                     <MoreHorizontal className="size-4" />
                   </Button>
@@ -784,7 +780,7 @@ export function GitHubAccessEditor({
                 <DropdownMenuContent className={ANALYTICS_MASK_CLASS} align="end">
                   {removable && (
                     <DropdownMenuItem onClick={() => removePerson(person)}>
-                      Remove access
+                      アクセスを削除
                     </DropdownMenuItem>
                   )}
                   {identity && (
@@ -792,7 +788,7 @@ export function GitHubAccessEditor({
                       disabled={busy}
                       onClick={() => void unlink(identity.principalId)}
                     >
-                      Unlink GitHub account
+                      GitHub アカウントのリンクを解除
                     </DropdownMenuItem>
                   )}
                 </DropdownMenuContent>
@@ -804,17 +800,16 @@ export function GitHubAccessEditor({
     </div>
   );
   return (
-    <section className="space-y-6" aria-label="People">
+    <section className="space-y-6" aria-label="ユーザー">
       <div className="space-y-1">
-        <h2 className="text-base font-semibold">People</h2>
+        <h2 className="text-base font-semibold">ユーザー</h2>
         <p className="text-sm text-muted-foreground">
-          Choose who can mention this bot and whose activity can start work
-          automatically.
+          このボットをメンションできるユーザーと、そのアクティビティによって自動的に作業を開始できるユーザーを選択します。
         </p>
       </div>
-      <section className="space-y-2" aria-label="Company members">
+      <section className="space-y-2" aria-label="会社メンバー">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <h3 className="text-sm font-semibold">Company members</h3>
+          <h3 className="text-sm font-semibold">会社メンバー</h3>
           <Button
             variant="outline"
             size="sm"
@@ -825,15 +820,15 @@ export function GitHubAccessEditor({
             }}
           >
             <Plus className="size-4" />
-            Link a member
+            メンバーをリンク
           </Button>
         </div>
         <GitHubToggle
-          label="Allow mentions from all linked members"
+          label="リンク済みのすべてのメンバーからのメンションを許可"
           description={
             configuration.memberAccess === "all_linked"
-              ? `Includes members from ${company?.name ?? "this company"} who link their GitHub account later.`
-              : "Only members you enable below can mention this bot."
+              ? `後で GitHub アカウントをリンクした ${company?.name ?? "この会社"} のメンバーも含まれます。`
+              : "以下で有効にしたメンバーのみがこのボットをメンションできます。"
           }
           checked={configuration.memberAccess === "all_linked"}
           onChange={(enabled) =>
@@ -846,46 +841,46 @@ export function GitHubAccessEditor({
         {peopleRows(memberRows)}
         {(links.isPending || linksView.kind === "reconnecting") && (
           <p role="status" className="py-4 text-sm text-muted-foreground">
-            Loading linked accounts…
+            リンク済みアカウントを読み込み中…
           </p>
         )}
         {linksLoaded && memberRows.length === 0 && (
           <p className="py-4 text-sm text-muted-foreground">
-            No members linked yet. Link an account to get started.
+            まだリンクされたメンバーがいません。アカウントをリンクして開始してください。
           </p>
         )}
         <p className="text-xs text-muted-foreground">
           {automatic ? (
             <>
-              Automatic runs use the events and author filters in{" "}
+              自動実行には{" "}
               <Link
                 className="underline underline-offset-4"
                 to={`/apps/chat/${endpointId}/settings`}
               >
-                Settings
+                設定
               </Link>
-              .
+              のイベントおよび作成者フィルターが使用されます。
             </>
           ) : (
             <>
-              Automatic runs are off in{" "}
+              自動実行は{" "}
               <Link
                 className="underline underline-offset-4"
                 to={`/apps/chat/${endpointId}/settings`}
               >
-                Settings
+                設定
               </Link>
-              . Authorized @mentions still work.
+              でオフになっています。認可された @メンションは引き続き機能します。
             </>
           )}
         </p>
       </section>
       <section
         className="space-y-2 border-t border-border pt-6"
-        aria-label="External contributors"
+        aria-label="外部コントリビューター"
       >
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <h3 className="text-sm font-semibold">External contributors</h3>
+          <h3 className="text-sm font-semibold">外部コントリビューター</h3>
           <Button
             variant="outline"
             size="sm"
@@ -896,22 +891,20 @@ export function GitHubAccessEditor({
             }}
           >
             <Plus className="size-4" />
-            Add external contributor
+            外部コントリビューターを追加
           </Button>
         </div>
         <p className="text-xs text-muted-foreground">
-          Allow specific GitHub users with a member as their sponsor. They
-          receive restricted access, without company membership or the sponsor’s
-          personal credentials.
+          メンバーをスポンサーとして特定の GitHub ユーザーを許可します。会社メンバーシップやスポンサーの個人認証情報なしで、制限されたアクセスが付与されます。
         </p>
         {peopleRows(guests)}
         {guests.length > 0 && (
           <GitHubToggle
-            label="Allow automatic runs for external contributors"
+            label="外部コントリビューターの自動実行を許可"
             description={
               automatic
-                ? "Authorized contributors can trigger the events and author filters configured in Settings."
-                : "Turn on automatic runs in Settings first. Mentions remain available."
+                ? "認可されたコントリビューターは、設定で構成されたイベントおよび作成者フィルターをトリガーできます。"
+                : "先に設定で自動実行をオンにしてください。メンションは引き続き利用できます。"
             }
             checked={guestsAutomatic}
             disabled={!automatic}
@@ -927,17 +920,17 @@ export function GitHubAccessEditor({
           />
         )}
       </section>
-      <GitHubSettingsDisclosure title="Automatic task responsibility">
+      <GitHubSettingsDisclosure title="自動タスクの責任者">
         <div className="space-y-2">
           {activeMembers.length === 1 && responsible ? (
             <p className="text-sm">
-              Responsible member: {memberName(configuration.responsibleUserId)}
+              責任メンバー: {memberName(configuration.responsibleUserId)}
             </p>
           ) : (
             <>
-              <Label>Responsible member</Label>
+              <Label>責任メンバー</Label>
               <GitHubSponsorSelect
-                label="Responsible member"
+                label="責任メンバー"
                 companyId={companyId}
                 members={activeMembers}
                 access={boardAccess.data}
@@ -952,11 +945,7 @@ export function GitHubAccessEditor({
             </>
           )}
           <p className="text-xs text-muted-foreground">
-            The member accountable for automatically created Paperclip tasks.
-            GitHub authors remain recorded separately. This grants no access to
-            the member’s personal credentials.
-            Only company owners, company admins, and instance admins can select
-            another person as a sponsor or responsible member.
+            自動的に作成された Paperclip タスクの責任者となるメンバーです。GitHub の作成者は別途記録されます。これによりメンバーの個人認証情報へのアクセスが付与されることはありません。会社オーナー、会社管理者、およびインスタンス管理者のみが他の人をスポンサーまたは責任メンバーとして選択できます。
           </p>
         </div>
       </GitHubSettingsDisclosure>
@@ -968,7 +957,7 @@ export function GitHubAccessEditor({
       {(membersView.kind === "error" || linksView.kind === "error" || boardAccessView.kind === "error") && (
         <QueryErrorState
           error={membersView.kind === "error" ? members.error : linksView.kind === "error" ? links.error : boardAccess.error}
-          action="load members, linked accounts, and your access"
+          action="メンバー、リンク済みアカウント、および権限の読み込み"
           onRetry={() => {
             membersView.retry();
             linksView.retry();
@@ -987,40 +976,40 @@ export function GitHubAccessEditor({
           <DialogHeader>
             <DialogTitle>
               {dialog === "member"
-                ? "Link a company member"
-                : "Add external contributor"}
+                ? "会社メンバーをリンク"
+                : "外部コントリビューターを追加"}
             </DialogTitle>
             <DialogDescription>
               {dialog === "member"
-                ? "Each member confirms their own GitHub identity. Share this link with an existing company member, or link your own account."
-                : "Allow a GitHub user to mention this bot. A company member must sponsor their restricted access."}
+                ? "各メンバーが自身の GitHub ID を確認します。既存の会社メンバーにこのリンクを共有するか、ご自身のアカウントをリンクしてください。"
+                : "GitHub ユーザーがこのボットをメンションできるようにします。会社メンバーが制限付きアクセスのスポンサーになる必要があります。"}
             </DialogDescription>
           </DialogHeader>
           {dialog === "member" ? (
             <>
               <Button
                 variant="outline"
-                aria-label="Copy account linking URL"
+                aria-label="アカウントリンク URL をコピー"
                 onClick={() => {
                   if (accountLink.current)
                     void copyTextToClipboard(accountLink.current.href).then(
                       () => setLinkCopied(true),
                       () =>
                         setError(
-                          "Could not copy the link. Open account linking and copy the address.",
+                          "リンクをコピーできませんでした。アカウントリンクを開いてアドレスをコピーしてください。",
                         ),
                     );
                 }}
               >
                 <Copy className="size-4" />
-                {linkCopied ? "Copied" : "Copy invitation link"}
+                {linkCopied ? "コピーしました" : "招待リンクをコピー"}
               </Button>
               <Link
                 ref={accountLink}
                 to={`/apps/chat/connect?provider=github&resume=${endpointId}&stage=identity`}
                 className="text-sm underline underline-offset-4"
               >
-                Link your account
+                自分のアカウントをリンク
               </Link>
               {error && (
                 <p role="alert" className="text-sm text-destructive">
@@ -1031,7 +1020,7 @@ export function GitHubAccessEditor({
           ) : (
             <>
               <div className="space-y-2">
-                <Label htmlFor="github-guest-login">GitHub username</Label>
+                <Label htmlFor="github-guest-login">GitHub ユーザー名</Label>
                 <div className="flex gap-2">
                   <Input
                     id="github-guest-login"
@@ -1064,14 +1053,14 @@ export function GitHubAccessEditor({
                       }
                     }}
                   >
-                    {busy ? "Looking up…" : "Look up"}
+                    {busy ? "検索中…" : "検索"}
                   </Button>
                 </div>
               </div>
               <div className="space-y-2">
-                <Label>Sponsor</Label>
+                <Label>スポンサー</Label>
                 <GitHubSponsorSelect
-                  label="Sponsor"
+                  label="スポンサー"
                   companyId={companyId}
                   members={activeMembers}
                   access={boardAccess.data}
@@ -1087,8 +1076,8 @@ export function GitHubAccessEditor({
                   linkedAccounts.some(
                     (link) => link.githubUserId === candidate.githubUserId,
                   )
-                    ? `@${candidate.login} is already listed in People.`
-                    : `Found @${candidate.login}. They will be able to mention the bot after you save.`}
+                    ? `@${candidate.login} はすでにユーザー一覧に登録されています。`
+                    : `@${candidate.login} が見つかりました。保存後にボットをメンションできるようになります。`}
                 </p>
               )}
               {lookupError && (
@@ -1098,7 +1087,7 @@ export function GitHubAccessEditor({
               )}
               <DialogFooter className="flex-row justify-between sm:justify-between">
                 <Button variant="ghost" onClick={() => setDialog(null)}>
-                  Cancel
+                  キャンセル
                 </Button>
                 <Button
                   disabled={
@@ -1127,7 +1116,7 @@ export function GitHubAccessEditor({
                     }
                   }}
                 >
-                  Add contributor
+                  コントリビューターを追加
                 </Button>
               </DialogFooter>
             </>

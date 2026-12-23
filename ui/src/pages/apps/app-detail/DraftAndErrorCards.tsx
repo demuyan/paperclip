@@ -57,33 +57,33 @@ export function FinishSetupCard({
     <section className="flex flex-col gap-5 rounded-2xl border border-border bg-muted/40 p-6">
       <div className="space-y-1.5">
         <h2 className="text-base font-semibold text-foreground">
-          Finish connecting {appName}
+          {appName} の接続を完了
         </h2>
         <p className="text-sm text-muted-foreground">
           {isOAuth
             ? oauthHost
-              ? `Sign in at ${oauthHost} to connect ${appName} and load its tools for your agents.`
-              : `Sign in to connect ${appName} and load its tools for your agents.`
-            : `Complete setup for ${appName} to verify the server and load its tools.`}
+              ? `${oauthHost} でサインインして ${appName} を接続し、エージェント用のツールを読み込みます。`
+              : `サインインして ${appName} を接続し、エージェント用のツールを読み込みます。`
+            : `${appName} のセットアップを完了してサーバーを検証し、ツールを読み込みます。`}
         </p>
       </div>
 
       {isOAuth && dedicatedAgentSelect ? (
         <div className="space-y-1.5">
           <label htmlFor="draft-dedicated-agent" className="text-sm font-medium text-foreground">
-            Agent for this connection
+            この接続のエージェント
           </label>
           <AgentSelect
             id="draft-dedicated-agent"
             agents={dedicatedAgentSelect.agents}
             value={dedicatedAgentSelect.value}
             onChange={dedicatedAgentSelect.onChange}
-            placeholder="Choose an agent…"
-            emptyMessage="Create an agent before connecting a dedicated agent account."
+            placeholder="エージェントを選択…"
+            emptyMessage="専用エージェントアカウントを接続する前にエージェントを作成してください。"
             disabled={signInPending}
           />
           <p className="text-xs text-muted-foreground">
-            This connection uses a dedicated agent identity. Choose which agent owns it before signing in.
+            この接続は専用のエージェント ID を使用します。サインインする前に所有するエージェントを選択してください。
           </p>
         </div>
       ) : null}
@@ -104,12 +104,12 @@ export function FinishSetupCard({
         >
           <div className="flex items-center gap-2 text-muted-foreground">
             <Loader2 className="size-4 animate-spin" aria-hidden />
-            <span>Waiting for sign-in to finish in the new tab…</span>
+            <span>新しいタブでのサインイン完了を待っています…</span>
           </div>
           <div className="flex flex-wrap items-center gap-2">
             {fallbackAction}
             <Button type="button" size="sm" variant="ghost" onClick={onCancelWaiting}>
-              Cancel
+              キャンセル
             </Button>
           </div>
         </div>
@@ -121,7 +121,7 @@ export function FinishSetupCard({
             permissionsLoading ? (
               <Button type="button" size="sm" disabled>
                 <Loader2 className="mr-1.5 size-3.5 animate-spin" aria-hidden />
-                Sign in to {appName}
+                {appName} にサインイン
               </Button>
             ) : canSignIn ? (
               <Button
@@ -131,20 +131,20 @@ export function FinishSetupCard({
                 onClick={onSignIn}
               >
                 {signInPending ? <Loader2 className="mr-1.5 size-3.5 animate-spin" aria-hidden /> : null}
-                {signInPending ? "Opening sign-in…" : `Sign in to ${appName}`}
+                {signInPending ? "サインインを開いています…" : `${appName} にサインイン`}
               </Button>
             ) : (
               <p className="text-sm text-muted-foreground">{signInUnavailableMessage}</p>
             )
           ) : continueHref ? (
             <Button size="sm" asChild>
-              <Link to={continueHref}>Continue setup</Link>
+              <Link to={continueHref}>セットアップを続行</Link>
             </Button>
           ) : null}
 
           {changeAuthHref ? (
             <Button size="sm" variant="outline" asChild>
-              <Link to={changeAuthHref}>Change sign-in method</Link>
+              <Link to={changeAuthHref}>サインイン方法を変更</Link>
             </Button>
           ) : null}
         </div>
@@ -159,7 +159,7 @@ export function FinishSetupCard({
                 disabled={removing}
                 onClick={() => setConfirmRemove(false)}
               >
-                Cancel
+                キャンセル
               </Button>
               <Button
                 type="button"
@@ -169,7 +169,7 @@ export function FinishSetupCard({
                 onClick={onRemove}
               >
                 {removing ? <Loader2 className="mr-1.5 size-3.5 animate-spin" aria-hidden /> : null}
-                Yes, remove it
+                はい、削除します
               </Button>
             </div>
           ) : (
@@ -180,7 +180,7 @@ export function FinishSetupCard({
               className="text-muted-foreground hover:text-destructive"
               onClick={() => setConfirmRemove(true)}
             >
-              Remove
+              削除
             </Button>
           )
         ) : null}
@@ -216,7 +216,7 @@ export function CatalogErrorActions({
     >
       <div className="space-y-1">
         <h3 className="text-sm font-medium text-foreground">
-          {authFailure ? "Actions are unavailable until you reconnect" : "Couldn’t load actions"}
+          {authFailure ? "再接続するまでアクションは利用できません" : "アクションを読み込めませんでした"}
         </h3>
         <p className="text-sm text-muted-foreground">{summary}</p>
       </div>
@@ -224,17 +224,17 @@ export function CatalogErrorActions({
         {authFailure && canReconnect && onReconnect ? (
           <Button type="button" size="sm" disabled={reconnectPending} onClick={onReconnect}>
             {reconnectPending ? <Loader2 className="mr-1.5 size-3.5 animate-spin" aria-hidden /> : null}
-            {reconnectPending ? "Opening sign-in…" : "Reconnect"}
+            {reconnectPending ? "サインインを開いています…" : "再接続"}
           </Button>
         ) : (
           <Button type="button" size="sm" variant="outline" disabled={retrying} onClick={onRetry}>
             {retrying ? <Loader2 className="mr-1.5 size-3.5 animate-spin" aria-hidden /> : null}
-            Retry
+            再試行
           </Button>
         )}
         {changeAuthHref ? (
           <Button size="sm" variant="outline" asChild>
-            <Link to={changeAuthHref}>Change sign-in method</Link>
+            <Link to={changeAuthHref}>サインイン方法を変更</Link>
           </Button>
         ) : null}
       </div>

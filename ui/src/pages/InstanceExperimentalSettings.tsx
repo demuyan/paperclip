@@ -70,7 +70,7 @@ function ManagedByCloudBadge() {
   return (
     <Badge variant="outline" className="max-w-full whitespace-normal text-muted-foreground">
       <Lock aria-hidden="true" />
-      Managed by Paperclip Cloud
+      Paperclip Cloud により管理
     </Badge>
   );
 }
@@ -137,8 +137,8 @@ export function InstanceExperimentalSettings() {
 
   useEffect(() => {
     setBreadcrumbs([
-      { label: "Settings", href: "/company/settings" },
-      { label: "Experimental" },
+      { label: "設定", href: "/company/settings" },
+      { label: "実験的機能" },
     ]);
   }, [setBreadcrumbs]);
 
@@ -195,7 +195,7 @@ export function InstanceExperimentalSettings() {
     <header className="space-y-4">
       <div className="flex items-center gap-2">
         <FlaskConical aria-hidden="true" className="size-5 text-muted-foreground" />
-        <h1 id="experimental-heading" className="text-section font-semibold tracking-title">Experimental</h1>
+        <h1 id="experimental-heading" className="text-section font-semibold tracking-title">実験的機能</h1>
       </div>
       <div
         role="alert"
@@ -204,10 +204,9 @@ export function InstanceExperimentalSettings() {
         <div className="flex items-start gap-3">
           <AlertTriangle className={uiStyle("mt-0.5 h-4 w-4 shrink-0 text-amber-700", "mt-0.5 h-4 w-4 shrink-0 text-warning")} />
           <div className="space-y-1 text-sm">
-            <p className="text-balance font-semibold text-foreground">Experimental features may break at any time.</p>
+            <p className="text-balance font-semibold text-foreground">実験的機能は予告なく動作しなくなる場合があります。</p>
             <p className="text-pretty text-foreground/80">
-              These features are opt-in and come with no compatibility guarantees. They may change, break, or be
-              removed without notice. Avoid relying on them for critical or production workflows.
+              これらの機能はオプトインであり、互換性の保証はありません。予告なく変更、破損、または削除される可能性があります。重要なワークフローや本番ワークフローでの依存は避けてください。
             </p>
           </div>
         </div>
@@ -229,12 +228,12 @@ export function InstanceExperimentalSettings() {
         <section className="space-y-3" aria-labelledby="experimental-heading">
           {personalSettings}
           {isWaitingForExperimental ? (
-            <div className="text-sm text-muted-foreground">Loading experimental settings...</div>
+            <div className="text-sm text-muted-foreground">実験的設定を読み込み中...</div>
           ) : (
             <QueryErrorState
               size="page"
               error={experimentalQuery.error}
-              action="load experimental settings"
+              action="実験的設定の読み込み"
               onRetry={experimentalView.retry}
               retrying={experimentalView.isFetching}
             />
@@ -319,54 +318,54 @@ export function InstanceExperimentalSettings() {
         )}
 
         <ExperimentalToggleCard
-          title="Areas & Responsibilities dashboard"
-          description="Replace the classic dashboard with one built around the areas you care about and the responsibilities you own in each. An agent can interview you to create it, and you can undo any change."
-          footnote="Turning this off brings back the classic dashboard. Your areas and responsibilities are kept."
+          title="エリアと責務ダッシュボード"
+          description="従来のダッシュボードを、関心のあるエリアと各エリアで担当する責務を中心としたダッシュボードに置き換えます。エージェントがインタビューを通じて作成でき、変更はいつでも元に戻せます。"
+          footnote="オフにすると従来のダッシュボードに戻ります。エリアと責務のデータは保持されます。"
           checked={enableResponsibilities}
           onCheckedChange={(checked) => toggleMutation.mutate({ enableResponsibilities: checked })}
           disabled={toggleMutation.isPending}
           settingKey="enableResponsibilities"
           managed={managedKeys.enableResponsibilities}
-          ariaLabel="Toggle Areas & Responsibilities dashboard experimental setting"
+          ariaLabel="エリアと責務ダッシュボードの実験的設定を切り替え"
         />
 
         <ExperimentalToggleCard
-          title="Beta skills"
-          description="Allow agents to pin beta releases of the Paperclip core skill. Disabling this returns every agent to the default live skill without removing saved pins."
+          title="ベータスキル"
+          description="エージェントがPaperclipコアスキルのベータ版をピン留めできるようにします。無効にすると、保存されたピン留めを削除せずにすべてのエージェントをデフォルトのライブスキルに戻します。"
           checked={enableBetaSkills}
           onCheckedChange={(checked) => toggleMutation.mutate({ enableBetaSkills: checked })}
           disabled={toggleMutation.isPending}
           settingKey="enableBetaSkills"
           managed={managedKeys.enableBetaSkills}
-          ariaLabel="Toggle beta skills experimental setting"
+          ariaLabel="ベータスキルの実験的設定を切り替え"
         />
 
         <ExperimentalToggleCard
-          title="Built-in Agents"
-          description="Show Paperclip-managed built-in agent surfaces, including built-in roster badges, the Built-in agents tab, and built-in agent setup controls."
+          title="組み込みエージェント"
+          description="組み込みロスターバッジ、組み込みエージェントタブ、組み込みエージェント設定コントロールなど、Paperclip管理の組み込みエージェント画面を表示します。"
           checked={enableBuiltInAgents}
           onCheckedChange={(checked) => toggleMutation.mutate({ enableBuiltInAgents: checked })}
           disabled={toggleMutation.isPending}
           settingKey="enableBuiltInAgents"
           managed={managedKeys.enableBuiltInAgents}
-          ariaLabel="Toggle built-in agents experimental setting"
+          ariaLabel="組み込みエージェントの実験的設定を切り替え"
         />
 
         <ExperimentalToggleCard
-          title="Chat connectors"
-          description="Connect agents to Slack, Discord, Microsoft Teams, and Telegram conversations."
-          footnote="Turning this off hides experimental chat setup and connected-task controls. Existing chat connections keep running. AgentMail, GitHub review bots, and tool connectors are unaffected."
+          title="チャットコネクター"
+          description="エージェントをSlack、Discord、Microsoft Teams、Telegramの会話に接続します。"
+          footnote="オフにすると実験的なチャット設定と接続タスクコントロールが非表示になります。既存のチャット接続は引き続き動作します。AgentMail、GitHubレビューボット、ツールコネクターには影響しません。"
           checked={enableChatConnectors}
           onCheckedChange={(checked) => toggleMutation.mutate({ enableChatConnectors: checked })}
           disabled={toggleMutation.isPending}
           settingKey="enableChatConnectors"
           managed={managedKeys.enableChatConnectors}
-          ariaLabel="Toggle chat connectors experimental setting"
+          ariaLabel="チャットコネクターの実験的設定を切り替え"
         />
 
         <ExperimentalToggleCard
-          title="Cloud starter inference"
-          description="Lets new Cloud workspaces start their first agent right away (OpenCode / GPT-6 Luna via server proxy) before asking the user to connect a model provider."
+          title="Cloud スターター推論"
+          description="新しいCloudワークスペースで、ユーザーにモデルプロバイダーの接続を求める前に、最初のエージェントをすぐに開始できるようにします（サーバープロキシ経由の OpenCode / GPT-6 Luna）。"
           checked={enableCloudTrialInference}
           onCheckedChange={(checked) =>
             toggleMutation.mutate({ enableCloudTrialInference: checked })
@@ -374,162 +373,162 @@ export function InstanceExperimentalSettings() {
           disabled={toggleMutation.isPending}
           settingKey="enableCloudTrialInference"
           managed={managedKeys.enableCloudTrialInference}
-          ariaLabel="Toggle Cloud starter inference experimental setting"
+          ariaLabel="Cloud スターター推論の実験的設定を切り替え"
         />
 
         <ExperimentalToggleCard
           title="Code Mode"
-          description="Expose the sandboxed run_paperclip_script tool to Paperclip Runner agents so they can compose multiple Paperclip and connector tool calls, filter payloads, and reduce results in a single JavaScript step."
-          footnote="Turning this off hides run_paperclip_script from agent tool definitions and refuses new script executions."
+          description="サンドボックス化された run_paperclip_script ツールを Paperclip Runner エージェントに公開し、複数の Paperclip やコネクターのツール呼び出し、ペイロードのフィルタリング、結果の集約を1つのJavaScriptステップで構成できるようにします。"
+          footnote="オフにするとエージェントのツール定義から run_paperclip_script が非表示になり、新しいスクリプト実行が拒否されます。"
           checked={enableCodeMode}
           onCheckedChange={(checked) => toggleMutation.mutate({ enableCodeMode: checked })}
           disabled={toggleMutation.isPending}
           settingKey="enableCodeMode"
           managed={managedKeys.enableCodeMode}
-          ariaLabel="Toggle Code Mode experimental setting"
+          ariaLabel="Code Modeの実験的設定を切り替え"
         />
 
         <ExperimentalToggleCard
-          title="Combined Inbox + Task List"
-          description="In the Classic workspace, fold Inbox into Tasks. One Tasks row carries the unread badge, and a Views menu reaches every personal and organization task view."
-          footnote="Coordinator always includes personal views in Tasks. For Classic, turning this off restores its separate Inbox. No data changes."
+          title="受信トレイ + タスクリスト統合"
+          description="クラシックワークスペースで、受信トレイをタスクに統合します。1つのタスク行に未読バッジが表示され、ビューメニューからすべての個人および組織のタスクビューにアクセスできます。"
+          footnote="Coordinatorでは常にタスクに個人ビューが含まれます。クラシックでオフにすると別の受信トレイが復元されます。データは変更されません。"
           checked={experimentalQuery.data?.enableCombinedInboxTasks ?? false}
           onCheckedChange={(checked) => toggleMutation.mutate({ enableCombinedInboxTasks: checked })}
           disabled={toggleMutation.isPending}
           settingKey="enableCombinedInboxTasks"
           managed={managedKeys.enableCombinedInboxTasks}
-          ariaLabel="Toggle combined inbox and task list experimental setting"
+          ariaLabel="受信トレイとタスクリスト統合の実験的設定を切り替え"
         />
 
         {SHOW_CONFERENCE_ROOM_EXPERIMENTAL_SETTING ? (
           <ExperimentalToggleCard
-            title="Conference Room Chat"
-            description="Adds a Conference Room — one chat where you and your whole team work together — plus the live activity feed and the redesigned onboarding. Also restyles task threads as chat bubbles. Turn off anytime to restore the classic UI."
+            title="会議室チャット"
+            description="あなたとチーム全体が一緒に作業できる1つのチャット「会議室」に加え、ライブアクティビティフィードと刷新されたオンボーディングを追加します。また、タスクスレッドをチャットバブル形式で表示します。いつでもオフにしてクラシックUIに戻せます。"
             checked={enableConferenceRoomChat}
             onCheckedChange={(checked) => toggleMutation.mutate({ enableConferenceRoomChat: checked })}
             disabled={toggleMutation.isPending}
             settingKey="enableConferenceRoomChat"
             managed={managedKeys.enableConferenceRoomChat}
-            ariaLabel="Toggle conference room chat experimental setting"
+            ariaLabel="会議室チャットの実験的設定を切り替え"
           />
         ) : null}
 
         <ExperimentalToggleCard
-          title="Command/Ctrl+Enter to Submit"
-          description="Restore the previous keyboard shortcut for task replies and new tasks: Command/Ctrl+Enter submits, and Enter adds a new line."
-          footnote="Off by default: Enter submits, and Shift+Enter adds a new line."
+          title="Command/Ctrl+Enter で送信"
+          description="タスクの返信および新規タスク作成時の以前のキーボードショートカット（Command/Ctrl+Enter で送信、Enter で改行）を復元します。"
+          footnote="デフォルトではオフ: Enter で送信、Shift+Enter で改行します。"
           checked={experimentalQuery.data?.enableLegacyComposerSubmit === true}
           onCheckedChange={(checked) => toggleMutation.mutate({ enableLegacyComposerSubmit: checked })}
           disabled={toggleMutation.isPending}
           settingKey="enableLegacyComposerSubmit"
           managed={managedKeys.enableLegacyComposerSubmit}
-          ariaLabel="Toggle Command/Ctrl+Enter to submit"
+          ariaLabel="Command/Ctrl+Enter で送信を切り替え"
         />
 
         <ExperimentalToggleCard
-          title="Decisions"
-          description="Show the Decisions item in the main sidebar — the attention home that surfaces the tasks awaiting your input — while the surface is still being evaluated."
+          title="判断（Decisions）"
+          description="機能の検証中、メインサイドバーに「判断」項目（入力待ちのタスクを表示するアテンションホーム）を表示します。"
           checked={enableDecisions}
           onCheckedChange={(checked) => toggleMutation.mutate({ enableDecisions: checked })}
           disabled={toggleMutation.isPending}
           settingKey="enableDecisions"
           managed={managedKeys.enableDecisions}
-          ariaLabel="Toggle decisions experimental setting"
+          ariaLabel="判断（Decisions）の実験的設定を切り替え"
         />
 
         <ExperimentalToggleCard
-          title="Durable app actions (MCP Tasks)"
-          description="Let connected apps run long actions, such as CI runs or deploys, as tasks Paperclip keeps track of. If an action outlasts a call, a restart, or a deploy, the agent collects the result later and the work is never started twice."
-          footnote="Applies to apps that support MCP Tasks. Turning this off stops new tasks; apps then answer as before."
+          title="永続的アプリアクション（MCP Tasks）"
+          description="接続されたアプリがCI実行やデプロイなどの長時間アクションをPaperclipが追跡するタスクとして実行できるようにします。呼び出し・再起動・デプロイをまたいでもエージェントが後から結果を回収し、作業が二重に開始されることはありません。"
+          footnote="MCP Tasks に対応したアプリに適用されます。オフにすると新規タスクの開始を停止し、アプリは従来どおり応答します。"
           checked={experimentalQuery.data?.enableMcpTasks === true}
           onCheckedChange={(checked) => toggleMutation.mutate({ enableMcpTasks: checked })}
           disabled={toggleMutation.isPending}
           settingKey="enableMcpTasks"
           managed={managedKeys.enableMcpTasks}
-          ariaLabel="Toggle durable app actions experimental setting"
+          ariaLabel="永続的アプリアクションの実験的設定を切り替え"
         />
 
         <ExperimentalToggleCard
-          title="Google Antigravity swarm"
-          description="Start a comment on a Google Antigravity agent's task with /swarm to run its native swarm: a coordinator, helpers and a checker that work together in the task folder."
-          footnote="Local computers with a Google sign-in only. Helper actions are approved automatically. Paperclip does not sandbox the helpers: their shell commands can write outside the task folder, for example in temp directories."
+          title="Google Antigravity スウォーム"
+          description="Google Antigravity エージェントのタスクでコメントを /swarm から始めると、ネイティブスウォーム（タスクフォルダ内で連携して動作するコーディネーター、ヘルパー、チェッカー）を実行します。"
+          footnote="Googleログイン済みのローカルコンピューターのみ対応。ヘルパーのアクションは自動承認されます。Paperclipはヘルパーをサンドボックス化しないため、シェルコマンドが一時ディレクトリなどタスクフォルダ外に書き込む可能性があります。"
           checked={experimentalQuery.data?.enableAntigravitySwarm === true}
           onCheckedChange={(checked) => toggleMutation.mutate({ enableAntigravitySwarm: checked })}
           disabled={toggleMutation.isPending}
           settingKey="enableAntigravitySwarm"
           managed={managedKeys.enableAntigravitySwarm}
-          ariaLabel="Toggle Google Antigravity swarm experimental setting"
+          ariaLabel="Google Antigravity スウォームの実験的設定を切り替え"
         />
 
         <ExperimentalToggleCard
-          title="Enable Environments"
-          description="Show environment management in company settings and allow project and agent environment assignment controls."
+          title="環境機能を有効化"
+          description="組織設定に環境管理を表示し、プロジェクトとエージェントの環境割り当てコントロールを有効にします。"
           checked={enableEnvironments}
           onCheckedChange={(checked) => toggleMutation.mutate({ enableEnvironments: checked })}
           disabled={toggleMutation.isPending}
           settingKey="enableEnvironments"
           managed={managedKeys.enableEnvironments}
-          ariaLabel="Toggle environments experimental setting"
+          ariaLabel="環境機能の実験的設定を切り替え"
         />
 
         <ExperimentalToggleCard
-          title="Enable External Objects"
-          description="Detect external URLs in issues and show resolved status for pull requests, tickets, and other referenced work objects."
+          title="外部オブジェクトを有効化"
+          description="イシュー内の外部URLを検出し、プルリクエスト、チケット、その他の参照ワークオブジェクトの解決済みステータスを表示します。"
           checked={enableExternalObjects}
           onCheckedChange={(checked) => toggleMutation.mutate({ enableExternalObjects: checked })}
           disabled={toggleMutation.isPending}
           settingKey="enableExternalObjects"
           managed={managedKeys.enableExternalObjects}
-          ariaLabel="Toggle external objects experimental setting"
+          ariaLabel="外部オブジェクトの実験的設定を切り替え"
         />
 
         <ExperimentalToggleCard
-          title="Enable Isolated Workspaces"
-          description="Show execution workspace controls in project configuration and allow isolated workspace behavior for new and existing task runs."
+          title="分離ワークスペースを有効化"
+          description="プロジェクト設定に実行ワークスペースコントロールを表示し、新規および既存のタスク実行で分離ワークスペースの動作を有効にします。"
           checked={enableIsolatedWorkspaces}
           onCheckedChange={(checked) => toggleMutation.mutate({ enableIsolatedWorkspaces: checked })}
           disabled={toggleMutation.isPending}
           settingKey="enableIsolatedWorkspaces"
           managed={managedKeys.enableIsolatedWorkspaces}
-          ariaLabel="Toggle isolated workspaces experimental setting"
+          ariaLabel="分離ワークスペースの実験的設定を切り替え"
         />
 
         <ExperimentalToggleCard
-          title="Experimental fast responses"
-          description="Allow short acknowledgements while agents begin work. Configure them in Settings → Connections."
+          title="実験的高速レスポンス"
+          description="エージェントが作業を開始する際に短い確認応答を返せるようにします。「設定 → 接続」で構成します。"
           checked={experimentalQuery.data?.enableFastResponses ?? false}
           onCheckedChange={(checked) => toggleMutation.mutate({ enableFastResponses: checked })}
           disabled={toggleMutation.isPending}
           settingKey="enableFastResponses"
           managed={managedKeys.enableFastResponses}
-          ariaLabel="Toggle fast responses experimental setting"
+          ariaLabel="高速レスポンスの実験的設定を切り替え"
         />
 
         <ExperimentalToggleCard
-          title="Personalized Decisions Prioritization"
-          description="Prioritize /decisions for each user using a daily learned preference profile and the company Decision Model. Requires a configured Decision Model in Settings → Connections."
+          title="パーソナライズされた判断優先順位付け"
+          description="日次で学習される嗜好プロファイルと組織の判断モデルを使用して、ユーザーごとに /decisions の優先順位付けを行います。「設定 → 接続」で判断モデルが構成されている必要があります。"
           checked={experimentalQuery.data?.enableDecisionPrioritization ?? false}
           onCheckedChange={(checked) => toggleMutation.mutate({ enableDecisionPrioritization: checked })}
           disabled={toggleMutation.isPending}
           settingKey="enableDecisionPrioritization"
           managed={managedKeys.enableDecisionPrioritization}
-          ariaLabel="Toggle personalized decisions prioritization experimental setting"
+          ariaLabel="パーソナライズされた判断優先順位付けの実験的設定を切り替え"
         />
 
         <ExperimentalToggleCard
-          title="Experimental File Viewer"
-          description="Show task detail controls for browsing and previewing workspace files relative to a task."
+          title="実験的ファイルビューアー"
+          description="タスクを基準にワークスペース内のファイルを参照・プレビューするためのタスク詳細コントロールを表示します。"
           checked={enableExperimentalFileViewer}
           onCheckedChange={(checked) => toggleMutation.mutate({ enableExperimentalFileViewer: checked })}
           disabled={toggleMutation.isPending}
           settingKey="enableExperimentalFileViewer"
           managed={managedKeys.enableExperimentalFileViewer}
-          ariaLabel="Toggle experimental file viewer setting"
+          ariaLabel="実験的ファイルビューアー設定を切り替え"
         />
 
         <ExperimentalToggleCard
-          title="First task: propose with a plan document"
-          description="When the user's first request is a single task, the chief of staff writes a short plan document and a checkbox card instead of a one-card confirmation. Applies to organizations created after the toggle is flipped."
+          title="最初のタスク: 計画ドキュメントで提案"
+          description="ユーザーの最初のリクエストが単一タスクの場合、チーフ・オブ・スタッフが1枚のカード確認ではなく、短い計画ドキュメントとチェックボックスカードを作成します。トグルを切り替えた後に作成された組織に適用されます。"
           checked={enableFirstTaskPlanProposal}
           onCheckedChange={(checked) =>
             toggleMutation.mutate({ enableFirstTaskPlanProposal: checked })
@@ -537,110 +536,110 @@ export function InstanceExperimentalSettings() {
           disabled={toggleMutation.isPending}
           settingKey="enableFirstTaskPlanProposal"
           managed={managedKeys.enableFirstTaskPlanProposal}
-          ariaLabel="Toggle first task plan proposal experimental setting"
+          ariaLabel="最初のタスク計画提案の実験的設定を切り替え"
         />
 
         <ExperimentalToggleCard
           title="Azure Foundry"
-          description="Connect Azure Microsoft Foundry projects for model inference, hire custom Foundry agents into your org chart, and run agents on Azure Foundry Hosted Agents or BYO AKS."
-          footnote="Off by default. Turning this off hides Microsoft Foundry from Onboarding, New Agent setup, Connectors, and Environments."
+          description="モデル推論のために Azure Microsoft Foundry プロジェクトを接続し、カスタム Foundry エージェントを組織図に採用し、Azure Foundry Hosted Agents または BYO AKS 上でエージェントを実行します。"
+          footnote="デフォルトではオフです。オフにするとオンボーディング、新規エージェント設定、コネクター、環境から Microsoft Foundry が非表示になります。"
           checked={experimentalQuery.data?.enableAzureFoundry === true}
           onCheckedChange={(checked) => toggleMutation.mutate({ enableAzureFoundry: checked })}
           disabled={toggleMutation.isPending}
           settingKey="enableAzureFoundry"
           managed={managedKeys.enableAzureFoundry}
-          ariaLabel="Toggle Azure Foundry experimental setting"
+          ariaLabel="Azure Foundry の実験的設定を切り替え"
         />
 
         <ExperimentalToggleCard
-          title="Dreamdata connector"
-          description="Show the built-in Dreamdata MCP connector while Dreamdata OAuth client allowlist approval is pending."
-          footnote="Off by default. While off, Dreamdata is hidden from Apps and cannot be set up or run."
+          title="Dreamdata コネクター"
+          description="Dreamdata OAuth クライアントの許可リスト承認待ちの間、組み込みの Dreamdata MCP コネクターを表示します。"
+          footnote="デフォルトではオフです。オフの間、Dreamdata はアプリから非表示になり、設定や実行はできません。"
           checked={experimentalQuery.data?.enableDreamdataConnector === true}
           onCheckedChange={(checked) => toggleMutation.mutate({ enableDreamdataConnector: checked })}
           disabled={toggleMutation.isPending}
           settingKey="enableDreamdataConnector"
           managed={managedKeys.enableDreamdataConnector}
-          ariaLabel="Toggle Dreamdata connector experimental setting"
+          ariaLabel="Dreamdata コネクターの実験的設定を切り替え"
         />
 
         <ExperimentalToggleCard
-          title="Google Workspace connector (Paperclip)"
-          description="Show the built-in Google Workspace connector for Gmail, Drive, and Calendar while Google verification is pending."
-          footnote="Off by default. While off, Google apps are offered through Composio and Arcade instead, and the built-in connector cannot be set up or run."
+          title="Google Workspace コネクター（Paperclip）"
+          description="Google の審査待ちの間、Gmail、Drive、Calendar 用の組み込み Google Workspace コネクターを表示します。"
+          footnote="デフォルトではオフです。オフの間、Google アプリは代わりに Composio と Arcade 経由で提供され、組み込みコネクターは設定や実行ができません。"
           checked={experimentalQuery.data?.enableGoogleWorkspaceConnector === true}
           onCheckedChange={(checked) => toggleMutation.mutate({ enableGoogleWorkspaceConnector: checked })}
           disabled={toggleMutation.isPending}
           settingKey="enableGoogleWorkspaceConnector"
           managed={managedKeys.enableGoogleWorkspaceConnector}
-          ariaLabel="Toggle Paperclip Google Workspace connector experimental setting"
+          ariaLabel="Paperclip Google Workspace コネクターの実験的設定を切り替え"
         />
 
         <ExperimentalToggleCard
-          title="Google Workspace Paperclip Closed Beta"
-          description="Show the self-managed Google Workspace Closed Beta connector that uses your own Google OAuth client."
-          footnote="On by default while Paperclip's official Google Workspace connector is in review. Turn off on stacks that should only offer the official managed connector."
+          title="Google Workspace Paperclip クローズドベータ"
+          description="独自の Google OAuth クライアントを使用するセルフマネージド Google Workspace クローズドベータコネクターを表示します。"
+          footnote="Paperclip 公式の Google Workspace コネクターが審査中の間はデフォルトでオンになっています。公式マネージドコネクターのみを提供すべき環境ではオフにしてください。"
           checked={experimentalQuery.data?.enableGoogleWorkspaceSelfManagedConnector !== false}
           onCheckedChange={(checked) => toggleMutation.mutate({ enableGoogleWorkspaceSelfManagedConnector: checked })}
           disabled={toggleMutation.isPending}
           settingKey="enableGoogleWorkspaceSelfManagedConnector"
           managed={managedKeys.enableGoogleWorkspaceSelfManagedConnector}
-          ariaLabel="Toggle Google Workspace Paperclip Closed Beta connector setting"
+          ariaLabel="Google Workspace Paperclip クローズドベータコネクター設定を切り替え"
         />
 
 
         <ExperimentalToggleCard
           title="Grok Bot"
-          description="Connect an existing Grok Bot as an agent. Verify routine delivery and an authenticated reply before assigning work."
-          footnote="Requires Paperclip Runner and authenticated public HTTPS. Usage is not reported. Turning this off blocks Grok calls and new dispatch."
+          description="既存の Grok Bot をエージェントとして接続します。作業を割り当てる前に、ルーチン配信と認証済み返信を確認してください。"
+          footnote="Paperclip Runner と認証済みの公開 HTTPS が必要です。使用量は報告されません。オフにすると Grok 呼び出しと新規ディスパッチがブロックされます。"
           checked={experimentalQuery.data?.enableGrokBot === true}
           onCheckedChange={checked => toggleMutation.mutate({ enableGrokBot: checked })}
           disabled={toggleMutation.isPending}
           settingKey="enableGrokBot" managed={managedKeys.enableGrokBot}
-          ariaLabel="Toggle Grok Bot experimental setting"
+          ariaLabel="Grok Bot の実験的設定を切り替え"
         />
 
 
         <ExperimentalToggleCard
-          title="Memory connectors"
-          description="Connect Mem0, Zep, Supermemory, Cognee, and Honcho for long-term memory and context."
-          footnote="Turning this off hides setup for these connectors. Existing connections keep running."
+          title="メモリコネクター"
+          description="長期記憶とコンテキストのために Mem0、Zep、Supermemory、Cognee、Honcho を接続します。"
+          footnote="オフにするとこれらのコネクターの設定が非表示になります。既存の接続は引き続き動作します。"
           checked={experimentalQuery.data?.enableMemoryConnectors === true}
           onCheckedChange={(checked) => toggleMutation.mutate({ enableMemoryConnectors: checked })}
           disabled={toggleMutation.isPending}
           settingKey="enableMemoryConnectors"
           managed={managedKeys.enableMemoryConnectors}
-          ariaLabel="Toggle memory connectors experimental setting"
+          ariaLabel="メモリコネクターの実験的設定を切り替え"
         />
 
         <ExperimentalToggleCard
-          title="Muse — Personal agent"
-          description="Connect your personal Meta Muse. Pair it, detect its receiver, and verify an independent background reply before assigning tasks."
-          footnote="Requires Paperclip Runner and an authenticated instance with a public HTTPS URL. Turning this off blocks new work; cleanup and stop evidence remain available. Provider usage and cost are unavailable."
+          title="Muse — パーソナルエージェント"
+          description="個人の Meta Muse を接続します。ペアリングしてレシーバーを検出し、タスクを割り当てる前に独立したバックグラウンド返信を確認してください。"
+          footnote="Paperclip Runner と公開 HTTPS URL を持つ認証済みインスタンスが必要です。オフにすると新規作業はブロックされますが、クリーンアップと停止エビデンスは引き続き利用できます。プロバイダーの使用量とコストは取得できません。"
           checked={experimentalQuery.data?.enableMuse === true}
           onCheckedChange={(checked) => toggleMutation.mutate({ enableMuse: checked })}
           disabled={toggleMutation.isPending}
           settingKey="enableMuse"
           managed={managedKeys.enableMuse}
-          ariaLabel="Toggle Muse experimental setting"
+          ariaLabel="Muse の実験的設定を切り替え"
         />
 
         <ExperimentalToggleCard
           title="OpenAI Dot"
-          description="Add OpenAI Dot as a standalone agent choice. Pair your Dot and verify event delivery before assigning work."
-          footnote="Requires an authenticated instance with a public HTTPS URL. Turning this off blocks Dot calls and new work; saved connections are kept."
+          description="OpenAI Dot を独立したエージェント選択肢として追加します。作業を割り当てる前に Dot をペアリングし、イベント配信を確認してください。"
+          footnote="公開 HTTPS URL を持つ認証済みインスタンスが必要です。オフにすると Dot の呼び出しと新規作業がブロックされます。保存済みの接続は保持されます。"
           checked={experimentalQuery.data?.enableOpenAiDot === true}
           onCheckedChange={(checked) => toggleMutation.mutate({ enableOpenAiDot: checked })}
           disabled={toggleMutation.isPending}
           settingKey="enableOpenAiDot"
           managed={managedKeys.enableOpenAiDot}
-          ariaLabel="Toggle OpenAI Dot experimental setting"
+          ariaLabel="OpenAI Dot の実験的設定を切り替え"
         />
 
 
         <ExperimentalToggleCard
           title="Paperclip Runner"
-          description="Allow agents to select Paperclip Runner, including authenticated runner ingress when a sandbox requires it. First-run setup offers qualified GitHub Copilot. Turning this off hides the choice without affecting existing native runs."
+          description="サンドボックスで必要な場合の認証済みランナーインレスを含め、エージェントが Paperclip Runner を選択できるようにします。初回セットアップでは認定済みの GitHub Copilot が提供されます。オフにすると既存のネイティブ実行に影響を与えずに選択肢を非表示にします。"
           checked={enableNativeRunner}
           onCheckedChange={(checked) =>
             toggleMutation.mutate({ enableNativeRunner: checked })
@@ -648,18 +647,18 @@ export function InstanceExperimentalSettings() {
           disabled={toggleMutation.isPending}
           settingKey="enableNativeRunner"
           managed={managedKeys.enableNativeRunner}
-          ariaLabel="Toggle Paperclip Runner experimental setting"
+          ariaLabel="Paperclip Runner の実験的設定を切り替え"
         />
 
         <ExperimentalToggleCard
-          title="Record Databases"
-          description="Browse and edit structured company records in typed databases with lazy slash-path folders, Table and Board views, two-way relations, files & media, linked tasks, and Markdown document bodies."
-          footnote="Turning this off hides the Databases web UI routes; agent APIs, CLI commands, and existing database and record data remain active."
+          title="レコードデータベース"
+          description="遅延スラッシュパスフォルダ、テーブル・ボードビュー、双方向リレーション、ファイルとメディア、リンクされたタスク、Markdownドキュメント本文を備えた型付きデータベースで、構造化された組織レコードを参照・編集します。"
+          footnote="オフにするとデータベースのWeb UIルートが非表示になります。エージェントAPI、CLIコマンド、既存のデータベースとレコードデータは引き続き有効です。"
           action={
             enableRecords ? (
               <Button asChild variant="outline" size="sm">
                 <Link to="/records">
-                  Open Databases
+                  データベースを開く
                   <ArrowUpRight className="size-3.5" />
                 </Link>
               </Button>
@@ -670,12 +669,12 @@ export function InstanceExperimentalSettings() {
           disabled={toggleMutation.isPending}
           settingKey="enableRecords"
           managed={managedKeys.enableRecords}
-          ariaLabel="Toggle Record Databases experimental setting"
+          ariaLabel="レコードデータベースの実験的設定を切り替え"
         />
 
         <ExperimentalToggleCard
-          title="Simplified English Interactions"
-          description="Instruct agents to write user interactions (plan confirmations, questions, suggested tasks, checkbox prompts) in ASD-STE100 Simplified Technical English, with brief context on what information the decision needs and what happens for each choice."
+          title="Simplified English インタラクション"
+          description="計画確認、質問、提案タスク、チェックボックスプロンプトなどのユーザーインタラクションを、決定に必要な情報と各選択肢の結果の簡単なコンテキストを添えて ASD-STE100 Simplified Technical English で記述するようエージェントに指示します。"
           checked={enableSimplifiedEnglishInteractions}
           onCheckedChange={(checked) =>
             toggleMutation.mutate({ enableSimplifiedEnglishInteractions: checked })
@@ -683,13 +682,13 @@ export function InstanceExperimentalSettings() {
           disabled={toggleMutation.isPending}
           settingKey="enableSimplifiedEnglishInteractions"
           managed={managedKeys.enableSimplifiedEnglishInteractions}
-          ariaLabel="Toggle simplified english interactions experimental setting"
+          ariaLabel="Simplified English インタラクションの実験的設定を切り替え"
         />
 
         <ExperimentalToggleCard
-          title="Interactive Decision Views"
-          description="Allow agents to attach sandboxed interactive HTML/JS review and decision surfaces (request_decision_view) to task decisions. Agents only receive the decision view tool when enabled."
-          footnote="Turning this off hides the tool and blocks new decision views while keeping existing cards readable and resolvable."
+          title="インタラクティブ判断ビュー"
+          description="エージェントがサンドボックス化されたインタラクティブ HTML/JS レビュー・判断画面（request_decision_view）をタスクの判断に添付できるようにします。有効な場合のみエージェントに判断ビューツールが渡されます。"
+          footnote="オフにするとツールが非表示になり新しい判断ビューがブロックされますが、既存のカードは引き続き閲覧・解決できます。"
           checked={enableInteractiveDecisionViews}
           onCheckedChange={(checked) =>
             toggleMutation.mutate({ enableInteractiveDecisionViews: checked })
@@ -697,13 +696,13 @@ export function InstanceExperimentalSettings() {
           disabled={toggleMutation.isPending}
           settingKey="enableInteractiveDecisionViews"
           managed={managedKeys.enableInteractiveDecisionViews}
-          ariaLabel="Toggle interactive decision views experimental setting"
+          ariaLabel="インタラクティブ判断ビューの実験的設定を切り替え"
         />
 
         <ExperimentalToggleCard
-          title="Status Cards"
-          description="Enable the experimental shared status-card board and its gated API. Existing card data is kept when this is disabled."
-          footnote="Enabling Status Cards also enables Summaries."
+          title="ステータスカード"
+          description="実験的な共有ステータスカードボードとそのゲート付きAPIを有効にします。無効にしても既存のカードデータは保持されます。"
+          footnote="ステータスカードを有効にするとサマリーも有効になります。"
           checked={enableStatusCards}
           onCheckedChange={(checked) =>
             toggleMutation.mutate(
@@ -715,25 +714,25 @@ export function InstanceExperimentalSettings() {
           disabled={toggleMutation.isPending || statusCardsBlockedByManagedSummaries}
           settingKey="enableStatusCards"
           managed={managedKeys.enableStatusCards}
-          ariaLabel="Toggle status cards experimental setting"
+          ariaLabel="ステータスカードの実験的設定を切り替え"
         />
 
         <ExperimentalToggleCard
-          title="Streamlined UI"
-          description="Use the simplified main sidebar, shared Tasks and Inbox presentation, focused task detail layout, and contextual navigation across Agents, Routines, Skills, and Settings."
-          footnote="Turning this off restores the legacy shell and navigation. Task and page data are unchanged."
+          title="スリム化 UI"
+          description="簡素化されたメインサイドバー、共有のタスクと受信トレイ表示、集中型タスク詳細レイアウト、エージェント・ルーチン・スキル・設定間のコンテキストナビゲーションを使用します。"
+          footnote="オフにすると従来のシェルとナビゲーションが復元されます。タスクとページのデータは変更されません。"
           checked={enableStreamlinedUi}
           onCheckedChange={(checked) => toggleMutation.mutate({ enableStreamlinedUi: checked })}
           disabled={toggleMutation.isPending}
           settingKey="enableStreamlinedUi"
           managed={managedKeys.enableStreamlinedUi}
-          ariaLabel="Toggle Streamlined UI experimental setting"
+          ariaLabel="スリム化 UI の実験的設定を切り替え"
         />
 
         <ExperimentalToggleCard
-          title="Summaries"
-          description="Show Summarizer-generated status slots on project and workspace pages, with on-demand refresh and revision history. Existing summary data is kept when this is disabled."
-          footnote="Status Cards requires Summaries. Disabling Summaries also disables Status Cards."
+          title="サマリー"
+          description="プロジェクトおよびワークスペースページに Summarizer が生成したステータススロットを、オンデマンド更新とリビジョン履歴とともに表示します。無効にしても既存のサマリーデータは保持されます。"
+          footnote="ステータスカードにはサマリーが必要です。サマリーを無効にするとステータスカードも無効になります。"
           checked={enableSummaries}
           onCheckedChange={(checked) =>
             toggleMutation.mutate(
@@ -745,13 +744,13 @@ export function InstanceExperimentalSettings() {
           disabled={toggleMutation.isPending || summariesRequiredByManagedStatusCards}
           settingKey="enableSummaries"
           managed={managedKeys.enableSummaries}
-          ariaLabel="Toggle summaries experimental setting"
+          ariaLabel="サマリーの実験的設定を切り替え"
         />
 
         {enableIsolatedWorkspaces && (
           <ExperimentalToggleCard
-            title="Use Isolated Workspaces By Default"
-            description="Treat a project that has no execution workspace policy of its own as if it selected isolated workspaces, so its tasks get a per-task worktree instead of sharing the project checkout. A project that carries its own policy keeps it."
+            title="デフォルトで分離ワークスペースを使用"
+            description="独自の実行ワークスペースポリシーを持たないプロジェクトを分離ワークスペース選択済みとして扱い、プロジェクトのチェックアウトを共有する代わりにタスクごとのワークツリーを作成します。独自のポリシーを持つプロジェクトはそれを維持します。"
             checked={enableIsolatedWorkspacesByDefault}
             onCheckedChange={(checked) =>
               toggleMutation.mutate({ enableIsolatedWorkspacesByDefault: checked })
@@ -759,7 +758,7 @@ export function InstanceExperimentalSettings() {
             disabled={toggleMutation.isPending}
             settingKey="enableIsolatedWorkspacesByDefault"
             managed={managedKeys.enableIsolatedWorkspacesByDefault}
-            ariaLabel="Toggle isolated workspaces by default experimental setting"
+            ariaLabel="デフォルトで分離ワークスペースを使用する実験的設定を切り替え"
           />
         )}
       </section>
@@ -768,17 +767,17 @@ export function InstanceExperimentalSettings() {
         <section className="space-y-3" aria-labelledby="developer-mode-heading">
           <div className="space-y-1">
             <h2 id="developer-mode-heading" className="text-sm font-semibold">
-              Paperclip Developer Mode
+              Paperclip 開発者モード
             </h2>
             <p className="text-sm text-muted-foreground">
-              Internal tools for developing, testing, and debugging Paperclip.
+              Paperclip の開発、テスト、デバッグ用の内部ツール。
             </p>
           </div>
 
           <ExperimentalToggleCard
             heading="h3"
-            title="Auto-Restart Dev Server When Idle"
-            description="In `pnpm dev:once`, wait for all queued and running local agent runs to finish, then restart the server automatically when backend changes or migrations make the current boot stale."
+            title="アイドル時に開発サーバーを自動再起動"
+            description="`pnpm dev:once` において、バックエンドの変更やマイグレーションで現在の起動状態が古くなった際、キュー済みおよび実行中のすべてのローカルエージェント実行が完了するのを待ってからサーバーを自動的に再起動します。"
             checked={autoRestartDevServerWhenIdle}
             onCheckedChange={(checked) =>
               toggleMutation.mutate({ autoRestartDevServerWhenIdle: checked })
@@ -786,13 +785,13 @@ export function InstanceExperimentalSettings() {
             disabled={toggleMutation.isPending}
             settingKey="autoRestartDevServerWhenIdle"
             managed={managedKeys.autoRestartDevServerWhenIdle}
-            ariaLabel="Toggle guarded dev-server auto-restart"
+            ariaLabel="保護付き開発サーバー自動再起動を切り替え"
           />
 
           <ExperimentalToggleCard
             heading="h3"
-            title="Managed Environment Only"
-            description="Hide the local environment and run all agents in the platform-managed environment."
+            title="マネージド環境のみ"
+            description="ローカル環境を非表示にし、すべてのエージェントをプラットフォーム管理環境で実行します。"
             checked={enableManagedSandboxOnly}
             onCheckedChange={(checked) =>
               toggleMutation.mutate({ enableManagedSandboxOnly: checked })
@@ -800,13 +799,13 @@ export function InstanceExperimentalSettings() {
             disabled={toggleMutation.isPending}
             settingKey="enableManagedSandboxOnly"
             managed={managedKeys.enableManagedSandboxOnly}
-            ariaLabel="Toggle managed environment only experimental setting"
+            ariaLabel="マネージド環境のみの実験的設定を切り替え"
           />
 
           <ExperimentalToggleCard
             heading="h3"
-            title="Paperclip Developer Mode"
-            description="Show internal Paperclip maintainer tools and observability links, including Honeycomb trace queries on run pages."
+            title="Paperclip 開発者モード"
+            description="実行ページの Honeycomb トレースクエリなど、Paperclip メンテナー向けの内部ツールと可観測性リンクを表示します。"
             checked={enablePaperclipDeveloperMode}
             onCheckedChange={(checked) =>
               toggleMutation.mutate({ enablePaperclipDeveloperMode: checked })
@@ -814,12 +813,12 @@ export function InstanceExperimentalSettings() {
             disabled={toggleMutation.isPending}
             settingKey="enablePaperclipDeveloperMode"
             managed={managedKeys.enablePaperclipDeveloperMode}
-            ariaLabel="Toggle Paperclip developer mode experimental setting"
+            ariaLabel="Paperclip 開発者モードの実験的設定を切り替え"
           />
 
           {showWorktreeRunExecution ? (
             <ExperimentalSettingCard
-              title="Run tasks in this worktree"
+              title="このワークツリーでタスクを実行"
               heading="h3"
               badge={worktreeRunExecutionManaged ? <ManagedByCloudBadge /> : null}
               toggle={
@@ -830,25 +829,22 @@ export function InstanceExperimentalSettings() {
                     toggleMutation.mutate({ enableWorktreeRunExecution: checked });
                   }}
                   disabled={toggleMutation.isPending || worktreeRunExecutionManaged}
-                  aria-label="Toggle worktree run execution setting"
+                  aria-label="ワークツリー実行設定を切り替え"
                 />
               }
             >
               <p>
-                This is an isolated git-worktree preview instance. Turn this on to let the scheduler execute runs
-                here. Only tasks created after enabling will run automatically — copied/pre-existing tasks stay
-                parked. Toggling off and on resets the cutoff.
+                これは分離された git-worktree プレビューインスタンスです。スケジューラーにここで実行させるにはオンにしてください。有効化後に作成されたタスクのみが自動実行され、コピーされた／既存のタスクは停止したままになります。オフにしてからオンに戻すとカットオフがリセットされます。
               </p>
 
               {worktreeRunExecutionState.kind === "armed" ? (
                 <div className={`flex items-center gap-2 rounded-md border ${uiStyle("border-emerald-500/30 bg-emerald-500/5", "border-success/30 bg-success-surface")} px-3 py-2 text-sm text-foreground`}>
                   <Play className={uiStyle("h-4 w-4 shrink-0 text-emerald-600", "h-4 w-4 shrink-0 text-success")} />
                   <span>
-                    Running tasks created after{" "}
                     <span className="font-medium">
                       {formatActivationTimestamp(worktreeRunExecutionState.activatedAt)}
-                    </span>
-                    .
+                    </span>{" "}
+                    以降に作成されたタスクを実行中。
                   </span>
                 </div>
               ) : null}
@@ -857,12 +853,12 @@ export function InstanceExperimentalSettings() {
                 <div className={`flex items-start gap-2 rounded-md border ${uiStyle("border-amber-500/30 bg-amber-500/5", "border-warning/30 bg-warning-surface")} px-3 py-2 text-sm`}>
                   <AlertTriangle className={uiStyle("mt-0.5 h-4 w-4 shrink-0 text-amber-700", "mt-0.5 h-4 w-4 shrink-0 text-warning")} />
                   <div className="space-y-0.5">
-                    <p className="font-medium text-foreground">Execution is suppressed — effectively off.</p>
+                    <p className="font-medium text-foreground">実行は抑制されています（実質オフ）。</p>
                     <p className="text-muted-foreground">
                       {worktreeRunExecutionState.reason === "instance_mismatch"
-                        ? "This setting was armed in a different instance and copied here, so no tasks run automatically."
-                        : "This setting is missing its activation cutoff, so no tasks run automatically."}{" "}
-                      Toggle it off and back on to arm execution for tasks created here.
+                        ? "この設定は別のインスタンスで有効化されてここにコピーされたため、タスクは自動実行されません。"
+                        : "この設定には有効化カットオフが設定されていないため、タスクは自動実行されません。"}{" "}
+                      ここで作成されたタスクの実行を有効にするには、一度オフにしてからオンに戻してください。
                     </p>
                   </div>
                 </div>
@@ -872,8 +868,8 @@ export function InstanceExperimentalSettings() {
 
           <ExperimentalToggleCard
             heading="h3"
-            title="Server Info Debug View"
-            description='Show a "Server" section in the account drawer with the current server restart time and running commit.'
+            title="サーバー情報デバッグビュー"
+            description="アカウントドロワーに現在のサーバー再起動時刻と実行中のコミットを含む「サーバー」セクションを表示します。"
             checked={enableServerInfoDebugView}
             onCheckedChange={(checked) =>
               toggleMutation.mutate({ enableServerInfoDebugView: checked })
@@ -881,13 +877,13 @@ export function InstanceExperimentalSettings() {
             disabled={toggleMutation.isPending}
             settingKey="enableServerInfoDebugView"
             managed={managedKeys.enableServerInfoDebugView}
-            ariaLabel="Toggle server info debug view experimental setting"
+            ariaLabel="サーバー情報デバッグビューの実験的設定を切り替え"
           />
 
           <ExperimentalToggleCard
             heading="h3"
-            title="Task Plan Decomposition"
-            description="Show accepted-plan decomposition history on task detail pages. Intended for debugging and validating subtask creation behavior while the presentation is still being refined."
+            title="タスク計画の分解"
+            description="タスク詳細ページに承認済み計画の分解履歴を表示します。表示形式の調整中にサブタスク作成動作をデバッグおよび検証するための機能です。"
             checked={enableIssuePlanDecompositions}
             onCheckedChange={(checked) =>
               toggleMutation.mutate({ enableIssuePlanDecompositions: checked })
@@ -895,7 +891,7 @@ export function InstanceExperimentalSettings() {
             disabled={toggleMutation.isPending}
             settingKey="enableIssuePlanDecompositions"
             managed={managedKeys.enableIssuePlanDecompositions}
-            ariaLabel="Toggle task plan decomposition panel experimental setting"
+            ariaLabel="タスク計画分解パネルの実験的設定を切り替え"
           />
         </section>
       ) : null}
@@ -904,16 +900,16 @@ export function InstanceExperimentalSettings() {
         <section className="space-y-3" aria-labelledby="legacy-heading">
           <div className="space-y-1">
             <h2 id="legacy-heading" className="text-sm font-semibold">
-              Legacy
+              レガシー
             </h2>
-            <p className="text-sm text-muted-foreground">These features are going to be removed.</p>
+            <p className="text-sm text-muted-foreground">これらの機能は今後削除される予定です。</p>
           </div>
 
           <ExperimentalToggleCard
             heading="h3"
-            title="Classic Task Interface"
-            description="Restores the previous task detail page: the page-level header with inline description editing, the plain comment thread, and the fixed Properties sidebar. Chat-only features — streaming activity folding, inline plan and question cards, the three-mode composer — are unavailable in the classic view."
-            footnote="Switching takes effect immediately. No task data is affected."
+            title="クラシックタスクインターフェース"
+            description="以前のタスク詳細ページ（インライン説明編集付きページレベルヘッダー、プレーンなコメントスレッド、固定プロパティサイドバー）を復元します。ストリーミングアクティビティの折りたたみ、インライン計画・質問カード、3モードコンポーザーなどのチャット専用機能はクラシックビューでは利用できません。"
+            footnote="切り替えは即座に反映されます。タスクデータには影響しません。"
             checked={enableClassicTaskInterface}
             onCheckedChange={(checked) =>
               toggleMutation.mutate({ enableClassicTaskInterface: checked })
@@ -921,13 +917,13 @@ export function InstanceExperimentalSettings() {
             disabled={toggleMutation.isPending}
             settingKey="enableClassicTaskInterface"
             managed={managedKeys.enableClassicTaskInterface}
-            ariaLabel="Toggle classic task interface experimental setting"
+            ariaLabel="クラシックタスクインターフェースの実験的設定を切り替え"
           />
 
           <ExperimentalToggleCard
             heading="h3"
-            title="Goals Sidebar Link"
-            description="Restore the Goals item in the main sidebar while the goals surface is being evaluated."
+            title="目標（Goals）サイドバーリンク"
+            description="目標機能の検証中、メインサイドバーに「目標」項目を復元します。"
             checked={enableGoalsSidebarLink}
             onCheckedChange={(checked) =>
               toggleMutation.mutate({ enableGoalsSidebarLink: checked })
@@ -935,7 +931,7 @@ export function InstanceExperimentalSettings() {
             disabled={toggleMutation.isPending}
             settingKey="enableGoalsSidebarLink"
             managed={managedKeys.enableGoalsSidebarLink}
-            ariaLabel="Toggle goals sidebar link experimental setting"
+            ariaLabel="目標サイドバーリンクの実験的設定を切り替え"
           />
         </section>
       ) : null}
