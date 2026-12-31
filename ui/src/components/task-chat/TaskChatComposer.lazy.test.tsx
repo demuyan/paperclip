@@ -128,7 +128,7 @@ describe("TaskChatComposer lazy MarkdownEditor shell", () => {
       '[data-testid="lazy-markdown-editor-fallback"]',
     );
     expect(fallback).not.toBeNull();
-    expect(fallback?.placeholder).toBe("Work with Helper");
+    expect(fallback?.placeholder).toBe("Helper と作業する");
     expect(mockControl.mounts).toBe(0);
     expect(container.querySelector('[data-testid="upgraded-markdown-editor"]')).toBeNull();
 
@@ -144,7 +144,7 @@ describe("TaskChatComposer lazy MarkdownEditor shell", () => {
     );
     expect(upgraded).not.toBeNull();
     expect(upgraded?.value).toBe("Ship the bundle split");
-    expect(upgraded?.placeholder).toBe("Work with Helper");
+    expect(upgraded?.placeholder).toBe("Helper と作業する");
     expect(mockControl.mounts).toBe(1);
     expect(mockControl.focusCalls).toBeGreaterThanOrEqual(1);
   });

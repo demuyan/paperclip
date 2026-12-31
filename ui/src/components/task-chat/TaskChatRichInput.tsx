@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { useTranslation } from "@/i18n";
 import { Loader2, Plus } from "lucide-react";
 import {
   LazyMarkdownEditor,
@@ -49,6 +50,7 @@ export function TaskChatRichInput({
   questionAnswer = false,
   plainText = false,
 }: TaskChatRichInputProps) {
+  const { t } = useTranslation();
   const mobile = useTaskChatComposerTakeoverActions()?.mobile ?? false;
   const editorRef = useRef<MarkdownEditorRef>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -249,7 +251,7 @@ export function TaskChatRichInput({
               !questionAnswer && "-ml-3",
             )}
             aria-label={attachAriaLabel}
-            title="Attach image"
+            title={t("taskChat.composer.attachImage")}
             disabled={disabled || uploading}
             onClick={() => fileInputRef.current?.click()}
           >

@@ -3,7 +3,17 @@
 import { act, StrictMode, useState, type ComponentProps, type ReactElement } from "react";
 import { flushSync } from "react-dom";
 import { createRoot, type Root } from "react-dom/client";
-import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
+import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
+import { i18n, t } from "@/i18n";
+import { DEFAULT_LOCALE } from "@/i18n/locales";
+
+beforeAll(async () => {
+  await i18n.changeLanguage("en");
+});
+
+afterAll(async () => {
+  await i18n.changeLanguage(DEFAULT_LOCALE);
+});
 import { loadMarkdownEditor } from "@/components/LazyMarkdownEditor";
 import {
   buildAgentMentionHref,
@@ -2715,7 +2725,7 @@ beforeEach(() => {
       expect(order()[0]).toBe("agent:delta");
 
       idReads = 0;
-      const search = document.querySelector<HTMLInputElement>('[aria-label="Search assignees"]')!;
+      const search = document.querySelector<HTMLInputElement>(`[aria-label="${t("taskChat.composer.searchAssignees")}"]`)!;
       await act(async () => {
         Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")!.set!.call(search, "Lee");
         search.dispatchEvent(new Event("input", { bubbles: true }));

@@ -1,4 +1,5 @@
 import { Loader2, Square } from "lucide-react";
+import { useTranslation } from "@/i18n";
 import { cn } from "@/lib/utils";
 
 interface ComposerStopButtonProps {
@@ -18,13 +19,14 @@ export function ComposerStopButton({
   className,
   testId,
 }: ComposerStopButtonProps) {
+  const { t } = useTranslation();
   return (
     <button
       type="button"
       onClick={onStop}
       disabled={disabled || stopping}
-      title={stopping ? "Stopping…" : "Stop response"}
-      aria-label={stopping ? "Stopping…" : "Stop"}
+      title={stopping ? t("taskChat.composer.stopping") : t("taskChat.composer.stopResponse")}
+      aria-label={stopping ? t("taskChat.composer.stopping") : t("common.stop")}
       className={cn(
         "flex size-8 min-h-8 min-w-8 shrink-0 aspect-square items-center justify-center rounded-full transition-transform hover:scale-105 disabled:scale-100 disabled:opacity-50",
         variant === "secondary"

@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { t } from "@/i18n";
 import {
   AlertTriangle,
   Archive,
@@ -537,7 +538,7 @@ export function BulkMutationSummaryCard({
             <TabBar
               items={tabItems}
               size="compact"
-              label="Updated record databases"
+              label={t("taskChat.recordCards.updatedDatabases")}
             />
           </div>
         </div>

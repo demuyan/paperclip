@@ -293,7 +293,7 @@ describe("CoordinatorSidebar pinned and recents deduplication", () => {
   }
 
   function recentsText() {
-    return container.querySelector('[role="region"][aria-label="Recents"]')?.textContent ?? "";
+    return container.querySelector('[role="region"][aria-label="最近のタスク"]')?.textContent ?? "";
   }
 
   it("omits pinned agents, tasks, and projects from Recents and updates when pinning or unpinning", () => {
@@ -309,12 +309,12 @@ describe("CoordinatorSidebar pinned and recents deduplication", () => {
 
     renderSidebar("/PAP/projects/alpha");
 
-    expect(container.querySelector('button[aria-label="Unpin Codie"]')).toBeTruthy();
-    expect(container.querySelector('button[aria-label="Unpin Mayer"]')).toBeTruthy();
+    expect(container.querySelector('button[aria-label="Codie のピン留めを解除"]')).toBeTruthy();
+    expect(container.querySelector('button[aria-label="Mayer のピン留めを解除"]')).toBeTruthy();
     expect(
-      container.querySelector('button[aria-label="Unpin Set up hourly pull request follow-ups"]'),
+      container.querySelector('button[aria-label="Set up hourly pull request follow-ups のピン留めを解除"]'),
     ).toBeTruthy();
-    expect(container.querySelector('button[aria-label="Unpin Alpha Project"]')).toBeTruthy();
+    expect(container.querySelector('button[aria-label="Alpha Project のピン留めを解除"]')).toBeTruthy();
 
     const recentsBefore = recentsText();
     expect(recentsBefore).not.toContain("Codie");
@@ -324,17 +324,17 @@ describe("CoordinatorSidebar pinned and recents deduplication", () => {
     expect(recentsBefore).toContain("Speko");
     expect(recentsBefore).toContain("Investigate and fix failed tests");
 
-    const unpinCodie = container.querySelector<HTMLButtonElement>('button[aria-label="Unpin Codie"]')!;
+    const unpinCodie = container.querySelector<HTMLButtonElement>('button[aria-label="Codie のピン留めを解除"]')!;
     act(() => {
       unpinCodie.click();
     });
     expect(recentsText()).toContain("Codie");
 
-    const pinSpeko = container.querySelector<HTMLButtonElement>('button[aria-label="Pin Speko"]')!;
+    const pinSpeko = container.querySelector<HTMLButtonElement>('button[aria-label="Speko をピン留め"]')!;
     act(() => {
       pinSpeko.click();
     });
-    expect(container.querySelector('button[aria-label="Unpin Speko"]')).toBeTruthy();
+    expect(container.querySelector('button[aria-label="Speko のピン留めを解除"]')).toBeTruthy();
     expect(recentsText()).not.toContain("Speko");
   });
 
@@ -352,7 +352,7 @@ describe("CoordinatorSidebar pinned and recents deduplication", () => {
 
     renderSidebar("/PAP/issues");
 
-    expect(container.querySelector('[role="region"][aria-label="Recents"]')).toBeNull();
+    expect(container.querySelector('[role="region"][aria-label="最近のタスク"]')).toBeNull();
   });
 
   it("hides Databases from More and Pinned navigation when enableRecords is disabled", () => {
@@ -362,7 +362,7 @@ describe("CoordinatorSidebar pinned and recents deduplication", () => {
 
     expect(document.body.querySelector('a[href="/PAP/records"]')).toBeNull();
 
-    const moreButton = container.querySelector<HTMLButtonElement>('button[aria-label="More workspace pages"]')!;
+    const moreButton = container.querySelector<HTMLButtonElement>('button[aria-label="その他のワークスペースページ"]')!;
     act(() => {
       moreButton.click();
     });
@@ -375,22 +375,22 @@ describe("CoordinatorSidebar pinned and recents deduplication", () => {
 
     expect(container.querySelector('a[href="/PAP/records"]')).toBeNull();
 
-    const moreButton = container.querySelector<HTMLButtonElement>('button[aria-label="More workspace pages"]')!;
+    const moreButton = container.querySelector<HTMLButtonElement>('button[aria-label="その他のワークスペースページ"]')!;
     act(() => {
       moreButton.click();
     });
 
     const moreDatabasesLink = document.body.querySelector<HTMLAnchorElement>('a[href="/PAP/records"]');
-    expect(moreDatabasesLink?.textContent).toContain("Databases");
+    expect(moreDatabasesLink?.textContent).toContain("データベース");
 
-    const pinDatabases = document.body.querySelector<HTMLButtonElement>('button[aria-label="Pin Databases"]')!;
+    const pinDatabases = document.body.querySelector<HTMLButtonElement>('button[aria-label="データベース をピン留め"]')!;
     act(() => {
       pinDatabases.click();
     });
 
     expect(container.querySelector('a[href="/PAP/records"]')).toBeTruthy();
-    expect(container.querySelector('button[aria-label="Unpin Databases"]')).toBeTruthy();
-    const moreContent = document.body.querySelector<HTMLElement>('[aria-label="More workspace pages"][tabindex="-1"]');
+    expect(container.querySelector('button[aria-label="データベース のピン留めを解除"]')).toBeTruthy();
+    const moreContent = document.body.querySelector<HTMLElement>('[aria-label="その他のワークスペースページ"][tabindex="-1"]');
     expect(moreContent?.querySelector('a[href="/PAP/records"]')).toBeNull();
     expect(document.activeElement).toBe(moreContent?.querySelector('a[href="/PAP/agents/all"]'));
   });
@@ -403,13 +403,13 @@ describe("CoordinatorSidebar pinned and recents deduplication", () => {
 
     renderSidebar("/PAP/issues", { enableRecords: true });
 
-    const moreButton = container.querySelector<HTMLButtonElement>('button[aria-label="More workspace pages"]')!;
+    const moreButton = container.querySelector<HTMLButtonElement>('button[aria-label="その他のワークスペースページ"]')!;
     act(() => {
       moreButton.click();
     });
 
     const moreContent = () =>
-      document.body.querySelector<HTMLElement>('[aria-label="More workspace pages"][tabindex="-1"]')!;
+      document.body.querySelector<HTMLElement>('[aria-label="その他のワークスペースページ"][tabindex="-1"]')!;
 
     expect(moreContent().querySelector('a[href="/PAP/routines"]')).toBeNull();
     expect(moreContent().querySelector('a[href="/PAP/artifacts"]')).toBeNull();
@@ -426,7 +426,7 @@ describe("CoordinatorSidebar pinned and recents deduplication", () => {
 
     expect(moreContent().querySelectorAll('[role="separator"]')).toHaveLength(1);
 
-    const unpinSkills = container.querySelector<HTMLButtonElement>('button[aria-label="Unpin Skills"]')!;
+    const unpinSkills = container.querySelector<HTMLButtonElement>('button[aria-label="スキル のピン留めを解除"]')!;
     act(() => {
       unpinSkills.click();
     });
@@ -455,34 +455,34 @@ describe("CoordinatorSidebar pinned and recents deduplication", () => {
 
     renderSidebar("/PAP/issues", { enableRecords: true });
 
-    const initialMoreButton = container.querySelector<HTMLButtonElement>('button[aria-label="More workspace pages"]')!;
+    const initialMoreButton = container.querySelector<HTMLButtonElement>('button[aria-label="その他のワークスペースページ"]')!;
     act(() => {
       initialMoreButton.click();
     });
 
-    const pinSettings = document.body.querySelector<HTMLButtonElement>('button[aria-label="Pin Settings"]')!;
+    const pinSettings = document.body.querySelector<HTMLButtonElement>('button[aria-label="設定 をピン留め"]')!;
     act(() => {
       pinSettings.focus();
       pinSettings.click();
     });
 
-    expect(container.querySelector('button[aria-label="More workspace pages"]')).toBeNull();
+    expect(container.querySelector('button[aria-label="その他のワークスペースページ"]')).toBeNull();
     expect(document.activeElement).toBe(container.querySelector('a[href="/PAP/settings"]'));
 
-    const unpinSettings = container.querySelector<HTMLButtonElement>('button[aria-label="Unpin Settings"]')!;
+    const unpinSettings = container.querySelector<HTMLButtonElement>('button[aria-label="設定 のピン留めを解除"]')!;
     act(() => {
       unpinSettings.click();
     });
 
-    const moreButton = container.querySelector<HTMLButtonElement>('button[aria-label="More workspace pages"]');
+    const moreButton = container.querySelector<HTMLButtonElement>('button[aria-label="その他のワークスペースページ"]');
     expect(moreButton).toBeTruthy();
-    expect(document.body.querySelector('[aria-label="More workspace pages"][tabindex="-1"]')).toBeNull();
+    expect(document.body.querySelector('[aria-label="その他のワークスペースページ"][tabindex="-1"]')).toBeNull();
 
     act(() => {
       moreButton!.click();
     });
 
-    const moreContent = document.body.querySelector<HTMLElement>('[aria-label="More workspace pages"][tabindex="-1"]')!;
+    const moreContent = document.body.querySelector<HTMLElement>('[aria-label="その他のワークスペースページ"][tabindex="-1"]')!;
     expect(moreContent.querySelectorAll("a")).toHaveLength(1);
     expect(moreContent.querySelector('a[href="/PAP/settings"]')).toBeTruthy();
     expect(moreContent.querySelectorAll('[role="separator"]')).toHaveLength(0);

@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
+import { t } from "@/i18n";
 import { useQueryClient } from "@tanstack/react-query";
 import {
   AlertTriangle,
@@ -466,7 +467,7 @@ export function RoutineEditDiffCard({
               variant="ghost"
               size="sm"
               className="h-6 px-1.5 text-xs text-muted-foreground hover:text-foreground"
-              aria-label="Dismiss webhook credentials"
+              aria-label={t("taskChat.routineEdit.dismissWebhookCredentials")}
               onClick={() => {
                 setRestoredSecretMaterials([]);
                 setCopyError(null);
@@ -557,7 +558,7 @@ export function RoutineEditDiffCard({
           ) : (
             <>
               <span aria-hidden="true">·</span>
-              <span>Applies starting next run</span>
+              <span>{t("taskChat.routineEdit.appliesNextRun")}</span>
             </>
           )}
         </div>

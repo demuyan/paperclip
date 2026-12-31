@@ -1,4 +1,5 @@
 import { type ReactNode } from "react";
+import { useTranslation } from "@/i18n";
 import { ArrowUpDown, Check, Layers, ListFilter } from "lucide-react";
 import {
   ATTENTION_GROUP_BY_OPTIONS,
@@ -64,11 +65,12 @@ export function DecisionsToolbar({
   onResetPrioritization,
   resettingPrioritization = false,
 }: DecisionsToolbarProps) {
+  const { t } = useTranslation();
   const activeFilterCount = countActiveAttentionFilters(filters);
   const sortOptions = getAttentionSortOptions(prioritizationActive);
   return (
-    <div data-canonical-toolbar="decisions" role="toolbar" aria-label="Decisions controls" className="flex flex-wrap items-center gap-2">
-      <ToolbarSearch query={query} onQueryChange={onQueryChange} label="Search decisions" placeholder="Search decisions…" />
+    <div data-canonical-toolbar="decisions" role="toolbar" aria-label={t("toolbars.decisions.controls")} className="flex flex-wrap items-center gap-2">
+      <ToolbarSearch query={query} onQueryChange={onQueryChange} label={t("toolbars.decisions.search")} placeholder={t("toolbars.decisions.searchPlaceholder")} />
       {/* Filter */}
       <Popover>
         <PopoverTrigger asChild>
@@ -77,9 +79,9 @@ export function DecisionsToolbar({
             variant="outline"
             size="icon"
             className={cn("h-8 w-8 shrink-0", activeFilterCount > 0 && "bg-accent")}
-            title="Filter"
+            title={t("toolbars.common.filter")}
             data-active={activeFilterCount > 0}
-            aria-label="Filter"
+            aria-label={t("toolbars.common.filter")}
           >
             <ListFilter className="h-3.5 w-3.5" />
           </Button>
@@ -181,6 +183,7 @@ function FilterMenu({
   filters: AttentionFilterState;
   onChange: (next: AttentionFilterState) => void;
 }) {
+  const { t } = useTranslation();
   const toggle = (key: keyof AttentionFilterState, value: string) => {
     const list = filters[key] as string[];
     const nextList = list.includes(value) ? list.filter((v) => v !== value) : [...list, value];
@@ -191,20 +194,20 @@ function FilterMenu({
   return (
     <div className="max-h-(--sz-70vh) overflow-y-auto">
       <div className="flex items-center justify-between px-3 py-2">
-        <span className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">Filter</span>
+        <span className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">{t("toolbars.common.filter")}</span>
         {hasActive && (
           <button
             type="button"
             className="text-xs text-muted-foreground hover:text-foreground"
             onClick={() => onChange(defaultAttentionFilterState)}
           >
-            Clear
+            {t("toolbars.common.clear")}
           </button>
         )}
       </div>
 
       {options.sourceKinds.length > 1 && (
-        <FilterSection title="Type">
+        <FilterSection title={t("toolbars.decisions.type")}>
           {options.sourceKinds.map((kind) => (
             <FilterRow
               key={kind}
@@ -217,7 +220,7 @@ function FilterMenu({
       )}
 
       {options.severities.length > 1 && (
-        <FilterSection title="Severity">
+        <FilterSection title={t("toolbars.decisions.severity")}>
           {options.severities.map((severity) => (
             <FilterRow
               key={severity}
@@ -230,7 +233,7 @@ function FilterMenu({
       )}
 
       {(options.projects.length > 0 || options.hasNoProject) && (
-        <FilterSection title="Project">
+        <FilterSection title={t("toolbars.common.project")}>
           {options.projects.map((project) => (
             <FilterRow
               key={project.id}
@@ -241,7 +244,7 @@ function FilterMenu({
           ))}
           {options.hasNoProject && (
             <FilterRow
-              label="No project"
+              label={t("toolbars.decisions.noProject")}
               checked={filters.projectIds.includes(NO_GROUP_SENTINEL)}
               onToggle={() => toggle("projectIds", NO_GROUP_SENTINEL)}
             />
@@ -250,7 +253,7 @@ function FilterMenu({
       )}
 
       {(options.workspaces.length > 0 || options.hasNoWorkspace) && (
-        <FilterSection title="Workspace">
+        <FilterSection title={t("toolbars.decisions.workspace")}>
           {options.workspaces.map((workspace) => (
             <FilterRow
               key={workspace.id}

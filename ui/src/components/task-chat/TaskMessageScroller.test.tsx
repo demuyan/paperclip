@@ -2,6 +2,7 @@
 import { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { t } from "@/i18n";
 import { TaskMessageScroller, type ScrollingHistory } from "./TaskMessageScroller";
 import { TranscriptEntryFocusProvider } from "./TranscriptEntryFocus";
 import { TaskChatScrollNavigation, TaskChatScrollReady } from "./scroll-navigation";
@@ -61,11 +62,11 @@ describe("task transcript focus", () => {
     render(true, undefined, { ...entry, ready: false });
     const scroller = render(true, undefined, { ...entry, ready: true });
     expect(scroller.scrollTop).toBe(0);
-    expect(container.querySelector('button[aria-label="Scroll to latest"]')).not.toBeNull();
+    expect(container.querySelector(`button[aria-label="${t("taskChat.scroller.scrollToLatest")}"]`)).not.toBeNull();
     act(() => root.render(null));
     const restored = render(true, undefined, { pathname: entry.pathname, ready: true, restore: true });
     expect(restored.scrollTop).toBe(0);
-    const latest = container.querySelector<HTMLButtonElement>('button[aria-label="Scroll to latest"]')!;
+    const latest = container.querySelector<HTMLButtonElement>(`button[aria-label="${t("taskChat.scroller.scrollToLatest")}"]`)!;
     click(latest);
     expect(restored.scrollTop).toBeGreaterThan(0);
   });

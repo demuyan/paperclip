@@ -1,4 +1,5 @@
 import { useId } from "react";
+import { t } from "@/i18n";
 import { Bot, ChevronRight } from "lucide-react";
 import { MarkdownBody } from "@/components/MarkdownBody";
 import { chatReplayContent } from "@/lib/analytics/privacy";
@@ -182,17 +183,17 @@ export function TaskChatSubagentTree({ subagents }: { subagents: readonly TaskCh
   const running = subagents.filter((subagent) => subagent.status === "running").length;
   const failed = subagents.filter((subagent) => subagent.status === "failed").length;
   const label = running > 0
-    ? `Running ${subagents.length} subagents · ${subagents.length - running} done`
+    ? t("taskChat.subagents.runningSummary", { count: subagents.length, done: subagents.length - running })
     : failed > 0
-      ? `Ran ${subagents.length} subagents · ${failed} failed`
-      : `Ran ${subagents.length} subagents`;
+      ? t("taskChat.subagents.ranFailedSummary", { count: subagents.length, failed })
+      : t("taskChat.subagents.ranSummary", { count: subagents.length });
   return (
     <section className="min-w-0 rounded-lg border border-border bg-card" data-testid="task-chat-subagent-tree">
       <div className="flex min-h-9 items-center gap-2 px-3 pt-2 text-xs text-muted-foreground">
         <span className="flex size-5 items-center justify-center"><Bot className="size-3.5" aria-hidden /></span>
         <span className={cn(running > 0 && "text-foreground")}>{label}</span>
       </div>
-      <ol className="ml-5 flex min-w-0 flex-col gap-0.5 border-l border-border py-1 pl-2 pr-1 pb-2" aria-label="Subagents">
+      <ol className="ml-5 flex min-w-0 flex-col gap-0.5 border-l border-border py-1 pl-2 pr-1 pb-2" aria-label={t("taskChat.subagents.ariaLabel")}>
         {subagents.map((subagent) => (
           <li key={subagent.id} className="min-w-0">
             <TaskChatSubagentCard subagent={subagent} nested />

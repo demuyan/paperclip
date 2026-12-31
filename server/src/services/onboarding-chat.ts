@@ -16,7 +16,7 @@ export async function ensureOnboardingChat(db: Db, input: {
   const companyGoals = await db.select({ title: goals.title, description: goals.description }).from(goals)
     .where(and(eq(goals.companyId, input.companyId), eq(goals.level, "company")));
   const issue = await svc.create(input.companyId, {
-    title: `Chat with ${input.agentName}`,
+    title: `${input.agentName} とのチャット`,
     description: JSON.stringify({ organization: company?.name, goals: companyGoals,
       initialIdea: seed?.firstTaskTitle, initialDetails: seed?.firstTaskDetails }),
     originKind: ONBOARDING_CHAT_ORIGIN_KIND, visibility: "private",
@@ -57,7 +57,7 @@ export async function prepareOnboardingGreeting(db: Db, issueId: string, agentNa
     if (legacy) return { started: false, runId: legacy.runId };
 
     const comment = await issueService(db).addComment(issue.id,
-      `Welcome to Paperclip! I’m ${agentName}, your first agent teammate.`, {},
+      `Paperclip へようこそ！最初のエージェントチームメイトの ${agentName} です。`, {},
       { metadata: { version: 1, sections: [], onboardingWelcomeAgentId: issue.conversationAgentId } }, tx);
     await logActivity(store, {
       companyId: issue.companyId, actorType: "system", actorId: "onboarding",
@@ -84,7 +84,7 @@ async function saveWelcomeChoice(db: Db, issue: { id: string; companyId: string 
     sourceCommentId: welcomeCommentId,
     resolverPolicy: "human_only",
     continuationPolicy: "wake_assignee",
-    title: "Choose a starting point",
+    title: "開始方法を選択",
     payload: onboardingWelcomeQuestionPayload(),
   }, { systemId: "onboarding" }, {
     async afterInsertInTransaction(tx, row) {

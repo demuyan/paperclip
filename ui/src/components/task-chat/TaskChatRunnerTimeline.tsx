@@ -1,4 +1,5 @@
 import { useId, type ReactNode } from "react";
+import { t } from "@/i18n";
 import { Terminal } from "lucide-react";
 import { ActivityDisclosureButton, CompletedActivityLabel, ExpandedActivity } from "./TaskChatRunnerActivityGroup";
 import { useTaskChatExpansion } from "./expansion-state";
@@ -72,7 +73,7 @@ export function TaskChatRunnerTimeline({ turnId, rows, completed, history, rende
             data-timeline-row-id={row.id} data-thread-anchor={row.id}>
             {fold && row.kind === "activity_phase" ? <>
               {row.interstitial && <TaskChatMessageBody item={row.interstitial} testId="task-chat-phase-interstitial" />}
-              <ol className="flex min-w-0 flex-col gap-1 pl-2" aria-label="Activity history">
+              <ol className="flex min-w-0 flex-col gap-1 pl-2" aria-label={t("taskChat.activity.historyAria")}>
                 {row.items.map(item => <ExpandedActivity key={item.id} item={item} active={false}
                   showDetails={single && (Boolean(callName(item)) || activities.length === 1)} />)}
               </ol>

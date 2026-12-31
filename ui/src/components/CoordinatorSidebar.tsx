@@ -1,4 +1,5 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { useTranslation } from "@/i18n";
 import { useQuery } from "@tanstack/react-query";
 import { Inbox, Boxes, CircleCheck, Compass, Database, Folder, History, LayoutDashboard, MessageCircle, MoreHorizontal, Network, Plus, Repeat, Search, Settings, SquarePen, Unplug, type LucideIcon } from "lucide-react";
 import type { Agent, Issue, IssueSummary, Project } from "@paperclipai/shared";
@@ -49,17 +50,17 @@ const NO_RECENT_TASKS: never[] = [];
 const TASK_PIN_ID_PATTERN = /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
 
 const moreDestinations = [
-  { label: "Search", to: "/search", icon: Search, group: 0 },
-  { label: "Dashboard", to: "/dashboard", icon: LayoutDashboard, group: 0 },
-  { label: "Projects", to: "/projects", icon: Folder, group: 0 },
-  { label: "Routines", to: "/routines", icon: Repeat, group: 0 },
-  { label: "Artifacts", to: "/artifacts", icon: Boxes, group: 0 },
-  { label: "Databases", to: "/records", icon: Database, group: 0 },
-  { label: "Agents", to: "/agents/all", icon: Network, group: 1 },
-  { label: "Skills", to: "/skills", icon: Boxes, group: 1 },
-  { label: "Plugins", to: "/apps", icon: Unplug, group: 1 },
-  { label: "Audit", to: "/activity", icon: History, group: 2 },
-  { label: "Settings", to: "/settings", icon: Settings, group: 2 },
+  { labelKey: "nav.search", to: "/search", icon: Search, group: 0 },
+  { labelKey: "nav.dashboard", to: "/dashboard", icon: LayoutDashboard, group: 0 },
+  { labelKey: "nav.projects", to: "/projects", icon: Folder, group: 0 },
+  { labelKey: "nav.routines", to: "/routines", icon: Repeat, group: 0 },
+  { labelKey: "nav.artifacts", to: "/artifacts", icon: Boxes, group: 0 },
+  { labelKey: "nav.databases", to: "/records", icon: Database, group: 0 },
+  { labelKey: "nav.agents", to: "/agents/all", icon: Network, group: 1 },
+  { labelKey: "nav.skills", to: "/skills", icon: Boxes, group: 1 },
+  { labelKey: "nav.plugins", to: "/apps", icon: Unplug, group: 1 },
+  { labelKey: "nav.audit", to: "/activity", icon: History, group: 2 },
+  { labelKey: "nav.settings", to: "/settings", icon: Settings, group: 2 },
 ] as const;
 
 export function buildPinnedNavigationItems(
@@ -115,6 +116,7 @@ function RecentNavigationList({
   hasMore?: boolean;
   onLoadMore?: () => void;
 }) {
+  const { t } = useTranslation();
   const scrollRef = useRef<HTMLDivElement>(null);
   const contentRef = useRef<HTMLDivElement>(null);
   const handleScroll = useScrollbarWhileScrolling();
@@ -140,7 +142,7 @@ function RecentNavigationList({
     if (contentRef.current) observer?.observe(contentRef.current);
     return () => { viewport.removeEventListener("scroll", measure); observer?.disconnect(); };
   }, []);
-  return <div ref={scrollRef} className="design-sidebar-recent-list scrollbar-while-scrolling" onScroll={handleScroll} role="region" aria-label="Recents" tabIndex={0}>
+  return <div ref={scrollRef} className="design-sidebar-recent-list scrollbar-while-scrolling" onScroll={handleScroll} role="region" aria-label={t("sidebar.recentTasks")} tabIndex={0}>
     <div ref={contentRef} className="design-sidebar-recent-content">
       {children}
       {hasMore && onLoadMore ? (
@@ -149,7 +151,7 @@ function RecentNavigationList({
           onClick={onLoadMore}
           className="design-sidebar-item w-full text-left text-xs text-muted-foreground hover:text-foreground"
         >
-          Show more
+          {t("sidebar.showMore")}
         </button>
       ) : null}
     </div>
@@ -159,6 +161,7 @@ function RecentNavigationList({
 /** The navigation is a view of the existing records; it never creates a chat
  * or task just because someone visits or switches agents. */
 export function CoordinatorSidebar({ children }: { children?: ReactNode }) {
+  const { t } = useTranslation();
   const { companyId, userId, agents, chats, session } = useAgentChatNavigation();
   const unreadChatCount = chats.data?.filter(chat => chat.isUnreadForMe).length ?? 0;
   const pinnedNavigation = usePinnedNavigation(userId);
@@ -181,12 +184,14 @@ export function CoordinatorSidebar({ children }: { children?: ReactNode }) {
   const showRecords = experimentalSettings?.enableRecords === true;
   const destinations = useMemo(
     () =>
-      moreDestinations.filter((item) => {
-        if (responsibilitiesHome && item.to === "/dashboard") return false;
-        if (!showRecords && item.to === "/records") return false;
-        return true;
-      }),
-    [responsibilitiesHome, showRecords],
+      moreDestinations
+        .filter((item) => {
+          if (responsibilitiesHome && item.to === "/dashboard") return false;
+          if (!showRecords && item.to === "/records") return false;
+          return true;
+        })
+        .map((item) => ({ ...item, label: t(item.labelKey) })),
+    [responsibilitiesHome, showRecords, t],
   );
   const [moreOpen, setMoreOpen] = useState(false);
   const [recentsOpen, setRecentsOpen] = useState(true);
@@ -259,7 +264,7 @@ export function CoordinatorSidebar({ children }: { children?: ReactNode }) {
     }
     const unpinButton = primaryNavRef.current
       ? Array.from(primaryNavRef.current.querySelectorAll<HTMLButtonElement>("button[aria-label]"))
-          .find((el) => el.getAttribute("aria-label") === `Unpin ${pending.label}`)
+          .find((el) => el.getAttribute("aria-label") === t("sidebar.unpin", { label: pending.label }))
       : null;
     const pinnedLink = unpinButton?.closest(".design-sidebar-pinned-row")?.querySelector<HTMLAnchorElement>("a")
       ?? primaryNavRef.current?.querySelector<HTMLAnchorElement>("a");
@@ -284,32 +289,32 @@ export function CoordinatorSidebar({ children }: { children?: ReactNode }) {
     scope,
     pinnedKeys,
   }), [agentList, chatList, recentTasks, projectList, projectVisits, scope, pinnedKeys]);
-  const newTaskButton = <Button type="button" variant="ghost" className="design-sidebar-new-task rounded-lg" aria-label="New task" onClick={() => openNewIssue()}>
+  const newTaskButton = <Button type="button" variant="ghost" className="design-sidebar-new-task rounded-lg" aria-label={t("nav.newTask")} onClick={() => openNewIssue()}>
     <SquarePen aria-hidden />
-    <span className="truncate">New task</span>
+    <span className="truncate">{t("nav.newTask")}</span>
   </Button>;
   return <FlyoutAppearanceProvider><TruncatedTextMarqueeProvider><aside className="coordinator-sidebar design-sidebar w-full min-w-0">
     <div className="design-sidebar-brand">
       <SidebarCompanyMenu />
-      <Tooltip><TooltipTrigger asChild><Button variant="ghost" size="icon-sm" className="design-sidebar-search" aria-label="Global search" onClick={() => document.dispatchEvent(new KeyboardEvent("keydown", { key: "k", metaKey: true, bubbles: true, cancelable: true }))}><Search aria-hidden /></Button></TooltipTrigger><TooltipContent side="right">Search tasks, agents, projects</TooltipContent></Tooltip>
+      <Tooltip><TooltipTrigger asChild><Button variant="ghost" size="icon-sm" className="design-sidebar-search" aria-label={t("nav.globalSearch")} onClick={() => document.dispatchEvent(new KeyboardEvent("keydown", { key: "k", metaKey: true, bubbles: true, cancelable: true }))}><Search aria-hidden /></Button></TooltipTrigger><TooltipContent side="right">{t("commandPalette.placeholder").replace(/\.\.\.$/, "")}</TooltipContent></Tooltip>
     </div>
-    <nav className="design-sidebar-navigation" aria-label="Workspace navigation">
+    <nav className="design-sidebar-navigation" aria-label={t("nav.workspaceNavigation")}>
       <div className="design-sidebar-primary">
         {newTaskButton}
         <div ref={primaryNavRef} className="design-sidebar-primary my-2">
-          {responsibilitiesHome && <SidebarNavItem className="design-sidebar-item" to="/responsibilities" label="Dashboard" icon={Compass} />}
-          <SidebarNavItem className="design-sidebar-item" to="/chats" label="Chat" icon={MessageCircle} badge={unreadChatCount} badgeLabel="unread chats" />
+          {responsibilitiesHome && <SidebarNavItem className="design-sidebar-item" to="/responsibilities" label={t("nav.dashboard")} icon={Compass} />}
+          <SidebarNavItem className="design-sidebar-item" to="/chats" label={t("nav.chat")} icon={MessageCircle} badge={unreadChatCount} badgeLabel={t("nav.unreadChats")} />
           <div className="group/coordinator-new relative">
-            <SidebarNavItem to="/issues" label="Tasks" icon={CircleCheck} className="design-sidebar-item pr-9" linkHandlers={tasksPrefetchHandlers} />
-            <button type="button" aria-label="New task" title="New task" onClick={() => openNewIssue()}
+            <SidebarNavItem to="/issues" label={t("nav.tasks")} icon={CircleCheck} className="design-sidebar-item pr-9" linkHandlers={tasksPrefetchHandlers} />
+            <button type="button" aria-label={t("nav.newTask")} title={t("nav.newTask")} onClick={() => openNewIssue()}
               className="absolute right-3 top-1/2 -translate-y-1/2 rounded-md p-1 text-muted-foreground opacity-0 transition-opacity group-hover/coordinator-new:opacity-100 group-focus-within/coordinator-new:opacity-100 pointer-coarse:opacity-100 hover:bg-sidebar-accent focus-visible:ring-2 focus-visible:ring-ring"><Plus className="size-4" /></button>
           </div>
-          <SidebarNavItem className="design-sidebar-item" to="/decisions" label="Inbox" icon={Inbox} badge={attentionCount} badgeLabel="decisions" />
+          <SidebarNavItem className="design-sidebar-item" to="/decisions" label={t("nav.inbox")} icon={Inbox} badge={attentionCount} badgeLabel={t("nav.decisionsBadge")} />
           {orderedPins.length > 0 && <PinnedNavigationList key={`${companyId}:${userId}`} items={orderedPins} userId={userId} onReorder={pinnedNavigation.reorder} onUnpin={pinnedNavigation.toggle} />}
         </div>
         {unpinnedDestinations.length > 0 && <Flyout open={moreOpen} onOpenChange={setMoreOpen}>
-          <FlyoutTrigger asChild><button type="button" aria-label="More workspace pages" className="design-sidebar-item flex w-auto items-center gap-2.5 rounded-lg py-1.5 text-left transition-colors focus-visible:ring-2 focus-visible:ring-ring"><MoreHorizontal className="size-4 shrink-0" /><span>More</span></button></FlyoutTrigger>
-          <FlyoutContent ref={moreContentRef} tabIndex={-1} onOpenAutoFocus={(event) => { event.preventDefault(); moreContentRef.current?.focus(); }} side={isMobile ? "bottom" : "right"} align="start" className="w-56 p-1" aria-label="More workspace pages">
+          <FlyoutTrigger asChild><button type="button" aria-label={t("nav.moreWorkspacePages")} className="design-sidebar-item flex w-auto items-center gap-2.5 rounded-lg py-1.5 text-left transition-colors focus-visible:ring-2 focus-visible:ring-ring"><MoreHorizontal className="size-4 shrink-0" /><span>{t("nav.more")}</span></button></FlyoutTrigger>
+          <FlyoutContent ref={moreContentRef} tabIndex={-1} onOpenAutoFocus={(event) => { event.preventDefault(); moreContentRef.current?.focus(); }} side={isMobile ? "bottom" : "right"} align="start" className="w-56 p-1" aria-label={t("nav.moreWorkspacePages")}>
             {unpinnedDestinations.map(({ label, to, icon: Icon, group }, index) => <div key={to}>
                 {index > 0 && unpinnedDestinations[index - 1]!.group !== group ? <div role="separator" className="my-1 border-t border-border" /> : null}
                 <div className="group/navigation-pin relative flex items-center rounded-sm transition-colors hover:bg-accent">
@@ -323,7 +328,7 @@ export function CoordinatorSidebar({ children }: { children?: ReactNode }) {
         </Flyout>}
       </div>
       {pinnedNavigation.error && <p role="alert" className="px-4 py-2 text-xs text-destructive">{pinnedNavigation.error}</p>}
-      {session.isSuccess && recents.length > 0 && <div className="design-sidebar-recents"><SidebarSection label="Recents" collapsible={{ open: recentsOpen, onOpenChange: setRecentsOpen }}>
+      {session.isSuccess && recents.length > 0 && <div className="design-sidebar-recents"><SidebarSection label={t("sidebar.recentTasks")} collapsible={{ open: recentsOpen, onOpenChange: setRecentsOpen }}>
         <RecentNavigationList hasMore={hasMoreRecentTasks} onLoadMore={loadMoreRecentTasks}>
         {recents.map(item => item.kind === "task"
           ? <RecentTaskPinRow key={`${scope}:${item.id}`} task={item.task} pins={pinnedNavigation} />

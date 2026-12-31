@@ -46,7 +46,7 @@ describe("SortablePinnedList", () => {
 
       // Focusing the drag handle activates the lazy DnD module and preserves focus on the handle.
       const handleBefore = container.querySelector<HTMLButtonElement>(
-        'button[aria-label="Reorder pinned Alpha"]',
+        'button[aria-label="ピン留めされた Alpha を並び替え"]',
       )!;
       await act(async () => {
         handleBefore.focus();
@@ -54,11 +54,11 @@ describe("SortablePinnedList", () => {
 
       await vi.waitFor(() => {
         const handleAfter = container.querySelector<HTMLButtonElement>(
-          'button[aria-label="Reorder pinned Alpha"]',
+          'button[aria-label="ピン留めされた Alpha を並び替え"]',
         );
         expect(handleAfter?.getAttribute("aria-roledescription")).toBe("sortable");
         expect(document.activeElement).toBe(handleAfter);
-      });
+      }, { timeout: 5000 });
     } finally {
       await act(async () => {
         root.unmount();

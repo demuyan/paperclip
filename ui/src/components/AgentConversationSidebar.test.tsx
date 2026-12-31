@@ -96,7 +96,7 @@ describe("AgentConversationSidebar row kebab menu", () => {
   }
 
   function openMenu(agentName: string) {
-    const trigger = container.querySelector<HTMLButtonElement>(`button[aria-label="More actions for ${agentName}"]`);
+    const trigger = container.querySelector<HTMLButtonElement>(`button[aria-label="${agentName} のその他の操作"]`);
     expect(trigger).toBeTruthy();
     act(() => {
       trigger!.dispatchEvent(new PointerEvent("pointerdown", { bubbles: true, cancelable: true, button: 0 }));
@@ -108,7 +108,7 @@ describe("AgentConversationSidebar row kebab menu", () => {
   it.each(["Escape", "button"])("clears the shared search with %s and keeps focus in the chat list", (action) => {
     vi.spyOn(refresh, "uiRefresh", "get").mockReturnValue(true);
     renderSidebar({ initialSearch: "Second" });
-    const input = container.querySelector<HTMLInputElement>('[data-toolbar-search] input[aria-label="Search chats"]')!;
+    const input = container.querySelector<HTMLInputElement>('[data-toolbar-search] input[aria-label="チャットを検索"]')!;
     expect(input.value).toBe("Second");
     expect(container.querySelectorAll("nav a")).toHaveLength(1);
     act(() => {
@@ -146,7 +146,7 @@ describe("AgentConversationSidebar row kebab menu", () => {
     const onConfigureAgent = vi.fn();
     renderSidebar({ onSelect, onConfigureAgent });
 
-    const nav = container.querySelector('nav[aria-label="Agent conversations"]');
+    const nav = container.querySelector('nav[aria-label="エージェントとの会話"]');
     expect(nav?.querySelectorAll("a")).toHaveLength(2);
 
     const trigger = openMenu("Antigravity");
@@ -157,11 +157,11 @@ describe("AgentConversationSidebar row kebab menu", () => {
     const actionLabels = [...(row?.querySelectorAll(".agent-contact-actions button") ?? [])].map((button) =>
       button.getAttribute("aria-label"),
     );
-    expect(actionLabels).toEqual(["More actions for Antigravity", "Pin Antigravity"]);
+    expect(actionLabels).toEqual(["Antigravity のその他の操作", "Pin Antigravity"]);
 
     const items = [...document.querySelectorAll<HTMLElement>('[role="menu"] [role="menuitem"]')];
     expect(items).toHaveLength(1);
-    expect(items[0]?.textContent).toBe("Configure Antigravity");
+    expect(items[0]?.textContent).toBe("Antigravity を設定");
     expect(items[0]?.getAttribute("href")).toBe("/PAP/agents/antigravity/runtime");
 
     act(() => {
@@ -179,21 +179,21 @@ describe("AgentConversationSidebar row kebab menu", () => {
     });
 
     const pinnedRow = container
-      .querySelector<HTMLButtonElement>('button[aria-label="More actions for Antigravity"]')
+      .querySelector<HTMLButtonElement>('button[aria-label="Antigravity のその他の操作"]')
       ?.closest(".agent-contact-pin-row");
     const unpinnedRow = container
-      .querySelector<HTMLButtonElement>('button[aria-label="More actions for Second Helper"]')
+      .querySelector<HTMLButtonElement>('button[aria-label="Second Helper のその他の操作"]')
       ?.closest(".agent-contact-pin-row");
     expect(
       [...(pinnedRow?.querySelectorAll(".agent-contact-actions button") ?? [])].map((button) =>
         button.getAttribute("aria-label"),
       ),
-    ).toEqual(["More actions for Antigravity", "Pin Antigravity", "Reorder pinned Antigravity"]);
+    ).toEqual(["Antigravity のその他の操作", "Pin Antigravity", "ピン留めされた Antigravity を並び替え"]);
     expect(
       [...(unpinnedRow?.querySelectorAll(".agent-contact-actions button") ?? [])].map((button) =>
         button.getAttribute("aria-label"),
       ),
-    ).toEqual(["More actions for Second Helper", "Pin Second Helper"]);
+    ).toEqual(["Second Helper のその他の操作", "Pin Second Helper"]);
   });
 
   it("keeps kebab left of pin without overlap when pinnedAgentIds is passed without onReorderPins", () => {
@@ -202,13 +202,13 @@ describe("AgentConversationSidebar row kebab menu", () => {
     });
 
     const pinnedRow = container
-      .querySelector<HTMLButtonElement>('button[aria-label="More actions for Antigravity"]')
+      .querySelector<HTMLButtonElement>('button[aria-label="Antigravity のその他の操作"]')
       ?.closest(".agent-contact-pin-row");
     expect(
       [...(pinnedRow?.querySelectorAll(".agent-contact-actions button") ?? [])].map((button) =>
         button.getAttribute("aria-label"),
       ),
-    ).toEqual(["More actions for Antigravity", "Pin Antigravity"]);
+    ).toEqual(["Antigravity のその他の操作", "Pin Antigravity"]);
   });
 
   it("does not show terminated agents in the chat sidebar even when pinned or matched by search", () => {
@@ -221,10 +221,10 @@ describe("AgentConversationSidebar row kebab menu", () => {
       onReorderPins: vi.fn(),
     });
 
-    const links = [...container.querySelectorAll<HTMLAnchorElement>('nav[aria-label="Agent conversations"] a')];
-    expect(links.map((link) => link.getAttribute("aria-label"))).toEqual(["Open chat with Antigravity"]);
+    const links = [...container.querySelectorAll<HTMLAnchorElement>('nav[aria-label="エージェントとの会話"] a')];
+    expect(links.map((link) => link.getAttribute("aria-label"))).toEqual(["Antigravity とのチャットを開く"]);
     expect(container.textContent).not.toContain("Dot 2");
-    expect(container.textContent).not.toContain("Terminated");
+    expect(container.textContent).not.toContain("終了");
   });
 
   it("shows empty chat state when only terminated agents are provided", () => {
@@ -232,8 +232,8 @@ describe("AgentConversationSidebar row kebab menu", () => {
       agents: [makeAgent({ id: "agent-2", name: "Dot 2", urlKey: "dot-2", status: "terminated" })],
     });
 
-    expect(container.querySelector('nav[aria-label="Agent conversations"]')).toBeNull();
-    expect(container.textContent).toContain("No chats yet");
+    expect(container.querySelector('nav[aria-label="エージェントとの会話"]')).toBeNull();
+    expect(container.textContent).toContain("チャットはまだありません");
     expect(container.textContent).not.toContain("Dot 2");
   });
 
@@ -266,7 +266,7 @@ describe("AgentConversationSidebar row kebab menu", () => {
     const row = container.querySelector(".agent-contact-row");
     expect(row?.className).not.toContain("pointer-coarse:pr-");
 
-    const badge = container.querySelector('[aria-label="12 unread messages from Antigravity"]');
+    const badge = container.querySelector('[aria-label="Antigravity からの未読メッセージ 12 件"]');
     expect(badge?.className).toContain("pointer-coarse:absolute");
     expect(badge?.className).toContain("pointer-coarse:pointer-events-none");
   });

@@ -1,4 +1,5 @@
 import type { CSSProperties, ReactNode } from "react";
+import { t } from "@/i18n";
 import { Database, FileText } from "lucide-react";
 import { Link } from "@/lib/router";
 import {
@@ -213,8 +214,8 @@ export function CompactRecordTable({
         <table className="w-full border-collapse text-left text-xs">
           <thead>
             <tr className="border-b border-border bg-muted/35 text-muted-foreground">
-              <th className="py-2 pl-4 pr-3 font-medium">Record</th>
-              <th className="px-2.5 py-2 font-medium">Status</th>
+              <th className="py-2 pl-4 pr-3 font-medium">{t("taskChat.recordTable.record")}</th>
+              <th className="px-2.5 py-2 font-medium">{t("taskChat.recordTable.status")}</th>
               {columns.map((col) => (
                 <th
                   key={col.key}

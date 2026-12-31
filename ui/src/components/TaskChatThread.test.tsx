@@ -4,7 +4,17 @@ import type { ComponentProps, ReactElement } from "react";
 import { act, forwardRef, useImperativeHandle, type ForwardedRef } from "react";
 import { flushSync } from "react-dom";
 import { createRoot, type Root } from "react-dom/client";
-import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
+import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
+import { i18n } from "@/i18n";
+import { DEFAULT_LOCALE } from "@/i18n/locales";
+
+beforeAll(async () => {
+  await i18n.changeLanguage("en");
+});
+
+afterAll(async () => {
+  await i18n.changeLanguage(DEFAULT_LOCALE);
+});
 import { loadMarkdownEditor } from "@/components/LazyMarkdownEditor";
 
 vi.mock("@/hooks/useCoordinatorWorkspaceEnabled", () => ({
@@ -5963,7 +5973,7 @@ describe("TaskChatThread blocker links", () => {
       expect(orderedLinks).toEqual([
         "DonePAP-17424Run the guarded cutover",
         "In ProgressPAP-17425Verify the live projection",
-        "TodoPAP-17427Verify the completed projection",
+        "To DoPAP-17427Verify the completed projection",
       ]);
       expect(notice.textContent).toContain(
         "Now runningIn ProgressPAP-17426Restore live alias projection",

@@ -1,4 +1,5 @@
 import { useTaskChatExpansion } from "./expansion-state";
+import { useTranslation } from "@/i18n";
 import { cn } from "@/lib/utils";
 import {
   Check,
@@ -56,6 +57,7 @@ export function TaskChatToolCard({ item, progress: givenProgress }: {
   /** A fixed progress state (stories); otherwise a running call's live progress is shown. */
   progress?: ToolCallProgressSnapshot | null;
 }) {
+  const { t } = useTranslation();
   const { Icon, spin, tone } = STATUS_ICON[item.status];
   const liveProgress = useToolCallProgress(item);
   // Progress belongs to the running call only; a finished row drops it.
@@ -165,7 +167,7 @@ export function TaskChatToolCard({ item, progress: givenProgress }: {
             data-testid="task-chat-tool-change-summary"
           >
             <div className="flex min-w-0 items-center gap-2 text-(length:--text-micro) text-muted-foreground">
-              <span className="shrink-0">Changed</span>
+              <span className="shrink-0">{t("taskChat.tool.changed")}</span>
               {item.diff.path ? (
                 <span className="min-w-0 truncate font-mono text-foreground">
                   {item.diff.path}

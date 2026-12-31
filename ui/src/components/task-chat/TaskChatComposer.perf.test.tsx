@@ -88,7 +88,7 @@ describe("TaskChatComposer immediate conversation placeholder and editor prop st
     // Frame 0: instant interactive textarea shell shows the agent name immediately.
     renderComposer();
     const fallback = container.querySelector<HTMLTextAreaElement>('[data-testid="lazy-markdown-editor-fallback"]');
-    expect(fallback?.placeholder).toBe("Work with Helper");
+    expect(fallback?.placeholder).toBe("Helper と作業する");
 
     // Once MarkdownEditor loads, it preserves the placeholder and keeps actionCommands referentially stable.
     await act(async () => {
@@ -97,8 +97,8 @@ describe("TaskChatComposer immediate conversation placeholder and editor prop st
     renderComposer();
 
     const editor = container.querySelector('[role="textbox"][aria-label="editable markdown"]');
-    expect(editor?.getAttribute("data-placeholder")).toBe("Work with Helper");
-    expect(capturedProps.placeholders[0]).toBe("Work with Helper");
+    expect(editor?.getAttribute("data-placeholder")).toBe("Helper と作業する");
+    expect(capturedProps.placeholders[0]).toBe("Helper と作業する");
 
     // Re-render with identical conversation props: actionCommands reference stays stable.
     renderComposer();

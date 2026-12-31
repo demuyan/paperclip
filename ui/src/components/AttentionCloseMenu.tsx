@@ -1,4 +1,5 @@
 import { uiStyle } from "@/lib/ui-refresh";
+import { t } from "@/i18n";
 import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from "react";
 import { AlarmClock, Archive, ArrowRightLeft, Ban, Clock, MoreHorizontal, ExternalLink, RotateCcw } from "lucide-react";
 import type { AttentionItem } from "@paperclipai/shared";
@@ -121,8 +122,8 @@ export function AttentionCloseMenu({
             size="icon-xs"
             disabled={busy}
             className={className ?? "text-muted-foreground"}
-            aria-label="Close…"
-            title="Close…"
+            aria-label={t("attentionClose.closeEllipsis")}
+            title={t("attentionClose.closeEllipsis")}
             data-attention-close-trigger=""
             data-attention-close-menu
             onClick={(event) => event.stopPropagation()}
@@ -134,32 +135,32 @@ export function AttentionCloseMenu({
           {canWithdraw && (
             <DropdownMenuItem onSelect={() => setWithdrawOpen(true)} data-attention-close-mode="withdraw">
               <Ban className="h-4 w-4" />
-              Withdraw request
+              {t("attentionClose.withdrawRequest")}
             </DropdownMenuItem>
           )}
           {canRestore && (
             <DropdownMenuItem onSelect={() => onRestore?.(item)} data-attention-close-mode="restore">
               <RotateCcw className="h-4 w-4" />
-              {hidden?.kind === "snoozed" ? "Restore now" : "Restore"}
+              {hidden?.kind === "snoozed" ? t("attentionClose.restoreNow") : t("attentionClose.restore")}
             </DropdownMenuItem>
           )}
           {canArchive && (
             <DropdownMenuItem onSelect={() => onArchive?.(item)} data-attention-close-mode="archive">
               <Archive className="h-4 w-4" />
-              Archive for me
+              {t("attentionClose.archiveForMe")}
             </DropdownMenuItem>
           )}
           {canSnooze && (
             <SnoozeSubmenu
               onSnooze={(until) => onSnooze?.(item, until)}
-              label={hidden?.kind === "snoozed" ? "Change snooze time" : undefined}
+              label={hidden?.kind === "snoozed" ? t("attentionClose.changeSnoozeTime") : undefined}
             />
           )}
           {targets.length > 0 && (
             <DropdownMenuSub>
               <DropdownMenuSubTrigger data-attention-close-mode="transfer">
                 <ArrowRightLeft className="h-4 w-4" />
-                Transfer to…
+                {t("attentionClose.transferToEllipsis")}
               </DropdownMenuSubTrigger>
               <DropdownMenuSubContent>
                 {targets.map((target) => {
@@ -183,7 +184,7 @@ export function AttentionCloseMenu({
               <DropdownMenuItem asChild>
                 <Link to={href}>
                   <ExternalLink className="h-4 w-4" />
-                  Open source
+                  {t("attentionClose.openSource")}
                 </Link>
               </DropdownMenuItem>
             </>
@@ -210,11 +211,11 @@ export function AttentionCloseMenu({
             <DialogHeader>
               <DialogTitle>{attentionForOtherText(otherName, "continue")}</DialogTitle>
               <DialogDescription>
-                The card leaves the list of @{otherName} and goes to @{transferTo.label}. The history records the transfer.
+                {t("attentionClose.transferDesc", { from: otherName, to: transferTo.label })}
               </DialogDescription>
             </DialogHeader>
             <DialogFooter className="sm:justify-between">
-              <Button type="button" variant="outline" onClick={() => setTransferTo(null)}>Cancel</Button>
+              <Button type="button" variant="outline" onClick={() => setTransferTo(null)}>{t("common.cancel")}</Button>
               <Button
                 type="button"
                 onClick={() => {
@@ -222,7 +223,7 @@ export function AttentionCloseMenu({
                   setTransferTo(null);
                 }}
               >
-                Transfer to @{transferTo.label}
+                {t("attentionClose.transferToUser", { label: transferTo.label })}
               </Button>
             </DialogFooter>
           </DialogContent>

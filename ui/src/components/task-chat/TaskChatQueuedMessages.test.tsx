@@ -3,6 +3,7 @@ import { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { MemoryRouter } from "react-router-dom";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { t } from "@/i18n";
 import { appearanceForPalette } from "@paperclipai/shared";
 import type { IssueQueuedCommentEntry, IssueQueuedCommentQueue } from "@paperclipai/shared";
 import { ThemeProvider } from "@/context/ThemeContext";
@@ -423,7 +424,7 @@ describe("TaskChatQueuedMessages sender avatar", () => {
       );
     });
 
-    const imgs = Array.from(container.querySelectorAll<HTMLImageElement>('[aria-label="Queued images"] img'));
+    const imgs = Array.from(container.querySelectorAll<HTMLImageElement>(`[aria-label="${t("taskChat.queued.images")}"] img`));
     expect(imgs).toHaveLength(2);
     expect(imgs[0]!.getAttribute("src")).toBe("/api/attachments/att-1/content?size=64");
     expect(imgs[0]!.getAttribute("decoding")).toBe("async");

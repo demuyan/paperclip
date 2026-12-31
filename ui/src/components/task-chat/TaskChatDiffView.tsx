@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useTranslation } from "@/i18n";
 import { cn } from "@/lib/utils";
 import { hunkLabel } from "./diff-lines";
 import type { TaskChatDiffLine } from "./task-chat-model";
@@ -52,6 +53,7 @@ export function TaskChatDiffView({
   previewLines?: number;
   className?: string;
 }) {
+  const { t } = useTranslation();
   const [showAll, setShowAll] = useState(false);
   const visible = showAll ? lines : lines.slice(0, previewLines);
   const hidden = lines.length - visible.length;
@@ -118,10 +120,10 @@ export function TaskChatDiffView({
               className="text-foreground underline-offset-2 hover:underline"
               onClick={() => setShowAll(true)}
             >
-              Show {hidden} more {hidden === 1 ? "line" : "lines"}
+              {t("taskChat.diff.showMoreLines", { count: hidden })}
             </button>
           ) : null}
-          {truncated && hidden === 0 ? <span>Diff shortened for display.</span> : null}
+          {truncated && hidden === 0 ? <span>{t("taskChat.diff.shortened")}</span> : null}
         </div>
       ) : null}
     </div>

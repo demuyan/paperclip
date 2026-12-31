@@ -67,7 +67,7 @@ describeEmbeddedPostgres("onboarding chat", () => {
     expect(comments).toHaveLength(1);
     expect(comments[0]).toMatchObject({ authorType: "system", createdByRunId: null,
       metadata: { onboardingWelcomeAgentId: agent.id },
-      body: "Welcome to Paperclip! I’m Ada, your first agent teammate." });
+      body: "Paperclip へようこそ！最初のエージェントチームメイトの Ada です。" });
     const cards = await issueThreadInteractionService(ctx.db).listForIssue(first.body.id);
     expect(cards).toHaveLength(1);
     expect(cards[0]).toMatchObject({ sourceCommentId: comments[0].id, continuationPolicy: "wake_assignee", addresseeUserId: userId });
@@ -128,9 +128,9 @@ describeEmbeddedPostgres("onboarding chat", () => {
     } else {
       expect(card).toMatchObject({ sourceCommentId: welcome.id, addresseeUserId: userId,
         status: "pending", continuationPolicy: "wake_assignee", payload: { questions: [{ options: [
-          { id: "interview", label: "Interview me about my goals" },
-          { id: "show_capabilities", label: "Tell me what Paperclip can do" },
-          { id: "do_task", label: "Help me accomplish a task" },
+          { id: "interview", label: "目標についてインタビューしてもらう" },
+          { id: "show_capabilities", label: "Paperclip でできることを教えてもらう" },
+          { id: "do_task", label: "タスクの達成を手伝ってもらう" },
         ] }, { id: "task_description", required: false }] } });
     }
   });

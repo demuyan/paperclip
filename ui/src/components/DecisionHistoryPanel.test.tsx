@@ -3,6 +3,7 @@ import { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { QueryClient, QueryClientProvider, focusManager } from "@tanstack/react-query";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { t } from "@/i18n";
 import { queryKeys } from "@/lib/queryKeys";
 import { DecisionHistoryPanel } from "./DecisionHistoryPanel";
 
@@ -115,7 +116,7 @@ describe("DecisionHistoryPanel caching and abort propagation", () => {
       expect(mocks.history).toHaveBeenCalledTimes(1);
       expect(mocks.history.mock.calls[0]?.[1]).toMatchObject({ search: "" });
 
-      const input = container.querySelector<HTMLInputElement>('input[aria-label="Search decision history"]');
+      const input = container.querySelector<HTMLInputElement>(`input[aria-label="${t("decisionHistory.search")}"]`);
       expect(input).not.toBeNull();
       const setNativeValue = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")!.set!;
       const typeValue = async (next: string) => {

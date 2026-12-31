@@ -23,15 +23,15 @@ export function questionSetToAskUserQuestionsPayload(
       const freeTextOption = question.answerMode === "text"
         ? {
             id: "paperclip_text_answer",
-            label: question.header || "Type an answer",
+            label: question.header || "回答を入力",
             ...(question.textValidation?.inputType
-              ? { description: `Expected ${question.textValidation.inputType} input` } : {}),
+              ? { description: `${question.textValidation.inputType} 形式で入力してください` } : {}),
             freeText: true as const,
           }
         : question.customAnswer?.enabled
           ? {
               id: syntheticOptionId(options.map((option) => option.id), "paperclip_custom_answer"),
-              label: question.customAnswer.label || "Other",
+              label: question.customAnswer.label || "その他",
               ...(question.customAnswer.placeholder !== undefined
                 ? { description: question.customAnswer.placeholder } : {}),
               freeText: true as const,
@@ -54,21 +54,21 @@ export function questionSetToAskUserQuestionsPayload(
 export function onboardingWelcomeQuestionPayload(): AskUserQuestionsPayload {
   return questionSetToAskUserQuestionsPayload({
     schema: "paperclip.question_set.v1",
-    submitLabel: "Continue",
+    submitLabel: "続ける",
     questions: [{
       id: "what_next",
-      prompt: "What would you like to do first?",
-      helpText: "If you choose the goals interview, I’ll use your signup name and email to look for public information about your work.",
+      prompt: "最初に何をしますか？",
+      helpText: "目標についてのインタビューを選択した場合、登録時の名前とメールアドレスを使って、あなたの仕事に関する公開情報を検索します。",
       answerMode: "single_select",
       required: true,
       options: [
-        { id: "interview", label: "Interview me about my goals", recommended: true },
-        { id: "show_capabilities", label: "Tell me what Paperclip can do" },
-        { id: "do_task", label: "Help me accomplish a task" },
+        { id: "interview", label: "目標についてインタビューしてもらう", recommended: true },
+        { id: "show_capabilities", label: "Paperclip でできることを教えてもらう" },
+        { id: "do_task", label: "タスクの達成を手伝ってもらう" },
       ],
     }, {
       id: "task_description",
-      prompt: "Describe the task you want help with",
+      prompt: "手伝ってほしいタスクの内容を入力してください",
       answerMode: "text",
       required: false,
     }],

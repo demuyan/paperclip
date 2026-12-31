@@ -1,4 +1,5 @@
 import type { PaperclipQuestionSet, PaperclipQuestionResponse } from "@paperclipai/adapter-utils";
+import { useTranslation } from "@/i18n";
 import { hasTextConstraints } from "@/lib/question-card";
 import { ANALYTICS_MASK_CLASS } from "@/lib/analytics/privacy";
 import { cn } from "@/lib/utils";
@@ -13,6 +14,7 @@ export function QuestionAnswerValue({ choices, written, plain = false, onAccent 
   plain?: boolean;
   onAccent?: boolean;
 }) {
+  const { t } = useTranslation();
   const openGallery = useContext(IssueGalleryContext);
   const [image, setImage] = useState<GalleryMediaItem | null>(null);
   const trigger = useRef<HTMLImageElement | null>(null);
@@ -21,7 +23,7 @@ export function QuestionAnswerValue({ choices, written, plain = false, onAccent 
     trigger.current = element;
     setImage({ id: src, contentPath: src, contentType: "image/*", originalFilename: element.alt || "Screenshot" });
   };
-  if (!choices.length && !written) return <>No answer</>;
+  if (!choices.length && !written) return <>{t("taskChat.questionForm.noAnswer")}</>;
   return <>
     {choices.length > 0 && (
       <span className="inline-flex flex-wrap items-center gap-x-1">

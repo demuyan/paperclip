@@ -1,4 +1,5 @@
 import { createContext, useCallback, useContext, useLayoutEffect, useRef, useState, type ComponentPropsWithoutRef, type ReactNode } from "react";
+import { useTranslation } from "@/i18n";
 import { GripVertical } from "lucide-react";
 import { cn } from "@/lib/utils";
 import type { SortablePinnedRowProps } from "./SortablePinnedDnd";
@@ -39,6 +40,7 @@ export function SortablePinnedRow({ id, label, disabled = false, className, hand
   id: string; label: string; disabled?: boolean; handleClassName: string; handleIconClassName: string;
   children: ReactNode | ((handle: ReactNode) => ReactNode);
 }) {
+  const { t } = useTranslation();
   const { dndModule, activateFromHandle } = useContext(SortablePinnedContext);
   if (dndModule) {
     const DndRow = dndModule.SortablePinnedDndRow;
@@ -57,8 +59,8 @@ export function SortablePinnedRow({ id, label, disabled = false, className, hand
   const handle = !disabled && <button
     type="button"
     data-sortable-handle-id={id}
-    aria-label={`Reorder pinned ${label}`}
-    title={`Drag to reorder ${label}`}
+    aria-label={t("sidebar.reorderPinned", { label })}
+    title={t("sidebar.reorderPinned", { label })}
     onPointerEnter={() => activateFromHandle(id, false)}
     onPointerDown={() => activateFromHandle(id, false)}
     onFocus={() => activateFromHandle(id, true)}

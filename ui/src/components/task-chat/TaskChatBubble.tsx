@@ -1,4 +1,5 @@
 import { uiStyle } from "@/lib/ui-refresh";
+import { useTranslation } from "@/i18n";
 import { QuestionResponseSummary } from "./QuestionAnswerValue";
 import { questionSetForInteraction, questionResponseForInteraction } from "@/lib/question-card";
 import { CoordinatorRelativeTime } from "@/components/coordinator/CoordinatorRelativeTime";
@@ -172,6 +173,7 @@ export function TaskChatMessageBody({ item, text = item.text, testId, onImageCli
   children?: ReactNode;
 }) {
   const questions = item.questionReceipt && questionSetForInteraction(item.questionReceipt);
+  const { t } = useTranslation();
   const response = item.questionReceipt && questions && questionResponseForInteraction(item.questionReceipt, questions);
   const human = item.author === "human";
   const ownMessage = human && item.isCurrentUser === true;
@@ -190,7 +192,7 @@ export function TaskChatMessageBody({ item, text = item.text, testId, onImageCli
       )}
     >
       {questions && response ? <div data-testid="question-answer-receipt" className="grid gap-2">
-        <p>Answered questions</p>
+        <p>{t("taskChat.bubble.answeredQuestions")}</p>
         <QuestionResponseSummary onAccent={ownMessage} questionSet={questions} response={response} />
       </div> : <MarkdownBody className={ownMessage ? "paperclip-markdown-on-accent" : undefined}
         softBreaks linkIssueReferences onImageClick={onImageClick}

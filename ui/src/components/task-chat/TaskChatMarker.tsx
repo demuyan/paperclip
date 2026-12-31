@@ -1,4 +1,5 @@
 import { useId, useState } from "react";
+import { useTranslation } from "@/i18n";
 import { cn } from "@/lib/utils";
 import { ChevronDown, CircleDot, FoldVertical, OctagonX, Square, Flag, KeyRound } from "lucide-react";
 import { useStreamlinedTaskChatPresentation } from "./presentation-mode";
@@ -44,23 +45,29 @@ export function TaskChatMarker({
       .catch(() => undefined);
   };
 
+  const { t } = useTranslation();
   if (item.credentialAccess) {
     const { agentName, credentialName, deniedUser, settingsHref } = item.credentialAccess;
+    const isYou = deniedUser === "you";
     return (
       <div role="alert" data-testid="task-chat-credential-access-notice"
         className="tc-enter-marker flex w-full items-start gap-3 rounded-lg border border-destructive/40 bg-destructive/10 p-4 text-sm">
         <KeyRound className="mt-0.5 size-5 shrink-0 text-destructive" aria-hidden />
         <div className="flex min-w-0 flex-1 flex-col gap-2">
-          <p className="font-semibold text-destructive">{agentName} couldn’t start</p>
+          <p className="font-semibold text-destructive">{t("taskChat.marker.agentCouldNotStart", { agent: agentName })}</p>
           <p className="break-words font-medium text-foreground">
-            {agentName} is configured to use {credentialName || "an AI credential"}, but {deniedUser === "you" ? "you don’t" : `${deniedUser} doesn’t`} have access to that credential.
+            {isYou
+              ? t("taskChat.marker.credentialDeniedYou", { agent: agentName, credential: credentialName || t("taskChat.marker.aiCredentialFallback") })
+              : t("taskChat.marker.credentialDeniedOther", { agent: agentName, credential: credentialName || t("taskChat.marker.aiCredentialFallback"), user: deniedUser })}
           </p>
           <p className="text-muted-foreground">
-            Choose an AI connection {deniedUser === "you" ? "you can" : `${deniedUser} can`} use, or ask an administrator to update {agentName}’s connection. Then try again.
+            {isYou
+              ? t("taskChat.marker.chooseConnectionYou", { agent: agentName })
+              : t("taskChat.marker.chooseConnectionOther", { agent: agentName, user: deniedUser })}
           </p>
           <div className="flex flex-wrap items-center gap-2 pt-1">
-            <Button asChild variant="outline" size="sm"><Link to={settingsHref}>Change AI connection</Link></Button>
-            {item.runHref && <Button asChild variant="ghost" size="sm"><Link to={item.runHref}>View run</Link></Button>}
+            <Button asChild variant="outline" size="sm"><Link to={settingsHref}>{t("taskChat.marker.changeAiConnection")}</Link></Button>
+            {item.runHref && <Button asChild variant="ghost" size="sm"><Link to={item.runHref}>{t("taskChat.marker.viewRun")}</Link></Button>}
           </div>
         </div>
       </div>
@@ -109,7 +116,7 @@ export function TaskChatMarker({
               disabled={tryAgainPending}
               data-testid="task-chat-run-failed-try-again"
             >
-              {tryAgainPending ? "Trying again..." : "Try again"}
+              {tryAgainPending ? t("taskChat.marker.tryingAgain") : t("taskChat.marker.tryAgain")}
             </Button>
           ) : null}
         </div>
@@ -128,12 +135,12 @@ export function TaskChatMarker({
               <div className="flex items-center justify-end gap-2 border-t border-border/70 bg-background/50 px-3 py-2 dark:bg-background/30">
                 {item.planHref ? (
                   <Button asChild variant="ghost" size="xs">
-                    <Link to={item.planHref}>View saved plan</Link>
+                    <Link to={item.planHref}>{t("taskChat.marker.viewSavedPlan")}</Link>
                   </Button>
                 ) : null}
                 {item.runHref ? (
                   <Button asChild variant="ghost" size="xs">
-                    <Link to={item.runHref}>View run</Link>
+                    <Link to={item.runHref}>{t("taskChat.marker.viewRun")}</Link>
                   </Button>
                 ) : null}
                 {onTryAgain ? (
@@ -144,7 +151,7 @@ export function TaskChatMarker({
                     disabled={tryAgainPending}
                     data-testid="task-chat-run-failed-try-again"
                   >
-                    {tryAgainPending ? "Trying again..." : "Try again"}
+                    {tryAgainPending ? t("taskChat.marker.tryingAgain") : t("taskChat.marker.tryAgain")}
                   </Button>
                 ) : null}
               </div>

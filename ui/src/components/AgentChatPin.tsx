@@ -1,4 +1,5 @@
 import { Pin, PinOff } from "lucide-react";
+import { useTranslation } from "@/i18n";
 import { useQuery } from "@tanstack/react-query";
 import { authApi } from "@/api/auth";
 import { usePinnedNavigation } from "@/hooks/usePinnedNavigation";
@@ -18,12 +19,14 @@ export function useAgentChatPins() {
 export function AgentChatPin({ agent, pins, className, inline = false, showError = !inline }: {
   agent: { id: string; companyId: string; name: string }; pins: ReturnType<typeof useAgentChatPins>; className?: string; inline?: boolean; showError?: boolean;
 }) {
+  const { t } = useTranslation();
   const key = agentChatPinKey(agent.companyId, agent.id);
   const pinned = pins.keys.has(key);
   const Icon = pinned ? PinOff : Pin;
+  const label = pinned ? t("sidebar.unpin", { label: agent.name }) : t("sidebar.pin", { label: agent.name });
   return <>
-    <button type="button" aria-label={`${pinned ? "Unpin" : "Pin"} ${agent.name}`} aria-pressed={pinned}
-      title={`${pinned ? "Unpin" : "Pin"} ${agent.name}`} disabled={!pins.canPin}
+    <button type="button" aria-label={label} aria-pressed={pinned}
+      title={label} disabled={!pins.canPin}
       onClick={event => { event.preventDefault(); event.stopPropagation(); pins.toggle(key); }}
       className={cn(
         inline

@@ -3,6 +3,7 @@ import { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { MemoryRouter } from "react-router-dom";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { t } from "@/i18n";
 import type { AttentionItem } from "@paperclipai/shared";
 import type { CompanyUserProfile } from "@/lib/company-members";
 import { AttentionCloseMenu } from "./AttentionCloseMenu";
@@ -192,6 +193,6 @@ describe("AttentionCloseMenu", () => {
 
     const withdrawItem = document.body.querySelector<HTMLElement>('[data-attention-close-mode="withdraw"]');
     expect(withdrawItem).not.toBeNull();
-    expect(withdrawItem?.textContent?.trim()).toBe("Withdraw request");
+    expect(withdrawItem?.textContent?.trim()).toBe(t("attentionClose.withdrawRequest"));
   });
 });

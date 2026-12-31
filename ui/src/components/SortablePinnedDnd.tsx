@@ -3,6 +3,7 @@ import { DndContext, KeyboardSensor, PointerSensor, closestCenter, useSensor, us
 import { SortableContext, arrayMove, sortableKeyboardCoordinates, useSortable, verticalListSortingStrategy } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
 import { GripVertical, PinOff } from "lucide-react";
+import { useTranslation } from "@/i18n";
 import type { Project } from "@paperclipai/shared";
 import { cn } from "@/lib/utils";
 import { RecentTaskNavItem } from "./RecentTaskNavItem";
@@ -33,6 +34,7 @@ export function SortablePinnedDndRow({
   children,
   ...props
 }: SortablePinnedRowProps) {
+  const { t } = useTranslation();
   const sortable = useSortable({ id, disabled, transition: null });
   const handle = !disabled && (
     <button
@@ -41,8 +43,8 @@ export function SortablePinnedDndRow({
       data-sortable-handle-id={id}
       {...sortable.attributes}
       {...sortable.listeners}
-      aria-label={`Reorder pinned ${label}`}
-      title={`Drag to reorder ${label}`}
+      aria-label={t("sidebar.reorderPinned", { label })}
+      title={t("sidebar.reorderPinned", { label })}
       className={cn(
         "absolute top-1/2 flex -translate-y-1/2 touch-none cursor-grab items-center justify-center rounded-md text-muted-foreground opacity-0 transition-opacity active:cursor-grabbing hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring pointer-coarse:opacity-100",
         handleClassName,
@@ -98,10 +100,12 @@ export function SortablePinnedDndList({
 }
 
 function PinnedItem({ item, userId, onUnpin }: { item: PinnedNavigationItem; userId?: string | null; onUnpin: (key: string) => void }) {
+  const { t } = useTranslation();
   const rowClassName = "design-sidebar-item design-sidebar-pinned-item";
+  const unpinLabel = t("sidebar.unpin", { label: item.label });
   const row = (primary: ReactNode, handle: ReactNode) => <div className="design-sidebar-pinned-row relative">
     {primary}
-    <button type="button" aria-label={`Unpin ${item.label}`} title={`Unpin ${item.label}`}
+    <button type="button" aria-label={unpinLabel} title={unpinLabel}
       onMouseDown={event => event.stopPropagation()} onClick={() => onUnpin(item.key)}
       className="absolute right-10 top-1/2 flex size-7 -translate-y-1/2 items-center justify-center rounded-md text-muted-foreground opacity-0 transition-opacity hover:bg-sidebar-accent hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring pointer-coarse:opacity-100"><PinOff className="size-3.5" /></button>
     {handle}

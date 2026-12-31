@@ -5,6 +5,7 @@ import { createRoot, type Root } from "react-dom/client";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { Agent } from "@paperclipai/shared";
+import { t } from "@/i18n";
 import { ComposerRunSettingsPicker } from "./ComposerRunSettingsPicker";
 
 (globalThis as Record<string, unknown>).IS_REACT_ACT_ENVIRONMENT = true;
@@ -262,7 +263,7 @@ describe("ComposerRunSettingsPicker assignee harness labels", () => {
     });
 
     const rows = Array.from(
-      document.querySelectorAll<HTMLButtonElement>('[aria-label="Assignees"] [role="option"]'),
+      document.querySelectorAll<HTMLButtonElement>(`[aria-label="${t("taskChat.runSettings.assignees")}"] [role="option"]`),
     );
     for (const c of cases) {
       const row = rows.find((el) => el.textContent?.includes(c.name));
@@ -274,13 +275,13 @@ describe("ComposerRunSettingsPicker assignee harness labels", () => {
     }
 
     // Searching by "Antigravity" should match the Antigravity agents.
-    const search = document.querySelector<HTMLInputElement>('[aria-label="Search assignees"]')!;
+    const search = document.querySelector<HTMLInputElement>(`[aria-label="${t("taskChat.composer.searchAssignees")}"]`)!;
     await act(async () => {
       Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")!.set!.call(search, "Antigravity");
       search.dispatchEvent(new Event("input", { bubbles: true }));
     });
     const matchedNames = Array.from(
-      document.querySelectorAll<HTMLButtonElement>('[aria-label="Assignees"] [role="option"]'),
+      document.querySelectorAll<HTMLButtonElement>(`[aria-label="${t("taskChat.runSettings.assignees")}"] [role="option"]`),
     ).map((el) => el.textContent);
     expect(matchedNames.some((t) => t?.includes("Mayer"))).toBe(true);
     expect(matchedNames.some((t) => t?.includes("Pending AG"))).toBe(true);
