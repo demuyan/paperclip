@@ -693,7 +693,7 @@ export function CoordinatorNeedsYou() {
     const artifactRow = artifact && artifact.kind !== "approval" ? <NeedsYouPanelRow
       artifactRow
       icon={artifact.kind === "images" ? <ImageIcon /> : <FileText />}
-      title={artifact.kind === "document" && !artifact.title ? (artifact.key === "plan" ? "Plan" : documentKeyLabel(artifact.key)) : needsYouArtifactLabel(artifact)}
+      title={artifact.kind === "document" && !artifact.title ? (artifact.key === "plan" ? t("inboxCards.review.plan") : documentKeyLabel(artifact.key)) : needsYouArtifactLabel(artifact)}
       meta={isMobile ? (reviewingOwn ? t("inbox.artifact.showingDetails") : t("inbox.artifact.viewDetails")) : (reviewingOwn ? t("inbox.artifact.openInSidebarShowing") : t("inbox.artifact.openInSidebar"))}
       label={t(isMobile ? (reviewingOwn ? "inbox.artifact.close" : "inbox.artifact.open") : (reviewingOwn ? "inbox.artifact.closeInSidebar" : "inbox.artifact.openInSidebarLabel"), { label: needsYouArtifactLabel(artifact) })}
       href={artifactHref}

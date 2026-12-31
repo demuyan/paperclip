@@ -2,9 +2,15 @@
 import { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import type { IssueThreadInteraction } from "@paperclipai/shared";
+import { i18n } from "@/i18n";
+import { DEFAULT_LOCALE } from "@/i18n/locales";
 import { queryKeys } from "../lib/queryKeys";
+
+// These tests assert the English copy, so pin the locale for this file.
+beforeAll(async () => { await i18n.changeLanguage("en"); });
+afterAll(async () => { await i18n.changeLanguage(DEFAULT_LOCALE); });
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 

@@ -12,6 +12,7 @@ import { DecisionCardFooter } from "./DecisionCardFooter";
 import { Badge } from "./ui/badge";
 import { Button } from "./ui/button";
 import { Textarea } from "./ui/textarea";
+import { t, useTranslation } from "@/i18n";
 
 interface StalledReviewActionsProps {
   issueId: string;
@@ -40,10 +41,10 @@ interface StalledReviewActionsProps {
   className?: string;
 }
 
-const ACTION_PAST_TENSE: Record<StalledReviewDecisionAction, string> = {
-  approve: "Review approved — issue marked done.",
-  request_changes: "Changes requested — issue returned to the assignee.",
-  send_back: "Sent back to work — issue returned to the assignee.",
+const ACTION_PAST_TENSE_KEYS: Record<StalledReviewDecisionAction, string> = {
+  approve: "inboxCards.stalled.approved",
+  request_changes: "inboxCards.stalled.changesRequested",
+  send_back: "inboxCards.stalled.sentBack",
 };
 
 /**
@@ -64,10 +65,11 @@ export function StalledReviewActions({
   onResolveFailed,
   onResolved,
   reviewPolicy,
-  approveLabel = "Approve",
+  approveLabel,
   presentation = "panel",
   className,
 }: StalledReviewActionsProps) {
+  useTranslation();
   const queryClient = useQueryClient();
   const { pushToast } = useToastActions();
   const [note, setNote] = useState("");
@@ -79,21 +81,21 @@ export function StalledReviewActions({
         note: note.trim() ? note.trim() : undefined,
       }),
     onMutate: (action) => {
-      onResolving?.({ label: ACTION_PAST_TENSE[action], outcome: action });
+      onResolving?.({ label: t(ACTION_PAST_TENSE_KEYS[action]), outcome: action });
     },
     onSuccess: (_result, action) => {
       queryClient.invalidateQueries({ queryKey: queryKeys.attention(companyId) });
       queryClient.invalidateQueries({ queryKey: queryKeys.issues.detail(issueId) });
       queryClient.invalidateQueries({ queryKey: queryKeys.issues.activity(issueId) });
       setNote("");
-      pushToast({ title: ACTION_PAST_TENSE[action], tone: "success" });
+      pushToast({ title: t(ACTION_PAST_TENSE_KEYS[action]), tone: "success" });
       onResolved?.(action);
     },
     onError: (error) => {
       onResolveFailed?.();
       pushToast({
-        title: "Could not record the review decision",
-        body: error instanceof Error ? error.message : "Please try again.",
+        title: t("inboxCards.stalled.failedTitle"),
+        body: error instanceof Error ? error.message : t("inboxCards.stalled.tryAgain"),
         tone: "error",
       });
     },
@@ -120,7 +122,7 @@ export function StalledReviewActions({
       ) : card ? null : (
         <Undo2 className="h-3.5 w-3.5" aria-hidden />
       )}
-      Send back to work
+      {t("inboxCards.stalled.sendBack")}
     </Button>
   );
   const requestChanges = (
@@ -130,7 +132,7 @@ export function StalledReviewActions({
       size="sm"
       className={card ? undefined : `w-full ${uiStyle("border-amber-400/70 text-amber-900 hover:bg-amber-100 dark:border-amber-500/50 dark:text-amber-100 dark:hover:bg-amber-500/15", "border-warning/50 text-warning hover:bg-warning/15")} sm:w-auto sm:flex-1 @xl:flex-none`}
       disabled={pending || noteEmpty}
-      title={noteEmpty ? "Add a note to request changes" : undefined}
+      title={noteEmpty ? t("inboxCards.stalled.noteRequired") : undefined}
       onClick={() => decide.mutate("request_changes")}
       data-testid="stalled-review-request-changes"
     >
@@ -139,7 +141,7 @@ export function StalledReviewActions({
       ) : card ? null : (
         <RotateCcw className="h-3.5 w-3.5" aria-hidden />
       )}
-      Request changes
+      {t("inboxCards.stalled.requestChanges")}
     </Button>
   );
   const approve = (
@@ -156,7 +158,7 @@ export function StalledReviewActions({
       ) : card ? null : (
         <CheckCircle2 className="h-3.5 w-3.5" aria-hidden />
       )}
-      {approveLabel}
+      {approveLabel ?? t("common.approve")}
     </Button>
   );
 
@@ -180,7 +182,7 @@ export function StalledReviewActions({
       <Textarea
         value={note}
         onChange={(event) => setNote(event.target.value)}
-        placeholder="Add a note — required to request changes, optional otherwise…"
+        placeholder={t("inboxCards.stalled.notePlaceholder")}
         className="min-h-16 text-sm"
         data-testid="stalled-review-note"
         disabled={pending}

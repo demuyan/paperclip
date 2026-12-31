@@ -4,6 +4,7 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { ArrowUpRight, ExternalLink, Loader2, RotateCcw, TriangleAlert } from "lucide-react";
 import type { AttentionItem } from "@paperclipai/shared";
 import { Link } from "@/lib/router";
+import { t, useTranslation } from "@/i18n";
 import { budgetsApi } from "../api/budgets";
 import { issuesApi } from "../api/issues";
 import { useOptionalToastActions } from "../context/ToastContext";
@@ -51,7 +52,7 @@ export type InlineVerbsPresentation = "card" | "panel";
 
 function failedRunError(item: AttentionItem): string {
   const excerpt = item.detail?.kind === "failed_run" || item.detail?.kind === "agent_error" ? item.detail.failureReasonExcerpt : null;
-  return metadataString(item, "error") ?? metadataString(item, "errorReason") ?? excerpt ?? metadataString(item, "errorCode") ?? "The run failed";
+  return metadataString(item, "error") ?? metadataString(item, "errorReason") ?? excerpt ?? metadataString(item, "errorCode") ?? t("attentionCards.verbs.runFailed");
 }
 
 /** Retry the failed run's task, and open the run log. */
@@ -74,6 +75,7 @@ export function FailedRunActions({
   onResolved?: () => void;
   presentation?: InlineVerbsPresentation;
 }) {
+  useTranslation();
   const queryClient = useQueryClient();
   const toasts = useOptionalToastActions();
   const issueId = metadataString(item, "issueId") ?? item.relatedIssue?.id ?? null;
@@ -87,13 +89,13 @@ export function FailedRunActions({
     },
     onMutate: () => {
       setRetryNotice(null);
-      onResolving?.({ label: "Retry requested", outcome: "retried" });
+      onResolving?.({ label: t("attentionCards.verbs.retryRequested"), outcome: "retried" });
     },
     onSuccess: (result) => {
       const notStarted = taskRetryNotStartedReason(result);
       setRetryNotice(notStarted);
       toasts?.pushToast({
-        title: notStarted ? "Retry did not start" : "Retry requested",
+        title: notStarted ? t("attentionCards.verbs.retryDidNotStart") : t("attentionCards.verbs.retryRequested"),
         body: notStarted ?? item.relatedIssue?.identifier ?? undefined,
         tone: notStarted ? "info" : "success",
       });
@@ -105,14 +107,14 @@ export function FailedRunActions({
     onError: (error) => {
       idempotencyKey.current = null;
       onResolveFailed?.();
-      toasts?.pushToast({ title: "Could not retry this run", body: error instanceof Error ? error.message : undefined, tone: "error" });
+      toasts?.pushToast({ title: t("attentionCards.verbs.couldNotRetry"), body: error instanceof Error ? error.message : undefined, tone: "error" });
     },
   });
 
   if (presentation === "card") {
     const error = failedRunError(item);
     const reason = metadataString(item, "retryExhaustedReason");
-    const note = [reason && reason !== error ? reason : null, issueId ? "Retry starts a new run." : null].filter(Boolean).join(" ");
+    const note = [reason && reason !== error ? reason : null, issueId ? t("attentionCards.verbs.retryStartsNewRun") : null].filter(Boolean).join(" ");
     return <>
       <NeedsYouPanel>
         <NeedsYouPanelRow icon={<TriangleAlert className="text-destructive" />} title={error} />
@@ -123,13 +125,13 @@ export function FailedRunActions({
       <DecisionCardFooter leading={leading}>
         {item.subject.href && (
           <Button asChild variant={issueId ? "outline" : "default"} size="sm">
-            <Link to={item.subject.href}>View run</Link>
+            <Link to={item.subject.href}>{t("attentionCards.verbs.viewRun")}</Link>
           </Button>
         )}
         {issueId && (
           <Button type="button" size="sm" disabled={retry.isPending} onClick={() => retry.mutate()}>
             {retry.isPending && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
-            Retry run
+            {t("attentionCards.verbs.retryRun")}
           </Button>
         )}
       </DecisionCardFooter>
@@ -143,7 +145,7 @@ export function FailedRunActions({
       {item.subject.href && (
         <Button asChild variant="outline" size="sm">
           <Link to={item.subject.href}>
-            Open run
+            {t("attentionCards.verbs.openRun")}
             <ExternalLink className="h-3.5 w-3.5" />
           </Link>
         </Button>
@@ -151,12 +153,25 @@ export function FailedRunActions({
       {issueId && (
         <Button type="button" size="sm" disabled={retry.isPending} onClick={() => retry.mutate()}>
           {retry.isPending ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <RotateCcw className="h-3.5 w-3.5" />}
-          Retry
+          {t("attentionCards.verbs.retry")}
         </Button>
       )}
     </ActionsFooter>
     </>
   );
+}
+
+const BUDGET_SCOPE_LIMIT_KEYS: Record<string, string> = {
+  company: "attentionCards.verbs.scopeLimit.company",
+  agent: "attentionCards.verbs.scopeLimit.agent",
+  project: "attentionCards.verbs.scopeLimit.project",
+};
+
+/** "Company limit" for a known budget scope; an unknown scope keeps the server's word. */
+function budgetScopeLimitLabel(scope: string | null): string {
+  if (!scope) return t("attentionCards.verbs.scopeLimit.none");
+  const key = Object.hasOwn(BUDGET_SCOPE_LIMIT_KEYS, scope) ? BUDGET_SCOPE_LIMIT_KEYS[scope] : null;
+  return key ? t(key) : t("attentionCards.verbs.scopeLimit.other", { scope: `${scope[0]!.toUpperCase()}${scope.slice(1)}` });
 }
 
 function centsInputValue(value: number) {
@@ -193,6 +208,7 @@ export function BudgetAlertActions({
   onResolved?: () => void;
   presentation?: InlineVerbsPresentation;
 }) {
+  useTranslation();
   const queryClient = useQueryClient();
   const toasts = useOptionalToastActions();
   // The card asks for the new limit only once you choose to increase it.
@@ -208,13 +224,13 @@ export function BudgetAlertActions({
       budgetsApi.resolveIncident(companyId, item.subject.id, input),
     onMutate: (input) => {
       onResolving?.({
-        label: input.action === "keep_paused" ? (isWarning ? "Warning dismissed" : "Kept paused") : "Limit raised",
+        label: input.action === "keep_paused" ? (isWarning ? t("attentionCards.verbs.warningDismissed") : t("attentionCards.verbs.keptPaused")) : t("attentionCards.verbs.limitRaised"),
         outcome: "resolved",
       });
     },
     onSuccess: (_result, input) => {
       toasts?.pushToast({
-        title: input.action === "keep_paused" ? (isWarning ? "Warning dismissed" : "Kept paused") : "Limit raised",
+        title: input.action === "keep_paused" ? (isWarning ? t("attentionCards.verbs.warningDismissed") : t("attentionCards.verbs.keptPaused")) : t("attentionCards.verbs.limitRaised"),
         body: item.subject.title ?? undefined,
         tone: "success",
       });
@@ -224,14 +240,14 @@ export function BudgetAlertActions({
     },
     onError: (error) => {
       onResolveFailed?.();
-      toasts?.pushToast({ title: "Could not update the budget", body: error instanceof Error ? error.message : undefined, tone: "error" });
+      toasts?.pushToast({ title: t("attentionCards.verbs.couldNotUpdateBudget"), body: error instanceof Error ? error.message : undefined, tone: "error" });
     },
   });
 
   const limitInput = (
     <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
       <label className="text-xs font-medium text-muted-foreground" htmlFor={`attention-budget-${item.id}`}>
-        New limit (USD)
+        {t("attentionCards.verbs.newLimitUsd")}
       </label>
       <Input
         id={`attention-budget-${item.id}`}
@@ -252,30 +268,30 @@ export function BudgetAlertActions({
     return <>
       <NeedsYouPanel>
         <div className="flex items-baseline justify-between gap-3">
-          <span className="truncate text-(length:--text-compact) font-medium text-foreground">{`${formatCents(observed)} spent of ${formatCents(limit)}`}</span>
-          <span className="shrink-0 text-xs text-muted-foreground">{`${percent}% used`}</span>
+          <span className="truncate text-(length:--text-compact) font-medium text-foreground">{t("attentionCards.verbs.spentOf", { spent: formatCents(observed), limit: formatCents(limit) })}</span>
+          <span className="shrink-0 text-xs text-muted-foreground">{t("attentionCards.verbs.percentUsed", { percent })}</span>
         </div>
-        <div className="h-1 overflow-hidden rounded-full bg-muted" role="progressbar" aria-label="Budget used" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.min(percent, 100)}>
+        <div className="h-1 overflow-hidden rounded-full bg-muted" role="progressbar" aria-label={t("attentionCards.verbs.budgetUsed")} aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.min(percent, 100)}>
           <div className={cn("h-full rounded-full", !isWarning || percent >= 100 ? "bg-destructive" : uiStyle("bg-amber-500", "bg-warning"))} style={{ width: `${Math.min(percent, 100)}%` }} />
         </div>
         <NeedsYouPanelNote>
-          {[scope ? `${scope[0]!.toUpperCase()}${scope.slice(1)} limit` : "Limit", isWarning ? "Work continues until the limit is reached" : "New runs are paused"].join(" · ")}
+          {[budgetScopeLimitLabel(scope), isWarning ? t("attentionCards.verbs.workContinues") : t("attentionCards.verbs.newRunsPaused")].join(" · ")}
         </NeedsYouPanelNote>
         {raising ? limitInput : null}
-        {raising && tooLow ? <p className="text-xs text-destructive">The new limit must be more than the current spend.</p> : null}
+        {raising && tooLow ? <p className="text-xs text-destructive">{t("attentionCards.verbs.limitTooLow")}</p> : null}
       </NeedsYouPanel>
       {footerContext}
       <DecisionCardFooter leading={leading}>
         <Button type="button" variant="ghost" size="sm" disabled={resolve.isPending} onClick={() => resolve.mutate({ action: "keep_paused" })}>
-          {isWarning ? "Dismiss warning" : "Keep paused"}
+          {isWarning ? t("attentionCards.verbs.dismissWarning") : t("attentionCards.verbs.keepPaused")}
         </Button>
         {raising ? <>
-          <Button type="button" variant="outline" size="sm" disabled={resolve.isPending} onClick={() => setRaising(false)}>Cancel</Button>
+          <Button type="button" variant="outline" size="sm" disabled={resolve.isPending} onClick={() => setRaising(false)}>{t("common.cancel")}</Button>
           <Button type="button" size="sm" disabled={raiseDisabled} onClick={raise}>
             {resolve.isPending && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
-            {isWarning ? "Raise limit" : "Raise limit & resume"}
+            {isWarning ? t("attentionCards.verbs.raiseLimit") : t("attentionCards.verbs.raiseLimitAndResume")}
           </Button>
-        </> : <Button type="button" size="sm" disabled={resolve.isPending} onClick={() => setRaising(true)}>Increase limit…</Button>}
+        </> : <Button type="button" size="sm" disabled={resolve.isPending} onClick={() => setRaising(true)}>{t("attentionCards.verbs.increaseLimit")}</Button>}
       </DecisionCardFooter>
     </>;
   }
@@ -283,11 +299,10 @@ export function BudgetAlertActions({
   return (
     <div className="space-y-3" data-attention-budget-actions>
       <p className="text-sm text-muted-foreground">
-        {`Spend is ${formatCents(observed)} of a ${formatCents(limit)} limit.`}
-        {isWarning ? " This warning does not pause work." : " Work in this scope is paused."}
+        {t(isWarning ? "attentionCards.verbs.spendWarning" : "attentionCards.verbs.spendPaused", { spent: formatCents(observed), limit: formatCents(limit) })}
       </p>
       {limitInput}
-      {tooLow && <p className="text-xs text-destructive">The new limit must be more than the current spend.</p>}
+      {tooLow && <p className="text-xs text-destructive">{t("attentionCards.verbs.limitTooLow")}</p>}
       <ActionsFooter leading={leading}>
         <Button
           type="button"
@@ -296,11 +311,11 @@ export function BudgetAlertActions({
           disabled={resolve.isPending}
           onClick={() => resolve.mutate({ action: "keep_paused" })}
         >
-          {isWarning ? "Dismiss warning" : "Keep paused"}
+          {isWarning ? t("attentionCards.verbs.dismissWarning") : t("attentionCards.verbs.keepPaused")}
         </Button>
         <Button type="button" size="sm" disabled={raiseDisabled} onClick={raise}>
           {resolve.isPending ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <ArrowUpRight className="h-3.5 w-3.5" />}
-          {isWarning ? "Raise limit" : "Raise limit & resume"}
+          {isWarning ? t("attentionCards.verbs.raiseLimit") : t("attentionCards.verbs.raiseLimitAndResume")}
         </Button>
       </ActionsFooter>
     </div>

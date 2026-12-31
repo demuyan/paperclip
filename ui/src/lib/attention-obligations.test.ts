@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import type { AttentionItem } from "@paperclipai/shared";
 import {
   attentionEvidenceLabel,
@@ -9,6 +9,12 @@ import {
   inboxProjectOptions,
   isAttentionObligationEvidence,
 } from "./attention-obligations";
+import { i18n } from "@/i18n";
+import { DEFAULT_LOCALE } from "@/i18n/locales";
+
+// These tests assert the English copy, so pin the locale for this file.
+beforeAll(async () => { await i18n.changeLanguage("en"); });
+afterAll(async () => { await i18n.changeLanguage(DEFAULT_LOCALE); });
 
 function item(id: string, overrides: Partial<AttentionItem> = {}): AttentionItem {
   return {

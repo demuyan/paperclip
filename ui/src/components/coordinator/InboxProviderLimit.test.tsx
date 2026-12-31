@@ -3,7 +3,13 @@
 import type { AttentionItem, AttentionProviderLimit } from "@paperclipai/shared";
 import { renderToStaticMarkup } from "react-dom/server";
 import { MemoryRouter } from "react-router-dom";
-import { describe, expect, it, vi } from "vitest";
+import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
+import { i18n } from "@/i18n";
+import { DEFAULT_LOCALE } from "@/i18n/locales";
+
+// These tests assert the English copy, so pin the locale for this file.
+beforeAll(async () => { await i18n.changeLanguage("en"); });
+afterAll(async () => { await i18n.changeLanguage(DEFAULT_LOCALE); });
 import { InboxProviderLimit } from "./InboxProviderLimit";
 
 vi.mock("@/lib/router", async () => ({ Link: (await import("react-router-dom")).Link }));

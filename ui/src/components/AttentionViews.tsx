@@ -10,7 +10,7 @@ import { Button } from "@/components/ui/button";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import {
   ATTENTION_VIEW_LABELS,
-  ATTENTION_NO_CLAIM_TEXT,
+  attentionNoClaimText,
   attentionClaimAlternative,
   attentionReceiptLine,
   attentionResponderText,
@@ -139,7 +139,7 @@ export function AttentionAudienceLine({
   return (
     <div className={base} data-attention-audience={description.kind}>
       <span>{attentionUnownedAudienceText(item, description, userLabelMap)}</span>
-      {alternative?.kind === "none" ? <span data-attention-no-claim>{ATTENTION_NO_CLAIM_TEXT}</span> : null}
+      {alternative?.kind === "none" ? <span data-attention-no-claim>{attentionNoClaimText()}</span> : null}
       {alternative?.kind === "assign" ? (
         <Button asChild variant="outline" size="xs">
           <Link to={alternative.href} disableIssueQuicklook data-attention-open-to-assign onClick={(event) => event.stopPropagation()}>

@@ -5,6 +5,7 @@ import {
   type AttentionCloseMode,
   type AttentionItem,
 } from "@paperclipai/shared";
+import { i18n, t } from "@/i18n";
 
 /**
  * The Close… menu (PAP-749 plan §2, Rule 6) and the Stale group (§3). Pure
@@ -47,7 +48,7 @@ export function attentionUserLabel(
   userId: string,
   userLabelMap: ReadonlyMap<string, string> | null | undefined,
 ): string {
-  return userLabelMap?.get(userId) ?? "another person";
+  return userLabelMap?.get(userId) ?? t("attentionLib.people.anotherPerson");
 }
 
 /** People the card can go to: everyone in the directory but the viewer and the current owner. */
@@ -85,15 +86,19 @@ export function attentionHiddenState(item: AttentionItem): AttentionHiddenState 
 /** "Archived Oct 29" or "Back Fri, Oct 31, 9:00 AM" (local time). */
 export function attentionHiddenText(hidden: AttentionHiddenState): string {
   if (hidden.kind === "snoozed") {
-    return `Back ${new Date(hidden.until).toLocaleString(undefined, {
-      weekday: "short",
-      month: "short",
-      day: "numeric",
-      hour: "numeric",
-      minute: "2-digit",
-    })}`;
+    return t("attentionLib.hidden.back", {
+      when: new Date(hidden.until).toLocaleString(i18n.language, {
+        weekday: "short",
+        month: "short",
+        day: "numeric",
+        hour: "numeric",
+        minute: "2-digit",
+      }),
+    });
   }
-  return `Archived ${new Date(hidden.since).toLocaleDateString(undefined, { month: "short", day: "numeric" })}`;
+  return t("attentionLib.hidden.archived", {
+    date: new Date(hidden.since).toLocaleDateString(i18n.language, { month: "short", day: "numeric" }),
+  });
 }
 
 /**
@@ -147,7 +152,9 @@ export function planStaleWithdraw(items: AttentionItem[]): {
 }
 
 export function attentionStaleChipText(item: AttentionItem): string | null {
-  return item.stale ? attentionStaleReasonText(item.stale.reason) : null;
+  if (!item.stale) return null;
+  // The shared copy is the fallback for a reason this build has no translation for.
+  return t(`attentionLib.stale.${item.stale.reason}`, { defaultValue: attentionStaleReasonText(item.stale.reason) });
 }
 
 /** The 409 the close, claim and transfer endpoints send when someone else was first. */
@@ -167,10 +174,12 @@ export function attentionAlreadyClosedText(
   details: AttentionAlreadyClosedDetails,
   userLabelMap: ReadonlyMap<string, string> | null | undefined,
 ): string {
-  if (details.resolvedByUserId) return `Already answered by @${attentionUserLabel(details.resolvedByUserId, userLabelMap)}`;
-  return details.resolvedByAgentId ? "Already answered by an agent" : "Already answered";
+  if (details.resolvedByUserId) {
+    return t("attentionLib.alreadyClosed.byUser", { name: attentionUserLabel(details.resolvedByUserId, userLabelMap) });
+  }
+  return t(details.resolvedByAgentId ? "attentionLib.alreadyClosed.byAgent" : "attentionLib.alreadyClosed.plain");
 }
 
 export function attentionForOtherText(name: string, verb: "withdraw" | "continue"): string {
-  return verb === "withdraw" ? `This is for @${name}. Withdraw anyway?` : `This is for @${name}. Continue?`;
+  return t(verb === "withdraw" ? "attentionLib.forOther.withdraw" : "attentionLib.forOther.continue", { name });
 }

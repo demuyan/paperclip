@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { attentionReceiptText, type AttentionItem, type DecisionHistoryItem } from "@paperclipai/shared";
 import {
   COORDINATOR_RECENT_DECISION_MS,
@@ -19,6 +19,12 @@ import {
   recentDecisionReceipts,
   saveNeedsYouToolbar,
 } from "./coordinator-attention";
+import { i18n } from "@/i18n";
+import { DEFAULT_LOCALE } from "@/i18n/locales";
+
+// These tests assert the English copy, so pin the locale for this file.
+beforeAll(async () => { await i18n.changeLanguage("en"); });
+afterAll(async () => { await i18n.changeLanguage(DEFAULT_LOCALE); });
 
 describe("Coordinator attention projections", () => {
   it("lists one task for two pending decisions and removes it only after the last decision leaves", () => {

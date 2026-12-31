@@ -2,6 +2,7 @@ import { useEffect, useMemo, type ReactNode } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Loader2 } from "lucide-react";
 import type { Agent } from "@paperclipai/shared";
+import { t, useTranslation } from "@/i18n";
 import { issuesApi } from "../api/issues";
 import { queryKeys } from "../lib/queryKeys";
 import { invalidateInteractionRecordViews } from "../lib/attention-record-views";
@@ -155,6 +156,7 @@ export function AttentionInteractionResolver({
   onResolved,
   initialInteraction,
 }: AttentionInteractionResolverProps) {
+  useTranslation();
   const queryClient = useQueryClient();
   const confirmAction = useAttentionActionConfirmation();
 
@@ -234,7 +236,7 @@ export function AttentionInteractionResolver({
         selectedOptionIds: input.selectedOptionIds,
         rememberAction: input.rememberAction,
       }),
-    onMutate: () => onResolving?.({ label: "Approved", outcome: "accepted" }),
+    onMutate: () => onResolving?.({ label: t("attentionCards.interaction.approved"), outcome: "accepted" }),
     onError: (err) => onResolveFailed?.(err),
     onSuccess: invalidate,
   });
@@ -242,7 +244,7 @@ export function AttentionInteractionResolver({
   const rejectMutation = useMutation({
     mutationFn: (input: { interactionId: string; reason?: string }) =>
       issuesApi.rejectInteraction(issueId, input.interactionId, input.reason),
-    onMutate: () => onResolving?.({ label: "Rejected", outcome: "rejected" }),
+    onMutate: () => onResolving?.({ label: t("attentionCards.interaction.rejected"), outcome: "rejected" }),
     onError: (err) => onResolveFailed?.(err),
     onSuccess: invalidate,
   });
@@ -250,7 +252,7 @@ export function AttentionInteractionResolver({
   const respondMutation = useMutation({
     mutationFn: (input: { interactionId: string; answers: AskUserQuestionsAnswer[] }) =>
       issuesApi.respondToInteraction(issueId, input.interactionId, { answers: input.answers }),
-    onMutate: () => onResolving?.({ label: "Answered", outcome: "answered" }),
+    onMutate: () => onResolving?.({ label: t("attentionCards.interaction.answered"), outcome: "answered" }),
     onError: (err) => onResolveFailed?.(err),
     onSuccess: invalidate,
   });
@@ -268,7 +270,7 @@ export function AttentionInteractionResolver({
       interactionId: string;
       decision: { value: unknown; summary: string };
     }) => issuesApi.submitInteractionDecision(issueId, input.interactionId, input.decision),
-    onMutate: () => onResolving?.({ label: "Submitted", outcome: "answered" }),
+    onMutate: () => onResolving?.({ label: t("attentionCards.interaction.submitted"), outcome: "answered" }),
     onError: (err) => onResolveFailed?.(err),
     onSuccess: invalidate,
   });
@@ -276,7 +278,7 @@ export function AttentionInteractionResolver({
   const cancelMutation = useMutation({
     mutationFn: (input: { interactionId: string }) =>
       issuesApi.cancelInteraction(issueId, input.interactionId),
-    onMutate: () => onResolving?.({ label: "Cancelled", outcome: "cancelled" }),
+    onMutate: () => onResolving?.({ label: t("attentionCards.interaction.cancelled"), outcome: "cancelled" }),
     onError: (err) => onResolveFailed?.(err),
     onSuccess: invalidate,
   });
@@ -285,7 +287,7 @@ export function AttentionInteractionResolver({
     return (
       <div className="space-y-3 py-3">
         <div className="flex items-center gap-2 text-xs text-muted-foreground">
-          <Loader2 className="h-3.5 w-3.5 animate-spin" /> Loading decision…
+          <Loader2 className="h-3.5 w-3.5 animate-spin" /> {t("attentionCards.interaction.loading")}
         </div>
         <DecisionCardFooter leading={footerSlot} />
       </div>
@@ -296,7 +298,7 @@ export function AttentionInteractionResolver({
     return (
       <div className="space-y-3 py-3">
         <p className="text-xs text-muted-foreground">
-          This decision is no longer available — it may have been resolved elsewhere.
+          {t("attentionCards.interaction.unavailable")}
         </p>
         <DecisionCardFooter leading={footerSlot} />
       </div>

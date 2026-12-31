@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import type { AttentionAudience, AttentionItem, AttentionReceipt, AttentionSourceKind } from "@paperclipai/shared";
 import {
   ATTENTION_COMPANY_AUDIENCE_TEXT,
@@ -16,6 +16,12 @@ import {
   unassignedBannerText,
 } from "./attention-views";
 import { coordinatorAttentionQueryKey } from "./coordinator-attention";
+import { i18n } from "@/i18n";
+import { DEFAULT_LOCALE } from "@/i18n/locales";
+
+// These tests assert the English copy, so pin the locale for this file.
+beforeAll(async () => { await i18n.changeLanguage("en"); });
+afterAll(async () => { await i18n.changeLanguage(DEFAULT_LOCALE); });
 
 function item(audience: AttentionAudience, sourceKind: AttentionSourceKind = "issue_thread_interaction") {
   return { id: "card", sourceKind, audience, subject: { id: "card" } } as unknown as AttentionItem;

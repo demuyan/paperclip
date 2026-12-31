@@ -6,6 +6,7 @@ import type { AttentionItem } from "@paperclipai/shared";
 import { PROPERTIES_PANE_HEADER_SLOT_ID } from "@/components/PropertiesPanel";
 import { SidePanelLauncher, SidePanelTabs, type SidePanelLauncherItem, type SidePanelLauncherSection, type SidePanelTabItem, type SidePanelTabRecord } from "@/components/side-panel";
 import { Button } from "@/components/ui/button";
+import { t, useTranslation } from "@/i18n";
 import { needsYouArtifact, needsYouArtifactId, needsYouArtifactLabel, type NeedsYouArtifact } from "./CoordinatorReviewPanel";
 
 /**
@@ -35,14 +36,14 @@ export function needsYouTabArtifact(item: AttentionItem, payload: NeedsYouReview
 
 function documentLabel(item: AttentionItem, artifact?: NeedsYouArtifact | null) {
   const shown = artifact ?? needsYouArtifact(item);
-  return shown ? needsYouArtifactLabel(shown) : "Document";
+  return shown ? needsYouArtifactLabel(shown) : t("inboxCards.review.document");
 }
 
 /** "NEE-39 plan": the artifact and its task, where several are listed or open. */
 export function needsYouReviewTabLabel(item: AttentionItem, artifact?: NeedsYouArtifact | null) {
   const task = item.relatedIssue?.identifier;
   const label = documentLabel(item, artifact);
-  return task ? `${task} ${label.toLocaleLowerCase()}` : item.subject.title ? `${label}: ${item.subject.title}` : label;
+  return task ? t("inboxCards.review.tabForTask", { task, label: label.toLocaleLowerCase() }) : item.subject.title ? t("inboxCards.review.tabForTitle", { label, title: item.subject.title }) : label;
 }
 
 export function needsYouReviewTab(item: AttentionItem, artifact?: NeedsYouArtifact | null): SidePanelTabRecord<NeedsYouReviewPayload> {
@@ -69,6 +70,7 @@ export function CoordinatorNeedsYouSidePanel({ tabs, activeTabId, items, reviewa
   onOpenItem: (item: AttentionItem) => void;
   renderReview: (item: AttentionItem, tab: SidePanelTabRecord<NeedsYouReviewPayload>) => ReactNode;
 }) {
+  const { i18n: { language } } = useTranslation();
   const [launcherOpen, setLauncherOpen] = useState(false);
   const [slot, setSlot] = useState<HTMLElement | null>(null);
   useEffect(() => { setSlot(document.getElementById(PROPERTIES_PANE_HEADER_SLOT_ID)); }, []);
@@ -80,7 +82,7 @@ export function CoordinatorNeedsYouSidePanel({ tabs, activeTabId, items, reviewa
   })), [tabs]);
   const sections = useMemo<SidePanelLauncherSection[]>(() => [{
     id: "waiting",
-    label: "Waiting on you",
+    label: t("inboxCards.review.waitingOnYou"),
     items: reviewable.map((item): SidePanelLauncherItem => ({
       id: item.id,
       label: needsYouReviewTabLabel(item),
@@ -89,22 +91,23 @@ export function CoordinatorNeedsYouSidePanel({ tabs, activeTabId, items, reviewa
       icon: <FileText />,
       alreadyOpen: tabs.some(tab => tab.id === needsYouReviewTabId(item)),
     })),
-  }], [reviewable, tabs]);
+  // `language`: the labels are translated here, so a language change rebuilds them.
+  }], [reviewable, tabs, language]);
   const select = (entry: SidePanelLauncherItem) => {
     const item = byId.get(entry.id);
     if (item) onOpenItem(item);
   };
   const launcher = <SidePanelLauncher streamlined={uiRefresh} sections={sections} onSelect={select} presentation="popover" open={launcherOpen} onOpenChange={setLauncherOpen}
-    emptyMessage="Nothing else is waiting on you."
-    trigger={<Button type="button" variant="ghost" size="icon-sm" className="h-(--side-panel-tab-height) w-(--side-panel-tab-height) shrink-0 rounded-md text-muted-foreground hover:text-foreground focus-visible:text-foreground" aria-label="Open a new tab"><Plus aria-hidden /></Button>} />;
+    emptyMessage={t("inboxCards.review.nothingElseWaiting")}
+    trigger={<Button type="button" variant="ghost" size="icon-sm" className="h-(--side-panel-tab-height) w-(--side-panel-tab-height) shrink-0 rounded-md text-muted-foreground hover:text-foreground focus-visible:text-foreground" aria-label={t("inboxCards.review.openNewTab")}><Plus aria-hidden /></Button>} />;
   const header = <SidePanelTabs tabs={visualTabs} activeTabId={activeTabId} onActiveTabChange={onSelectTab} onCloseTab={onCloseTab}
     onReorderTabs={onReorderTabs} addControl={launcher} appearance="streamlined-task" />;
   const active = tabs.find(tab => tab.id === activeTabId) ?? null;
   const item = active ? byId.get(active.payload.itemId) ?? null : null;
   return <div className="flex min-h-full flex-col" data-coordinator-side-panel>
     {slot ? createPortal(header, slot) : header}
-    {!active ? <SidePanelLauncher streamlined={uiRefresh} sections={sections} onSelect={select} emptyMessage="Nothing else is waiting on you." />
+    {!active ? <SidePanelLauncher streamlined={uiRefresh} sections={sections} onSelect={select} emptyMessage={t("inboxCards.review.nothingElseWaiting")} />
       : item ? renderReview(item, active)
-      : <p className="text-sm text-muted-foreground">This is no longer waiting on you.</p>}
+      : <p className="text-sm text-muted-foreground">{t("inbox.noLongerWaiting")}</p>}
   </div>;
 }

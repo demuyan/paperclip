@@ -6,9 +6,11 @@ import {
   type AttentionItem,
   type AttentionPersonalView,
   type AttentionReceipt,
+  type AttentionReceiptOutcome,
   type AttentionViewCounts,
 } from "@paperclipai/shared";
 import type { CurrentBoardAccess } from "@/api/access";
+import { t } from "@/i18n";
 
 /**
  * The view switch on the classic Decisions page and Coordinator Needs You
@@ -18,11 +20,12 @@ import type { CurrentBoardAccess } from "@/api/access";
  * holds every person's cards, for board members only (PAP-768).
  */
 export const ATTENTION_VIEW_LABELS: Record<AttentionPersonalView, string> = {
-  mine: "For you",
-  unassigned: "Unassigned",
-  company: "Company",
-  archived: "Archived",
-  all: "Everyone",
+  // Getters, so each label follows the locale at the time it is read.
+  get mine() { return t("attentionLib.views.mine"); },
+  get unassigned() { return t("attentionLib.views.unassigned"); },
+  get company() { return t("attentionLib.views.company"); },
+  get archived() { return t("common.archived"); },
+  get all() { return t("attentionLib.views.all"); },
 };
 
 export const ATTENTION_VIEW_PARAM = "view";
@@ -60,7 +63,7 @@ export function attentionEveryoneViewAllowed(
 
 /** "N cards need an owner" (recommendation e). Never part of the badge. */
 export function unassignedBannerText(count: number) {
-  return count === 1 ? "1 card needs an owner" : `${count} cards need an owner`;
+  return t("attentionLib.unassignedBanner", { count });
 }
 
 /**
@@ -76,8 +79,15 @@ export type AttentionAudienceDescription =
   | { kind: "pool"; text: string; claimable: boolean }
   | { kind: "company"; text: string; claimable: boolean };
 
+/**
+ * The English source copy of the two ownerless audience lines. A string
+ * constant cannot follow the locale: display code reads
+ * `attentionPoolAudienceText()` and `attentionCompanyAudienceText()`.
+ */
 export const ATTENTION_POOL_AUDIENCE_TEXT = "No owner yet. Any board member can answer it.";
 export const ATTENTION_COMPANY_AUDIENCE_TEXT = "Company alert for operators";
+export const attentionPoolAudienceText = () => t("attentionLib.audience.pool");
+export const attentionCompanyAudienceText = () => t("attentionLib.audience.company");
 
 /**
  * Whether Claim can store an owner for this card. Only sources with an
@@ -109,7 +119,16 @@ export function attentionClaimAlternative(item: AttentionItem): AttentionClaimAl
   return task?.href ? { kind: "assign", href: task.href } : { kind: "none" };
 }
 
+/** English source copy; display code reads `attentionNoClaimText()`, which follows the locale. */
 export const ATTENTION_NO_CLAIM_TEXT = "It has no task to assign, so it can't be claimed.";
+export const attentionNoClaimText = () => t("attentionLib.audience.noClaim");
+
+/** The "Why me?" line for an audience reason, in the current locale. `null` for `none`. */
+function audienceReasonText(reason: Parameters<typeof attentionAudienceReasonText>[0]): string | null {
+  // The shared copy is the fallback for a reason this build has no translation for.
+  const fallback = attentionAudienceReasonText(reason);
+  return fallback ? t(`attentionLib.audience.reason.${reason}`, { defaultValue: fallback }) : null;
+}
 
 export function describeAttentionAudience(
   item: AttentionItem,
@@ -121,15 +140,15 @@ export function describeAttentionAudience(
     if (audience.userId !== currentUserId) return { kind: "other", userId: audience.userId };
     // "Transferred by @x" replaces "Sent to you" (PAP-749 plan §6, Rule 12).
     if (audience.transferredByUserId) {
-      return { kind: "mine", text: "Transferred by", transferredByUserId: audience.transferredByUserId };
+      return { kind: "mine", text: t("attentionLib.audience.transferredBy"), transferredByUserId: audience.transferredByUserId };
     }
-    const text = attentionAudienceReasonText(audience.reason);
+    const text = audienceReasonText(audience.reason);
     return text ? { kind: "mine", text } : null;
   }
   if (audience.kind === "pool") {
-    return { kind: "pool", text: ATTENTION_POOL_AUDIENCE_TEXT, claimable: attentionItemClaimable(item) };
+    return { kind: "pool", text: attentionPoolAudienceText(), claimable: attentionItemClaimable(item) };
   }
-  return { kind: "company", text: ATTENTION_COMPANY_AUDIENCE_TEXT, claimable: attentionItemClaimable(item) };
+  return { kind: "company", text: attentionCompanyAudienceText(), claimable: attentionItemClaimable(item) };
 }
 
 /**
@@ -148,17 +167,22 @@ export function attentionResponderText(
   const facts = item.sourceKind === "issue_thread_interaction" ? item.resolverAudience : null;
   if (!facts) return null;
   const mine = description.kind === "mine";
-  const too = mine ? " too" : "";
   if (facts.addresseeUserId) {
-    if (mine) return "Only you can answer it.";
-    return `Only @${userLabelMap?.get(facts.addresseeUserId) ?? "the addressed person"} can answer it.`;
+    if (mine) return t("attentionLib.responders.onlyYou");
+    return t("attentionLib.responders.onlyUser", { name: userLabelMap?.get(facts.addresseeUserId) ?? t("attentionLib.people.addressedPerson") });
   }
-  if (facts.effectiveResolverPolicy === "human_only") return `Any board member can answer it${too}.`;
-  if (facts.addresseeAgentId) return `${facts.addresseeName?.trim() || "The addressed agent"} or any board member can answer it${too}.`;
+  if (facts.effectiveResolverPolicy === "human_only") {
+    return t(mine ? "attentionLib.responders.boardMemberToo" : "attentionLib.responders.boardMember");
+  }
+  if (facts.addresseeAgentId) {
+    return t(mine ? "attentionLib.responders.agentOrBoardToo" : "attentionLib.responders.agentOrBoard",
+      { name: facts.addresseeName?.trim() || t("attentionLib.people.addressedAgent") });
+  }
   if (facts.effectiveResolverPolicy === "not_creator") {
-    return `Anyone except ${facts.createdByAgentName?.trim() || "the agent that asked"} can answer it${too}.`;
+    return t(mine ? "attentionLib.responders.exceptCreatorToo" : "attentionLib.responders.exceptCreator",
+      { name: facts.createdByAgentName?.trim() || t("attentionLib.people.askingAgent") });
   }
-  return mine ? "Anyone else can answer it too." : "Anyone can answer it.";
+  return t(mine ? "attentionLib.responders.anyoneElseToo" : "attentionLib.responders.anyone");
 }
 
 /**
@@ -172,7 +196,9 @@ export function attentionUnownedAudienceText(
 ) {
   const responders = attentionResponderText(item, description, userLabelMap);
   if (!responders) return description.text;
-  return description.kind === "pool" ? `No owner yet. ${responders}` : `${description.text}. ${responders}`;
+  return description.kind === "pool"
+    ? t("attentionLib.audience.poolWithResponders", { responders })
+    : t("attentionLib.audience.companyWithResponders", { text: description.text, responders });
 }
 
 /**
@@ -186,7 +212,24 @@ export function attentionAudienceLineNamesResponders(item: AttentionItem, curren
 
 /** Display name for a person on a receipt; never an ID. */
 function receiptUserLabel(userId: string | null | undefined, userLabelMap?: ReadonlyMap<string, string> | null) {
-  return (userId ? userLabelMap?.get(userId) : null) ?? "someone";
+  return (userId ? userLabelMap?.get(userId) : null) ?? t("attentionLib.people.someone");
+}
+
+/**
+ * `attentionReceiptText` in the current locale: "Answered by @scott",
+ * "Transferred to @riley by @scott". Labels are display names without the `@`.
+ */
+export function localizedAttentionReceiptText(input: {
+  outcome: AttentionReceiptOutcome;
+  actorLabel: string;
+  transferredToLabel?: string | null;
+}): string {
+  // The shared copy is the fallback for an outcome this build has no translation for.
+  const defaultValue = attentionReceiptText(input);
+  if (input.outcome === "transferred" && input.transferredToLabel) {
+    return t("attentionLib.receipt.transferredTo", { actor: input.actorLabel, to: input.transferredToLabel, defaultValue });
+  }
+  return t(`attentionLib.receipt.${input.outcome}`, { actor: input.actorLabel, defaultValue });
 }
 
 /**
@@ -194,7 +237,7 @@ function receiptUserLabel(userId: string | null | undefined, userLabelMap?: Read
  * @scott", "Withdrawn by @scott", "Transferred to @riley by @scott".
  */
 export function attentionReceiptLine(receipt: AttentionReceipt, userLabelMap?: ReadonlyMap<string, string> | null) {
-  return attentionReceiptText({
+  return localizedAttentionReceiptText({
     outcome: receipt.outcome,
     actorLabel: receiptUserLabel(receipt.actorUserId, userLabelMap),
     transferredToLabel: receipt.transferredToUserId ? receiptUserLabel(receipt.transferredToUserId, userLabelMap) : null,

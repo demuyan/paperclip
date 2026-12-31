@@ -5,6 +5,7 @@ import { useInRouterContext } from "react-router-dom";
 import { Link } from "@/lib/router";
 import { cn } from "@/lib/utils";
 import { ANALYTICS_MASK_CLASS } from "@/lib/analytics/privacy";
+import { t } from "@/i18n";
 
 export function isPlainPrimaryClick(event: ReactMouseEvent): boolean {
   return !event.defaultPrevented && !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey && event.button === 0;
@@ -49,46 +50,47 @@ export const NeedsYouAnchor = forwardRef<HTMLAnchorElement, NeedsYouAnchorProps>
  * card type fills the panel and the actions with its own content.
  */
 
-const CARD_TYPE_LABELS: Record<AttentionCardType, string> = {
-  answer_questions: "Answer questions",
-  make_choice: "Make a choice",
-  review_plan: "Review a plan",
-  confirm: "Confirm or decline",
-  suggested_tasks: "Accept suggested tasks",
-  review_deliverable: "Review a deliverable",
-  review_items: "Review items",
-  board_approval: "Approve a request",
-  join_request: "Review a join request",
-  tool_access: "Approve tool or secret access",
-  connect_service: "Connect a service",
-  review_task: "Review a task",
-  failed_run: "Fix a failed run",
-  budget_stop: "Resolve a budget stop",
-  blocked_task: "Unblock a task",
-  recovery: "Recover a run",
+// Translation keys, resolved where the label is rendered (never at module load).
+const CARD_TYPE_LABEL_KEYS: Record<AttentionCardType, string> = {
+  answer_questions: "inboxCards.type.answer_questions",
+  make_choice: "inboxCards.type.make_choice",
+  review_plan: "inboxCards.type.review_plan",
+  confirm: "inboxCards.type.confirm",
+  suggested_tasks: "inboxCards.type.suggested_tasks",
+  review_deliverable: "inboxCards.type.review_deliverable",
+  review_items: "inboxCards.type.review_items",
+  board_approval: "inboxCards.type.board_approval",
+  join_request: "inboxCards.type.join_request",
+  tool_access: "inboxCards.type.tool_access",
+  connect_service: "inboxCards.type.connect_service",
+  review_task: "inboxCards.type.review_task",
+  failed_run: "inboxCards.type.failed_run",
+  budget_stop: "inboxCards.type.budget_stop",
+  blocked_task: "inboxCards.type.blocked_task",
+  recovery: "inboxCards.type.recovery",
 };
 
-const APPROVAL_LABELS: Record<string, string> = {
-  hire_agent: "Approve an agent hire",
-  approve_ceo_strategy: "Approve a strategy",
-  budget_override_required: "Approve a budget override",
+const APPROVAL_LABEL_KEYS: Record<string, string> = {
+  hire_agent: "inboxCards.type.hire_agent",
+  approve_ceo_strategy: "inboxCards.type.approve_ceo_strategy",
+  budget_override_required: "inboxCards.type.budget_override_required",
 };
 
 /** The card's type, said as what to do ("Review a plan"). */
 export function needsYouCardLabel(item: AttentionItem): string {
   const type = attentionCardType(item);
-  if (type === "board_approval") return APPROVAL_LABELS[String(item.subject.metadata?.type ?? "")] ?? CARD_TYPE_LABELS.board_approval;
-  if (type === "failed_run" && item.sourceKind === "agent_error_alert") return "Fix an agent error";
-  if (type === "budget_stop" && item.subject.metadata?.thresholdType === "soft") return "Review a budget warning";
-  return CARD_TYPE_LABELS[type];
+  if (type === "board_approval") return t(APPROVAL_LABEL_KEYS[String(item.subject.metadata?.type ?? "")] ?? CARD_TYPE_LABEL_KEYS.board_approval);
+  if (type === "failed_run" && item.sourceKind === "agent_error_alert") return t("inboxCards.type.agent_error");
+  if (type === "budget_stop" && item.subject.metadata?.thresholdType === "soft") return t("inboxCards.type.budget_warning");
+  return t(CARD_TYPE_LABEL_KEYS[type]);
 }
 
 export type NeedsYouSection = "decisions" | "problems" | "updates";
 
-export const NEEDS_YOU_SECTIONS: Record<NeedsYouSection, { title: string }> = {
-  decisions: { title: "Decisions" },
-  problems: { title: "Problems" },
-  updates: { title: "Updates" },
+export const NEEDS_YOU_SECTIONS: Record<NeedsYouSection, { titleKey: string }> = {
+  decisions: { titleKey: "inbox.sections.decisions" },
+  problems: { titleKey: "inbox.sections.problems" },
+  updates: { titleKey: "inbox.sections.updates" },
 };
 
 export function needsYouSection(item: AttentionItem): NeedsYouSection {

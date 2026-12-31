@@ -18,6 +18,7 @@ import { MarkdownBody } from "@/components/MarkdownBody";
 import { withArtifactThumbnailSize } from "@/components/artifacts/thumbnail-url";
 import { isImageFilename } from "@/components/task-chat/task-chat-attachments";
 import { NeedsYouAnchor } from "./NeedsYouCardKit";
+import { t, useTranslation } from "@/i18n";
 
 /** The document a card asks you to review, when it has one (a plan approval today). */
 export function attentionReviewDocumentKey(item: AttentionItem): string | null {
@@ -105,10 +106,10 @@ export function needsYouArtifactId(artifact: NeedsYouArtifact, item: AttentionIt
 
 /** "Plan", "Approval" or "Attachments": the artifact's name on its tab and button. */
 export function needsYouArtifactLabel(artifact: NeedsYouArtifact) {
-  if (artifact.kind === "approval") return "Approval";
-  if (artifact.kind === "images") return "Attachments";
-  if (artifact.kind === "attachment") return artifact.name ?? "Attachment";
-  return artifact.key === "plan" ? "Plan" : artifact.title ?? artifact.key;
+  if (artifact.kind === "approval") return t("inboxCards.review.approval");
+  if (artifact.kind === "images") return t("inboxCards.review.attachments");
+  if (artifact.kind === "attachment") return artifact.name ?? t("inboxCards.review.attachment");
+  return artifact.key === "plan" ? t("inboxCards.review.plan") : artifact.title ?? artifact.key;
 }
 
 export interface CoordinatorReviewPanelProps {
@@ -129,6 +130,7 @@ export interface CoordinatorReviewPanelProps {
  * here or on the card resolves both (one record, many views).
  */
 export function CoordinatorReviewPanel(props: CoordinatorReviewPanelProps) {
+  useTranslation();
   const { artifact, item } = props;
   const requestIssueId = artifact.kind === "document" ? artifact.requestIssueId : undefined;
   const hydratedInteraction = item.interaction && item.interaction.id === item.subject.id && isIssueThreadInteraction(item.interaction)
@@ -155,11 +157,11 @@ export function CoordinatorReviewPanel(props: CoordinatorReviewPanelProps) {
     { cachedUpdatedAt: request.dataUpdatedAt, hydratedReceivedAt },
   );
   if (!interaction && (requestView.kind === "loading" || requestView.kind === "reconnecting")) {
-    return <p role="status" className="text-sm text-muted-foreground">Loading the requested document…</p>;
+    return <p role="status" className="text-sm text-muted-foreground">{t("inboxCards.review.loadingRequested")}</p>;
   }
   const target = interaction?.kind === "request_confirmation" ? interaction.payload.target : null;
   if ((!interaction && requestView.kind === "error") || !target || target.type !== "issue_document") {
-    return <div role="alert" className="space-y-2 text-sm"><p>The requested document could not be loaded.</p><Button variant="outline" onClick={() => void request.refetch()}>Retry</Button></div>;
+    return <div role="alert" className="space-y-2 text-sm"><p>{t("inboxCards.review.requestedFailed")}</p><Button variant="outline" onClick={() => void request.refetch()}>{t("inboxCards.review.retry")}</Button></div>;
   }
   const resolved: NeedsYouArtifact = { kind: "document", key: target.key, issueId: target.issueId ?? requestIssueId, requestIssueId,
     documentTarget: { documentKey: target.key, revisionId: target.revisionId, interactionId: interaction!.id,
@@ -168,6 +170,7 @@ export function CoordinatorReviewPanel(props: CoordinatorReviewPanelProps) {
 }
 
 function CoordinatorReviewPanelContent({ companyId, item, artifact, agentMap, currentUserId, userLabelMap, onOpenTask, onResolved }: CoordinatorReviewPanelProps) {
+  useTranslation();
   const task = item.relatedIssue;
   const label = needsYouArtifactLabel(artifact);
   const ownDocument = artifact.kind === "document" && (artifact.issueId === task?.id || artifact.requestIssueId === task?.id);
@@ -194,9 +197,11 @@ function CoordinatorReviewPanelContent({ companyId, item, artifact, agentMap, cu
             : <ImagesArtifact item={item} />}
     </div>
     {exactHref ? artifact.kind === "attachment" ? <a href={exactHref} target="_blank" rel="noreferrer" className="flex max-w-full items-center gap-2 text-left text-sm text-muted-foreground hover:text-foreground">
-      <span className="shrink-0">Open file</span><ArrowUpRight className="size-4 shrink-0" />
+      <span className="shrink-0">{t("inboxCards.review.openFile")}</span><ArrowUpRight className="size-4 shrink-0" />
     </a> : <NeedsYouAnchor href={exactHref} onPlainClick={onOpenTask ? (event) => { event.preventDefault(); onOpenTask(exactHref); } : undefined} className="flex max-w-full items-center gap-2 text-left text-sm text-muted-foreground hover:text-foreground">
-      <span className="shrink-0">{`Open in ${artifact.kind === "approval" && !task ? "approvals" : artifact.kind === "document" && !ownDocument ? artifact.issueId : task?.identifier ?? "task"}`}</span><ArrowUpRight className="size-4 shrink-0" />
+      <span className="shrink-0">{artifact.kind === "approval" && !task ? t("inboxCards.review.openInApprovals")
+        : artifact.kind === "document" && !ownDocument ? t("inboxCards.review.openIn", { target: artifact.issueId })
+          : task?.identifier ? t("inboxCards.review.openIn", { target: task.identifier }) : t("inboxCards.review.openInTask")}</span><ArrowUpRight className="size-4 shrink-0" />
     </NeedsYouAnchor> : null}
     {/* The card's own actions, pinned to the bottom of the artifact. */}
     {/* Only the buttons the card itself offers (UX1). */}
@@ -207,7 +212,7 @@ function CoordinatorReviewPanelContent({ companyId, item, artifact, agentMap, cu
         onResolved={resolved => { if (resolved && resolved.status !== "pending") onResolved(); }} />
         : <ApprovalResolver item={item} companyId={companyId} toggle={null} presentation="panel" shareDraft onResolved={onResolved} />}
       </AttentionForOtherGate>
-    </div> : interactionIssueId ? <p className="text-sm text-muted-foreground">Answer on the inbox card while reviewing this artifact.</p> : null}
+    </div> : interactionIssueId ? <p className="text-sm text-muted-foreground">{t("inboxCards.review.answerOnCard")}</p> : null}
   </div>;
 }
 
@@ -216,21 +221,23 @@ function DocumentArtifact({ issueId, documentKey, label, revisionId }: { issueId
     queryKey: revisionId ? [...queryKeys.issues.document(issueId, documentKey), "revision", revisionId] : queryKeys.issues.document(issueId, documentKey),
     queryFn: () => revisionId ? issuesApi.getDocumentRevision(issueId, documentKey, revisionId) : issuesApi.getDocument(issueId, documentKey),
   });
+  useTranslation();
   return <>
     {/* Say the title once (IA4): a body that opens with it already shows it. */}
     {doc.data?.body.trimStart().toLocaleLowerCase().startsWith(`# ${(doc.data.title ?? label).toLocaleLowerCase()}`) ? null : <h2 className="mb-4 text-lg font-medium">{doc.data?.title ?? label}</h2>}
-    {doc.isPending ? <p className="flex items-center gap-2 text-sm text-muted-foreground"><Loader2 className="size-4 animate-spin" />Loading {label.toLocaleLowerCase()}…</p>
-      : doc.isError || !doc.data ? <p className="text-sm text-muted-foreground">This document couldn't be loaded. Open it in the task instead.</p>
+    {doc.isPending ? <p className="flex items-center gap-2 text-sm text-muted-foreground"><Loader2 className="size-4 animate-spin" />{t("inboxCards.review.loadingLabel", { label: label.toLocaleLowerCase() })}</p>
+      : doc.isError || !doc.data ? <p className="text-sm text-muted-foreground">{t("inboxCards.review.documentFailed")}</p>
       : <MarkdownBody>{doc.data.body}</MarkdownBody>}
   </>;
 }
 
 function ApprovalArtifact({ approvalId, title }: { approvalId: string; title: string | null }) {
+  useTranslation();
   const approval = useQuery({ queryKey: queryKeys.approvals.detail(approvalId), queryFn: () => approvalsApi.get(approvalId) });
   return <>
-    <h2 className="mb-4 text-lg font-medium">{title ?? "Approval"}</h2>
-    {approval.isPending ? <p className="flex items-center gap-2 text-sm text-muted-foreground"><Loader2 className="size-4 animate-spin" />Loading approval…</p>
-      : approval.isError || !approval.data ? <p className="text-sm text-muted-foreground">This approval couldn't be loaded. Open it instead.</p>
+    <h2 className="mb-4 text-lg font-medium">{title ?? t("inboxCards.review.approval")}</h2>
+    {approval.isPending ? <p className="flex items-center gap-2 text-sm text-muted-foreground"><Loader2 className="size-4 animate-spin" />{t("inboxCards.review.loadingApproval")}</p>
+      : approval.isError || !approval.data ? <p className="text-sm text-muted-foreground">{t("inboxCards.review.approvalFailed")}</p>
       : <ApprovalPayloadRenderer type={approval.data.type} payload={approval.data.payload} hidePrimaryTitle />}
   </>;
 }
@@ -238,19 +245,21 @@ function ApprovalArtifact({ approvalId, title }: { approvalId: string; title: st
 const attachmentUrl = (assetId: string) => `/api/attachments/${encodeURIComponent(assetId)}/content`;
 
 function AttachmentArtifact({ assetId, name }: { assetId: string; name: string }) {
+  useTranslation();
   const [previewFailed, setPreviewFailed] = useState(false);
   const rawUrl = attachmentUrl(assetId);
   return <>
     <h2 className="mb-4 text-lg font-medium">{name}</h2>
-    {previewFailed ? <p className="text-sm text-muted-foreground">This file cannot be previewed. Open the original file below.</p>
+    {previewFailed ? <p className="text-sm text-muted-foreground">{t("inboxCards.review.previewFailed")}</p>
       : <img src={withArtifactThumbnailSize(rawUrl, 512) ?? rawUrl} alt={name} loading="lazy" decoding="async" onError={() => setPreviewFailed(true)} className="w-full rounded-md border border-border bg-muted object-contain" />}
   </>;
 }
 
 function ImagesArtifact({ item }: { item: AttentionItem }) {
+  useTranslation();
   const images = attentionDetailImages(item);
   return <>
-    <h2 className="mb-4 text-lg font-medium">Attachments</h2>
+    <h2 className="mb-4 text-lg font-medium">{t("inboxCards.review.attachments")}</h2>
     <div className="space-y-3">
       {images.map((image, index) => {
         const rawUrl = attentionImageUrl(image.assetId);

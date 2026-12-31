@@ -1,6 +1,8 @@
-import { attentionReceiptText, type AttentionItem, type AttentionFeedView, type AttentionPersonalView, type DecisionHistoryItem, type DecisionHistoryOutcomeFilter, type DecisionHistoryScope } from "@paperclipai/shared";
+import type { AttentionItem, AttentionFeedView, AttentionPersonalView, DecisionHistoryItem, DecisionHistoryOutcomeFilter, DecisionHistoryScope } from "@paperclipai/shared";
 import { queryKeys } from "./queryKeys";
 import { isInlineResolvable } from "./attention";
+import { localizedAttentionReceiptText } from "./attention-views";
+import { t } from "@/i18n";
 
 /**
  * The pending feed for one person and one view (PAP-749 plan §1). The key
@@ -35,15 +37,15 @@ export function coordinatorCardTitle(item: AttentionItem) {
  */
 function coordinatorCardAsk(item: AttentionItem, taskTitle: string | null): string | null {
   const title = item.subject.title?.trim() || null;
-  if (item.sourceKind === "blocker_attention" && title) return `Get “${title}” moving again`;
+  if (item.sourceKind === "blocker_attention" && title) return t("attentionLib.card.getMoving", { title });
   if (item.sourceKind === "agent_error_alert") {
     const agent = item.detail?.kind === "agent_error" ? item.detail.agentName ?? title : title;
-    return agent ? `${agent} hit an error and needs help` : null;
+    return agent ? t("attentionLib.card.agentError", { agent }) : null;
   }
-  if (item.sourceKind === "review" && title && title === taskTitle) return `Review “${title}”`;
+  if (item.sourceKind === "review" && title && title === taskTitle) return t("attentionLib.card.review", { title });
   // PAP-775 (UI1): approvals and join requests are answered on the card now.
-  if (item.sourceKind === "approval" && title && !/^approve\b/i.test(title)) return `Approve “${title}”?`;
-  if (item.sourceKind === "join_request" && title) return `Let ${title} join the company?`;
+  if (item.sourceKind === "approval" && title && !/^approve\b/i.test(title)) return t("attentionLib.card.approve", { title });
+  if (item.sourceKind === "join_request" && title) return t("attentionLib.card.join", { name: title });
   return null;
 }
 
@@ -51,8 +53,7 @@ function coordinatorCardAsk(item: AttentionItem, taskTitle: string | null): stri
 export function coordinatorCardDetail(item: AttentionItem, detailLine: string | null): string | null {
   if (item.sourceKind === "blocker_attention" && item.detail?.kind === "blocker" && !item.detail.blockingIssue) {
     const count = item.detail.blockedTaskCount ?? 0;
-    const holding = count > 0 ? `It's holding up ${count} ${count === 1 ? "task" : "tasks"}, and no` : "No";
-    return `${holding} one is working on it. Unblock it, reassign it, or nudge its owner.`;
+    return count > 0 ? t("attentionLib.card.blockerHolding", { count }) : t("attentionLib.card.blockerIdle");
   }
   return detailLine ?? item.whyNow;
 }
@@ -77,14 +78,15 @@ export function pendingDecisionTaskIds(items: AttentionItem[]) {
  * it is not an outcome here.
  */
 export const DECISION_HISTORY_OUTCOME_OPTIONS: ReadonlyArray<{ value: DecisionHistoryOutcomeFilter; label: string }> = [
-  { value: "accepted", label: "Approved" },
-  { value: "answered", label: "Answered" },
-  { value: "rejected", label: "Changes requested" },
-  { value: "decided", label: "Decided" },
-  { value: "withdrawn", label: "Withdrawn" },
-  { value: "expired", label: "Expired" },
-  { value: "issue_closed", label: "Closed with task" },
-  { value: "cancelled", label: "Cancelled" },
+  // Getters, so each label follows the locale at the time it is read.
+  { value: "accepted", get label() { return t("attentionLib.outcome.accepted"); } },
+  { value: "answered", get label() { return t("attentionLib.outcome.answered"); } },
+  { value: "rejected", get label() { return t("attentionLib.outcome.rejected"); } },
+  { value: "decided", get label() { return t("attentionLib.outcome.decided"); } },
+  { value: "withdrawn", get label() { return t("attentionLib.outcome.withdrawn"); } },
+  { value: "expired", get label() { return t("attentionLib.outcome.expired"); } },
+  { value: "issue_closed", get label() { return t("attentionLib.outcome.issue_closed"); } },
+  { value: "cancelled", get label() { return t("attentionLib.outcome.cancelled"); } },
 ];
 
 /**
@@ -93,8 +95,8 @@ export const DECISION_HISTORY_OUTCOME_OPTIONS: ReadonlyArray<{ value: DecisionHi
  * different person handled for you, and the cards that were for you.
  */
 export const DECISION_HISTORY_SCOPE_OPTIONS: ReadonlyArray<{ value: DecisionHistoryScope; label: string }> = [
-  { value: "mine", label: "Handled by me or for me" },
-  { value: "all", label: "Everyone" },
+  { value: "mine", get label() { return t("attentionLib.scope.mine"); } },
+  { value: "all", get label() { return t("attentionLib.views.all"); } },
 ];
 export const DEFAULT_DECISION_HISTORY_SCOPE: DecisionHistoryScope = "mine";
 
@@ -105,18 +107,18 @@ export const DEFAULT_DECISION_HISTORY_SCOPE: DecisionHistoryScope = "mine";
  * item review its verdict counts. Everything else keeps the server's label.
  */
 export function decisionHistoryHeadline(item: DecisionHistoryItem, userLabelMap?: ReadonlyMap<string, string> | null) {
-  const actorLabel = item.resolvedByUserId ? userLabelMap?.get(item.resolvedByUserId) ?? "someone" : null;
+  const actorLabel = item.resolvedByUserId ? userLabelMap?.get(item.resolvedByUserId) ?? t("attentionLib.people.someone") : null;
   if (item.action && actorLabel) {
-    const line = attentionReceiptText({ outcome: item.action.outcome, actorLabel });
-    return item.action.detail ? `${line}: ${item.action.detail}` : line;
+    const line = localizedAttentionReceiptText({ outcome: item.action.outcome, actorLabel });
+    return item.action.detail ? t("attentionLib.history.withDetail", { line, detail: item.action.detail }) : line;
   }
-  if (item.resultOutcome === "withdrawn" && actorLabel) return `Withdrawn by @${actorLabel}`;
+  if (item.resultOutcome === "withdrawn" && actorLabel) return t("attentionLib.receipt.withdrawn", { actor: actorLabel });
   return item.label;
 }
 
 /** The task line of a history entry; an approval with no task names itself instead. */
 export function decisionHistoryContext(item: DecisionHistoryItem) {
-  if (!item.issueId) return item.sourceKind === "approval" ? `Approval · ${item.title}` : item.title;
+  if (!item.issueId) return item.sourceKind === "approval" ? t("attentionLib.history.approvalContext", { title: item.title }) : item.title;
   return [item.issueIdentifier, item.issueTitle].filter(Boolean).join(" · ");
 }
 

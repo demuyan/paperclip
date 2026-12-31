@@ -6,7 +6,7 @@ import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { StatusIcon } from "@/components/StatusIcon";
 import { Button } from "@/components/ui/button";
 import {
-  ATTENTION_NO_CLAIM_TEXT,
+  attentionNoClaimText,
   attentionClaimAlternative,
   attentionReceiptLine,
   attentionResponderText,
@@ -18,6 +18,7 @@ import { timeAgo } from "@/lib/timeAgo";
 import { DecisionCardFooter } from "@/components/DecisionCardFooter";
 import { NeedsYouAnchor, NeedsYouPanel, NeedsYouPanelRow, needsYouCardLabel } from "./NeedsYouCardKit";
 import { ANALYTICS_MASK_CLASS, ANALYTICS_WORK_CONTENT_CLASS } from "@/lib/analytics/privacy";
+import { t, useTranslation } from "@/i18n";
 
 /**
  * Who is asking (PAP-775, UI2): the requester's avatar and name, agent or
@@ -29,13 +30,14 @@ export function NeedsYouRequester({ item, agentMap, userLabelMap, currentUserId 
   userLabelMap?: ReadonlyMap<string, string> | null;
   currentUserId?: string | null;
 }) {
+  useTranslation();
   const requester = item.requester;
   const base = "inline-flex min-w-0 items-center gap-2 border-s border-border ps-2 text-xs leading-4.5 text-muted-foreground";
   if (requester?.kind === "user") {
     if (requester.id === currentUserId) return null;
-    const name = userLabelMap?.get(requester.id) ?? requester.name ?? "A teammate";
+    const name = userLabelMap?.get(requester.id) ?? requester.name ?? t("inboxCards.parts.aTeammate");
     return <span data-attention-requester="user" className={base} title={name}>
-      <Avatar size="xs" aria-hidden="true"><AvatarFallback>{deriveInitials(name)}</AvatarFallback></Avatar><span className="truncate">from {name}</span>
+      <Avatar size="xs" aria-hidden="true"><AvatarFallback>{deriveInitials(name)}</AvatarFallback></Avatar><span className="truncate">{t("inboxCards.parts.from", { name })}</span>
     </span>;
   }
   const agent = requester?.kind === "agent" ? agentMap.get(requester.id) : undefined;
@@ -43,11 +45,12 @@ export function NeedsYouRequester({ item, agentMap, userLabelMap, currentUserId 
   if (!name) return null;
   return <span data-attention-requester="agent" className={base} title={name}>
     <AgentAvatar agent={agent ?? { id: requester?.id, name }} name={name} size={20} />
-    <span className="truncate">from {name}</span>
+    <span className="truncate">{t("inboxCards.parts.from", { name })}</span>
   </span>;
 }
 
 export function NeedsYouTypeLabel({ item }: { item: AttentionItem }) {
+  useTranslation();
   return <span data-attention-type-label className="shrink-0 text-xs leading-4.5 text-muted-foreground">
     {needsYouCardLabel(item)}
   </span>;
@@ -61,18 +64,21 @@ export function NeedsYouAudience({ item, currentUserId, userLabelMap, onClaim, c
   claiming?: boolean;
   compact?: boolean;
 }) {
+  useTranslation();
   if (!currentUserId) return null;
   const description = describeAttentionAudience(item, currentUserId);
   const audience = item.audience;
   if (audience?.kind === "user" && audience.userId) {
     const mine = audience.userId === currentUserId;
-    const name = userLabelMap?.get(audience.userId) ?? "a teammate";
+    const name = userLabelMap?.get(audience.userId) ?? t("inboxCards.parts.teammate");
     const why = description?.kind === "mine"
-      ? `Why me? ${description.text}${description.transferredByUserId ? ` @${userLabelMap?.get(description.transferredByUserId) ?? "someone"}` : ""}`
+      ? (description.transferredByUserId
+        ? t("inboxCards.parts.whyMeBy", { reason: description.text, name: userLabelMap?.get(description.transferredByUserId) ?? t("inboxCards.parts.someone") })
+        : t("inboxCards.parts.whyMe", { reason: description.text }))
       : undefined;
     return <span data-attention-audience={mine ? "mine" : "other"} data-attention-for-user={mine ? undefined : audience.userId}
-      className="min-w-0 truncate text-xs leading-4.5 text-muted-foreground" title={mine ? why : `For ${name}`}>
-      {mine ? "For you" : `For ${name}`}
+      className="min-w-0 truncate text-xs leading-4.5 text-muted-foreground" title={mine ? why : t("inboxCards.parts.forUser", { name })}>
+      {mine ? t("inboxCards.parts.forYou") : t("inboxCards.parts.forUser", { name })}
     </span>;
   }
   if (!description || description.kind === "mine" || description.kind === "other") return null;
@@ -81,13 +87,13 @@ export function NeedsYouAudience({ item, currentUserId, userLabelMap, onClaim, c
   const alternative = onClaim ? attentionClaimAlternative(item) : null;
   return <div className={cn("flex items-center gap-x-2 text-xs leading-4.5 text-muted-foreground", compact ? "min-w-0 flex-wrap gap-y-1" : "shrink-0")} data-attention-audience={description.kind} title={responders ?? undefined}>
     {description.claimable && onClaim ? <Button type="button" variant="outline" size="xs" disabled={claiming} onClick={(event) => { event.stopPropagation(); onClaim(item); }}>
-      <Hand className="h-3 w-3" />{claiming ? "Claiming…" : "Claim"}
+      <Hand className="h-3 w-3" />{claiming ? t("inboxCards.parts.claiming") : t("inboxCards.parts.claim")}
     </Button> : null}
     {alternative?.kind === "assign" ? <Button asChild variant="outline" size="xs">
-      <Link to={alternative.href} disableIssueQuicklook data-attention-open-to-assign onClick={(event) => event.stopPropagation()}>Open to assign</Link>
+      <Link to={alternative.href} disableIssueQuicklook data-attention-open-to-assign onClick={(event) => event.stopPropagation()}>{t("inboxCards.parts.openToAssign")}</Link>
     </Button> : null}
-    {description.kind === "pool" ? <span className={cn("whitespace-nowrap", compact && "order-first")}>No owner yet</span> : null}
-    {alternative?.kind === "none" ? <span data-attention-no-claim className="sr-only">{ATTENTION_NO_CLAIM_TEXT}</span> : null}
+    {description.kind === "pool" ? <span className={cn("whitespace-nowrap", compact && "order-first")}>{t("inbox.assignee.unassigned")}</span> : null}
+    {alternative?.kind === "none" ? <span data-attention-no-claim className="sr-only">{attentionNoClaimText()}</span> : null}
   </div>;
 }
 
@@ -108,13 +114,14 @@ export function NeedsYouTaskLink({ task, short = false, insideStrictMask = false
   insideStrictMask?: boolean;
   onOpen?: (href: string) => void;
 }) {
+  useTranslation();
   if (!task?.href) return null;
   const href = task.href;
   return <NeedsYouAnchor href={href} data-attention-task-link title={task.title ?? undefined}
     onPlainClick={onOpen ? (event) => { event.preventDefault(); onOpen(href); } : undefined}
     className={cn("flex min-w-0 items-center gap-1.5 text-left text-(length:--text-compact) leading-5 text-muted-foreground hover:text-foreground", short ? "shrink-0" : "max-w-full")}>
     {task.status ? <StatusIcon status={task.status} size="sm" /> : null}
-    <span className="min-w-0 truncate">{task.identifier ?? "Open task"}{short || !task.title ? null : <> · <span className={insideStrictMask ? ANALYTICS_MASK_CLASS : ANALYTICS_WORK_CONTENT_CLASS}>{task.title}</span></>}</span>
+    <span className="min-w-0 truncate">{task.identifier ?? t("inboxCards.body.openTask")}{short || !task.title ? null : <> · <span className={insideStrictMask ? ANALYTICS_MASK_CLASS : ANALYTICS_WORK_CONTENT_CLASS}>{task.title}</span></>}</span>
     <ArrowUpRight className="size-4 shrink-0" />
   </NeedsYouAnchor>;
 }
@@ -131,19 +138,20 @@ export function NeedsYouReceiptCard({ receipt, userLabelMap, onDismiss, onOpen, 
   onOpen?: (href: string) => void;
   dismissing?: boolean;
 }) {
-  const actor = userLabelMap?.get(receipt.actorUserId) ?? "Someone";
+  useTranslation();
+  const actor = userLabelMap?.get(receipt.actorUserId) ?? t("inboxCards.parts.someoneActor");
   const href = receipt.href ?? receipt.issue?.href ?? null;
   const negative = receipt.outcome === "rejected" || receipt.outcome === "withdrawn";
   return <article className="coordinator-decision-card space-y-3" data-attention-receipt={receipt.outcome} aria-label={attentionReceiptLine(receipt, userLabelMap)}>
     <div className="flex flex-wrap items-center justify-between gap-4">
-      <span className="text-xs leading-4.5 text-muted-foreground">View a request update</span>
+      <span className="text-xs leading-4.5 text-muted-foreground">{t("inboxCards.parts.receiptType")}</span>
       <div className="flex min-w-0 flex-wrap items-center gap-3 text-xs leading-4.5 text-muted-foreground">
-        <span className="inline-flex min-w-0 items-center gap-1"><Avatar size="xs" aria-hidden="true"><AvatarFallback>{deriveInitials(actor)}</AvatarFallback></Avatar><span>from {actor}</span></span>
+        <span className="inline-flex min-w-0 items-center gap-1"><Avatar size="xs" aria-hidden="true"><AvatarFallback>{deriveInitials(actor)}</AvatarFallback></Avatar><span>{t("inboxCards.parts.from", { name: actor })}</span></span>
         <time dateTime={receipt.createdAt} title={new Date(receipt.createdAt).toLocaleString()}>{timeAgo(receipt.createdAt)}</time>
       </div>
     </div>
     <div className="space-y-1.5">
-      <h2 className={ANALYTICS_MASK_CLASS}>{receipt.title ?? "Your request"}</h2>
+      <h2 className={ANALYTICS_MASK_CLASS}>{receipt.title ?? t("inboxCards.parts.yourRequest")}</h2>
       {receipt.reason ? <p className={cn("text-sm text-muted-foreground", ANALYTICS_MASK_CLASS)}>{receipt.reason}</p> : null}
     </div>
     <NeedsYouPanel>
@@ -151,11 +159,11 @@ export function NeedsYouReceiptCard({ receipt, userLabelMap, onDismiss, onOpen, 
         title={attentionReceiptLine(receipt, userLabelMap).replace(/@/g, "")} />
     </NeedsYouPanel>
     <DecisionCardFooter leading={receipt.issue?.href ? <NeedsYouTaskLink task={{ kind: "issue", id: receipt.issue.id, companyId: "", title: receipt.issue.title, identifier: receipt.issue.identifier, status: null, href: receipt.issue.href, metadata: {} }} onOpen={onOpen} /> : null}>
-      <Button type="button" variant="ghost" disabled={dismissing} onClick={() => onDismiss(receipt)}>Dismiss</Button>
+      <Button type="button" variant="ghost" disabled={dismissing} onClick={() => onDismiss(receipt)}>{t("inboxCards.parts.dismiss")}</Button>
       {href ? (
         <Button asChild variant="outline">
           <NeedsYouAnchor href={href} onPlainClick={onOpen ? (event) => { event.preventDefault(); onOpen(href); } : undefined}>
-            View request
+            {t("inboxCards.parts.viewRequest")}
           </NeedsYouAnchor>
         </Button>
       ) : null}

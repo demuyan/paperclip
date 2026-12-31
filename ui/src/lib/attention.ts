@@ -9,7 +9,18 @@ import type {
   AttentionSourceKind,
   AttentionWorkspaceRef,
 } from "@paperclipai/shared";
+import { i18n, t } from "@/i18n";
 import { formatCents } from "./utils";
+
+/**
+ * A `[value, label]` option whose label is translated when it is read, so a
+ * module-level option table follows the current locale.
+ */
+function lazyOption<T extends string>(value: T, labelKey: string): [T, string] {
+  const option: [T, string] = [value, ""];
+  Object.defineProperty(option, 1, { enumerable: true, get: () => t(labelKey) });
+  return option;
+}
 
 export type AttentionListOptions = AttentionFeedQuery;
 
@@ -53,23 +64,25 @@ interface SourceMeta {
   label: string;
 }
 
-const SOURCE_META: Record<AttentionSourceKind, SourceMeta> = {
-  approval: { label: "Approval" },
-  decision: { label: "Decision" },
-  issue_thread_interaction: { label: "Decision requested" },
-  join_request: { label: "Join request" },
-  recovery_action: { label: "Recovery" },
+/** Translation key of each source kind's label, resolved when it is read. */
+const SOURCE_LABEL_KEYS: Record<AttentionSourceKind, string> = {
+  approval: "attentionLib.source.approval",
+  decision: "attentionLib.source.decision",
+  issue_thread_interaction: "attentionLib.source.issue_thread_interaction",
+  join_request: "attentionLib.source.join_request",
+  recovery_action: "attentionLib.source.recovery_action",
   // Read compatibility for persisted decisions from the retired feature.
-  productivity_review: { label: "Task" },
-  blocker_attention: { label: "Blocked dependency" },
-  review: { label: "Review" },
-  failed_run: { label: "Failed run" },
-  budget_alert: { label: "Budget" },
-  agent_error_alert: { label: "Agent error" },
+  productivity_review: "attentionLib.source.productivity_review",
+  blocker_attention: "attentionLib.source.blocker_attention",
+  review: "attentionLib.source.review",
+  failed_run: "attentionLib.source.failed_run",
+  budget_alert: "attentionLib.source.budget_alert",
+  agent_error_alert: "attentionLib.source.agent_error_alert",
 };
 
 export function sourceMeta(kind: AttentionSourceKind): SourceMeta {
-  return SOURCE_META[kind] ?? { label: kind.replaceAll("_", " ") };
+  const labelKey = SOURCE_LABEL_KEYS[kind];
+  return { label: labelKey ? t(labelKey) : kind.replaceAll("_", " ") };
 }
 
 interface SeverityStyle {
@@ -79,11 +92,18 @@ interface SeverityStyle {
   label: string;
 }
 
+const SEVERITY_LABEL_KEYS: Record<AttentionSeverity, string> = {
+  critical: "attentionLib.severity.critical",
+  high: "attentionLib.severity.high",
+  medium: "attentionLib.severity.medium",
+  low: "attentionLib.severity.low",
+};
+
 const SEVERITY_STYLE: Record<AttentionSeverity, SeverityStyle> = {
-  critical: { accent: "bg-red-500", dot: "bg-red-500", label: "Critical" },
-  high: { accent: "bg-orange-500", dot: "bg-orange-500", label: "High" },
-  medium: { accent: "bg-yellow-500", dot: "bg-yellow-500", label: "Medium" },
-  low: { accent: "bg-blue-500", dot: "bg-blue-500", label: "Low" },
+  critical: { accent: "bg-red-500", dot: "bg-red-500", get label() { return t(SEVERITY_LABEL_KEYS.critical); } },
+  high: { accent: "bg-orange-500", dot: "bg-orange-500", get label() { return t(SEVERITY_LABEL_KEYS.high); } },
+  medium: { accent: "bg-yellow-500", dot: "bg-yellow-500", get label() { return t(SEVERITY_LABEL_KEYS.medium); } },
+  low: { accent: "bg-blue-500", dot: "bg-blue-500", get label() { return t(SEVERITY_LABEL_KEYS.low); } },
 };
 
 export function severityStyle(severity: AttentionSeverity): SeverityStyle {
@@ -190,11 +210,13 @@ export function attentionTaskRef(item: AttentionItem): { identifier: string; hre
 function quote(text: string | null | undefined): string | null {
   const trimmed = text?.trim();
   if (!trimmed) return null;
-  return `“${trimmed}”`;
+  return t("attentionLib.detail.quote", { text: trimmed });
 }
 
-function countNoun(count: number, singular: string): string {
-  return `${count} ${count === 1 ? singular : `${singular}s`}`;
+/** "2 questions — “Which auth provider…”", or the count alone without a quote. */
+function countWithQuote(labelKey: string, count: number, quoted: string | null): string {
+  const label = t(labelKey, { count });
+  return quoted ? t("attentionLib.detail.joined", { label, quote: quoted }) : label;
 }
 
 /**
@@ -214,40 +236,33 @@ export function attentionDetailLine(item: AttentionItem): string | null {
       return quote(detail.summaryExcerpt);
     case "confirmation":
       return quote(detail.promptExcerpt);
-    case "checkbox_confirmation": {
-      const q = quote(detail.promptExcerpt);
-      return q ? `${countNoun(detail.optionCount, "option")} — ${q}` : countNoun(detail.optionCount, "option");
-    }
-    case "questions": {
-      const q = quote(detail.firstQuestionText);
-      const label = countNoun(detail.questionCount, "question");
-      return q ? `${label} — ${q}` : label;
-    }
-    case "suggested_tasks": {
-      const q = quote(detail.firstTaskTitle);
-      const label = countNoun(detail.taskCount, "suggested task");
-      return q ? `${label} — ${q}` : label;
-    }
-    case "item_verdicts": {
-      const q = quote(detail.promptExcerpt);
-      const label = `${countNoun(detail.itemCount, "item")} to verdict`;
-      return q ? `${label} — ${q}` : label;
-    }
+    case "checkbox_confirmation":
+      return countWithQuote("attentionLib.detail.options", detail.optionCount, quote(detail.promptExcerpt));
+    case "questions":
+      return countWithQuote("attentionLib.detail.questions", detail.questionCount, quote(detail.firstQuestionText));
+    case "suggested_tasks":
+      return countWithQuote("attentionLib.detail.suggestedTasks", detail.taskCount, quote(detail.firstTaskTitle));
+    case "item_verdicts":
+      return countWithQuote("attentionLib.detail.itemsToVerdict", detail.itemCount, quote(detail.promptExcerpt));
     case "failed_run":
     case "agent_error": {
       const reason = quote(detail.failureReasonExcerpt);
-      if (detail.agentName && reason) return `${detail.agentName} — ${reason}`;
+      if (detail.agentName && reason) return t("attentionLib.detail.joined", { label: detail.agentName, quote: reason });
       return detail.agentName ?? reason;
     }
     case "blocker": {
       const b = detail.blockingIssue;
       if (!b) return null;
-      const id = b.identifier ? `${b.identifier} ` : "";
-      return b.title ? `Blocked by ${id}${b.title}` : b.identifier ? `Blocked by ${b.identifier}` : null;
+      const target = [b.identifier, b.title].filter(Boolean).join(" ");
+      return target ? t("attentionLib.detail.blockedBy", { target }) : null;
     }
     case "budget":
       // Budget amounts are cents, like the Spend line of the budget card.
-      return `${Math.round(detail.observedPercent)}% of budget used (${formatCents(detail.amountObserved)} / ${formatCents(detail.amountLimit)})`;
+      return t("attentionLib.detail.budget", {
+        percent: Math.round(detail.observedPercent),
+        observed: formatCents(detail.amountObserved),
+        limit: formatCents(detail.amountLimit),
+      });
     case "generic":
       return quote(detail.summaryExcerpt);
     default:
@@ -376,9 +391,9 @@ export function buildDeskShelves(items: AttentionItem[], now: number): DeskShelf
   const earlier = rest.filter((item) => !attentionIsNewToday(item, now));
 
   const shelves: DeskShelf[] = [];
-  if (decideNow.length > 0) shelves.push({ key: "desk:decide-now", label: "Decide now", items: decideNow });
-  if (newToday.length > 0) shelves.push({ key: "desk:new-today", label: "New today", items: newToday });
-  if (earlier.length > 0) shelves.push({ key: "desk:earlier", label: "Earlier", items: earlier });
+  if (decideNow.length > 0) shelves.push({ key: "desk:decide-now", label: t("attentionLib.shelf.decideNow"), items: decideNow });
+  if (newToday.length > 0) shelves.push({ key: "desk:new-today", label: t("attentionLib.shelf.newToday"), items: newToday });
+  if (earlier.length > 0) shelves.push({ key: "desk:earlier", label: t("attentionLib.date.earlier"), items: earlier });
   return shelves;
 }
 
@@ -396,8 +411,8 @@ export function buildPriorityShelves(items: AttentionItem[], now: number): DeskS
     .sort((a, b) => a.rank - b.rank);
 
   const shelves: DeskShelf[] = [];
-  if (decideNow.length > 0) shelves.push({ key: "desk:decide-now", label: "Decide now", items: decideNow });
-  if (rest.length > 0) shelves.push({ key: "desk:prioritized", label: "Prioritized", items: rest });
+  if (decideNow.length > 0) shelves.push({ key: "desk:decide-now", label: t("attentionLib.shelf.decideNow"), items: decideNow });
+  if (rest.length > 0) shelves.push({ key: "desk:prioritized", label: t("attentionLib.shelf.prioritized"), items: rest });
   return shelves;
 }
 
@@ -437,21 +452,21 @@ export function attentionIdleDays(item: AttentionItem, now: number): number {
 export type DecideByPreset = "today" | "this_week" | "whenever";
 
 export const DECIDE_BY_OPTIONS: ReadonlyArray<[DecideByPreset, string]> = [
-  ["today", "Today"],
-  ["this_week", "This week"],
-  ["whenever", "Whenever"],
+  lazyOption("today", "attentionLib.date.today"),
+  lazyOption("this_week", "attentionLib.date.thisWeek"),
+  lazyOption("whenever", "attentionLib.decideBy.whenever"),
 ];
 
 /** Human label for any stored `decideBy` value (preset or `YYYY-MM-DD`). */
 export function decideByLabel(decideBy: string | null): string {
-  if (!decideBy) return "Not set";
-  if (decideBy === "today") return "Today";
-  if (decideBy === "this_week") return "This week";
-  if (decideBy === "whenever") return "Whenever";
+  if (!decideBy) return t("attentionLib.decideBy.notSet");
+  if (decideBy === "today") return t("attentionLib.date.today");
+  if (decideBy === "this_week") return t("attentionLib.date.thisWeek");
+  if (decideBy === "whenever") return t("attentionLib.decideBy.whenever");
   if (/^\d{4}-\d{2}-\d{2}$/.test(decideBy)) {
     const parsed = new Date(`${decideBy}T00:00:00.000Z`);
     return Number.isFinite(parsed.getTime())
-      ? parsed.toLocaleDateString(undefined, { month: "short", day: "numeric", timeZone: "UTC" })
+      ? parsed.toLocaleDateString(i18n.language, { month: "short", day: "numeric", timeZone: "UTC" })
       : decideBy;
   }
   return decideBy;
@@ -466,11 +481,11 @@ export function decideByLabel(decideBy: string | null): string {
 export type AttentionDateRangeId = "all" | "today" | "yesterday" | "last_7_days" | "this_month" | "custom";
 
 export const ATTENTION_DATE_RANGE_OPTIONS: ReadonlyArray<[AttentionDateRangeId, string]> = [
-  ["all", "All"],
-  ["today", "Today"],
-  ["yesterday", "Yesterday"],
-  ["last_7_days", "Last 7 days"],
-  ["this_month", "This month"],
+  lazyOption("all", "common.all"),
+  lazyOption("today", "attentionLib.date.today"),
+  lazyOption("yesterday", "attentionLib.date.yesterday"),
+  lazyOption("last_7_days", "attentionLib.date.last7Days"),
+  lazyOption("this_month", "attentionLib.date.thisMonth"),
 ];
 
 export interface AttentionActivityBounds {
@@ -546,23 +561,23 @@ export type AttentionSortOrder = "priority" | "newest" | "oldest";
 
 /** Ordered list used to render the group-by picker (label + value). */
 export const ATTENTION_GROUP_BY_OPTIONS: ReadonlyArray<[AttentionGroupBy, string]> = [
-  ["none", "None"],
-  ["date", "Date"],
-  ["type", "Type"],
-  ["project", "Project"],
-  ["severity", "Severity"],
+  lazyOption("none", "common.none"),
+  lazyOption("date", "attentionLib.groupBy.date"),
+  lazyOption("type", "toolbars.decisions.type"),
+  lazyOption("project", "common.project"),
+  lazyOption("severity", "toolbars.decisions.severity"),
 ];
 
 export const ATTENTION_SORT_OPTIONS: ReadonlyArray<[AttentionSortOrder, string]> = [
-  ["newest", "Newest first"],
-  ["oldest", "Oldest first"],
+  lazyOption("newest", "decisionHistory.newestFirst"),
+  lazyOption("oldest", "decisionHistory.oldestFirst"),
 ];
 
 export function getAttentionSortOptions(
   prioritizationActive: boolean,
 ): ReadonlyArray<[AttentionSortOrder, string]> {
   return prioritizationActive
-    ? [["priority", "Priority"], ...ATTENTION_SORT_OPTIONS]
+    ? [lazyOption("priority", "common.priority"), ...ATTENTION_SORT_OPTIONS]
     : ATTENTION_SORT_OPTIONS;
 }
 
@@ -858,11 +873,11 @@ export function planAttentionRenderRows(options: {
 const DATE_BUCKET_ORDER = ["today", "yesterday", "this_week", "earlier"] as const;
 type DateBucket = (typeof DATE_BUCKET_ORDER)[number];
 
-const DATE_BUCKET_LABELS: Record<DateBucket, string> = {
-  today: "Today",
-  yesterday: "Yesterday",
-  this_week: "This week",
-  earlier: "Earlier",
+const DATE_BUCKET_LABEL_KEYS: Record<DateBucket, string> = {
+  today: "attentionLib.date.today",
+  yesterday: "attentionLib.date.yesterday",
+  this_week: "attentionLib.date.thisWeek",
+  earlier: "attentionLib.date.earlier",
 };
 
 const MS_PER_DAY = 24 * 60 * 60 * 1000;
@@ -880,13 +895,6 @@ export function attentionDateBucket(activityAt: string, now: number): DateBucket
   if (ts >= todayStart - 6 * MS_PER_DAY) return "this_week";
   return "earlier";
 }
-
-const SEVERITY_LABEL: Record<AttentionSeverity, string> = {
-  critical: "Critical",
-  high: "High",
-  medium: "Medium",
-  low: "Low",
-};
 
 /**
  * Bucket items into ordered sections. Item order *within* each group is
@@ -916,7 +924,7 @@ export function groupAttentionItems(
     }
     return DATE_BUCKET_ORDER.filter((bucket) => buckets.has(bucket)).map((bucket) => ({
       key: `date:${bucket}`,
-      label: DATE_BUCKET_LABELS[bucket],
+      label: t(DATE_BUCKET_LABEL_KEYS[bucket]),
       items: buckets.get(bucket)!,
     }));
   }
@@ -930,7 +938,7 @@ export function groupAttentionItems(
     }
     return ALL_SEVERITIES.filter((s) => buckets.has(s)).map((severity) => ({
       key: `severity:${severity}`,
-      label: SEVERITY_LABEL[severity],
+      label: t(SEVERITY_LABEL_KEYS[severity]),
       items: buckets.get(severity)!,
     }));
   }
@@ -944,7 +952,7 @@ export function groupAttentionItems(
         ? { key: `type:${item.sourceKind}`, label: sourceMeta(item.sourceKind).label }
         : item.project
           ? { key: `project:${item.project.id}`, label: item.project.name }
-          : { key: `project:${NO_GROUP_SENTINEL}`, label: "No project" };
+          : { key: `project:${NO_GROUP_SENTINEL}`, label: t("toolbars.decisions.noProject") };
     const existing = groups.get(resolved.key);
     const ts = attentionActivityTimestamp(item);
     if (existing) {

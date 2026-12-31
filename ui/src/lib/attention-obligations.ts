@@ -1,4 +1,5 @@
 import type { AttentionItem } from "@paperclipai/shared";
+import { t } from "@/i18n";
 import { attentionDetailLine, sourceMeta } from "./attention";
 
 /**
@@ -62,7 +63,7 @@ export function inboxProjectOptions(folded: FoldedAttentionObligations, cards: r
     }
   }
   for (const receipt of receipts) {
-    if (receipt.projectId) projects.set(receipt.projectId, receipt.projectName ?? "Unnamed project");
+    if (receipt.projectId) projects.set(receipt.projectId, receipt.projectName ?? t("inbox.unnamedProject"));
   }
   return [...projects.entries()];
 }
@@ -86,11 +87,11 @@ export function inboxCardMatchesFilters(folded: FoldedAttentionObligations, item
  * the work a failed run blocks, or another cause.
  */
 export function attentionEvidenceLabel(lead: AttentionItem, evidence: AttentionItem): string {
-  if (evidence.sourceKind === "review") return lead.sourceKind === "approval" ? "Task waiting on this approval" : "Task in review";
-  if (evidence.sourceKind === "blocker_attention") return lead.sourceKind === "failed_run" ? "Blocked by this run" : "Blocked work";
-  if (evidence.sourceKind === "failed_run") return "Also failed";
+  if (evidence.sourceKind === "review") return t(lead.sourceKind === "approval" ? "attentionLib.evidence.taskWaitingOnApproval" : "attentionLib.evidence.taskInReview");
+  if (evidence.sourceKind === "blocker_attention") return t(lead.sourceKind === "failed_run" ? "attentionLib.evidence.blockedByRun" : "attentionLib.evidence.blockedWork");
+  if (evidence.sourceKind === "failed_run") return t("attentionLib.evidence.alsoFailed");
   // Raise limit approves the override approval and Keep paused rejects it (PAP-768).
-  if (evidence.sourceKind === "approval" && lead.sourceKind === "budget_alert") return "Approval this answers";
+  if (evidence.sourceKind === "approval" && lead.sourceKind === "budget_alert") return t("attentionLib.evidence.approvalAnswered");
   return sourceMeta(evidence.sourceKind).label;
 }
 
