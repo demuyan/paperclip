@@ -493,7 +493,7 @@ describe("IssueDetail & AgentChat mobile parity", () => {
     await flush();
 
     const breadcrumbHost = container.querySelector('[data-testid="breadcrumb-host"]')!;
-    const statusTrigger = breadcrumbHost.querySelector<HTMLButtonElement>('button[aria-label^="Change status"]');
+    const statusTrigger = breadcrumbHost.querySelector<HTMLButtonElement>('button[aria-label^="ステータスを変更"]');
     expect(statusTrigger).not.toBeNull();
 
     await act(async () => {
@@ -870,7 +870,7 @@ describe("IssueDetail & AgentChat mobile parity", () => {
     await flush();
 
     const note = container.querySelector<HTMLTextAreaElement>('[data-testid="execution-stage-decision-note"]')!;
-    const statusTrigger = container.querySelector<HTMLButtonElement>('button[aria-label^="Change status"]')!;
+    const statusTrigger = container.querySelector<HTMLButtonElement>('button[aria-label^="ステータスを変更"]')!;
     expect(note).not.toBeNull();
     expect(statusTrigger).not.toBeNull();
 

@@ -2,7 +2,7 @@ import { Button } from "@/components/ui/button";
 import { useNavigate } from "@/lib/router";
 import { QueryErrorState, type QueryViewSize, type QueryViewState } from "@/components/QueryView";
 
-export function AppReadError({ failure, onRetry, action = "このアプリのツールを読み込み", size = "panel" }: {
+export function AppReadError({ failure, onRetry, action = "このアプリのツールの読み込み", size = "panel" }: {
   failure: QueryViewState<unknown>;
   onRetry?: () => void;
   action?: string;

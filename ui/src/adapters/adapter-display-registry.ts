@@ -5,6 +5,7 @@
  * adapters get sensible defaults derived from their type string via
  * `getAdapterDisplay()`.
  */
+import { t } from "@/i18n";
 import type { ComponentType } from "react";
 import { agentHarnessName } from "@paperclipai/shared";
 import {
@@ -63,117 +64,117 @@ export interface AdapterDisplayInfo {
 }
 
 const adapterDisplayMap: Record<string, AdapterDisplayInfo> = {
-  antigravity_runtime: { label: "Google Antigravity", description: "Antigravity through Paperclip Runner", icon: Gem, hideFromVisualSelection: true },
-  copilot_runtime: { label: "GitHub Copilot", description: "Copilot through Paperclip Runner", icon: Code, hideFromVisualSelection: true },
-  kimi_runtime: { label: "Kimi Code (Runner)", description: "Kimi Code through Paperclip Runner", icon: Moon, hideFromVisualSelection: true },
+  antigravity_runtime: { label: "Google Antigravity", get description() { return t("setupFlow.display.antigravityRuntime"); }, icon: Gem, hideFromVisualSelection: true },
+  copilot_runtime: { label: "GitHub Copilot", get description() { return t("setupFlow.display.copilotRuntime"); }, icon: Code, hideFromVisualSelection: true },
+  kimi_runtime: { label: "Kimi Code (Runner)", get description() { return t("setupFlow.display.kimiRuntime"); }, icon: Moon, hideFromVisualSelection: true },
   acpx_local: {
-    label: "ACPX (retired)",
-    description: "Retired standalone ACPX adapter",
+    get label() { return t("setupFlow.display.acpxLabel"); },
+    get description() { return t("setupFlow.display.acpx"); },
     icon: Bot,
     comingSoon: true,
-    disabledLabel: "Use Claude Code or Codex with the ACP engine",
+    get disabledLabel() { return t("setupFlow.display.acpxDisabled"); },
     hideFromVisualSelection: true,
   },
   claude_local: {
     label: "Claude Code",
-    description: "Claude Code CLI harness",
+    get description() { return t("setupFlow.display.claude"); },
     icon: Sparkles,
     recommended: true,
   },
   codex_local: {
     label: "Codex",
-    description: "Codex CLI harness",
+    get description() { return t("setupFlow.display.codex"); },
     icon: Code,
     recommended: true,
   },
   paperclip_runner: {
     label: "Paperclip Runner",
-    description: "Experimental Rust runner with a Codex provider",
+    get description() { return t("setupFlow.display.paperclipRunner"); },
     icon: Cpu,
     experimental: true,
   },
   gemini_local: {
     label: "Gemini CLI",
-    description: "Gemini CLI harness",
+    get description() { return t("setupFlow.display.gemini"); },
     icon: Gem,
   },
   grok_local: {
     label: "Grok Build",
-    description: "Grok Build harness",
+    get description() { return t("setupFlow.display.grok"); },
     icon: Bot,
   },
   kimi_local: {
     label: "Kimi Code",
-    description: "Kimi Code CLI harness",
+    get description() { return t("setupFlow.display.kimi"); },
     icon: Moon,
   },
   hermes_gateway: {
     label: "Hermes Gateway",
-    description: "Remote Hermes API server",
+    get description() { return t("setupFlow.display.hermesGateway"); },
     icon: Bot,
     hideFromVisualSelection: true,
   },
   hermes_local: {
     label: "Hermes",
-    description: "Hermes harness",
+    get description() { return t("setupFlow.display.hermes"); },
     icon: Bot,
   },
   opencode_local: {
     label: "OpenCode",
-    description: "OpenCode multi-provider harness",
+    get description() { return t("setupFlow.display.opencode"); },
     icon: OpenCodeLogoIcon,
   },
   pi_local: {
     label: "Pi",
-    description: "Pi harness",
+    get description() { return t("setupFlow.display.pi"); },
     icon: Terminal,
   },
   cursor: {
     label: "Cursor",
-    description: "Cursor CLI harness",
+    get description() { return t("setupFlow.display.cursor"); },
     icon: MousePointer2,
   },
   // Display-only choice: persisted as paperclip_runner with provider openai_dot.
   azure_foundry: {
     label: "Microsoft Foundry",
-    description: "Custom agent hosted in Microsoft Foundry",
+    get description() { return t("setupFlow.display.azureFoundry"); },
     icon: Cloud,
   },
-  grok_bot: { label: "Grok Bot", experimental: true, icon: Bot, description: "An existing external Bot in Grok" },
+  grok_bot: { label: "Grok Bot", experimental: true, icon: Bot, get description() { return t("setupFlow.display.grokBot"); } },
   openai_dot: {
     label: "OpenAI Dot",
-    description: "Your Dot in ChatGPT",
+    get description() { return t("setupFlow.display.openaiDot"); },
     icon: Bot,
     experimental: true,
   },
   muse: {
-    label: "Muse — Personal agent",
-    description: "Your personal Muse at muse.ai",
+    get label() { return t("setupFlow.display.museLabel"); },
+    get description() { return t("setupFlow.display.muse"); },
     icon: Bot,
     experimental: true,
   },
   cursor_cloud: {
     label: "Cursor Cloud",
-    description: "Managed remote Cursor agent",
+    get description() { return t("setupFlow.display.cursorCloud"); },
     icon: MousePointer2,
   },
   openclaw_gateway: {
     label: "OpenClaw Gateway",
-    description: "External gateway adapter",
+    get description() { return t("setupFlow.display.openclawGateway"); },
     icon: Bot,
     comingSoon: true,
-    disabledLabel: "Invite external agents from the add-agent modal",
+    get disabledLabel() { return t("setupFlow.display.openclawGatewayDisabled"); },
     hideFromVisualSelection: true,
   },
   process: {
     label: "Process",
-    description: "Internal process adapter",
+    get description() { return t("setupFlow.display.process"); },
     icon: Cpu,
     comingSoon: true,
   },
   http: {
     label: "HTTP",
-    description: "Internal HTTP adapter",
+    get description() { return t("setupFlow.display.http"); },
     icon: Cpu,
     comingSoon: true,
   },
@@ -220,7 +221,7 @@ export function getAdapterDisplay(type: string): AdapterDisplayInfo {
   const label = withSuffix(humanizeType(type), suffix);
   return {
     label,
-    description: suffix ? `External ${suffix} adapter` : "External adapter",
+    description: suffix ? t("setupFlow.display.externalWithSuffix", { suffix }) : t("setupFlow.display.external"),
     icon: Cpu,
   };
 }

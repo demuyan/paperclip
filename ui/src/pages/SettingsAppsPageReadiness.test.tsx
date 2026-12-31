@@ -5,6 +5,7 @@ import { createRoot, type Root } from "react-dom/client";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { MemoryRouter, Route, Routes } from "react-router-dom";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { t } from "@/i18n";
 import { getConnectableAppDefinition } from "@paperclipai/shared";
 import { ApiError } from "@/api/client";
 import { TooltipProvider } from "@/components/ui/tooltip";
@@ -275,7 +276,7 @@ describe("settings and apps page content readiness", () => {
       await render(<Browse />, "/APP/apps");
       await vi.waitFor(() => {
         expect(container.querySelector('[aria-label="コネクタを読み込み中"]')).toBeNull();
-        expect(container.textContent).toContain("失敗しました: すべてのコネクタを読み込む");
+        expect(container.textContent).toContain("失敗しました: すべてのコネクタの読み込み");
         expect(gate()).toEqual({ ready: true, options: { enabled: true } });
       });
     });
@@ -284,7 +285,7 @@ describe("settings and apps page content readiness", () => {
       state.api.gallery.mockRejectedValue(new ApiError("Gallery failed", 500, null));
       await render(<Browse />, "/APP/apps/plugin/gallery:slack");
       await vi.waitFor(() => {
-        expect(container.textContent).toContain("失敗しました: すべてのコネクタを読み込む");
+        expect(container.textContent).toContain("失敗しました: すべてのコネクタの読み込み");
         expect(gate()).toEqual({ ready: true, options: { enabled: true } });
       });
     });
@@ -296,7 +297,7 @@ describe("settings and apps page content readiness", () => {
       await render(<Browse />, "/APP/apps");
       await vi.waitFor(() => {
         expect(container.querySelector('[aria-label="コネクタを読み込み中"]')).not.toBeNull();
-        expect(container.textContent).toContain("失敗しました: すべてのコネクタを読み込む");
+        expect(container.textContent).toContain("失敗しました: すべてのコネクタの読み込み");
         expect(gate()).toEqual({ ready: false, options: { enabled: true } });
       });
 
@@ -429,13 +430,13 @@ describe("settings and apps page content readiness", () => {
         members.resolve({ members: [], access: { currentUserRole: "owner", canApproveJoinRequests: false } }),
       );
       await vi.waitFor(() => {
-        expect(container.textContent).toContain("Loading invites");
+        expect(container.textContent).toContain(t("miscScreens.invites.loading"));
         expect(gate()).toEqual({ ready: false, options: { enabled: true } });
       });
 
       await act(async () => invites.resolve({ invites: [], nextOffset: null }));
       await vi.waitFor(() => {
-        expect(container.textContent).toContain("Invite people to request access");
+        expect(container.textContent).toContain(t("miscScreens.invites.intro"));
         expect(gate()).toEqual({ ready: true, options: { enabled: true } });
       });
     });

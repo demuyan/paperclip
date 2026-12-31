@@ -3,7 +3,7 @@ import { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { BrowserRouter, MemoryRouter, Route, Routes, useLocation, useNavigate } from "react-router-dom";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import type { RecordDatabaseDetail as RecordDatabaseDetailDto, RecordView } from "@paperclipai/shared";
 import {
   buildRecordDatabaseHref,
@@ -18,6 +18,12 @@ import {
 import { RecordDatabaseDetail } from "@/pages/RecordDatabaseDetail";
 import { RecordPathRoute } from "@/pages/RecordDatabases";
 import { recordDatabaseQueryOptions } from "@/pages/records/records-queries";
+import { i18n } from "@/i18n";
+import { DEFAULT_LOCALE } from "@/i18n/locales";
+
+// These assertions read the English copy; the app default locale is Japanese.
+beforeAll(async () => { await i18n.changeLanguage("en"); });
+afterAll(async () => { await i18n.changeLanguage(DEFAULT_LOCALE); });
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 

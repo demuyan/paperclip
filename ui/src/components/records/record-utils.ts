@@ -1,3 +1,4 @@
+import { t } from "@/i18n";
 import type { CSSProperties } from "react";
 import {
   BUILTIN_RECORD_ID_FILTER_FIELD,
@@ -373,7 +374,7 @@ export function buildRecordBreadcrumbs(options: {
 }): Breadcrumb[] {
   const crumbs: Breadcrumb[] = [];
   const hasDeeper = Boolean(options.folderPrefix || options.database || options.recordTitle);
-  crumbs.push(hasDeeper ? { label: "Databases", href: "/records" } : { label: "Databases" });
+  crumbs.push(hasDeeper ? { label: t("nav.databases"), href: "/records" } : { label: t("nav.databases") });
 
   if (options.database) {
     const segments = options.database.path.split("/").filter(Boolean);

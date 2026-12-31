@@ -74,12 +74,12 @@ describe("outlineV2Counts and outlineV2CountsLabel", () => {
       [lpUpdatesStale, boardReportingOverridden, fundraisingBehind, portfolioOnTrack],
     );
     expect(outlineV2Counts(groups)).toEqual({ areas: 3, responsibilities: 4 });
-    expect(outlineV2CountsLabel(outlineV2Counts(groups))).toBe("3 areas and 4 responsibilities");
+    expect(outlineV2CountsLabel(outlineV2Counts(groups))).toBe("領域 3 件、責務 4 件");
   });
 
   it("uses the singular for one", () => {
-    expect(outlineV2CountsLabel({ areas: 1, responsibilities: 1 })).toBe("1 area and 1 responsibility");
-    expect(outlineV2CountsLabel({ areas: 0, responsibilities: 2 })).toBe("0 areas and 2 responsibilities");
+    expect(outlineV2CountsLabel({ areas: 1, responsibilities: 1 })).toBe("領域 1 件、責務 1 件");
+    expect(outlineV2CountsLabel({ areas: 0, responsibilities: 2 })).toBe("領域 0 件、責務 2 件");
   });
 });
 

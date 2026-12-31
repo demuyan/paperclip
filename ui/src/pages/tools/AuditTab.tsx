@@ -1,4 +1,5 @@
 import { ToolbarSearch } from "@/components/ToolbarSearch";
+import { t, useTranslation } from "@/i18n";
 import { uiRefresh } from "@/lib/ui-refresh";
 import { useEffect, useMemo, useState } from "react";
 import { useInfiniteQuery, useQuery } from "@tanstack/react-query";
@@ -26,7 +27,7 @@ import {
 } from "@/api/tools";
 import { agentsApi } from "@/api/agents";
 import { AgentSelect } from "@/components/AgentMultiSelect";
-import { ToolsPageHeader, LoadingState, RelativeTime } from "./shared";
+import { ToolsPageHeader, LoadingState, RelativeTime, tRich } from "./shared";
 import { ANALYTICS_MASK_CLASS } from "@/lib/analytics/privacy";
 import { googleAccessRetrySummary } from "../../features/connections/googleAccessRemoval";
 import { auditTransportLabel } from "@/lib/connection-transport-label";
@@ -34,31 +35,34 @@ import { auditTransportLabel } from "@/lib/connection-transport-label";
 const PAGE_SIZE = 50;
 const ALL = "__all";
 
-/** Outcome chip vocabulary (spec §4C / §5): Allowed · Blocked · Asked first · Failed · Waiting. */
+/**
+ * Outcome chip vocabulary (spec §4C / §5): Allowed · Blocked · Asked first · Failed · Waiting.
+ * Labels in these tables are getters so they follow the current locale when read.
+ */
 const OUTCOME_META: Record<ToolAuditOutcome, { label: string; status: string }> = {
-  allowed: { label: "Allowed", status: "allowed" },
-  blocked: { label: "Blocked", status: "denied" },
-  asked_first: { label: "Asked first", status: "require-approval" },
-  waiting: { label: "Waiting", status: "deferred" },
-  failed: { label: "Failed", status: "failed" },
-  unknown: { label: "Recorded", status: "unchecked" },
+  allowed: { get label() { return t("toolsPages.audit.outcome.allowed"); }, status: "allowed" },
+  blocked: { get label() { return t("toolsPages.audit.outcome.blocked"); }, status: "denied" },
+  asked_first: { get label() { return t("toolsPages.audit.outcome.askedFirst"); }, status: "require-approval" },
+  waiting: { get label() { return t("toolsPages.audit.outcome.waiting"); }, status: "deferred" },
+  failed: { get label() { return t("toolsPages.audit.outcome.failed"); }, status: "failed" },
+  unknown: { get label() { return t("toolsPages.audit.outcome.recorded"); }, status: "unchecked" },
 };
 
 const OUTCOME_FILTERS: { value: string; label: string }[] = [
-  { value: ALL, label: "All outcomes" },
-  { value: "allowed", label: "Allowed" },
-  { value: "blocked", label: "Blocked" },
-  { value: "asked_first", label: "Asked first" },
-  { value: "waiting", label: "Waiting" },
-  { value: "failed", label: "Failed" },
+  { value: ALL, get label() { return t("toolsPages.audit.outcome.all"); } },
+  { value: "allowed", get label() { return t("toolsPages.audit.outcome.allowed"); } },
+  { value: "blocked", get label() { return t("toolsPages.audit.outcome.blocked"); } },
+  { value: "asked_first", get label() { return t("toolsPages.audit.outcome.askedFirst"); } },
+  { value: "waiting", get label() { return t("toolsPages.audit.outcome.waiting"); } },
+  { value: "failed", get label() { return t("toolsPages.audit.outcome.failed"); } },
 ];
 
 const WINDOW_FILTERS: { value: ToolAuditWindow; label: string }[] = [
-  { value: "all", label: "All time" },
-  { value: "1h", label: "Last 1 hour" },
-  { value: "24h", label: "Last 24 hours" },
-  { value: "7d", label: "Last 7 days" },
-  { value: "30d", label: "Last 30 days" },
+  { value: "all", get label() { return t("toolsPages.audit.window.all"); } },
+  { value: "1h", get label() { return t("toolsPages.audit.window.1h"); } },
+  { value: "24h", get label() { return t("toolsPages.audit.window.24h"); } },
+  { value: "7d", get label() { return t("toolsPages.audit.window.7d"); } },
+  { value: "30d", get label() { return t("toolsPages.audit.window.30d"); } },
 ];
 
 function detailString(details: Record<string, unknown> | null, key: string): string | undefined {
@@ -95,58 +99,61 @@ function formattedArguments(details: Record<string, unknown> | null): string | u
 
 function lifecycleSummary(event: ToolGatewayActivityEvent): string | null {
   if (!event.lifecycleType) return null;
-  const who = event.actorDisplayName ?? event.agentDisplayName ?? "Someone";
-  const app = event.appDisplayName ?? event.connectionDisplayName ?? "this app";
+  const who = event.actorDisplayName ?? event.agentDisplayName ?? t("toolsPages.audit.someone");
+  const app = event.appDisplayName ?? event.connectionDisplayName ?? t("toolsPages.audit.thisApp");
   const count = detailNumber(event.details, "count") ?? 0;
   const added = detailNumber(event.details, "added") ?? 0;
   const removed = detailNumber(event.details, "removed") ?? 0;
   switch (event.lifecycleType) {
     case "app_connected":
-      return `${who} connected ${app}`;
+      return t("toolsPages.audit.lifecycle.connected", { who, app });
     case "app_paused":
-      return `${who} paused ${app}`;
+      return t("toolsPages.audit.lifecycle.paused", { who, app });
     case "app_resumed":
-      return `${who} resumed ${app}`;
+      return t("toolsPages.audit.lifecycle.resumed", { who, app });
     case "reconnected":
-      return `${who} reconnected ${app}`;
+      return t("toolsPages.audit.lifecycle.reconnected", { who, app });
     case "disconnected":
-      return `${who} disconnected ${app}`;
+      return t("toolsPages.audit.lifecycle.disconnected", { who, app });
     case "allowlist_changed":
-      if (added > 0 && removed === 0) return `${who} added ${added} allowed ${added === 1 ? "item" : "items"} in ${app}`;
-      if (removed > 0 && added === 0) return `${who} removed ${removed} allowed ${removed === 1 ? "item" : "items"} in ${app}`;
-      return `${who} updated the allowlist for ${app}`;
+      if (added > 0 && removed === 0) return t("toolsPages.audit.lifecycle.allowlistAdded", { who, app, count: added });
+      if (removed > 0 && added === 0) return t("toolsPages.audit.lifecycle.allowlistRemoved", { who, app, count: removed });
+      return t("toolsPages.audit.lifecycle.allowlistUpdated", { who, app });
     case "actions_quarantined":
-      return `${count} new ${count === 1 ? "action needs" : "actions need"} review in ${app}`;
+      return t("toolsPages.audit.lifecycle.quarantined", { app, count });
     case "google_access_ended":
     case "google_access_not_ended":
-      return `${googleAccessRetrySummary(event.lifecycleType, event.details ?? null)} (${app})`;
+      return t("toolsPages.audit.lifecycle.googleAccess", {
+        summary: googleAccessRetrySummary(event.lifecycleType, event.details ?? null),
+        app,
+      });
     default:
-      return `${who} updated ${app}`;
+      return t("toolsPages.audit.lifecycle.updated", { who, app });
   }
 }
 
 /** Plain-words "why" for the row expander, keyed off the reason code. */
 function plainReason(event: ToolGatewayActivityEvent): string {
-  if (event.lifecycleType) return "This connection change was recorded in the app's activity history.";
+  if (event.lifecycleType) return t("toolsPages.audit.reason.lifecycle");
   const code = detailString(event.details, "reasonCode");
   if (code === "permitted_connections_not_installed") {
-    return "Permitted connections were not installed, so their tools were not added to this run.";
+    return t("toolsPages.audit.reason.notInstalled");
   }
   switch (event.normalizedOutcome) {
     case "allowed":
-      return "Allowed by your rules.";
+      return t("toolsPages.audit.reason.allowed");
     case "blocked":
-      if (code === "rate_limited") return "Blocked because it ran too many times in a short window.";
-      if (code?.includes("secret")) return "Blocked to keep a sensitive value from leaving.";
-      return "Blocked by a rule.";
+      if (code === "rate_limited") return t("toolsPages.audit.reason.rateLimited");
+      if (code?.includes("secret")) return t("toolsPages.audit.reason.secret");
+      return t("toolsPages.audit.reason.blocked");
     case "asked_first":
-      return "Held for someone to approve before it could run.";
+      return t("toolsPages.audit.reason.askedFirst");
     case "waiting":
-      return "Waiting — the app it needs wasn't ready yet.";
+      return t("toolsPages.audit.reason.waiting");
     case "failed":
-      return "The app was allowed to run it, but returned an error.";
+      return t("toolsPages.audit.reason.failed");
     default:
-      return "Recorded by Paperclip.";
+      return t("toolsPages.audit.reason.recorded");
   }
 }
 
@@ -175,8 +182,8 @@ function ActivityRow({
   const [open, setOpen] = useState(false);
   const [detailsOpen, setDetailsOpen] = useState(false);
 
-  const who = event.agentDisplayName ?? "An agent";
-  const action = event.toolDisplayName ?? "an action";
+  const who = event.agentDisplayName ?? t("toolsPages.audit.anAgent");
+  const action = event.toolDisplayName ?? t("toolsPages.audit.anAction");
   const app = event.appDisplayName ?? event.connectionDisplayName ?? event.applicationDisplayName ?? null;
   const lifecycle = lifecycleSummary(event);
   const rawTool = detailString(event.details, "tool") ?? detailString(event.details, "toolName");
@@ -225,19 +232,26 @@ function ActivityRow({
             <span className="block text-foreground">{lifecycle}</span>
           ) : isRuntimeMcpDeliveryDiagnostic ? (
             <span className="block text-foreground">
-              <span className="font-medium">{who}</span>'s run received 0 MCP servers —{" "}
-              <span className="font-medium">{permittedNotInstalledCount ?? permittedNotInstalledConnections.length}</span>{" "}
-              permitted {(permittedNotInstalledCount ?? permittedNotInstalledConnections.length) === 1 ? "connection" : "connections"} not installed
+              {tRich(
+                "toolsPages.audit.row.zeroServers",
+                {
+                  who: <span className="font-medium">{who}</span>,
+                  n: (
+                    <span className="font-medium">
+                      {permittedNotInstalledCount ?? permittedNotInstalledConnections.length}
+                    </span>
+                  ),
+                },
+                { count: permittedNotInstalledCount ?? permittedNotInstalledConnections.length },
+              )}
             </span>
           ) : (
             <span className="block text-foreground">
-              <span className="font-medium">{who}</span> used <span className="font-medium">{action}</span>
-              {app ? (
-                <>
-                  {" "}
-                  in <span className="font-medium">{app}</span>
-                </>
-              ) : null}
+              {tRich(app ? "toolsPages.audit.row.usedIn" : "toolsPages.audit.row.used", {
+                who: <span className="font-medium">{who}</span>,
+                action: <span className="font-medium">{action}</span>,
+                ...(app ? { app: <span className="font-medium">{app}</span> } : {}),
+              })}
             </span>
           )}
         </span>
@@ -264,12 +278,12 @@ function ActivityRow({
           <div className="flex flex-wrap gap-3 text-xs">
             {issueId ? (
               <Link to={`/issues/${issueId}`} className="text-primary hover:underline">
-                View task
+                {t("toolsPages.audit.viewTask")}
               </Link>
             ) : null}
             {runId && agentId ? (
               <Link to={`/agents/${agentId}/runs/${runId}`} className="text-primary hover:underline">
-                View run
+                {t("toolsPages.audit.viewRun")}
               </Link>
             ) : null}
           </div>
@@ -281,32 +295,32 @@ function ActivityRow({
               className="flex items-center gap-1 text-xs font-medium text-muted-foreground hover:text-foreground"
             >
               {detailsOpen ? <ChevronDown className="h-3.5 w-3.5" /> : <ChevronRight className="h-3.5 w-3.5" />}
-              Details
+              {t("toolsPages.audit.details")}
             </button>
             {detailsOpen ? (
               <div className="mt-2 space-y-1.5 text-xs">
-                {rawTool ? <DetailFact label="Action name" value={rawTool} mono /> : null}
-                <DetailFact label="Reason code" value={reasonCode} mono />
-                <DetailFact label="Actor type" value={event.actorType ?? "—"} />
-                {runId ? <DetailFact label="Run ID" value={runId} mono /> : null}
-                {transport ? <DetailFact label="Type" value={auditTransportLabel(transport)} /> : null}
-                {requestMethod && endpoint ? <DetailFact label="HTTP request" value={`${requestMethod} ${endpoint}`} mono /> : null}
-                {mcpMethod ? <DetailFact label="MCP method" value={mcpMethod} mono /> : null}
-                {requestId ? <DetailFact label="Request ID" value={requestId} mono /> : null}
-                {request ? <DetailFact label="Dispatched" value={request.dispatched === true ? "Yes" : "No"} /> : null}
-                {httpStatus !== undefined ? <DetailFact label="HTTP status" value={String(httpStatus)} mono /> : null}
-                {contentType ? <DetailFact label="Content type" value={contentType} mono /> : null}
-                {responseBytes !== undefined ? <DetailFact label="Response size" value={`${responseBytes} bytes`} /> : null}
-                {upstreamRequestId ? <DetailFact label="Upstream ID" value={upstreamRequestId} mono /> : null}
+                {rawTool ? <DetailFact label={t("toolsPages.audit.fact.actionName")} value={rawTool} mono /> : null}
+                <DetailFact label={t("toolsPages.audit.fact.reasonCode")} value={reasonCode} mono />
+                <DetailFact label={t("toolsPages.audit.fact.actorType")} value={event.actorType ?? "—"} />
+                {runId ? <DetailFact label={t("toolsPages.audit.fact.runId")} value={runId} mono /> : null}
+                {transport ? <DetailFact label={t("toolsPages.audit.fact.type")} value={auditTransportLabel(transport)} /> : null}
+                {requestMethod && endpoint ? <DetailFact label={t("toolsPages.audit.fact.httpRequest")} value={`${requestMethod} ${endpoint}`} mono /> : null}
+                {mcpMethod ? <DetailFact label={t("toolsPages.audit.fact.mcpMethod")} value={mcpMethod} mono /> : null}
+                {requestId ? <DetailFact label={t("toolsPages.audit.fact.requestId")} value={requestId} mono /> : null}
+                {request ? <DetailFact label={t("toolsPages.audit.fact.dispatched")} value={request.dispatched === true ? t("common.yes") : t("common.no")} /> : null}
+                {httpStatus !== undefined ? <DetailFact label={t("toolsPages.audit.fact.httpStatus")} value={String(httpStatus)} mono /> : null}
+                {contentType ? <DetailFact label={t("toolsPages.audit.fact.contentType")} value={contentType} mono /> : null}
+                {responseBytes !== undefined ? <DetailFact label={t("toolsPages.audit.fact.responseSize")} value={t("toolsPages.audit.fact.bytes", { bytes: responseBytes })} /> : null}
+                {upstreamRequestId ? <DetailFact label={t("toolsPages.audit.fact.upstreamId")} value={upstreamRequestId} mono /> : null}
                 {isRuntimeMcpDeliveryDiagnostic ? (
                   <>
-                    <DetailFact label="Delivered MCP servers" value="0" mono />
+                    <DetailFact label={t("toolsPages.audit.fact.deliveredServers")} value="0" mono />
                     {permittedNotInstalledConnections.map((connection) => {
                       const connectionId = detailString(connection, "id");
-                      const connectionName = detailString(connection, "name") ?? "Unnamed connection";
+                      const connectionName = detailString(connection, "name") ?? t("toolsPages.audit.unnamedConnection");
                       return connectionId ? (
                         <div key={connectionId} className="flex gap-2">
-                          <span className="shrink-0 text-muted-foreground">Not installed</span>
+                          <span className="shrink-0 text-muted-foreground">{t("toolsPages.audit.notInstalled")}</span>
                           <Link to={`/apps/${connectionId}/permissions`} className={cn("font-medium text-primary hover:underline", ANALYTICS_MASK_CLASS)}>
                             {connectionName}
                           </Link>
@@ -317,7 +331,7 @@ function ActivityRow({
                 ) : null}
                 {argumentsText ? (
                   <div className="space-y-1">
-                    <span className="text-muted-foreground">Parameters (redacted)</span>
+                    <span className="text-muted-foreground">{t("toolsPages.audit.parametersRedacted")}</span>
                     <pre className={cn("whitespace-pre-wrap break-words rounded-md border border-border bg-background p-3 font-mono text-xs text-foreground", ANALYTICS_MASK_CLASS)}>
                       {argumentsText}
                     </pre>
@@ -333,6 +347,7 @@ function ActivityRow({
 }
 
 export function AuditTab({ companyId }: { companyId: string }) {
+  useTranslation();
   const [app, setApp] = useState<string>(ALL);
   const [agent, setAgent] = useState<string>(ALL);
   const [outcome, setOutcome] = useState<string>(ALL);
@@ -407,17 +422,17 @@ export function AuditTab({ companyId }: { companyId: string }) {
   return (
     <div className="space-y-4">
       <ToolsPageHeader
-        title="Activity"
-        description="What your agents actually did with your apps, newest first. Each line is one decision — allowed, blocked, asked first, waiting, or failed."
+        title={t("toolsPages.audit.title")}
+        description={t("toolsPages.audit.description")}
       />
 
-      <div data-canonical-toolbar="tool-audit" role="toolbar" aria-label="Tool audit filters" className="flex flex-wrap items-center gap-2">
+      <div data-canonical-toolbar="tool-audit" role="toolbar" aria-label={t("toolsPages.audit.filtersLabel")} className="flex flex-wrap items-center gap-2">
         <Select value={app} onValueChange={setApp}>
           <SelectTrigger className="w-40">
-            <SelectValue placeholder="App" />
+            <SelectValue placeholder={t("toolsPages.audit.app")} />
           </SelectTrigger>
           <SelectContent>
-            <SelectItem value={ALL}>All apps</SelectItem>
+            <SelectItem value={ALL}>{t("toolsPages.audit.allApps")}</SelectItem>
             {(apps.data?.applications ?? []).map((a) => (
               <SelectItem key={a.id} value={a.id}>
                 {a.name}
@@ -426,7 +441,7 @@ export function AuditTab({ companyId }: { companyId: string }) {
           </SelectContent>
         </Select>
         <AgentSelect
-          agents={[{ id: ALL, name: "All agents" }, ...(agents.data ?? [])]}
+          agents={[{ id: ALL, name: t("toolsPages.audit.allAgents") }, ...(agents.data ?? [])]}
           value={agent}
           onChange={setAgent}
           triggerClassName="w-40"
@@ -456,10 +471,10 @@ export function AuditTab({ companyId }: { companyId: string }) {
           </SelectContent>
         </Select>
         {uiRefresh ? (
-          <ToolbarSearch query={searchInput} onQueryChange={setSearchInput} label="Search activity" placeholder="Search activity…" />
+          <ToolbarSearch query={searchInput} onQueryChange={setSearchInput} label={t("toolsPages.audit.searchLabel")} placeholder={t("toolsPages.audit.searchPlaceholder")} />
         ) : (
           <Input
-            placeholder="Search activity…"
+            placeholder={t("toolsPages.audit.searchPlaceholder")}
             value={searchInput}
             onChange={(e) => setSearchInput(e.target.value)}
             className="max-w-xs"
@@ -467,7 +482,7 @@ export function AuditTab({ companyId }: { companyId: string }) {
         )}
         {hasActiveFilters ? (
           <Button variant="ghost" size="sm" onClick={clearFilters}>
-            Clear filters
+            {t("toolsPages.audit.clearFilters")}
           </Button>
         ) : null}
       </div>
@@ -477,7 +492,7 @@ export function AuditTab({ companyId }: { companyId: string }) {
       ) : activityView.kind === "error" ? (
         <QueryErrorState
           error={activity.error}
-          action="load activity"
+          action={t("toolsPages.audit.loadActivity")}
           onRetry={activityView.retry}
           retrying={activityView.isFetching}
         />
@@ -487,13 +502,13 @@ export function AuditTab({ companyId }: { companyId: string }) {
             <CardContent className="flex flex-col items-center gap-3 py-14 text-center">
               <ScrollText className="h-10 w-10 text-muted-foreground/40" />
               <div>
-                <p className="text-sm font-medium text-foreground">No activity matches these filters</p>
+                <p className="text-sm font-medium text-foreground">{t("toolsPages.audit.noMatchTitle")}</p>
                 <p className="mt-1 max-w-md text-sm text-muted-foreground">
-                  Try a wider time window or different filters.
+                  {t("toolsPages.audit.noMatchBody")}
                 </p>
               </div>
               <Button variant="outline" size="sm" onClick={clearFilters}>
-                Clear filters
+                {t("toolsPages.audit.clearFilters")}
               </Button>
             </CardContent>
           </Card>
@@ -502,9 +517,9 @@ export function AuditTab({ companyId }: { companyId: string }) {
             <CardContent className="flex flex-col items-center gap-3 py-14 text-center">
               <ScrollText className="h-10 w-10 text-muted-foreground/40" />
               <div>
-                <p className="text-sm font-medium text-foreground">Nothing here yet</p>
+                <p className="text-sm font-medium text-foreground">{t("toolsPages.audit.emptyTitle")}</p>
                 <p className="mt-1 max-w-md text-sm text-muted-foreground">
-                  As soon as your agents start using connected apps, what they do shows up here.
+                  {t("toolsPages.audit.emptyBody")}
                 </p>
               </div>
             </CardContent>
@@ -530,7 +545,7 @@ export function AuditTab({ companyId }: { companyId: string }) {
             onClick={() => activity.fetchNextPage()}
             disabled={activity.isFetchingNextPage}
           >
-            {activity.isFetchingNextPage ? "Loading…" : "Load more"}
+            {activity.isFetchingNextPage ? t("toolsPages.shared.loading") : t("toolsPages.audit.loadMore")}
           </Button>
         </div>
       ) : null}

@@ -1,3 +1,4 @@
+import { t, useTranslation } from "@/i18n";
 import { useEffect, useMemo, useState, type FormEvent } from "react";
 import { Kanban, Plus, Table2 } from "lucide-react";
 import {
@@ -47,6 +48,7 @@ export function RenameFolderDialog({
   error = null,
   onSubmit,
 }: RenameFolderDialogProps) {
+  useTranslation();
   const [toPrefix, setToPrefix] = useState(folderPrefix ?? "");
 
   useEffect(() => {
@@ -58,7 +60,7 @@ export function RenameFolderDialog({
   const validation = useMemo(() => {
     if (!folderPrefix) return { validPrefix: null as string | null, message: null };
     const trimmed = toPrefix.trim().toLowerCase().replace(/^\/+|\/+$/g, "");
-    if (!trimmed) return { validPrefix: null, message: "Enter a folder name." };
+    if (!trimmed) return { validPrefix: null, message: t("taskPanelRecords.records.dialogs.enterFolderName") };
     try {
       const normalized = normalizeRecordDatabasePrefix(trimmed, {
         maxSegments: RECORD_DATABASE_MAX_PATH_SEGMENTS - 1,
@@ -70,7 +72,7 @@ export function RenameFolderDialog({
     } catch (err) {
       return {
         validPrefix: null,
-        message: err instanceof Error ? err.message : "Invalid folder name",
+        message: err instanceof Error ? err.message : t("taskPanelRecords.records.dialogs.invalidFolderName"),
       };
     }
   }, [folderPrefix, toPrefix]);
@@ -85,12 +87,12 @@ export function RenameFolderDialog({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent aria-describedby={undefined} className={cn("sm:max-w-sm", ANALYTICS_WORK_CONTENT_CLASS)}>
         <DialogHeader>
-          <DialogTitle>Rename folder</DialogTitle>
+          <DialogTitle>{t("taskPanelRecords.records.dialogs.renameFolder")}</DialogTitle>
         </DialogHeader>
 
         <form onSubmit={handleSubmit} className="space-y-4">
           <div className="space-y-1.5">
-            <Label htmlFor="rename-record-folder-input">Folder</Label>
+            <Label htmlFor="rename-record-folder-input">{t("taskPanelRecords.records.dialogs.folder")}</Label>
             <Input
               id="rename-record-folder-input"
               value={toPrefix}
@@ -111,8 +113,8 @@ export function RenameFolderDialog({
 
           <RecordDialogFooter
             onCancel={() => onOpenChange(false)}
-            submitLabel="Save"
-            pendingLabel="Saving…"
+            submitLabel={t("common.save")}
+            pendingLabel={t("taskPanelRecords.records.dialogs.saving")}
             pending={pending}
             disabled={!validation.validPrefix}
           />
@@ -143,6 +145,7 @@ export function EditDatabaseDialog({
   error = null,
   onSubmit,
 }: EditDatabaseDialogProps) {
+  useTranslation();
   const [name, setName] = useState("");
   const [folder, setFolder] = useState("");
   const [description, setDescription] = useState("");
@@ -170,7 +173,7 @@ export function EditDatabaseDialog({
   const pathValidation = useMemo(() => {
     if (!database) return { validPath: null as string | null, message: null };
     if (!candidatePath) {
-      return { validPath: null, message: "Enter a valid folder name." };
+      return { validPath: null, message: t("taskPanelRecords.records.dialogs.enterValidFolderName") };
     }
     try {
       const normalized = normalizeRecordDatabasePath(candidatePath, {
@@ -183,14 +186,14 @@ export function EditDatabaseDialog({
       if (collision) {
         return {
           validPath: null,
-          message: `Conflicts with existing database "${collision}".`,
+          message: t("taskPanelRecords.records.dialogs.pathCollision", { path: collision }),
         };
       }
       return { validPath: normalized.path, message: null };
     } catch (err) {
       return {
         validPath: null,
-        message: err instanceof Error ? err.message : "Invalid folder name",
+        message: err instanceof Error ? err.message : t("taskPanelRecords.records.dialogs.invalidFolderName"),
       };
     }
   }, [candidatePath, database, existingPaths]);
@@ -210,12 +213,12 @@ export function EditDatabaseDialog({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent aria-describedby={undefined} className={cn("sm:max-w-md", ANALYTICS_WORK_CONTENT_CLASS)}>
         <DialogHeader>
-          <DialogTitle>Edit database</DialogTitle>
+          <DialogTitle>{t("taskPanelRecords.records.dialogs.editDatabase")}</DialogTitle>
         </DialogHeader>
 
         <form onSubmit={handleSubmit} className="space-y-4">
           <div className="space-y-1.5">
-            <Label htmlFor="edit-record-db-name">Name</Label>
+            <Label htmlFor="edit-record-db-name">{t("taskPanelRecords.records.dialogs.name")}</Label>
             <Input
               id="edit-record-db-name"
               value={name}
@@ -225,13 +228,13 @@ export function EditDatabaseDialog({
           </div>
 
           <div className="space-y-1.5">
-            <Label htmlFor="edit-record-db-folder">Folder</Label>
+            <Label htmlFor="edit-record-db-folder">{t("taskPanelRecords.records.dialogs.folder")}</Label>
             <Input
               id="edit-record-db-folder"
               list="edit-record-db-folders"
               value={folder}
               onChange={(e) => setFolder(e.target.value)}
-              placeholder="Optional (e.g. aeo)"
+              placeholder={t("taskPanelRecords.records.dialogs.folderPlaceholder")}
             />
             <datalist id="edit-record-db-folders">
               {flatFolders.map((item) => (
@@ -246,7 +249,7 @@ export function EditDatabaseDialog({
                     onClick={() => setFolder("")}
                     className="rounded-full border border-border px-2 py-0.5 text-xs text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
                   >
-                    None
+                    {t("common.none")}
                   </button>
                 ) : null}
                 {flatFolders.slice(0, 6).map((item) => {
@@ -275,23 +278,23 @@ export function EditDatabaseDialog({
           </div>
 
           <div className="space-y-1.5">
-            <Label htmlFor="edit-record-db-description">Description</Label>
+            <Label htmlFor="edit-record-db-description">{t("taskPanelRecords.records.dialogs.description")}</Label>
             <Input
               id="edit-record-db-description"
               value={description}
               onChange={(e) => setDescription(e.target.value)}
-              placeholder="Optional summary"
+              placeholder={t("taskPanelRecords.records.dialogs.descriptionPlaceholder")}
             />
           </div>
 
           <div className="space-y-1.5">
-            <Label htmlFor="edit-record-db-instructions">Agent instructions</Label>
+            <Label htmlFor="edit-record-db-instructions">{t("taskPanelRecords.records.dialogs.agentInstructions")}</Label>
             <Textarea
               id="edit-record-db-instructions"
               value={instructions}
               onChange={(e) => setInstructions(e.target.value)}
               rows={3}
-              placeholder="Optional guidance for agents"
+              placeholder={t("taskPanelRecords.records.dialogs.agentInstructionsPlaceholder")}
             />
           </div>
 
@@ -303,8 +306,8 @@ export function EditDatabaseDialog({
 
           <RecordDialogFooter
             onCancel={() => onOpenChange(false)}
-            submitLabel="Save"
-            pendingLabel="Saving…"
+            submitLabel={t("common.save")}
+            pendingLabel={t("taskPanelRecords.records.dialogs.saving")}
             pending={pending}
             disabled={!pathValidation.validPath || !name.trim()}
           />
@@ -331,6 +334,7 @@ export function AddViewDialog({
   error = null,
   onSubmit,
 }: AddViewDialogProps) {
+  useTranslation();
   const [name, setName] = useState("");
   const [layout, setLayout] = useState<RecordViewLayout>("table");
   const [groupByColumnId, setGroupByColumnId] = useState<string>("");
@@ -359,24 +363,24 @@ export function AddViewDialog({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent aria-describedby={undefined} className={cn("sm:max-w-sm", ANALYTICS_WORK_CONTENT_CLASS)}>
         <DialogHeader>
-          <DialogTitle>New view</DialogTitle>
+          <DialogTitle>{t("taskPanelRecords.records.dialogs.newView")}</DialogTitle>
         </DialogHeader>
 
         <form onSubmit={handleSubmit} className="space-y-4">
           <div className="space-y-1.5">
-            <Label htmlFor="new-record-view-name">Name</Label>
+            <Label htmlFor="new-record-view-name">{t("taskPanelRecords.records.dialogs.name")}</Label>
             <Input
               id="new-record-view-name"
               value={name}
               onChange={(e) => setName(e.target.value)}
-              placeholder="Active pipeline"
+              placeholder={t("taskPanelRecords.records.dialogs.viewNamePlaceholder")}
               required
               autoFocus
             />
           </div>
 
           <div className="space-y-1.5">
-            <span className="block text-sm font-medium text-foreground">Layout</span>
+            <span className="block text-sm font-medium text-foreground">{t("taskPanelRecords.records.layout.layout")}</span>
             <div className="grid grid-cols-2 gap-2">
               <button
                 type="button"
@@ -389,7 +393,7 @@ export function AddViewDialog({
                 )}
               >
                 <Table2 className="size-3.5" />
-                <span>Table</span>
+                <span>{t("taskPanelRecords.records.layout.table")}</span>
               </button>
 
               <button
@@ -403,17 +407,17 @@ export function AddViewDialog({
                 )}
               >
                 <Kanban className="size-3.5" />
-                <span>Board</span>
+                <span>{t("taskPanelRecords.records.layout.board")}</span>
               </button>
             </div>
           </div>
 
           {layout === "board" ? (
             <div className="space-y-1.5">
-              <Label htmlFor="new-record-view-group">Group by</Label>
+              <Label htmlFor="new-record-view-group">{t("taskPanelRecords.records.layout.groupBy")}</Label>
               {groupableColumns.length === 0 ? (
                 <p className="text-xs text-destructive">
-                  This database has no Status or Select property to group a board.
+                  {t("taskPanelRecords.records.layout.noGroupableProperty")}
                 </p>
               ) : (
                 <NativeSelect
@@ -436,7 +440,7 @@ export function AddViewDialog({
               checked={isDefault}
               onCheckedChange={(c) => setIsDefault(c === true)}
             />
-            <span>Set as default view</span>
+            <span>{t("taskPanelRecords.records.dialogs.setDefaultView")}</span>
           </label>
 
           {error ? (
@@ -447,8 +451,8 @@ export function AddViewDialog({
 
           <RecordDialogFooter
             onCancel={() => onOpenChange(false)}
-            submitLabel="Create view"
-            pendingLabel="Creating…"
+            submitLabel={t("taskPanelRecords.records.dialogs.createView")}
+            pendingLabel={t("taskPanelRecords.records.dialogs.creating")}
             pending={pending}
             disabled={!name.trim() || (layout === "board" && groupableColumns.length === 0)}
           />
@@ -475,11 +479,12 @@ export function RecordDatabaseViewTabs({
   onSelectFallbackLayout: (layout: RecordViewLayout) => void;
   onAddView: () => void;
 }) {
+  useTranslation();
   return (
     <div
       className={cn("flex flex-wrap items-center gap-1", ANALYTICS_WORK_CONTENT_CLASS)}
       role="tablist"
-      aria-label="Database views"
+      aria-label={t("taskPanelRecords.records.dialogs.databaseViews")}
     >
       {savedViews.length > 0 ? (
         savedViews.map((view) => {
@@ -522,7 +527,7 @@ export function RecordDatabaseViewTabs({
             )}
           >
             <Table2 className="size-3.5" />
-            Table
+            {t("taskPanelRecords.records.layout.table")}
           </button>
           <button
             type="button"
@@ -537,7 +542,7 @@ export function RecordDatabaseViewTabs({
             )}
           >
             <Kanban className="size-3.5" />
-            Board
+            {t("taskPanelRecords.records.layout.board")}
           </button>
         </>
       )}
@@ -556,7 +561,7 @@ export function RecordDatabaseViewTabs({
           )}
         >
           <Kanban className="size-3.5" />
-          Board
+          {t("taskPanelRecords.records.layout.board")}
         </button>
       ) : null}
 
@@ -565,8 +570,8 @@ export function RecordDatabaseViewTabs({
           type="button"
           variant="ghost"
           size="icon-xs"
-          aria-label="Add view"
-          title="Add view"
+          aria-label={t("taskPanelRecords.records.dialogs.addView")}
+          title={t("taskPanelRecords.records.dialogs.addView")}
           onClick={onAddView}
           className="text-muted-foreground hover:text-foreground"
         >

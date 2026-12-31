@@ -142,7 +142,7 @@ export function ProfileSettings() {
       <QueryErrorState
         size="page"
         error={sessionQuery.error}
-        action="プロフィールを読み込む"
+        action="プロフィールの読み込み"
         onRetry={sessionView.retry}
         retrying={sessionView.isFetching}
       />

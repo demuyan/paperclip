@@ -1,3 +1,4 @@
+import { t, useTranslation } from "@/i18n";
 import { uiStyle } from "@/lib/ui-refresh";
 import type { ReactNode } from "react";
 import { Lock, type LucideIcon } from "lucide-react";
@@ -66,6 +67,7 @@ export function AgentSkillRow({
   badge,
   accessory,
 }: AgentSkillRowProps) {
+  useTranslation();
   const readOnly = variant === "readonly";
   const SourceIcon = data.sourceMeta?.icon;
 
@@ -121,7 +123,7 @@ export function AgentSkillRow({
   );
 
   const trailing = readOnly ? (
-    <Lock className="h-4 w-4 shrink-0 text-muted-foreground/60" aria-label="Read-only" />
+    <Lock className="h-4 w-4 shrink-0 text-muted-foreground/60" aria-label={t("miscScreens.agentSkills.readOnly")} />
   ) : (
     (() => {
       const toggle = (
@@ -129,7 +131,7 @@ export function AgentSkillRow({
           checked={checked}
           disabled={disabled}
           onCheckedChange={(next) => onCheckedChange?.(next)}
-          aria-label={`${checked ? "Disable" : "Enable"} ${data.name}`}
+          aria-label={checked ? t("miscScreens.agentSkills.disableNamed", { name: data.name }) : t("miscScreens.agentSkills.enableNamed", { name: data.name })}
         />
       );
       if (disabled && disabledReason) {

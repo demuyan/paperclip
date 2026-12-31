@@ -1,3 +1,4 @@
+import { t, useTranslation } from "@/i18n";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import type { Issue, IssueComment } from "@paperclipai/shared";
 import { ArrowUpRight } from "lucide-react";
@@ -41,7 +42,7 @@ export function taskPanelReaderUpdates(
     .filter((comment) => !comment.deletedAt && comment.body.trim().length > 0)
     .map((comment) => ({
       id: comment.id,
-      author: person(comment.authorAgentId ?? comment.derivedAuthorAgentId, comment.authorUserId, "System"),
+      author: person(comment.authorAgentId ?? comment.derivedAuthorAgentId, comment.authorUserId, t("taskPanelRecords.taskPanel.reader.system")),
       at: comment.createdAt,
       body: comment.body,
     }))
@@ -49,10 +50,10 @@ export function taskPanelReaderUpdates(
   if (issue.description?.trim() && comments.length < TASK_PANEL_READER_UPDATE_LIMIT) {
     updates.push({
       id: `${issue.id}:description`,
-      author: person(issue.createdByAgentId, issue.createdByUserId, "Board"),
+      author: person(issue.createdByAgentId, issue.createdByUserId, t("taskPanelRecords.taskPanel.reader.board")),
       at: issue.createdAt,
       body: issue.description,
-      note: "Created the task",
+      note: t("taskPanelRecords.taskPanel.reader.createdTask"),
     });
   }
   return updates;
@@ -91,7 +92,7 @@ function OpenTaskPill({ issue, pathId }: { issue: Issue | null; pathId: string }
           state={issue ? withIssueDetailHeaderSeed(null, issue) : undefined}
           disableIssueQuicklook
         >
-          Open task
+          {t("taskPanelRecords.taskPanel.reader.openTask")}
           <ArrowUpRight aria-hidden />
         </Link>
       </Button>
@@ -100,6 +101,7 @@ function OpenTaskPill({ issue, pathId }: { issue: Issue | null; pathId: string }
 }
 
 export function TaskPanelReader({ taskRef }: { taskRef: string }) {
+  useTranslation();
   const queryClient = useQueryClient();
   const issueQuery = useQuery({
     ...getIssueDetailQueryOptions(queryClient, taskRef),
@@ -122,9 +124,9 @@ export function TaskPanelReader({ taskRef }: { taskRef: string }) {
       <div className="flex min-h-full flex-col">
         <div className="flex-1">
           {issueView.kind === "error" ? (
-            <QueryErrorState error={issueView.error} action="load this task" onRetry={issueView.retry} retrying={issueView.isFetching} />
+            <QueryErrorState error={issueView.error} action={t("taskPanelRecords.taskPanel.reader.loadAction")} onRetry={issueView.retry} retrying={issueView.isFetching} />
           ) : (
-            <p role="status" className="text-sm text-muted-foreground">Loading task…</p>
+            <p role="status" className="text-sm text-muted-foreground">{t("taskPanelRecords.taskPanel.reader.loading")}</p>
           )}
         </div>
         <OpenTaskPill issue={null} pathId={taskRef} />
@@ -149,7 +151,7 @@ export function TaskPanelReader({ taskRef }: { taskRef: string }) {
           <span aria-hidden>·</span>
           <span className="font-mono">{pathId === issue.id ? issue.id.slice(0, 8) : pathId}</span>
           <time className="ml-auto tabular-nums" dateTime={new Date(issue.updatedAt).toISOString()}>
-            Updated {timeAgo(issue.updatedAt)}
+            {t("taskPanelRecords.taskPanel.updatedAt", { time: timeAgo(issue.updatedAt) })}
           </time>
         </div>
         <h2 className="text-base font-semibold leading-6 text-balance">
@@ -167,7 +169,7 @@ export function TaskPanelReader({ taskRef }: { taskRef: string }) {
             {assigneeName(issue)}
             {parent && !isLockedIssueStub(parent) ? (
               <>
-                {" · Subtask of "}
+                {" · "}{t("taskPanelRecords.taskPanel.reader.subtaskOf")}{" "}
                 <Link
                   to={createIssueDetailPath(parent.identifier ?? parent.id)}
                   className="rounded-sm font-mono text-inherit underline decoration-muted-foreground/60 underline-offset-2 outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring"
@@ -179,7 +181,7 @@ export function TaskPanelReader({ taskRef }: { taskRef: string }) {
           </span>
           {updates.length > 1 ? (
             <span className="ml-auto shrink-0 tabular-nums">
-              {capped ? `Latest ${updates.length} updates` : `${updates.length} updates, newest first`}
+              {t(capped ? "taskPanelRecords.taskPanel.reader.latestUpdates" : "taskPanelRecords.taskPanel.reader.updatesNewestFirst", { count: updates.length })}
             </span>
           ) : null}
         </div>
@@ -187,18 +189,18 @@ export function TaskPanelReader({ taskRef }: { taskRef: string }) {
       <div className="flex-1 pt-5 pb-5">
         {!comments ? (
           commentsView.kind === "error" ? (
-            <QueryErrorState error={commentsView.error} action="load this task's updates" onRetry={commentsView.retry} retrying={commentsView.isFetching} />
+            <QueryErrorState error={commentsView.error} action={t("taskPanelRecords.taskPanel.reader.loadUpdatesAction")} onRetry={commentsView.retry} retrying={commentsView.isFetching} />
           ) : (
-            <p role="status" className="text-sm text-muted-foreground">Loading updates…</p>
+            <p role="status" className="text-sm text-muted-foreground">{t("taskPanelRecords.taskPanel.reader.loadingUpdates")}</p>
           )
         ) : updates.length > 0 ? (
-          <ol className="flex list-none flex-col p-0" aria-label={`Updates on ${pathId}, newest first`}>
+          <ol className="flex list-none flex-col p-0" aria-label={t("taskPanelRecords.taskPanel.reader.updatesOn", { id: pathId })}>
             {updates.map((update) => (
               <Update key={update.id} update={update} />
             ))}
           </ol>
         ) : (
-          <p className="text-sm text-muted-foreground">No updates on this task yet.</p>
+          <p className="text-sm text-muted-foreground">{t("taskPanelRecords.taskPanel.reader.noUpdates")}</p>
         )}
       </div>
       <OpenTaskPill issue={issue} pathId={pathId} />

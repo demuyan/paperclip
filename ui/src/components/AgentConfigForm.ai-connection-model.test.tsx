@@ -10,6 +10,7 @@ import { AgentConfigForm } from "./AgentConfigForm";
 import { aiConnectionsApi } from "../api/ai-connections";
 import type { AdapterConfigFieldsProps } from "../adapters/types";
 
+import { t } from "@/i18n";
 const mockAgentsApi = vi.hoisted(() => ({
   get: vi.fn(),
   adapterModels: vi.fn(),
@@ -408,7 +409,7 @@ describe("AgentConfigForm AI connection model reconciliation", () => {
 
     // Click "Other Models" -> "Custom gateway" -> submit
     const otherModelsButton = [...document.querySelectorAll<HTMLButtonElement>("button")].find(
-      (button) => button.textContent?.includes("Other Models"),
+      (button) => button.textContent?.includes(t("setupFlow.onboarding.otherModels")),
     );
     expect(otherModelsButton).toBeDefined();
     await act(async () => {

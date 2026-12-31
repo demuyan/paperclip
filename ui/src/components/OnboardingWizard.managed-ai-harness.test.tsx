@@ -9,6 +9,7 @@ import type { AiConnectionList } from "@paperclipai/shared";
 import { isHiddenFromProviderPicker } from "./ai-connections/managed-harness";
 import { OnboardingWizard } from "./OnboardingWizard";
 
+import { t } from "@/i18n";
 const mockAuthGetSession = vi.fn();
 const mockCloudInferenceGetStatus = vi.fn();
 const mockCloudInferenceTrackTelemetry = vi.fn().mockResolvedValue(undefined);
@@ -294,12 +295,12 @@ describe("OnboardingWizard managed AI harness", () => {
     });
     await flushQueries();
 
-    expect(document.body.textContent).toContain("Managed AI is ready");
+    expect(document.body.textContent).toContain(t("setupFlow.onboarding.harnessReady", { label: "Managed AI" }));
     expect(document.querySelector('input[type="password"]')).toBeNull();
     expect(document.body.textContent).not.toContain("Use an API key");
 
     // Back returns to the full provider list
-    const backBtn = findButton("Back");
+    const backBtn = findButton(t("common.back"));
     expect(backBtn).toBeDefined();
     act(() => {
       backBtn!.click();
@@ -317,7 +318,7 @@ describe("OnboardingWizard managed AI harness", () => {
     });
     await flushQueries();
 
-    const continueBtn = findButton("Continue");
+    const continueBtn = findButton(t("setupFlow.onboarding.continue"));
     expect(continueBtn).toBeDefined();
     act(() => {
       continueBtn!.click();
@@ -393,18 +394,18 @@ describe("OnboardingWizard managed AI harness", () => {
     });
     await flushQueries();
     act(() => {
-      findButton("Continue")!.click();
+      findButton(t("setupFlow.onboarding.continue"))!.click();
     });
     await flushQueries();
     expect(findButton("始める")).toBeDefined();
 
     // Walk back from Step 5 to Step 4 and reconnect the existing agent
     act(() => {
-      findButton("Back")!.click();
+      findButton(t("common.back"))!.click();
     });
     await flushQueries();
-    const backToPicker = findButton("Back");
-    if (backToPicker && document.body.textContent?.includes("Managed AI is ready")) {
+    const backToPicker = findButton(t("common.back"));
+    if (backToPicker && document.body.textContent?.includes(t("setupFlow.onboarding.harnessReady", { label: "Managed AI" }))) {
       act(() => {
         backToPicker.click();
       });
@@ -420,7 +421,7 @@ describe("OnboardingWizard managed AI harness", () => {
     });
     await flushQueries();
 
-    const continueBtn = findButton("Continue");
+    const continueBtn = findButton(t("setupFlow.onboarding.continue"));
     expect(continueBtn).toBeDefined();
     act(() => {
       continueBtn!.click();
@@ -459,7 +460,7 @@ describe("OnboardingWizard managed AI harness", () => {
       managedTile!.click();
     });
     await flushQueries();
-    expect(document.body.textContent).toContain("Managed AI is ready");
+    expect(document.body.textContent).toContain(t("setupFlow.onboarding.harnessReady", { label: "Managed AI" }));
 
     // Simulate live refresh revoking/disabling the managed AI provider
     mockAiConnectionsList.mockResolvedValueOnce({

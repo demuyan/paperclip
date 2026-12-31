@@ -82,7 +82,7 @@ export function AppsConnect({ byoOnly = false, credentialSource = "paperclip_vau
   if (legacyCopilotLink || legacyAntigravityLink) return null;
   if (reuseComposio && selectedCompanyId && (saved.isPending || savedView.kind === "reconnecting" || hasSavedComposio)) return <p role="status" className="text-sm text-muted-foreground">保存済みのComposioアカウントを確認中…</p>;
   if (reuseComposio && savedView.kind === "error") return <div className="space-y-3">
-    <QueryErrorState error={saved.error} action="Composioアカウントを読み込む" onRetry={savedView.retry} retrying={savedView.isFetching} />
+    <QueryErrorState error={saved.error} action="Composioアカウントの読み込み" onRetry={savedView.retry} retrying={savedView.isFetching} />
     <Button variant="ghost" onClick={() => navigate("/apps")}>キャンセル</Button>
   </div>;
   const returningToSkills = source === "github" && selectedCompanyId && skillSourceReturnPath(selectedCompanyId);
@@ -134,7 +134,7 @@ export function AppsConnect({ byoOnly = false, credentialSource = "paperclip_vau
   );
   if (source?.startsWith("ai-router-")) {
     if (gallery.isPending || galleryView.kind === "reconnecting") return <p role="status">コネクタを読み込み中…</p>;
-    if (galleryView.kind === "error") return <QueryErrorState error={gallery.error} action="コネクタを読み込む" onRetry={galleryView.retry} retrying={galleryView.isFetching} />;
+    if (galleryView.kind === "error") return <QueryErrorState error={gallery.error} action="コネクタの読み込み" onRetry={galleryView.retry} retrying={galleryView.isFetching} />;
     if (!router) return <p role="alert">この接続プールプラグインは利用できません。プラグインから有効にしてください。</p>;
     return <AiConnectionPoolConnector pluginKey={router.pluginKey} />;
   }
@@ -142,7 +142,7 @@ export function AppsConnect({ byoOnly = false, credentialSource = "paperclip_vau
   // also registers it for the setup flow's catalog lookups.
   if (pluginApp) {
     if (gallery.isPending || galleryView.kind === "reconnecting") return <p role="status">コネクタを読み込み中…</p>;
-    if (galleryView.kind === "error") return <QueryErrorState error={gallery.error} action="コネクタを読み込む" onRetry={galleryView.retry} retrying={galleryView.isFetching} />;
+    if (galleryView.kind === "error") return <QueryErrorState error={gallery.error} action="コネクタの読み込み" onRetry={galleryView.retry} retrying={galleryView.isFetching} />;
     if (!gallery.data?.apps.some(app => app.slug === source)) return <div className="space-y-3">
       <p role="alert">このコネクタは利用できません。インスタンス管理者にプラグインの有効化を依頼してください。</p>
       <Button variant="ghost" onClick={() => navigate("/apps")}>コネクタに戻る</Button>

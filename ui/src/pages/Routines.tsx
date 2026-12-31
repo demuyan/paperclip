@@ -351,7 +351,7 @@ export function Routines() {
         } catch (moveError) {
           pushToast({
             title: "フォルダは作成されましたが、移動に失敗しました",
-            body: describeError(moveError, { action: "選択したルーティンを移動" }).body,
+            body: describeError(moveError, { action: "選択したルーティンの移動" }).body,
             tone: "error",
           });
           return;
@@ -364,7 +364,7 @@ export function Routines() {
     onError: (mutationError) => {
       pushToast({
         title: "フォルダの保存に失敗しました",
-        body: describeError(mutationError, { action: "フォルダを保存" }).body,
+        body: describeError(mutationError, { action: "フォルダの保存" }).body,
         tone: "error",
       });
     },
@@ -380,7 +380,7 @@ export function Routines() {
     onError: (mutationError) => {
       pushToast({
         title: "フォルダの保存に失敗しました",
-        body: describeError(mutationError, { action: "フォルダを更新" }).body,
+        body: describeError(mutationError, { action: "フォルダの更新" }).body,
         tone: "error",
       });
     },
@@ -399,7 +399,7 @@ export function Routines() {
     onError: (mutationError) => {
       pushToast({
         title: "フォルダの削除に失敗しました",
-        body: describeError(mutationError, { action: "フォルダを削除" }).body,
+        body: describeError(mutationError, { action: "フォルダの削除" }).body,
         tone: "error",
       });
     },
@@ -416,7 +416,7 @@ export function Routines() {
     onError: (mutationError) => {
       pushToast({
         title: "移動に失敗しました",
-        body: describeError(mutationError, { action: "ルーティンを移動" }).body,
+        body: describeError(mutationError, { action: "ルーティンの移動" }).body,
         tone: "error",
       });
     },
@@ -438,7 +438,7 @@ export function Routines() {
     onError: (mutationError) => {
       pushToast({
         title: "ルーティンの更新に失敗しました",
-        body: describeError(mutationError, { action: "ルーティンを更新" }).body,
+        body: describeError(mutationError, { action: "ルーティンの更新" }).body,
         tone: "error",
       });
     },
@@ -475,7 +475,7 @@ export function Routines() {
     onError: (mutationError) => {
       pushToast({
         title: "ルーティンの実行に失敗しました",
-        body: describeError(mutationError, { action: "ルーティンの実行を開始" }).body,
+        body: describeError(mutationError, { action: "ルーティンの実行の開始" }).body,
         tone: "error",
       });
     },
@@ -693,7 +693,7 @@ export function Routines() {
       {routinesView.kind === "error" ? (
         <QueryErrorState
           error={routinesView.error}
-          action="ルーティンを読み込む"
+          action="ルーティンの読み込み"
           onRetry={routinesView.retry}
           retrying={routinesView.isFetching}
         />
@@ -702,7 +702,7 @@ export function Routines() {
       {debouncedQuery.length > 0 && searchRoutinesView.kind === "error" ? (
         <QueryErrorState
           error={searchRoutinesView.error}
-          action="ルーティンを検索する"
+          action="ルーティンの検索"
           size="inline"
           onRetry={searchRoutinesView.retry}
           retrying={searchRoutinesView.isFetching}
@@ -710,12 +710,12 @@ export function Routines() {
       ) : null}
 
       {companyMembersView.kind === "error" ? (
-        <QueryErrorState error={companyMembersView.error} action="担当者を読み込む" size="inline"
+        <QueryErrorState error={companyMembersView.error} action="担当者の読み込み" size="inline"
           onRetry={companyMembersView.retry} retrying={companyMembersView.isFetching} />
       ) : null}
 
       {routineViewState.groupBy === "folder" && foldersView.kind === "error" ? (
-        <QueryErrorState error={foldersView.error} action="ルーティンフォルダを読み込む"
+        <QueryErrorState error={foldersView.error} action="ルーティンフォルダの読み込み"
           onRetry={foldersView.retry} retrying={foldersView.isFetching} />
       ) : null}
 

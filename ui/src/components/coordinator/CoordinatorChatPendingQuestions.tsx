@@ -1,3 +1,4 @@
+import { t, useTranslation } from "@/i18n";
 import { lazy, Suspense } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import type { AttentionItem } from "@paperclipai/shared";
@@ -41,16 +42,19 @@ export function useCoordinatorChatPendingQuestions(issueId: string | null, conve
 }
 
 export function CoordinatorChatPendingQuestion({ item }: { item: AttentionItem }) {
+  useTranslation();
   const { userId } = useCoordinatorWorkspaceEnabled();
   const task = item.relatedIssue;
   if (!task) return null;
+  // The task title stays a masked element, so the sentence is split around its slot.
+  const [needsInputBefore, needsInputAfter = ""] = t("miscScreens.chatProjection.needsInput", { agent: item.originAgentName ?? t("miscScreens.chatProjection.yourAgent"), task: "\u0001" }).split("\u0001");
   const href = `${(task.href ?? `/issues/${task.id}`).split("#")[0]}#interaction-${item.subject.id}`;
   return <section data-testid="coordinator-chat-pending-question" className="space-y-3">
-    <p className="text-sm text-muted-foreground">{item.originAgentName ?? "Your agent"} needs your input on {task.title ? <span className={ANALYTICS_WORK_CONTENT_CLASS}>{task.title}</span> : (task.identifier ?? "this task")}.</p>
+    <p className="text-sm text-muted-foreground">{needsInputBefore}{task.title ? <span className={ANALYTICS_WORK_CONTENT_CLASS}>{task.title}</span> : (task.identifier ?? t("miscScreens.chatProjection.thisTask"))}{needsInputAfter}</p>
     <article className="coordinator-decision-card space-y-4 rounded-xl border border-border bg-card p-6">
       <Suspense fallback={null}>
         <LazyAttentionInteractionResolver companyId={task.companyId} issueId={task.id} interactionId={item.subject.id} initialInteraction={item.interaction} currentUserId={userId} presentation="coordinator-decision" footerSlot={<Link to={href} className="flex max-w-full items-center gap-2 text-sm text-muted-foreground hover:text-foreground">
-          <span className="shrink-0">{task.identifier ?? "Open task"}</span><span className={cn("truncate", ANALYTICS_MASK_CLASS)}>{task.title}</span><ArrowUpRight className="size-4 shrink-0" />
+          <span className="shrink-0">{task.identifier ?? t("miscScreens.chatProjection.openTask")}</span><span className={cn("truncate", ANALYTICS_MASK_CLASS)}>{task.title}</span><ArrowUpRight className="size-4 shrink-0" />
         </Link>} />
       </Suspense>
 
@@ -59,8 +63,9 @@ export function CoordinatorChatPendingQuestion({ item }: { item: AttentionItem }
 }
 
 export function CoordinatorChatQuestionStatus({ query }: { query: ReturnType<typeof useCoordinatorChatPendingQuestions> }) {
+  useTranslation();
   if (!query.enabled || !query.isError) return null;
   return <div role="status" className="flex flex-wrap items-center gap-2 text-sm text-muted-foreground">
-    <span>Task questions couldn’t load.</span><Button size="sm" variant="ghost" onClick={() => void query.refetch()}>Retry</Button>
+    <span>{t("miscScreens.chatProjection.questionsLoadFailed")}</span><Button size="sm" variant="ghost" onClick={() => void query.refetch()}>{t("miscScreens.common.retry")}</Button>
   </div>;
 }

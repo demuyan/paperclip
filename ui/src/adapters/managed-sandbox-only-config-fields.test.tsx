@@ -2,12 +2,19 @@
 
 import { act, type ComponentType } from "react";
 import { createRoot, type Root } from "react-dom/client";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { ClaudeLocalConfigFields, ClaudeLocalAdvancedFields } from "./claude-local/config-fields";
 import { CodexLocalConfigFields } from "./codex-local/config-fields";
 import { GeminiLocalConfigFields } from "./gemini-local/config-fields";
 import type { AdapterConfigFieldsProps } from "./types";
+
+import { i18n } from "@/i18n";
+import { DEFAULT_LOCALE } from "@/i18n/locales";
+
+// Every string asserted here comes from translation keys; pin the English copy.
+beforeAll(async () => { await i18n.changeLanguage("en"); });
+afterAll(async () => { await i18n.changeLanguage(DEFAULT_LOCALE); });
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 (globalThis as any).IS_REACT_ACT_ENVIRONMENT = true;

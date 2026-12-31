@@ -2,7 +2,7 @@
 
 import { createRoot, type Root } from "react-dom/client";
 import { flushSync } from "react-dom";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 
 import type React from "react";
 import {
@@ -16,6 +16,13 @@ import {
   WAITING_HELP_DELAY_MS,
 } from "./AdapterLoginChrome";
 import { isBlockedFromReplay, replayLeaks } from "@/lib/analytics/replay-recording.test-utils";
+
+import { i18n } from "@/i18n";
+import { DEFAULT_LOCALE } from "@/i18n/locales";
+
+// Every string asserted here comes from translation keys; pin the English copy.
+beforeAll(async () => { await i18n.changeLanguage("en"); });
+afterAll(async () => { await i18n.changeLanguage(DEFAULT_LOCALE); });
 
 /**
  * The connect step's canvas holds one of two cards, and the credential switch

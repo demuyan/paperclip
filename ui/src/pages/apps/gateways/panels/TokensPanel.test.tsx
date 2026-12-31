@@ -176,7 +176,8 @@ describe("TokensPanel", () => {
 
     await clickButtonContaining("トークン履歴");
     expect(container.textContent).toContain("pcgw_live_8x4Pa•••");
-    expect(container.textContent).toContain("Active");
+    // "有効" also appears inside other copy, so match the status pill exactly.
+    expect(Array.from(container.querySelectorAll("span")).filter((span) => span.textContent === "有効")).not.toHaveLength(0);
   });
 
   it("autofills a token name, reuses it as the client label, and reveals the token once", async () => {
@@ -290,6 +291,7 @@ describe("TokensPanel", () => {
     expect(container.textContent).toContain("2 / 2 ページ");
     expect(container.textContent).toContain("client-0");
     expect(container.textContent).toContain("期限切れ");
-    expect(container.textContent).not.toMatch(/有効期限: \d+[mhd] ago/);
+    expect(container.textContent).toMatch(/期限切れ\s*\d+(分|時間|日)前/);
+    expect(container.textContent).not.toMatch(/有効期限: \d+(分|時間|日)前/);
   });
 });

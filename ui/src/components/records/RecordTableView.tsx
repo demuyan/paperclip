@@ -1,3 +1,4 @@
+import { t, useTranslation } from "@/i18n";
 import {
   memo,
   useMemo,
@@ -178,7 +179,7 @@ const RecordTableRow = memo(function RecordTableRow({
             {hasDoc ? (
               <FileText
                 className="size-3.5 shrink-0 text-muted-foreground"
-                aria-label="Has document body"
+                aria-label={t("taskPanelRecords.records.hasDocumentBody")}
               />
             ) : null}
             <span
@@ -195,12 +196,12 @@ const RecordTableRow = memo(function RecordTableRow({
             type="button"
             variant="outline"
             size="xs"
-            aria-label={`Open ${record.title}`}
+            aria-label={t("taskPanelRecords.records.table.openRecord", { title: record.title })}
             onClick={() => onOpenRecord(record.id)}
             className="pointer-events-none absolute top-1/2 right-0 z-10 hidden h-6 -translate-y-1/2 gap-1 bg-background px-1.5 text-xs text-muted-foreground opacity-0 shadow-xs transition-opacity group-hover:pointer-events-auto group-hover:opacity-100 focus-visible:pointer-events-auto focus-visible:opacity-100 hover:bg-accent hover:text-foreground dark:bg-background dark:hover:bg-accent sm:inline-flex"
           >
             <PanelRightOpen className="size-3" />
-            <span>Open</span>
+            <span>{t("taskPanelRecords.records.table.open")}</span>
           </Button>
         </div>
       </td>
@@ -270,7 +271,7 @@ export function RecordTableView({
   records,
   columns,
   companyId,
-  primaryTitleLabel = "Name",
+  primaryTitleLabel: primaryTitleLabelProp,
   wrapContent = false,
   scrollable = true,
   sorts = [],
@@ -293,6 +294,8 @@ export function RecordTableView({
   onOptionIndexEntry,
   onRowRender,
 }: RecordTableViewProps) {
+  useTranslation();
+  const primaryTitleLabel = primaryTitleLabelProp ?? t("taskPanelRecords.records.dialogs.name");
   const activeColumns = useMemo(
     () => columns.filter((c) => c.archivedAt == null),
     [columns],
@@ -426,7 +429,7 @@ export function RecordTableView({
                             type="button"
                             variant="ghost"
                             size="icon-xs"
-                            aria-label={`Column menu for ${col.name}`}
+                            aria-label={t("taskPanelRecords.records.table.columnMenu", { name: col.name })}
                             className="shrink-0 opacity-100 transition-opacity sm:opacity-0 sm:group-hover/th:opacity-100 focus-visible:opacity-100 data-[state=open]:opacity-100"
                           >
                             <MoreHorizontal className="size-3.5" />
@@ -437,18 +440,18 @@ export function RecordTableView({
                             <>
                               <DropdownMenuItem onClick={() => onSortColumn(col.key, "asc")}>
                                 <ArrowUp className="size-3.5" />
-                                Sort ascending
+                                {t("taskPanelRecords.records.sort.ascending")}
                               </DropdownMenuItem>
                               <DropdownMenuItem onClick={() => onSortColumn(col.key, "desc")}>
                                 <ArrowDown className="size-3.5" />
-                                Sort descending
+                                {t("taskPanelRecords.records.sort.descending")}
                               </DropdownMenuItem>
                             </>
                           ) : null}
                           {onHideColumn ? (
                             <DropdownMenuItem onClick={() => onHideColumn(col)}>
                               <EyeOff className="size-3.5" />
-                              Hide in view
+                              {t("taskPanelRecords.records.table.hideInView")}
                             </DropdownMenuItem>
                           ) : null}
                         </DropdownMenuContent>
@@ -502,7 +505,7 @@ export function RecordTableView({
                   disabled={loadingMore}
                   onClick={onLoadMore}
                 >
-                  {loadingMore ? "Loading…" : "Load more"}
+                  {loadingMore ? t("taskPanelRecords.records.loading") : t("taskPanelRecords.records.loadMore")}
                 </Button>
               </td>
             </tr>
@@ -571,6 +574,7 @@ export function RecordFilesCell({
   onUploadFiles,
   onRemoveAttachment,
 }: RecordFilesCellProps) {
+  useTranslation();
   const items = getRecordAttachmentItems(record, column);
   const inputRef = useRef<HTMLInputElement | null>(null);
   const [dragActive, setDragActive] = useState(false);
@@ -643,7 +647,7 @@ export function RecordFilesCell({
           type="file"
           multiple={allowMultiple}
           accept={acceptAttr}
-          aria-label={`Upload files to ${column.name} for ${record.title}`}
+          aria-label={t("taskPanelRecords.records.files.uploadFilesFor", { column: column.name, record: record.title })}
           onChange={handleFileInputChange}
           className="sr-only"
         />
@@ -659,7 +663,7 @@ export function RecordFilesCell({
                 >
                   <button
                     type="button"
-                    aria-label={`Preview ${item.filename}`}
+                    aria-label={t("taskPanelRecords.records.media.preview", { filename: item.filename })}
                     onClick={() => setPreviewIndex(idx)}
                     className="inline-flex min-w-0 items-center gap-2 text-left"
                   >
@@ -695,7 +699,7 @@ export function RecordFilesCell({
                   {canRemove ? (
                     <button
                       type="button"
-                      aria-label={`Remove ${item.filename}`}
+                      aria-label={t("taskPanelRecords.records.media.remove", { filename: item.filename })}
                       onClick={() =>
                         void onRemoveAttachment?.(record, column.key, item.assetId)
                       }
@@ -717,16 +721,16 @@ export function RecordFilesCell({
               variant="ghost"
               size="xs"
               disabled={uploading}
-              aria-label={`Upload file to ${column.name}`}
+              aria-label={t("taskPanelRecords.records.files.uploadFileTo", { column: column.name })}
               onClick={openFilePicker}
               className="h-6 px-2 text-xs text-muted-foreground hover:text-foreground"
             >
               <Upload className="size-3" />
-              <span>{uploading ? "Uploading…" : items.length === 0 ? "Upload file" : "Add file"}</span>
+              <span>{uploading ? t("taskPanelRecords.records.files.uploading") : items.length === 0 ? t("taskPanelRecords.records.files.uploadFile") : t("taskPanelRecords.records.files.addFile")}</span>
             </Button>
           </div>
         ) : items.length === 0 && showEmptyPlaceholder ? (
-          <span className="text-xs text-muted-foreground/50">Empty</span>
+          <span className="text-xs text-muted-foreground/50">{t("taskPanelRecords.records.empty")}</span>
         ) : null}
 
         <RecordMediaPreviewDialog
@@ -768,7 +772,7 @@ export function RecordFilesCell({
         type="file"
         multiple={allowMultiple}
         accept={acceptAttr}
-        aria-label={`Upload files to ${column.name} for ${record.title}`}
+        aria-label={t("taskPanelRecords.records.files.uploadFilesFor", { column: column.name, record: record.title })}
         onChange={handleFileInputChange}
         className="sr-only"
       />
@@ -778,15 +782,15 @@ export function RecordFilesCell({
           <button
             type="button"
             disabled={uploading}
-            aria-label={`Add file to ${column.name} for ${record.title}`}
+            aria-label={t("taskPanelRecords.records.files.addFileFor", { column: column.name, record: record.title })}
             onClick={openFilePicker}
             className="flex min-h-5 w-full items-center gap-1 text-left text-xs text-muted-foreground opacity-0 transition-opacity group-hover:opacity-100 group-hover/files:opacity-100 focus-visible:opacity-100"
           >
             <Plus className="size-3 shrink-0" />
-            <span>{uploading ? "Uploading…" : "Upload"}</span>
+            <span>{uploading ? t("taskPanelRecords.records.files.uploading") : t("taskPanelRecords.records.files.upload")}</span>
           </button>
         ) : showEmptyPlaceholder ? (
-          <span className="text-xs text-muted-foreground/50">Empty</span>
+          <span className="text-xs text-muted-foreground/50">{t("taskPanelRecords.records.empty")}</span>
         ) : null
       ) : (
         <>
@@ -797,7 +801,7 @@ export function RecordFilesCell({
             >
               <button
                 type="button"
-                aria-label={`Preview ${item.filename}`}
+                aria-label={t("taskPanelRecords.records.media.preview", { filename: item.filename })}
                 onClick={(e) => {
                   e.stopPropagation();
                   setPreviewIndex(idx);
@@ -821,7 +825,7 @@ export function RecordFilesCell({
               {canRemove ? (
                 <button
                   type="button"
-                  aria-label={`Remove ${item.filename}`}
+                  aria-label={t("taskPanelRecords.records.media.remove", { filename: item.filename })}
                   onClick={(e) => {
                     e.stopPropagation();
                     void onRemoveAttachment?.(record, column.key, item.assetId);
@@ -846,7 +850,7 @@ export function RecordFilesCell({
               variant="ghost"
               size="icon-xs"
               disabled={uploading}
-              aria-label={`Add file to ${column.name} for ${record.title}`}
+              aria-label={t("taskPanelRecords.records.files.addFileFor", { column: column.name, record: record.title })}
               onClick={(e) => {
                 e.stopPropagation();
                 openFilePicker();

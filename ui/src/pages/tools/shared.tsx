@@ -1,5 +1,6 @@
 import { uiStyle } from "@/lib/ui-refresh";
-import type { ReactNode } from "react";
+import { t, useTranslation } from "@/i18n";
+import { Fragment, type ReactNode } from "react";
 import type {
   ToolRiskLevel,
   ToolConnectionHealthStatus,
@@ -11,16 +12,33 @@ import { Card, CardContent } from "@/components/ui/card";
 import { QueryErrorState } from "@/components/QueryView";
 import { StatusBadge } from "@/components/StatusBadge";
 
+/**
+ * Translate a sentence whose `{{placeholders}}` are React nodes (bold names,
+ * links…), so each locale keeps its own word order. `vars` are plain values,
+ * e.g. `count` for plural selection.
+ */
+export function tRich(
+  key: string,
+  nodes: Record<string, ReactNode>,
+  vars: Record<string, unknown> = {},
+): ReactNode {
+  const tokens = Object.fromEntries(Object.keys(nodes).map((name) => [name, `\u0001${name}\u0001`]));
+  return t(key, { ...vars, ...tokens })
+    .split("\u0001")
+    .map((part, index) => (index % 2 === 1 ? <Fragment key={index}>{nodes[part]}</Fragment> : part));
+}
+
 /** Risk classification badge for a catalog tool. */
 export function RiskBadge({ risk }: { risk: ToolRiskLevel | null | undefined }) {
-  if (!risk) return <Badge variant="outline">unknown</Badge>;
+  useTranslation();
+  if (!risk) return <Badge variant="outline">{t("toolsPages.risk.unknown")}</Badge>;
   const variant =
     risk === "high" || risk === "critical"
       ? "destructive"
       : risk === "medium"
         ? "secondary"
         : "outline";
-  return <Badge variant={variant}>{risk}</Badge>;
+  return <Badge variant={variant}>{t(`toolsPages.risk.${risk}`, { defaultValue: risk })}</Badge>;
 }
 
 /** Read/Write/Destructive capability chips. */
@@ -33,11 +51,12 @@ export function CapabilityBadges({
   isWrite?: boolean;
   isDestructive?: boolean;
 }) {
+  useTranslation();
   return (
     <span className="inline-flex flex-wrap gap-1">
-      {isReadOnly ? <Badge variant="outline">read-only</Badge> : null}
-      {isWrite ? <Badge variant="secondary">write</Badge> : null}
-      {isDestructive ? <Badge variant="destructive">destructive</Badge> : null}
+      {isReadOnly ? <Badge variant="outline">{t("toolsPages.capability.readOnly")}</Badge> : null}
+      {isWrite ? <Badge variant="secondary">{t("toolsPages.capability.write")}</Badge> : null}
+      {isDestructive ? <Badge variant="destructive">{t("toolsPages.capability.destructive")}</Badge> : null}
     </span>
   );
 }
@@ -76,33 +95,35 @@ export function HealthBadge({
   status: ToolConnectionHealthStatus | string | null | undefined;
   label?: string;
 }) {
+  useTranslation();
   const raw = (status ?? "unknown").toString();
-  return <StatusBadge status={healthToStatusKey(raw)} label={label ?? raw} />;
+  const translated = raw ? t(`toolsPages.health.${raw}`, { defaultValue: raw }) : raw;
+  return <StatusBadge status={healthToStatusKey(raw)} label={label ?? translated} />;
 }
 
 function decisionToStatusKey(decision: string): { key: string; label: string } {
   switch (decision) {
     case "allow":
     case "allowed":
-      return { key: "allowed", label: "allowed" };
+      return { key: "allowed", label: t("toolsPages.decision.allowed") };
     case "deny":
     case "denied":
-      return { key: "denied", label: "denied" };
+      return { key: "denied", label: t("toolsPages.decision.denied") };
     case "block":
-      return { key: "block", label: "block" };
+      return { key: "block", label: t("toolsPages.decision.block") };
     case "require_approval":
     case "requires_approval":
-      return { key: "require-approval", label: "require approval" };
+      return { key: "require-approval", label: t("toolsPages.decision.requireApproval") };
     case "redact":
     case "redacted":
-      return { key: "redacted", label: "redacted" };
+      return { key: "redacted", label: t("toolsPages.decision.redacted") };
     case "rate_limited":
-      return { key: "rate-limit", label: "rate limited" };
+      return { key: "rate-limit", label: t("toolsPages.decision.rateLimited") };
     case "defer":
     case "deferred":
-      return { key: "deferred", label: "deferred" };
+      return { key: "deferred", label: t("toolsPages.decision.deferred") };
     case "hidden":
-      return { key: "hidden", label: "hidden" };
+      return { key: "hidden", label: t("toolsPages.decision.hidden") };
     default:
       return { key: decision, label: decision };
   }
@@ -110,6 +131,7 @@ function decisionToStatusKey(decision: string): { key: string; label: string } {
 
 /** Policy/gateway decision badge — canonical status colors. */
 export function DecisionBadge({ decision }: { decision: ToolPolicyDecision | string | null | undefined }) {
+  useTranslation();
   if (!decision) return <Badge variant="outline">—</Badge>;
   const { key, label } = decisionToStatusKey(decision.toString());
   return <StatusBadge status={key} label={label} />;
@@ -117,7 +139,8 @@ export function DecisionBadge({ decision }: { decision: ToolPolicyDecision | str
 
 /** Compact relative time, falling back to absolute. */
 export function RelativeTime({ value }: { value: Date | string | null | undefined }) {
-  if (!value) return <span className="text-muted-foreground">never</span>;
+  useTranslation();
+  if (!value) return <span className="text-muted-foreground">{t("toolsPages.time.never")}</span>;
   const date = typeof value === "string" ? new Date(value) : value;
   if (Number.isNaN(date.getTime())) return <span className="text-muted-foreground">—</span>;
   const diffMs = Date.now() - date.getTime();
@@ -125,11 +148,17 @@ export function RelativeTime({ value }: { value: Date | string | null | undefine
   const mins = Math.round(abs / 60000);
   const isFuture = diffMs < 0;
   let text: string;
-  if (mins < 1) text = "just now";
+  if (mins < 1) text = t("toolsPages.time.justNow");
   else {
-    const value =
-      mins < 60 ? `${mins}m` : mins < 1440 ? `${Math.round(mins / 60)}h` : `${Math.round(mins / 1440)}d`;
-    text = isFuture ? `in ${value}` : `${value} ago`;
+    const [unit, n] =
+      mins < 60
+        ? (["Minutes", mins] as const)
+        : mins < 1440
+          ? (["Hours", Math.round(mins / 60)] as const)
+          : (["Days", Math.round(mins / 1440)] as const);
+    text = isFuture
+      ? t(`toolsPages.time.in${unit}`, { n })
+      : t(`toolsPages.time.${unit.toLowerCase()}Ago`, { n });
   }
   return (
     <span title={date.toLocaleString()} className="text-muted-foreground">
@@ -158,11 +187,12 @@ export function ToolsPageHeader({
   );
 }
 
-export function LoadingState({ label = "Loading…" }: { label?: string }) {
+export function LoadingState({ label }: { label?: string }) {
+  useTranslation();
   return (
     <div className="flex items-center gap-2 py-10 text-sm text-muted-foreground">
       <span className="h-4 w-4 animate-spin rounded-full border-2 border-muted-foreground/30 border-t-muted-foreground" />
-      {label}
+      {label ?? t("toolsPages.shared.loading")}
     </div>
   );
 }
@@ -182,7 +212,8 @@ export function ErrorState({
   onRetry?: () => void;
   action?: string;
 }) {
-  return <QueryErrorState error={error} action={action ?? "load Tools & Access"} onRetry={onRetry} size="panel" />;
+  useTranslation();
+  return <QueryErrorState error={error} action={action ?? t("toolsPages.shared.loadToolsAccess")} onRetry={onRetry} size="panel" />;
 }
 
 /**
@@ -199,6 +230,7 @@ export function PendingBackendNotice({
   body: ReactNode;
   issue?: { identifier: string; href: string };
 }) {
+  useTranslation();
   return (
     <Card className="border-dashed">
       <CardContent className="flex flex-col gap-2 py-8">
@@ -209,7 +241,7 @@ export function PendingBackendNotice({
         <p className="max-w-2xl text-sm text-muted-foreground">{body}</p>
         {issue ? (
           <a href={issue.href} className="text-sm font-medium text-primary hover:underline">
-            Tracked in {issue.identifier} →
+            {t("toolsPages.shared.trackedIn", { identifier: issue.identifier })}
           </a>
         ) : null}
       </CardContent>

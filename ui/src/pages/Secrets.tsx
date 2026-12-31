@@ -534,7 +534,7 @@ export function getCreateProviderBlockReason(
     if (selectedProviderConfigBlockReason) return selectedProviderConfigBlockReason;
     const healthEntry = healthEntryForProvider(health, provider.id);
     const deploymentMessage = `${provider.label} はこの Paperclip サーバーで設定されていません。`;
-    const nextStep = " 利用可能な保管庫を選択するか、管理者に設定を依頼してください。";
+    const nextStep = "利用可能な保管庫を選択するか、管理者に設定を依頼してください。";
     return healthEntry?.message
       ? `${deploymentMessage}${nextStep} ${healthEntry.message}`
       : `${deploymentMessage}${nextStep}`;
@@ -2381,7 +2381,7 @@ export function Secrets() {
               <div className="py-4">
                 <QueryErrorState
                   error={secretsView.kind === "error" ? secretsQuery.error : userDefinitionsQuery.error}
-                  action="シークレットを読み込む"
+                  action="シークレットの読み込み"
                   onRetry={() => {
                     secretsView.retry();
                     userDefinitionsView.retry();
@@ -3554,7 +3554,7 @@ export function Secrets() {
           </DialogHeader>
           {deleteUsageQuery.data && <SecretDeleteUsage bindings={deleteUsageQuery.data.bindings} />}
           {deleteUsageQuery.error ? (
-            <QueryErrorState error={deleteUsageQuery.error} action="このシークレットの使用箇所を確認"
+            <QueryErrorState error={deleteUsageQuery.error} action="このシークレットの使用箇所の確認"
               onRetry={() => void deleteUsageQuery.refetch()} retrying={deleteUsageQuery.isFetching} />
           ) : deleteUsageQuery.isFetching || deleteUsageQuery.isPending ? (
             <p role="status" className="text-sm text-muted-foreground">このシークレットの使用箇所を確認中…</p>
@@ -3843,7 +3843,7 @@ export function ProviderVaultsTab({
   if (error) {
     return (
       <div className="py-4">
-        <QueryErrorState error={error} action="保管庫を読み込む" onRetry={onRetry} retrying={retrying} />
+        <QueryErrorState error={error} action="保管庫の読み込み" onRetry={onRetry} retrying={retrying} />
       </div>
     );
   }

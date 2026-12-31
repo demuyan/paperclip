@@ -1,3 +1,4 @@
+import { t, useTranslation } from "@/i18n";
 import { useMemo, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import type { IssueDocument } from "@paperclipai/shared";
@@ -31,10 +32,11 @@ function startsWithMatchingHeading(body: string, title: string): boolean {
 }
 
 export function TaskDocumentSourceLink({ taskRef }: { taskRef: string }) {
+  useTranslation();
   return (
     <Link to={createIssueDetailPath(encodeURIComponent(taskRef))} disableIssueQuicklook
       className="inline-flex w-fit items-center gap-1.5 rounded-sm text-sm text-muted-foreground underline-offset-4 hover:text-foreground hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
-      Open source task <ArrowUpRight className="size-4" aria-hidden />
+      {t("taskPanelRecords.taskPanel.doc.openSourceTask")} <ArrowUpRight className="size-4" aria-hidden />
     </Link>
   );
 }
@@ -56,6 +58,7 @@ export function TaskDocumentPanel({
   documentIssueId?: string;
   currentIssueId?: string;
 }) {
+  useTranslation();
   const location = useLocation();
   const [annotationPanelOpen, setAnnotationPanelOpen] = useState(false);
   const query = useQuery<IssueDocument | null>({
@@ -86,14 +89,14 @@ export function TaskDocumentPanel({
     return (
       <div className="flex items-center gap-2 py-8 text-sm text-muted-foreground" role="status">
         <Loader2 className="size-4 animate-spin" aria-hidden />
-        Loading document…
+        {t("taskPanelRecords.taskPanel.doc.loading")}
       </div>
     );
   }
   if (view.kind === "error") {
     return (
       <div className="py-6">
-        <QueryErrorState error={query.error} action="load the document" onRetry={view.retry} retrying={view.isFetching} />
+        <QueryErrorState error={query.error} action={t("taskPanelRecords.taskPanel.doc.loadAction")} onRetry={view.retry} retrying={view.isFetching} />
       </div>
     );
   }
@@ -102,9 +105,9 @@ export function TaskDocumentPanel({
       <div className="flex items-start gap-3 py-8 text-sm" role="status">
         <FileQuestion className="mt-0.5 size-5 shrink-0 text-muted-foreground" aria-hidden />
         <div className="space-y-1">
-          <p className="font-medium">{revisionId ? "Reviewed revision unavailable" : "Document no longer available"}</p>
+          <p className="font-medium">{revisionId ? t("taskPanelRecords.taskPanel.doc.revisionUnavailable") : t("taskPanelRecords.taskPanel.doc.unavailable")}</p>
           <p className="text-muted-foreground">
-            {revisionId ? "The exact reviewed revision could not be found. The current version has not been substituted." : "Close this tab or choose another document."}
+            {revisionId ? t("taskPanelRecords.taskPanel.doc.revisionUnavailableBody") : t("taskPanelRecords.taskPanel.doc.unavailableBody")}
           </p>
         </div>
       </div>
@@ -116,15 +119,15 @@ export function TaskDocumentPanel({
       <header className="space-y-1">
         {!hasMatchingHeading ? <h2 className="text-lg font-semibold">{title}</h2> : null}
         <div className="flex flex-wrap items-center gap-1 text-xs text-muted-foreground">
-          <span>{`Revision ${document.latestRevisionNumber ?? 1}`}</span>
+          <span>{t("taskPanelRecords.taskPanel.revision", { number: document.latestRevisionNumber ?? 1 })}</span>
           <span aria-hidden>·</span>
-          <span>{`Updated ${new Date(document.updatedAt).toLocaleString()}`}</span>
+          <span>{t("taskPanelRecords.taskPanel.updatedAt", { time: new Date(document.updatedAt).toLocaleString() })}</span>
           {!revisionId ? <DocumentAnnotationsCountChip
             issueId={issueId}
             docKey={document.key}
             panelOpen={annotationPanelOpen}
             onToggle={() => setAnnotationPanelOpen((open) => !open)}
-          /> : <span>· Reviewed version</span>}
+          /> : <span>· {t("taskPanelRecords.taskPanel.doc.reviewedVersion")}</span>}
         </div>
       </header>
       {document.body.trim() ? (
@@ -146,7 +149,7 @@ export function TaskDocumentPanel({
           </DocumentMarkdownBody>
         </IssueDocumentAnnotations>
       ) : (
-        <p className="text-sm text-muted-foreground">Document is empty.</p>
+        <p className="text-sm text-muted-foreground">{t("taskPanelRecords.taskPanel.doc.empty")}</p>
       )}
     </article>
   );

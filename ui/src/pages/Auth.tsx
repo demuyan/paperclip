@@ -105,7 +105,7 @@ export function AuthPage() {
         size="panel"
         className="p-6"
         error={bootError}
-        action="サインイン状態を確認"
+        action="サインイン状態の確認"
         onRetry={() => {
           void healthQuery.refetch();
           void sessionQuery.refetch();

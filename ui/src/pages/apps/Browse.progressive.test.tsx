@@ -529,7 +529,7 @@ describe("Browse progressive render and aggregator poll stability", () => {
 
     await vi.waitFor(() => {
       const connectButton = [...host.querySelectorAll("button")].find(
-        (button) => button.getAttribute("aria-label") === "Connect Salesforce" || button.textContent?.trim() === "Connect",
+        (button) => button.getAttribute("aria-label") === "Salesforce の接続" || button.textContent?.trim() === "接続",
       );
       expect(connectButton).toBeDefined();
       expect(connectButton?.disabled).toBe(true);
@@ -541,13 +541,13 @@ describe("Browse progressive render and aggregator poll stability", () => {
 
     await vi.waitFor(() => {
       const connectButton = [...host.querySelectorAll("button")].find(
-        (button) => button.getAttribute("aria-label") === "Connect Salesforce" || button.textContent?.trim() === "Connect",
+        (button) => button.getAttribute("aria-label") === "Salesforce の接続" || button.textContent?.trim() === "接続",
       );
       expect(connectButton?.disabled).toBe(false);
     });
 
     const connectButton = [...host.querySelectorAll("button")].find(
-      (button) => button.getAttribute("aria-label") === "Connect Salesforce" || button.textContent?.trim() === "Connect",
+      (button) => button.getAttribute("aria-label") === "Salesforce の接続" || button.textContent?.trim() === "接続",
     )!;
     await act(async () => {
       connectButton.click();
@@ -567,7 +567,7 @@ describe("Browse progressive render and aggregator poll stability", () => {
 
     await vi.waitFor(() => {
       const connectButton = [...host.querySelectorAll("button")].find(
-        (button) => button.getAttribute("aria-label") === "Connect Salesforce" || button.textContent?.trim() === "Connect",
+        (button) => button.getAttribute("aria-label") === "Salesforce の接続" || button.textContent?.trim() === "接続",
       );
       expect(connectButton).toBeDefined();
       expect(connectButton?.disabled).toBe(true);

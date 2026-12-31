@@ -1,3 +1,4 @@
+import { t, useTranslation } from "@/i18n";
 import { uiStyle } from "@/lib/ui-refresh";
 import { configFieldsForSection } from "../config-sections";
 import type { AdapterConfigFieldsProps } from "../types";
@@ -35,9 +36,10 @@ export function ProcessConfigFields({
   eff,
   mark,
 }: AdapterConfigFieldsProps) {
+  useTranslation();
   return configFieldsForSection(section, (
     <>
-      <Field configSection="advanced" label="Command" hint={help.command}>
+      <Field configSection="advanced" label={t("setupFlow.adapters.command")} hint={help.command}>
         <DraftInput
           value={
             isCreate
@@ -51,10 +53,10 @@ export function ProcessConfigFields({
           }
           immediate
           className={inputClass}
-          placeholder="e.g. node, python"
+          placeholder={t("setupFlow.adapters.commandPlaceholder")}
         />
       </Field>
-      <Field configSection="advanced" label="Args (comma-separated)" hint={help.args}>
+      <Field configSection="advanced" label={t("setupFlow.adapters.args")} hint={help.args}>
         <DraftInput
           value={
             isCreate
@@ -72,7 +74,7 @@ export function ProcessConfigFields({
           }
           immediate
           className={inputClass}
-          placeholder="e.g. script.js, --flag"
+          placeholder={t("setupFlow.adapters.argsPlaceholder")}
         />
       </Field>
     </>

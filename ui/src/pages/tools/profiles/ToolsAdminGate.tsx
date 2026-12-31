@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { t, useTranslation } from "@/i18n";
 import { useQuery } from "@tanstack/react-query";
 import { ShieldAlert } from "lucide-react";
 import { Link } from "@/lib/router";
@@ -6,6 +7,7 @@ import { accessApi } from "@/api/access";
 import { QueryErrorState, useQueryView } from "@/components/QueryView";
 import { queryKeys } from "@/lib/queryKeys";
 import { useCompany } from "@/context/CompanyContext";
+import { tRich } from "../shared";
 
 /**
  * Best-effort admin gate for the access-profiles surface, mirroring
@@ -17,6 +19,7 @@ import { useCompany } from "@/context/CompanyContext";
  * denial card is only for a loaded answer (or a real 403).
  */
 export function ToolsAdminGate({ children }: { children: ReactNode }) {
+  useTranslation();
   const { selectedCompanyId } = useCompany();
   const boardAccess = useQuery({
     queryKey: queryKeys.access.currentBoardAccess,
@@ -25,14 +28,14 @@ export function ToolsAdminGate({ children }: { children: ReactNode }) {
   const view = useQueryView(boardAccess);
 
   if (boardAccess.isLoading || view.kind === "reconnecting") {
-    return <div className="mx-auto max-w-xl py-10 text-sm text-muted-foreground">Loading…</div>;
+    return <div className="mx-auto max-w-xl py-10 text-sm text-muted-foreground">{t("toolsPages.shared.loading")}</div>;
   }
   if (view.kind === "error" && view.errorKind !== "forbidden") {
     return (
       <div className="mx-auto max-w-xl py-10">
         <QueryErrorState
           error={boardAccess.error}
-          action="check your access"
+          action={t("toolsPages.route.checkAccess")}
           onRetry={view.retry}
           retrying={view.isFetching}
         />
@@ -56,15 +59,16 @@ export function ToolsAdminGate({ children }: { children: ReactNode }) {
         <div className="flex flex-col gap-3 rounded-lg border border-border bg-card p-6">
           <div className="flex items-center gap-2 text-foreground">
             <ShieldAlert className="h-5 w-5 text-muted-foreground" />
-            <h1 className="text-lg font-semibold">Access profiles require editing access</h1>
+            <h1 className="text-lg font-semibold">{t("toolsPages.profiles.gate.deniedTitle")}</h1>
           </div>
           <p className="text-sm text-muted-foreground">
-            Access profiles decide which tools your agents can use. Ask a company editor to set these up, or
-            head back to{" "}
-            <Link to="/apps" className="font-medium text-primary hover:underline">
-              your apps
-            </Link>
-            .
+            {tRich("toolsPages.profiles.gate.deniedBody", {
+              link: (
+                <Link to="/apps" className="font-medium text-primary hover:underline">
+                  {t("toolsPages.route.deniedLink")}
+                </Link>
+              ),
+            })}
           </p>
         </div>
       </div>

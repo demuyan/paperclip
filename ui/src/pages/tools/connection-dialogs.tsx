@@ -1,4 +1,5 @@
 import { useMemo, useState } from "react";
+import { t, useTranslation } from "@/i18n";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { KeyRound, Stethoscope, Trash2, Vault } from "lucide-react";
 import type {
@@ -36,13 +37,15 @@ import {
   RiskBadge,
   CapabilityBadges,
   QuarantineBadge,
+  tRich,
 } from "./shared";
 import { describeError } from "@/api/errors";
 import { ANALYTICS_MASK_CLASS } from "@/lib/analytics/privacy";
 
+/** Labels resolve when read, so the table follows the current locale. */
 export const TRANSPORT_LABEL: Record<string, string> = {
-  mcp_remote: "remote http",
-  local_stdio: "local stdio",
+  get mcp_remote() { return t("toolsPages.connectionDialogs.transport.remote"); },
+  get local_stdio() { return t("toolsPages.connectionDialogs.transport.stdio"); },
 };
 
 /** Mono URL (remote) or command-template (stdio) subtitle for a connection row. */
@@ -75,24 +78,25 @@ export function CatalogDialog({ connection, onClose }: { connection: ToolConnect
     queryFn: () => toolsApi.listCatalog(connection.id),
   });
   const catalogView = useQueryView(catalog);
+  useTranslation();
   return (
     <Dialog open onOpenChange={(o) => !o && onClose()}>
       <DialogContent className="max-w-2xl">
         <DialogHeader>
-          <DialogTitle>Tool catalog — <span className={ANALYTICS_MASK_CLASS}>{connection.name}</span></DialogTitle>
+          <DialogTitle>{t("toolsPages.connectionDialogs.catalogTitle")} <span className={ANALYTICS_MASK_CLASS}>{connection.name}</span></DialogTitle>
         </DialogHeader>
         {catalog.isLoading || catalogView.kind === "reconnecting" ? (
           <LoadingState />
         ) : catalogView.kind === "error" ? (
           <QueryErrorState
             error={catalog.error}
-            action="load the tool catalog"
+            action={t("toolsPages.connectionDialogs.loadCatalog")}
             onRetry={catalogView.retry}
             retrying={catalogView.isFetching}
           />
         ) : (catalog.data?.catalog ?? []).length === 0 ? (
           <p className="py-6 text-sm text-muted-foreground">
-            No tools discovered yet. Use “Refresh catalog” to discover tools from this connection.
+            {t("toolsPages.connectionDialogs.catalogEmpty")}
           </p>
         ) : (
           <ul className="max-h-(--sz-60vh) divide-y divide-border overflow-y-auto">
@@ -144,6 +148,7 @@ export function AddConnectionDialog({
 }) {
   const qc = useQueryClient();
   const { pushToast } = useToast();
+  useTranslation();
 
   const apps = useQuery({
     queryKey: queryKeys.tools.applications(companyId),
@@ -233,7 +238,7 @@ export function AddConnectionDialog({
     },
     onError: (err) =>
       pushToast({
-        title: "Could not create connection",
+        title: t("toolsPages.connectionDialogs.toast.createFailed"),
         body: describeError(err).body,
         tone: "error",
       }),
@@ -247,7 +252,7 @@ export function AddConnectionDialog({
     },
     onError: (err) =>
       pushToast({
-        title: "Probe failed",
+        title: t("toolsPages.connectionDialogs.toast.probeFailed"),
         body: describeError(err).body,
         tone: "error",
       }),
@@ -258,12 +263,12 @@ export function AddConnectionDialog({
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: queryKeys.tools.connections(companyId) });
       qc.invalidateQueries({ queryKey: queryKeys.tools.applications(companyId) });
-      pushToast({ title: "Connection activated", tone: "success" });
+      pushToast({ title: t("toolsPages.connectionDialogs.toast.activated"), tone: "success" });
       onClose();
     },
     onError: (err) =>
       pushToast({
-        title: "Activation failed",
+        title: t("toolsPages.connectionDialogs.toast.activateFailed"),
         body: describeError(err).body,
         tone: "error",
       }),
@@ -286,41 +291,40 @@ export function AddConnectionDialog({
     <Dialog open onOpenChange={(o) => !o && onClose()}>
       <DialogContent className="max-w-xl">
         <DialogHeader>
-          <DialogTitle>Add application</DialogTitle>
+          <DialogTitle>{t("toolsPages.connectionDialogs.title")}</DialogTitle>
           <DialogDescription>
-            Choose an existing application or create one as part of the same connection flow. Credentials stay as
-            vault references and the connection is probed before activation.
+            {t("toolsPages.connectionDialogs.description")}
           </DialogDescription>
         </DialogHeader>
 
         <div className="space-y-3">
           <div className="flex items-center gap-2 text-xs text-muted-foreground">
-            <span className={step === 1 ? "font-medium text-foreground" : ""}>1 Application</span>
+            <span className={step === 1 ? "font-medium text-foreground" : ""}>{t("toolsPages.connectionDialogs.step1")}</span>
             <span>/</span>
-            <span className={step === 2 ? "font-medium text-foreground" : ""}>2 Connection</span>
+            <span className={step === 2 ? "font-medium text-foreground" : ""}>{t("toolsPages.connectionDialogs.step2")}</span>
           </div>
 
           {step === 1 && !locked ? (
             <>
               <div className="space-y-1.5">
-                <Label>Application</Label>
+                <Label>{t("toolsPages.connectionDialogs.application")}</Label>
                 <Select value={applicationMode} onValueChange={(v) => setApplicationMode(v as "existing" | "new")}>
                   <SelectTrigger>
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="existing">Use existing application</SelectItem>
-                    <SelectItem value="new">Create new application</SelectItem>
+                    <SelectItem value="existing">{t("toolsPages.connectionDialogs.useExisting")}</SelectItem>
+                    <SelectItem value="new">{t("toolsPages.connectionDialogs.createNew")}</SelectItem>
                   </SelectContent>
                 </Select>
               </div>
 
               {applicationMode === "existing" ? (
                 <div className="space-y-1.5">
-                  <Label>Existing application</Label>
+                  <Label>{t("toolsPages.connectionDialogs.existingApplication")}</Label>
                   <Select value={applicationId} onValueChange={setApplicationId}>
                     <SelectTrigger>
-                      <SelectValue placeholder="Select an application" />
+                      <SelectValue placeholder={t("toolsPages.connectionDialogs.selectApplication")} />
                     </SelectTrigger>
                     <SelectContent>
                       {(apps.data?.applications ?? []).map((a) => (
@@ -333,15 +337,15 @@ export function AddConnectionDialog({
                 </div>
               ) : (
                 <div className="space-y-1.5">
-                  <Label htmlFor="app-name">New application name</Label>
+                  <Label htmlFor="app-name">{t("toolsPages.connectionDialogs.newApplicationName")}</Label>
                   <Input
                     id="app-name"
                     value={applicationName}
                     onChange={(e) => setApplicationName(e.target.value)}
-                    placeholder="e.g. GitHub Triage"
+                    placeholder={t("toolsPages.connectionDialogs.newApplicationPlaceholder")}
                   />
                   <p className="text-xs text-muted-foreground">
-                    Application type is inferred from the transport you choose next.
+                    {t("toolsPages.connectionDialogs.typeInferred")}
                   </p>
                 </div>
               )}
@@ -352,24 +356,26 @@ export function AddConnectionDialog({
             <>
               {applicationMode === "new" ? (
                 <div className="rounded-md border border-border bg-muted/30 px-3 py-2 text-xs text-muted-foreground">
-                  <span className="font-medium text-foreground">{applicationName.trim()}</span> will be created as{" "}
-                  {inferredType}.
+                  {tRich("toolsPages.connectionDialogs.willBeCreated", {
+                    name: <span className="font-medium text-foreground">{applicationName.trim()}</span>,
+                    type: inferredType,
+                  })}
                 </div>
               ) : null}
 
               <div className="space-y-1.5">
-                <Label htmlFor="conn-name">Connection name</Label>
+                <Label htmlFor="conn-name">{t("toolsPages.connectionDialogs.connectionName")}</Label>
                 <Input
                   id="conn-name"
                   value={name}
                   onChange={(e) => setName(e.target.value)}
-                  placeholder="e.g. Production GitHub"
+                  placeholder={t("toolsPages.connectionDialogs.connectionNamePlaceholder")}
                   disabled={locked}
                 />
               </div>
 
               <div className="space-y-1.5">
-                <Label>Transport</Label>
+                <Label>{t("toolsPages.connectionDialogs.transportLabel")}</Label>
                 <Select
                   value={transport}
                   onValueChange={(v) => setTransport(v as "mcp_remote" | "local_stdio")}
@@ -379,15 +385,15 @@ export function AddConnectionDialog({
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="mcp_remote">Remote HTTP (no local process)</SelectItem>
-                    <SelectItem value="local_stdio">Local stdio (approved template)</SelectItem>
+                    <SelectItem value="mcp_remote">{t("toolsPages.connectionDialogs.remoteOption")}</SelectItem>
+                    <SelectItem value="local_stdio">{t("toolsPages.connectionDialogs.stdioOption")}</SelectItem>
                   </SelectContent>
                 </Select>
               </div>
 
               {transport === "mcp_remote" ? (
                 <div className="space-y-1.5">
-                  <Label htmlFor="conn-url">Endpoint URL</Label>
+                  <Label htmlFor="conn-url">{t("toolsPages.connectionDialogs.endpointUrl")}</Label>
                   <Input
                     id="conn-url"
                     value={endpointUrl}
@@ -398,28 +404,28 @@ export function AddConnectionDialog({
                 </div>
               ) : (
                 <div className="space-y-1.5">
-                  <Label>Command template</Label>
+                  <Label>{t("toolsPages.connectionDialogs.commandTemplate")}</Label>
                   <Select value={templateId} onValueChange={setTemplateId} disabled={locked}>
                     <SelectTrigger>
-                      <SelectValue placeholder="Select an approved template" />
+                      <SelectValue placeholder={t("toolsPages.connectionDialogs.selectTemplate")} />
                     </SelectTrigger>
                     <SelectContent>
-                      {(templates.data?.templates ?? []).map((t) => (
-                        <SelectItem key={t.templateId} value={t.templateId}>
-                          {t.name ?? t.templateId}
+                      {(templates.data?.templates ?? []).map((template) => (
+                        <SelectItem key={template.templateId} value={template.templateId}>
+                          {template.name ?? template.templateId}
                         </SelectItem>
                       ))}
                     </SelectContent>
                   </Select>
                   <p className="text-xs text-muted-foreground">
-                    Select an approved command template to run.
+                    {t("toolsPages.connectionDialogs.selectTemplateHint")}
                   </p>
                 </div>
               )}
 
               {/* Vault-reference credential picker — no free-text token field. */}
               <div className="space-y-1.5">
-                <Label>Credential references</Label>
+                <Label>{t("toolsPages.connectionDialogs.credentialRefs")}</Label>
                 {creds.length > 0 ? (
                   <ul className="space-y-1">
                     {creds.map((c, i) => (
@@ -437,7 +443,7 @@ export function AddConnectionDialog({
                             type="button"
                             className="ml-auto text-muted-foreground hover:text-destructive"
                             onClick={() => setCreds((cs) => cs.filter((_, idx) => idx !== i))}
-                            aria-label={`Remove credential reference for ${secretName(c.secretId)}`}
+                            aria-label={t("toolsPages.connectionDialogs.removeCredential", { name: secretName(c.secretId) })}
                           >
                             <Trash2 className="h-3.5 w-3.5" />
                           </button>
@@ -452,7 +458,7 @@ export function AddConnectionDialog({
                       <div className="flex-1 space-y-1">
                         <Select value={pendingSecretId} onValueChange={setPendingSecretId}>
                           <SelectTrigger>
-                            <SelectValue placeholder="Select a vault secret" />
+                            <SelectValue placeholder={t("toolsPages.connectionDialogs.selectSecret")} />
                           </SelectTrigger>
                           <SelectContent>
                             {(secrets.data ?? []).map((s) => (
@@ -466,12 +472,12 @@ export function AddConnectionDialog({
                       <Input
                         value={pendingHeader}
                         onChange={(e) => setPendingHeader(e.target.value)}
-                        placeholder="Header"
+                        placeholder={t("toolsPages.connectionDialogs.headerPlaceholder")}
                         className="w-32"
-                        aria-label="Header name"
+                        aria-label={t("toolsPages.connectionDialogs.headerName")}
                       />
                       <Button type="button" size="sm" variant="outline" onClick={addCred} disabled={!pendingSecretId}>
-                        Add
+                        {t("common.add")}
                       </Button>
                     </div>
                     {pendingSecretId ? (
@@ -481,8 +487,9 @@ export function AddConnectionDialog({
                       </p>
                     ) : null}
                     <p className="text-xs text-muted-foreground">
-                      Free-text secrets are not accepted — pick a vault entry; Paperclip stores only the
-                      <span className="font-mono"> vault://</span> reference and resolves it at gateway use time.
+                      {tRich("toolsPages.connectionDialogs.vaultNote", {
+                        ref: <span className="font-mono">vault://</span>,
+                      })}
                     </p>
                   </>
                 ) : null}
@@ -494,18 +501,18 @@ export function AddConnectionDialog({
           {locked ? (
             probe.isPending ? (
               <div className="rounded-md border border-border bg-muted/40 p-3">
-                <LoadingState label="Probing connection…" />
+                <LoadingState label={t("toolsPages.connectionDialogs.probing")} />
               </div>
             ) : probe.error ? (
               <QueryErrorState
                 error={probe.error}
-                action="probe the connection"
+                action={t("toolsPages.connectionDialogs.probeAction")}
                 onRetry={() => draft && probe.mutate(draft.id)}
               />
             ) : probeResult ? (
               <div className="rounded-md border border-border bg-muted/40 p-3">
                 <div className="flex items-center gap-2 text-sm">
-                  <span className="font-medium text-foreground">Probe result</span>
+                  <span className="font-medium text-foreground">{t("toolsPages.connectionDialogs.probeResult")}</span>
                   <HealthBadge status={probeResult.connection.healthStatus} />
                 </div>
                 <div className="mt-2 grid grid-cols-3 gap-2">
@@ -513,19 +520,19 @@ export function AddConnectionDialog({
                     <p className="text-lg font-semibold tabular-nums text-foreground">
                       {probeResult.toolCount ?? "—"}
                     </p>
-                    <p className="text-xs text-muted-foreground">tools discovered</p>
+                    <p className="text-xs text-muted-foreground">{t("toolsPages.connectionDialogs.toolsDiscovered")}</p>
                   </div>
                   <div>
                     <p className="text-lg font-semibold tabular-nums text-foreground">
-                      {probeResult.latencyMs != null ? `${probeResult.latencyMs}ms` : "—"}
+                      {probeResult.latencyMs != null ? t("toolsPages.connectionDialogs.latencyMs", { ms: probeResult.latencyMs }) : "—"}
                     </p>
-                    <p className="text-xs text-muted-foreground">probe latency</p>
+                    <p className="text-xs text-muted-foreground">{t("toolsPages.connectionDialogs.probeLatency")}</p>
                   </div>
                   <div>
                     <p className="text-lg font-semibold tabular-nums text-foreground">
                       {probeResult.quarantinedCount}
                     </p>
-                    <p className="text-xs text-muted-foreground">quarantined</p>
+                    <p className="text-xs text-muted-foreground">{t("toolsPages.connectionDialogs.quarantined")}</p>
                   </div>
                 </div>
                 {probeResult.connection.healthMessage ? (
@@ -535,8 +542,7 @@ export function AddConnectionDialog({
                   <p className="mt-1 text-xs text-destructive">{probeResult.connection.lastError}</p>
                 ) : null}
                 <p className="mt-2 text-(length:--text-micro) text-muted-foreground">
-                  Probe latency is a single round-trip sample. Aggregate p95 latency across traffic is tracked on
-                  the Runtime tab once the connection is live.
+                  {t("toolsPages.connectionDialogs.latencyNote")}
                 </p>
               </div>
             ) : null
@@ -545,29 +551,29 @@ export function AddConnectionDialog({
 
         <DialogFooter>
           <Button variant="outline" onClick={onClose}>
-            Cancel
+            {t("common.cancel")}
           </Button>
           {step === 1 && !locked ? (
             <Button disabled={!appChoiceValid} onClick={() => setStep(2)}>
-              Continue
+              {t("toolsPages.connectionDialogs.continue")}
             </Button>
           ) : !locked ? (
             <>
               <Button variant="outline" onClick={() => setStep(1)}>
-                Back
+                {t("common.back")}
               </Button>
               <Button disabled={!canCreate} onClick={() => create.mutate()}>
-                {create.isPending ? "Creating draft…" : "Create & probe"}
+                {create.isPending ? t("toolsPages.connectionDialogs.creatingDraft") : t("toolsPages.connectionDialogs.createAndProbe")}
               </Button>
             </>
           ) : (
             <>
               <Button variant="outline" disabled={probe.isPending} onClick={() => draft && probe.mutate(draft.id)}>
                 <Stethoscope className="mr-1 h-3.5 w-3.5" />
-                {probe.isPending ? "Probing…" : "Re-probe"}
+                {probe.isPending ? t("toolsPages.connectionDialogs.probingShort") : t("toolsPages.connectionDialogs.reprobe")}
               </Button>
               <Button disabled={activate.isPending || probe.isPending} onClick={() => draft && activate.mutate(draft.id)}>
-                {activate.isPending ? "Activating…" : "Activate"}
+                {activate.isPending ? t("toolsPages.connectionDialogs.activating") : t("toolsPages.connectionDialogs.activate")}
               </Button>
             </>
           )}

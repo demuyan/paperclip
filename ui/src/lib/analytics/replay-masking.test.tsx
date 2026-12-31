@@ -70,7 +70,7 @@ function renderTaskPreview(description: string): string {
  */
 const WORK_CONTENT_SURFACES: Array<{ file: string; content: string }> = [
   { file: "components/IssueLinkQuicklook.tsx", content: "data-slot=\"task-preview-description\"" },
-  { file: "components/task-side-panel/TaskAttachmentPanel.tsx", content: "File is empty." },
+  { file: "components/task-side-panel/TaskAttachmentPanel.tsx", content: "taskPanelRecords.taskPanel.file.empty" },
   { file: "components/artifacts/RichArtifactCards.tsx", content: "<PatchLines text={body} />" },
   { file: "components/artifacts/RichArtifactCards.tsx", content: "<ReactMarkdown" },
   { file: "components/artifacts/RichArtifactCards.tsx", content: "{columns.map(" },
@@ -123,8 +123,8 @@ const MASKED_SURFACES: Array<{ file: string; content: string }> = [
   { file: "pages/apps/ComposioAppManager.tsx", content: "“{connection.name}”" },
   { file: "pages/apps/TailscaleConnector.tsx", content: "{connected.map(connection => connection.name)" },
   { file: "pages/apps/TailscaleConnector.tsx", content: "{connection.name}</p>" },
-  { file: "pages/apps/TailscaleConnector.tsx", content: "<span className={ANALYTICS_MASK_CLASS}>{connection.name}</span></Button>\n" },
-  { file: "pages/apps/TailscaleConnector.tsx", content: "<span className={ANALYTICS_MASK_CLASS}>{connection.name}</span></Button>}" },
+  { file: "pages/apps/TailscaleConnector.tsx", content: "<span className={ANALYTICS_MASK_CLASS}>{connection.name}</span>{disconnectAfter}</Button>\n" },
+  { file: "pages/apps/TailscaleConnector.tsx", content: "<span className={ANALYTICS_MASK_CLASS}>{connection.name}</span>{reconnectAfter}</Button>}" },
   { file: "pages/apps/ArcadeDiscoverySetup.tsx", content: "“{connection.name}”" },
   { file: "pages/apps/ExecutorManagementSetup.tsx", content: "“{connection.name}”" },
   { file: "pages/apps/AggregatorConnectDialog.tsx", content: "{existing.map(" },
@@ -179,7 +179,7 @@ const MASKED_SURFACES: Array<{ file: string; content: string }> = [
   { file: "components/ai-connections/AiConnectionAccountControls.tsx", content: "` · ${account.accountLabel}`" },
   { file: "components/ai-connections/AiConnectionIdentity.tsx", content: "` · ${connection.accountLabel}`" },
   { file: "components/ai-connections/AiConnectionPoolRunDetails.tsx", content: "Task-pinned pool account · {account?.accountName" },
-  { file: "components/AdapterLoginChrome.tsx", content: "{login?.accountLabel ?? provider} is signed in." },
+  { file: "components/AdapterLoginChrome.tsx", content: "{t(\"setupFlow.login.signedIn\", { account: login?.accountLabel ?? provider })}" },
   { file: "components/chat/ExternallyConnectedTaskBanner.tsx", content: "{binding.externalLabel} ·" },
   { file: "pages/apps/chat/ChatEndpointDetail.tsx", content: "{confirmationFor ?? \"このアカウント\"} を確認" },
   { file: "components/ai-connections/AiConnectionSelect.tsx", content: "{label ?? aiConnectionDisplayLabel(connection)}" },

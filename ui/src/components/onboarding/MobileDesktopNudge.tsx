@@ -1,3 +1,4 @@
+import { t, useTranslation } from "@/i18n";
 import { useEffect, useId, useRef, useState, useSyncExternalStore } from "react";
 import { Check, Copy, Monitor } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -30,6 +31,7 @@ export function MobileDesktopNudge({
   companyId?: string | null;
   onDismiss: () => void;
 }) {
+  useTranslation();
   const headingId = useId();
   const handoffId = useId();
   const linkId = useId();
@@ -64,8 +66,8 @@ export function MobileDesktopNudge({
       <div className="flex items-start gap-3">
         <Monitor className="size-5 shrink-0 text-muted-foreground" aria-hidden="true" />
         <div className="flex min-w-0 flex-col gap-1">
-          <h2 id={headingId} className="text-sm font-medium text-foreground">Setup is easier on desktop</h2>
-          <p className="text-sm text-muted-foreground">Especially if you need to sign in or paste a key.</p>
+          <h2 id={headingId} className="text-sm font-medium text-foreground">{t("setupFlow.onboarding.desktopEasier")}</h2>
+          <p className="text-sm text-muted-foreground">{t("setupFlow.onboarding.desktopEasierHint")}</p>
         </div>
       </div>
       <div className="flex flex-wrap items-center gap-1">
@@ -81,7 +83,7 @@ export function MobileDesktopNudge({
             if (next) captureOnboardingMobileHandoffAction({ action: "expanded", companyId });
           }}
         >
-          Continue on desktop
+          {t("setupFlow.onboarding.continueOnDesktop")}
         </Button>
         <Button
           type="button"
@@ -92,20 +94,20 @@ export function MobileDesktopNudge({
             onDismiss();
           }}
         >
-          Keep going here
+          {t("setupFlow.onboarding.keepGoingHere")}
         </Button>
       </div>
       <div id={handoffId} ref={handoffRef} hidden={!expanded}>
         {expanded && (
           <div className="flex flex-col gap-2 border-t pt-3">
-            <label htmlFor={linkId} className="text-sm text-muted-foreground">Open this link on your computer and sign in with the same account. You may need to re-enter setup choices.</label>
-            <Input id={linkId} ref={linkRef} readOnly value={destination} aria-label="Desktop setup link" className="text-base" onFocus={(event) => event.currentTarget.select()} />
+            <label htmlFor={linkId} className="text-sm text-muted-foreground">{t("setupFlow.onboarding.desktopLinkHelp")}</label>
+            <Input id={linkId} ref={linkRef} readOnly value={destination} aria-label={t("setupFlow.onboarding.desktopLink")} className="text-base" onFocus={(event) => event.currentTarget.select()} />
             <Button type="button" variant="outline" className="h-(--sz-44px) self-start" onClick={() => void copyLink()}>
               {copyState === "copied" ? <Check aria-hidden="true" /> : <Copy aria-hidden="true" />}
-              {copyState === "copied" ? "Link copied" : "Copy setup link"}
+              {copyState === "copied" ? t("setupFlow.onboarding.linkCopied") : t("setupFlow.onboarding.copySetupLink")}
             </Button>
-            <span role="status" className="sr-only">{copyState === "copied" ? "Desktop setup link copied." : ""}</span>
-            {copyState === "manual" && <p role="status" className="text-sm text-muted-foreground">Automatic copy is unavailable. Copy the selected link manually.</p>}
+            <span role="status" className="sr-only">{copyState === "copied" ? t("setupFlow.onboarding.desktopLinkCopied") : ""}</span>
+            {copyState === "manual" && <p role="status" className="text-sm text-muted-foreground">{t("setupFlow.onboarding.manualCopy")}</p>}
           </div>
         )}
       </div>

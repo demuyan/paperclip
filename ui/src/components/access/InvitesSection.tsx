@@ -1,3 +1,4 @@
+import { t, useTranslation } from "@/i18n";
 import { uiStyle } from "@/lib/ui-refresh";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useInfiniteQuery, useMutation, useQueryClient } from "@tanstack/react-query";
@@ -14,32 +15,8 @@ import { copyTextToClipboard } from "@/lib/clipboard";
 import { Badge } from "@/components/ui/badge";
 import { describeError } from "@/api/errors";
 
-const inviteRoleOptions = [
-  {
-    value: "viewer",
-    label: "Viewer",
-    description: "Can view organization work and follow along.",
-    gets: "View-only organization membership.",
-  },
-  {
-    value: "operator",
-    label: "Operator",
-    description: "Can edit organization work and invite people.",
-    gets: "Full editing and audit access. Cannot approve join requests or manage member permissions.",
-  },
-  {
-    value: "admin",
-    label: "Admin",
-    description: "Recommended for operators who need to invite people, create agents, and approve joins.",
-    gets: "Can create agents, invite users, assign tasks, and approve join requests.",
-  },
-  {
-    value: "owner",
-    label: "Owner",
-    description: "Full organization access, including membership management.",
-    gets: "Everything in Admin, plus managing members.",
-  },
-] as const;
+// Labels and descriptions are translation keys under miscScreens.invites.role.<value>.
+const inviteRoleOptions = [{ value: "viewer" }, { value: "operator" }, { value: "admin" }, { value: "owner" }] as const;
 
 const INVITE_HISTORY_PAGE_SIZE = 5;
 
@@ -50,6 +27,7 @@ function isInviteHistoryRow(value: unknown): value is Awaited<ReturnType<typeof 
 
 /** The Invites tab of the Members page (extracted from the former standalone Invites page). */
 export function InvitesSection() {
+  useTranslation();
   const { selectedCompanyId } = useCompany();
   const { pushToast } = useToast();
   const queryClient = useQueryClient();
@@ -79,7 +57,7 @@ export function InvitesSection() {
       afterFallback?.();
     }
     pushToast({
-      title: "Clipboard unavailable",
+      title: t("miscScreens.invites.clipboardUnavailable"),
       body: unavailableBody,
       tone: "warn",
     });
@@ -87,7 +65,7 @@ export function InvitesSection() {
   }
 
   async function copyInviteUrl(url: string) {
-    return copyText(url, "The invite URL is selected. Copy it manually from the field.", selectLatestInviteUrl);
+    return copyText(url, t("miscScreens.invites.urlSelected"), selectLatestInviteUrl);
   }
 
   const inviteHistoryQueryKey = queryKeys.access.invites(selectedCompanyId ?? "", "all", INVITE_HISTORY_PAGE_SIZE);
@@ -124,18 +102,18 @@ export function InvitesSection() {
     onSuccess: async (invite) => {
       setLatestInviteUrl(invite.inviteUrl);
       setLatestInviteCopied(false);
-      const copied = await copyText(invite.inviteUrl, "Copy the invite URL manually from the field below.");
+      const copied = await copyText(invite.inviteUrl, t("miscScreens.invites.copyManually"));
 
       await queryClient.invalidateQueries({ queryKey: inviteHistoryQueryKey });
       pushToast({
-        title: "Invite created",
-        body: copied ? "Invite ready below and copied to clipboard." : "Invite ready below.",
+        title: t("miscScreens.invites.created"),
+        body: copied ? t("miscScreens.invites.readyCopied") : t("miscScreens.invites.ready"),
         tone: "success",
       });
     },
     onError: (error) => {
       pushToast({
-        title: "Failed to create invite",
+        title: t("miscScreens.invites.createFailed"),
         body: describeError(error).body,
         tone: "error",
       });
@@ -146,11 +124,11 @@ export function InvitesSection() {
     mutationFn: (inviteId: string) => accessApi.revokeInvite(inviteId),
     onSuccess: async () => {
       await queryClient.invalidateQueries({ queryKey: inviteHistoryQueryKey });
-      pushToast({ title: "Invite revoked", tone: "success" });
+      pushToast({ title: t("miscScreens.invites.revoked"), tone: "success" });
     },
     onError: (error) => {
       pushToast({
-        title: "Failed to revoke invite",
+        title: t("miscScreens.invites.revokeFailed"),
         body: describeError(error).body,
         tone: "error",
       });
@@ -158,22 +136,22 @@ export function InvitesSection() {
   });
 
   if (!selectedCompanyId) {
-    return <div className="text-sm text-muted-foreground">Select an organization to manage invites.</div>;
+    return <div className="text-sm text-muted-foreground">{t("miscScreens.invites.selectOrganization")}</div>;
   }
 
   if (invitesQuery.isLoading || invitesView.kind === "reconnecting") {
-    return <div className="text-sm text-muted-foreground">Loading invites…</div>;
+    return <div className="text-sm text-muted-foreground">{t("miscScreens.invites.loading")}</div>;
   }
 
   if (invitesView.kind === "error") {
     if (invitesView.errorKind === "forbidden") {
-      return <div className="text-sm text-destructive">You do not have permission to manage organization invites.</div>;
+      return <div className="text-sm text-destructive">{t("miscScreens.invites.forbidden")}</div>;
     }
     return (
       <QueryErrorState
         size="page"
         error={invitesQuery.error}
-        action="load invites"
+        action={t("miscScreens.invites.loadAction")}
         onRetry={invitesView.retry}
         retrying={invitesView.isFetching}
       />
@@ -183,20 +161,19 @@ export function InvitesSection() {
   return (
     <div className="max-w-6xl space-y-8">
       <p className="max-w-3xl text-sm text-muted-foreground">
-        Invite people to request access to this organization. New invite links are copied to your clipboard when they are
-        generated.
+        {t("miscScreens.invites.intro")}
       </p>
 
       <section className="space-y-4 rounded-xl border border-border p-5">
         <div className="space-y-1">
-          <h2 className="text-sm font-semibold">Invite a person</h2>
+          <h2 className="text-sm font-semibold">{t("miscScreens.invites.invitePerson")}</h2>
           <p className="text-sm text-muted-foreground">
-            Generate a human invite link and choose the default access it should request.
+            {t("miscScreens.invites.invitePersonHelp")}
           </p>
         </div>
 
         <fieldset className="space-y-3">
-          <legend className="text-sm font-medium">Choose a role</legend>
+          <legend className="text-sm font-medium">{t("miscScreens.invites.chooseRole")}</legend>
           <div className="rounded-xl border border-border">
             {inviteRoleOptions.map((option, index) => {
               const checked = humanRole === option.value;
@@ -215,15 +192,15 @@ export function InvitesSection() {
                   />
                   <span className="min-w-0 space-y-1">
                     <span className="flex flex-wrap items-center gap-2">
-                      <span className="text-sm font-medium">{option.label}</span>
+                      <span className="text-sm font-medium">{t(`miscScreens.invites.role.${option.value}.label`)}</span>
                       {option.value === "operator" ? (
                         <Badge variant="outline" className="border-border text-muted-foreground">
-                          Default
+                          {t("miscScreens.invites.default")}
                         </Badge>
                       ) : null}
                     </span>
-                    <span className="block max-w-2xl text-sm text-muted-foreground">{option.description}</span>
-                    <span className="block text-sm text-foreground">{option.gets}</span>
+                    <span className="block max-w-2xl text-sm text-muted-foreground">{t(`miscScreens.invites.role.${option.value}.description`)}</span>
+                    <span className="block text-sm text-foreground">{t(`miscScreens.invites.role.${option.value}.gets`)}</span>
                   </span>
                 </label>
               );
@@ -232,34 +209,34 @@ export function InvitesSection() {
         </fieldset>
 
         <div className="rounded-lg border border-border px-4 py-3 text-sm text-muted-foreground">
-          Each invite link is single-use. Human invitees get the selected role immediately after sign-in; agent invites still create a join request for approval.
+          {t("miscScreens.invites.singleUse")}
         </div>
 
         <div className="flex flex-wrap items-center gap-3">
           <Button onClick={() => createInviteMutation.mutate()} disabled={createInviteMutation.isPending}>
-            {createInviteMutation.isPending ? "Creating…" : "Create invite"}
+            {createInviteMutation.isPending ? t("miscScreens.invites.creating") : t("miscScreens.invites.create")}
           </Button>
-          <span className="text-sm text-muted-foreground">Invite history below keeps the audit trail.</span>
+          <span className="text-sm text-muted-foreground">{t("miscScreens.invites.historyKeepsTrail")}</span>
         </div>
 
         {latestInviteUrl ? (
           <div className="space-y-3 rounded-lg border border-border px-4 py-4">
             <div className="space-y-1">
               <div className="flex items-center justify-between gap-3">
-                <div className="text-sm font-medium">Latest invite link</div>
+                <div className="text-sm font-medium">{t("miscScreens.invites.latestLink")}</div>
                 {latestInviteCopied ? (
                   <div className="inline-flex items-center gap-1 text-xs font-medium text-foreground">
                     <Check className="h-3.5 w-3.5" />
-                    Copied
+                    {t("miscScreens.invites.copied")}
                   </div>
                 ) : null}
               </div>
               <div className="text-sm text-muted-foreground">
-                This URL includes the current Paperclip domain returned by the server.
+                {t("miscScreens.invites.urlIncludesDomain")}
               </div>
             </div>
             <label className="block space-y-1">
-              <span className="sr-only">Latest invite URL</span>
+              <span className="sr-only">{t("miscScreens.invites.latestUrl")}</span>
               <input
                 ref={latestInviteInputRef}
                 readOnly
@@ -267,7 +244,7 @@ export function InvitesSection() {
                 onFocus={(event) => event.currentTarget.select()}
                 onClick={(event) => event.currentTarget.select()}
                 className={`w-full rounded-md border ${uiStyle("border-border bg-muted/60 px-3 py-2 text-sm text-foreground outline-none transition-colors selection:bg-primary selection:text-primary-foreground focus:border-ring", "field-outline bg-muted/60 px-3 py-2 text-sm text-foreground transition-colors selection:bg-primary selection:text-primary-foreground")}`}
-                aria-label="Latest invite URL"
+                aria-label={t("miscScreens.invites.latestUrl")}
               />
             </label>
             <div className="flex flex-wrap gap-2">
@@ -281,7 +258,7 @@ export function InvitesSection() {
                 }}
               >
                 <Copy className="h-4 w-4" />
-                Copy link
+                {t("miscScreens.invites.copyLink")}
               </Button>
             </div>
           </div>
@@ -291,19 +268,19 @@ export function InvitesSection() {
       <section className="rounded-xl border border-border">
         <div className="flex flex-wrap items-center justify-between gap-4 px-5 py-4">
           <div className="space-y-1">
-            <h2 className="text-sm font-semibold">Invite history</h2>
+            <h2 className="text-sm font-semibold">{t("miscScreens.invites.history")}</h2>
             <p className="text-sm text-muted-foreground">
-              Review invite status, audience, inviter, and any linked join request.
+              {t("miscScreens.invites.historyHelp")}
             </p>
           </div>
           <Link to="/inbox/requests" className="text-sm underline underline-offset-4">
-            Open join request queue
+            {t("miscScreens.invites.openQueue")}
           </Link>
         </div>
 
         {inviteHistory.length === 0 ? (
           <div className="border-t border-border px-5 py-8 text-sm text-muted-foreground">
-            No invites have been created for this organization yet.
+            {t("miscScreens.invites.empty")}
           </div>
         ) : (
           <div className="border-t border-border">
@@ -311,12 +288,12 @@ export function InvitesSection() {
               <table className="min-w-full text-left text-sm">
                 <thead>
                   <tr className="border-b border-border">
-                    <th className="px-5 py-3 font-medium text-muted-foreground">State</th>
-                    <th className="px-5 py-3 font-medium text-muted-foreground">For</th>
-                    <th className="px-5 py-3 font-medium text-muted-foreground">Invited by</th>
-                    <th className="px-5 py-3 font-medium text-muted-foreground">Created</th>
-                    <th className="px-5 py-3 font-medium text-muted-foreground">Join request</th>
-                    <th className="px-5 py-3 text-right font-medium text-muted-foreground">Action</th>
+                    <th className="px-5 py-3 font-medium text-muted-foreground">{t("miscScreens.invites.column.state")}</th>
+                    <th className="px-5 py-3 font-medium text-muted-foreground">{t("miscScreens.invites.column.for")}</th>
+                    <th className="px-5 py-3 font-medium text-muted-foreground">{t("miscScreens.invites.column.invitedBy")}</th>
+                    <th className="px-5 py-3 font-medium text-muted-foreground">{t("miscScreens.invites.column.created")}</th>
+                    <th className="px-5 py-3 font-medium text-muted-foreground">{t("miscScreens.invites.column.joinRequest")}</th>
+                    <th className="px-5 py-3 text-right font-medium text-muted-foreground">{t("miscScreens.invites.column.action")}</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -329,7 +306,7 @@ export function InvitesSection() {
                       </td>
                       <td className="px-5 py-3 align-top">{formatInviteAudience(invite)}</td>
                       <td className="px-5 py-3 align-top">
-                        <div>{invite.invitedByUser?.name || invite.invitedByUser?.email || "Unknown inviter"}</div>
+                        <div>{invite.invitedByUser?.name || invite.invitedByUser?.email || t("miscScreens.invites.unknownInviter")}</div>
                         {invite.invitedByUser?.email && invite.invitedByUser.name ? (
                           <div className="text-xs text-muted-foreground">{invite.invitedByUser.email}</div>
                         ) : null}
@@ -340,7 +317,7 @@ export function InvitesSection() {
                       <td className="px-5 py-3 align-top">
                         {invite.relatedJoinRequestId ? (
                           <Link to="/inbox/requests" className="underline underline-offset-4">
-                            Review request
+                            {t("miscScreens.invites.reviewRequest")}
                           </Link>
                         ) : (
                           <span className="text-muted-foreground">—</span>
@@ -354,10 +331,10 @@ export function InvitesSection() {
                             onClick={() => revokeMutation.mutate(invite.id)}
                             disabled={revokeMutation.isPending}
                           >
-                            Revoke
+                            {t("miscScreens.invites.revoke")}
                           </Button>
                         ) : (
-                          <span className="text-xs text-muted-foreground">Inactive</span>
+                          <span className="text-xs text-muted-foreground">{t("miscScreens.invites.inactive")}</span>
                         )}
                       </td>
                     </tr>
@@ -373,7 +350,7 @@ export function InvitesSection() {
                   onClick={() => invitesQuery.fetchNextPage()}
                   disabled={invitesQuery.isFetchingNextPage}
                 >
-                  {invitesQuery.isFetchingNextPage ? "Loading more…" : "View more"}
+                  {invitesQuery.isFetchingNextPage ? t("miscScreens.invites.loadingMore") : t("miscScreens.invites.viewMore")}
                 </Button>
               </div>
             ) : null}
@@ -385,11 +362,12 @@ export function InvitesSection() {
 }
 
 function formatInviteState(state: "active" | "accepted" | "expired" | "revoked") {
-  return state.charAt(0).toUpperCase() + state.slice(1);
+  return t(`miscScreens.invites.state.${state}`);
 }
 
 function formatInviteAudience(invite: Awaited<ReturnType<typeof accessApi.listInvites>>["invites"][number]) {
-  if (invite.allowedJoinTypes === "agent") return "Agent";
-  if (invite.allowedJoinTypes === "both") return invite.humanRole ? `Human or agent · ${invite.humanRole}` : "Human or agent";
-  return invite.humanRole ?? "Human";
+  const role = invite.humanRole ? t(`miscScreens.invites.roleName.${invite.humanRole}`, { defaultValue: invite.humanRole }) : null;
+  if (invite.allowedJoinTypes === "agent") return t("miscScreens.invites.audience.agent");
+  if (invite.allowedJoinTypes === "both") return role ? t("miscScreens.invites.audience.bothWithRole", { role }) : t("miscScreens.invites.audience.both");
+  return role ?? t("miscScreens.invites.audience.human");
 }

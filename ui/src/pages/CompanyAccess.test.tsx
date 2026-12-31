@@ -4,6 +4,7 @@ import { act } from "react";
 import { createRoot } from "react-dom/client";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { t } from "@/i18n";
 import { ApiError } from "@/api/client";
 import { queryKeys } from "@/lib/queryKeys";
 import { CompanyAccess, CompanyAccessLegacyRoute } from "./CompanyAccess";
@@ -546,7 +547,7 @@ describe("CompanyAccess invites tab", () => {
     const tabLabels = [...container.querySelectorAll('[role="tab"]')].map((tab) => tab.textContent);
     expect(tabLabels).toEqual(["メンバー", "招待"]);
     expect(container.textContent).toContain("組織メンバー");
-    expect(container.textContent).not.toContain("Invite a person");
+    expect(container.textContent).not.toContain(t("miscScreens.invites.invitePerson"));
     expect(container.textContent).not.toContain("Invite people");
 
     await act(async () => {
@@ -558,8 +559,8 @@ describe("CompanyAccess invites tab", () => {
     mockSearchParamsState.current = new URLSearchParams("tab=invites");
     const root = await renderPage();
 
-    expect(container.textContent).toContain("Invite a person");
-    expect(container.textContent).toContain("Invite history");
+    expect(container.textContent).toContain(t("miscScreens.invites.invitePerson"));
+    expect(container.textContent).toContain(t("miscScreens.invites.history"));
 
     await act(async () => {
       root.unmount();
@@ -573,7 +574,7 @@ describe("CompanyAccess invites tab", () => {
     const root = await renderPage(client);
 
     expect(container.querySelectorAll('[role="tab"]')).toHaveLength(0);
-    expect(container.textContent).not.toContain("Invite a person");
+    expect(container.textContent).not.toContain(t("miscScreens.invites.invitePerson"));
     expect(container.textContent).toContain("組織メンバー");
     expect(listInvitesMock).not.toHaveBeenCalled();
 

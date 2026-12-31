@@ -11,6 +11,7 @@ import { AuthPage } from "./Auth";
 import { CliAuthPage } from "./CliAuth";
 import { ApiError } from "../api/client";
 
+import { t } from "@/i18n";
 const getSessionMock = vi.hoisted(() => vi.fn());
 const signInEmailMock = vi.hoisted(() => vi.fn());
 const signUpEmailMock = vi.hoisted(() => vi.fn());
@@ -150,7 +151,7 @@ describe("AuthPage", () => {
   it("fails closed when deployment metadata cannot be loaded", async () => {
     healthMock.mockRejectedValue(new Error("offline"));
     const { root } = await mount();
-    await vi.waitFor(() => expect(container.textContent).toContain("失敗しました: サインイン状態を確認"));
+    await vi.waitFor(() => expect(container.textContent).toContain("失敗しました: サインイン状態の確認"));
     expect(container.querySelector("form")).toBeNull();
     await act(() => root.unmount());
   });
@@ -159,7 +160,7 @@ describe("AuthPage", () => {
     healthMock.mockResolvedValue({ cloud: { managed: true, managedBy: "paperclip-cloud", cloudBaseUrl: "https://my.paperclip.app", stackSlug: "team" } });
     beginCloudSignInMock.mockReturnValue(false);
     const { root } = await mount();
-    await vi.waitFor(() => expect(container.textContent).toContain("Continue to Paperclip Cloud"));
+    await vi.waitFor(() => expect(container.textContent).toContain(t("setupFlow.cloud.continue")));
     expect(container.querySelector("form")).toBeNull();
     await act(() => root.unmount());
   });
@@ -167,7 +168,7 @@ describe("AuthPage", () => {
   it("keeps incomplete Cloud configuration out of the instance form", async () => {
     healthMock.mockResolvedValue({ cloud: { managed: true, managedBy: "paperclip-cloud", cloudBaseUrl: null, stackSlug: null } });
     const { root } = await mount();
-    await vi.waitFor(() => expect(container.textContent).toContain("Cloud sign-in is unavailable"));
+    await vi.waitFor(() => expect(container.textContent).toContain(t("setupFlow.cloud.unavailable")));
     expect(container.querySelector("form")).toBeNull();
     expect(beginCloudSignInMock).not.toHaveBeenCalled();
     await act(() => root.unmount());

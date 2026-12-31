@@ -141,7 +141,7 @@ export function Projects() {
       <QueryErrorState
         size="page"
         error={projectsView.error}
-        action="プロジェクトを読み込む"
+        action="プロジェクトの読み込み"
         onRetry={projectsView.retry}
         retrying={projectsView.isFetching}
       />
@@ -160,7 +160,7 @@ export function Projects() {
           icon={Hexagon}
           graphic={<ArtifactEmptyGraphic stack />}
           message="プロジェクトがまだありません。"
-          action="プロジェクトを作成"
+          action="プロジェクトの作成"
           hideActionIcon
           onAction={openNewProject}
         />

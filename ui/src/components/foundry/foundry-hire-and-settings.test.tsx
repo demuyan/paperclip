@@ -25,6 +25,7 @@ import {
 import { instanceSettingsApi } from "@/api/instanceSettings";
 import { queryKeys } from "@/lib/queryKeys";
 
+import { t } from "@/i18n";
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 
 function makeFoundryAgent(overrides: Partial<Agent> = {}): Agent {
@@ -595,9 +596,9 @@ describe("Microsoft Foundry Layer 2 UI — Hire flow and honest settings surface
       expect(getExpSpy).toHaveBeenCalled();
       expect(document.body.textContent).toContain("Meet your next agent");
     });
-    expect(document.body.textContent).not.toContain("Use Microsoft Foundry");
+    expect(document.body.textContent).not.toContain(t("setupFlow.onboarding.useFoundry"));
     expect(document.body.textContent).toContain(
-      "Use Bedrock or another model gateway",
+      t("setupFlow.onboarding.useBedrockGateway"),
     );
     expect(document.body.textContent).not.toContain(
       "Hire from Microsoft Foundry",
@@ -611,9 +612,9 @@ describe("Microsoft Foundry Layer 2 UI — Hire flow and honest settings surface
     });
 
     await vi.waitFor(() => {
-      expect(document.body.textContent).toContain("Use Microsoft Foundry");
+      expect(document.body.textContent).toContain(t("setupFlow.onboarding.useFoundry"));
       expect(document.body.textContent).toContain(
-        "Use Microsoft Foundry, Bedrock, or another model gateway",
+        t("setupFlow.onboarding.useFoundryBedrockGateway"),
       );
       expect(document.body.textContent).toContain(
         "Hire from Microsoft Foundry",

@@ -284,7 +284,7 @@ describe("Costs readiness, period switches, and skipped subscription refresh", (
 
     await vi.waitFor(() => {
       expect(mockDecisionHistory).toHaveBeenCalledTimes(1);
-      expect(container.textContent).toContain("Loading decision requests…");
+      expect(container.textContent).toContain("決定リクエストを読み込み中…");
     });
     expect(readPageContentGates()).toMatchObject({
       contentCount: 0,
@@ -302,7 +302,7 @@ describe("Costs readiness, period switches, and skipped subscription refresh", (
 
     await vi.waitFor(() => {
       expect(mockFastResponseHistory).toHaveBeenCalledTimes(1);
-      expect(container.textContent).toContain("Loading fast responses…");
+      expect(container.textContent).toContain("高速応答を読み込み中…");
     });
     expect(readPageContentGates()).toMatchObject({
       contentCount: 0,
@@ -361,7 +361,7 @@ describe("Costs readiness, period switches, and skipped subscription refresh", (
     mockCostsByAgent.mockImplementation(() => new Promise((resolve) => { resolveByAgent = resolve; }));
     mockCostsByProject.mockImplementation(() => new Promise((resolve) => { resolveByProject = resolve; }));
 
-    for (const label of ["7 Days", "30 Days", "All Time"]) {
+    for (const label of ["7 日間", "30 日間", "全期間"]) {
       const button = Array.from(container.querySelectorAll("button")).find(
         (btn) => btn.textContent?.trim() === label,
       );

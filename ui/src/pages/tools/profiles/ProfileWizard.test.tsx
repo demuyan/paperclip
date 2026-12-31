@@ -70,8 +70,8 @@ describe("ProfileWizard", () => {
 
       const innerRow = footer!.firstElementChild as HTMLElement | null;
       expect(innerRow?.className.split(/\s+/)).toContain("flex-wrap");
-      expect(footer!.textContent).toContain("Cancel");
-      expect(footer!.textContent).toContain("Continue");
+      expect(footer!.textContent).toContain("キャンセル");
+      expect(footer!.textContent).toContain("続ける");
     } finally {
       act(() => root.unmount());
       queryClient.clear();

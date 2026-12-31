@@ -300,7 +300,7 @@ describe("Browse aggregator connect dialog navigation", () => {
     expect(list.textContent).not.toContain("Arcade");
 
     await act(async () => {
-      findButton("Connect Slack", host)!.click();
+      findButton("Slack の接続", host)!.click();
     });
     expect(host.querySelector('[data-testid="connect-destination"]')?.textContent).toBe(
       "/PAP/apps/connect?source=slack",
@@ -312,11 +312,11 @@ describe("Browse aggregator connect dialog navigation", () => {
     await renderBrowseAt("/PAP/apps/plugin/aggregator%3Aslack");
 
     await vi.waitFor(() => {
-      expect(findButton("Connect Slack", host)).toBeDefined();
+      expect(findButton("Slack を接続", host)).toBeDefined();
     });
 
     await act(async () => {
-      findButton("Connect Slack", host)!.click();
+      findButton("Slack を接続", host)!.click();
     });
 
     expect(host.querySelector('[data-testid="connect-destination"]')?.textContent).toBe(
@@ -341,11 +341,11 @@ describe("Browse aggregator connect dialog navigation", () => {
     await vi.waitFor(() => {
       expect(host.querySelector("header")?.textContent).toContain("Slackbot");
       expect(findButton("Maya · チャット", host)).toBeDefined();
-      expect(findButton("接続を追加 Slackbot", host)).toBeDefined();
+      expect(findButton("Slackbot の接続を追加", host)).toBeDefined();
     });
 
     await act(async () => {
-      findButton("接続を追加 Slackbot", host)!.click();
+      findButton("Slackbot の接続を追加", host)!.click();
     });
     expect(`${window.location.pathname}${window.location.search}`).toBe(
       "/PAP/apps/chat/connect?provider=slack&purpose=chat",
@@ -382,11 +382,11 @@ describe("Browse aggregator connect dialog navigation", () => {
 
     await vi.waitFor(() => {
       expect(host.querySelector("header")?.textContent).toContain("Slack");
-      expect(findButton("Connect Slack", host)).toBeDefined();
+      expect(findButton("Slack を接続", host)).toBeDefined();
     });
 
     await act(async () => {
-      findButton("Connect Slack", host)!.click();
+      findButton("Slack を接続", host)!.click();
     });
     expect(host.querySelector('[data-testid="connect-destination"]')?.textContent).toBe(
       "/PAP/apps/connect?source=slack",
@@ -397,11 +397,11 @@ describe("Browse aggregator connect dialog navigation", () => {
     await renderBrowseAt("/PAP/apps/plugin/aggregator%3Asalesforce");
 
     await vi.waitFor(() => {
-      expect(findButton("Connect Salesforce")).toBeDefined();
+      expect(findButton("Salesforce を接続")).toBeDefined();
     });
 
     await act(async () => {
-      findButton("Connect Salesforce")!.click();
+      findButton("Salesforce を接続")!.click();
     });
 
     await vi.waitFor(() => {
@@ -486,11 +486,11 @@ describe("Browse aggregator connect dialog navigation", () => {
     await renderBrowseAt("/PAP/apps/plugin/aggregator%3Asalesforce");
 
     await vi.waitFor(() => {
-      expect(findButton("Connect Salesforce")).toBeDefined();
+      expect(findButton("Salesforce を接続")).toBeDefined();
     });
 
     await act(async () => {
-      findButton("Connect Salesforce")!.click();
+      findButton("Salesforce を接続")!.click();
     });
     await vi.waitFor(() => {
       expect(findButton("Cancel")).toBeDefined();

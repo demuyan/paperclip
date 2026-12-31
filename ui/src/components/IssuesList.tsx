@@ -2167,7 +2167,7 @@ function StreamlinedIssuesList({
 
       {collectionLoading && !externalObjectFilterError && <PageSkeleton variant="issues-list" collectionHeading={viewState.groupBy !== "none" ? "group"
         : viewState.showDateGroupSeparators && issueDateSeparatorField(viewState) && rowPresentation === "task" ? "date" : null} />}
-      {error ? <QueryErrorState error={error} action="タスクを読み込む" onRetry={onRetry} retrying={retrying} /> : null}
+      {error ? <QueryErrorState error={error} action="タスクの読み込み" onRetry={onRetry} retrying={retrying} /> : null}
       {externalObjectFilterError && (
         <div role="alert" className="flex items-center gap-2 text-sm text-destructive">
           <p>外部ステータスでタスクを絞り込めません: {describeError(externalObjectFilterError).body}</p>
@@ -2184,7 +2184,7 @@ function StreamlinedIssuesList({
           一部のボード列は最大 {ISSUE_BOARD_COLUMN_RESULT_LIMIT} 件のタスクを表示しています。残りを表示するにはフィルターや検索で絞り込んでください。
         </p>
       )}
-      {hierarchy.error ? <div role="alert" className="flex items-center gap-2 text-sm text-destructive"><p>{describeError(hierarchy.error, { action: "タスク階層を読み込む" }).body}</p><Button variant="outline" size="sm" onClick={hierarchy.refetch}>階層を再試行</Button></div> : null}
+      {hierarchy.error ? <div role="alert" className="flex items-center gap-2 text-sm text-destructive"><p>{describeError(hierarchy.error, { action: "タスク階層の読み込み" }).body}</p><Button variant="outline" size="sm" onClick={hierarchy.refetch}>階層を再試行</Button></div> : null}
       {!collectionLoading && !error && !externalObjectFilterError && visibleListRowCount === 0 && viewState.viewMode === "list" && (
         <EmptyState
           icon={CircleDot}

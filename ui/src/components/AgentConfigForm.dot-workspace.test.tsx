@@ -12,6 +12,7 @@ import { AgentConfigForm } from "./AgentConfigForm";
 import { CodexLocalConfigFields } from "../adapters/codex-local/config-fields";
 import type { AdapterConfigFieldsProps } from "../adapters/types";
 
+import { t } from "@/i18n";
 const mockAgentsApi = vi.hoisted(() => ({
   get: vi.fn(),
   adapterModels: vi.fn(),
@@ -264,7 +265,7 @@ describe("AgentConfigForm Dot workspace access draft environment", () => {
       );
     });
     await flushReact();
-    expect(container.textContent).toContain("Workspace files and commands");
+    expect(container.textContent).toContain(t("setupFlow.adapters.workspaceFilesAndCommands"));
 
     await act(async () => {
       root.render(
@@ -283,7 +284,7 @@ describe("AgentConfigForm Dot workspace access draft environment", () => {
       );
     });
     await flushReact();
-    expect(container.textContent).not.toContain("Workspace files and commands");
+    expect(container.textContent).not.toContain(t("setupFlow.adapters.workspaceFilesAndCommands"));
 
     const savedSandboxDot = makeAgent({
       id: "agent-dot-1",
@@ -309,7 +310,7 @@ describe("AgentConfigForm Dot workspace access draft environment", () => {
       );
     });
     await flushReact();
-    expect(container.textContent).not.toContain("Workspace files and commands");
+    expect(container.textContent).not.toContain(t("setupFlow.adapters.workspaceFilesAndCommands"));
 
     const envPicker = container.querySelector<HTMLButtonElement>('[aria-label="環境の上書き"]');
     expect(envPicker).not.toBeNull();
@@ -325,7 +326,7 @@ describe("AgentConfigForm Dot workspace access draft environment", () => {
       localOption!.click();
     });
     await flushReact();
-    expect(container.textContent).toContain("Workspace files and commands");
+    expect(container.textContent).toContain(t("setupFlow.adapters.workspaceFilesAndCommands"));
   });
 
   it("fails closed while loading or on error, and hides Dot workspace access on Cloud, Kubernetes, and instance-default sandbox targets", async () => {
@@ -391,7 +392,7 @@ describe("AgentConfigForm Dot workspace access draft environment", () => {
 
     // 1. Loading: uncached health fails closed without firing an extra /api/health request.
     const loadingText = await renderForm(() => {});
-    expect(loadingText).not.toContain("Workspace files and commands");
+    expect(loadingText).not.toContain(t("setupFlow.adapters.workspaceFilesAndCommands"));
     expect(mockHealthApi.get).not.toHaveBeenCalled();
 
     // 2. Error: failed health query state fails closed.
@@ -401,7 +402,7 @@ describe("AgentConfigForm Dot workspace access draft environment", () => {
         queryFn: () => Promise.reject(new Error("health unavailable")),
       }).catch(() => {});
     });
-    expect(errorText).not.toContain("Workspace files and commands");
+    expect(errorText).not.toContain(t("setupFlow.adapters.workspaceFilesAndCommands"));
 
     // 3. Cloud deployment hides the toggle even when settings are otherwise local.
     const cloudText = await renderForm((client) => {
@@ -410,14 +411,14 @@ describe("AgentConfigForm Dot workspace access draft environment", () => {
         cloud: { managed: true, managedBy: "paperclip-cloud", stackSlug: "demo", cloudBaseUrl: null },
       });
     });
-    expect(cloudText).not.toContain("Workspace files and commands");
+    expect(cloudText).not.toContain(t("setupFlow.adapters.workspaceFilesAndCommands"));
 
     // 4. Kubernetes-forced execution mode hides the toggle.
     const k8sText = await renderForm((client) => {
       client.setQueryData(queryKeys.health, { status: "ok" });
       mockInstanceSettingsApi.getGeneral.mockResolvedValue({ executionMode: "kubernetes" });
     });
-    expect(k8sText).not.toContain("Workspace files and commands");
+    expect(k8sText).not.toContain(t("setupFlow.adapters.workspaceFilesAndCommands"));
 
     // 5. Instance-default sandbox hides the toggle when agent inherits defaultEnvironmentId="".
     const inheritedSandboxText = await renderForm((client) => {
@@ -425,7 +426,7 @@ describe("AgentConfigForm Dot workspace access draft environment", () => {
       mockInstanceSettingsApi.getGeneral.mockResolvedValue({ executionMode: "local" });
       mockInstanceSettingsApi.get.mockResolvedValue({ defaultEnvironmentId: "sandbox-1" });
     });
-    expect(inheritedSandboxText).not.toContain("Workspace files and commands");
+    expect(inheritedSandboxText).not.toContain(t("setupFlow.adapters.workspaceFilesAndCommands"));
 
     // Overriding agent defaultEnvironmentId to explicit local re-enables it without triggering /api/health.
     const localOverrideText = await renderForm(
@@ -436,7 +437,7 @@ describe("AgentConfigForm Dot workspace access draft environment", () => {
       },
       { ...(createValues as Record<string, unknown>), defaultEnvironmentId: "local-1" } as never,
     );
-    expect(localOverrideText).toContain("Workspace files and commands");
+    expect(localOverrideText).toContain(t("setupFlow.adapters.workspaceFilesAndCommands"));
     expect(mockHealthApi.get).not.toHaveBeenCalled();
   });
 });

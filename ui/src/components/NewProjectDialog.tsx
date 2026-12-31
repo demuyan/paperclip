@@ -92,7 +92,7 @@ export function NewProjectForm({ companyId, onClose, onCreated }: { companyId: s
             <p className="text-xs text-muted-foreground">これらの環境でプロジェクトの作業ファイルを共有できます。ストレージの選択はプロジェクトに紐づきます。</p>
           </div>}
           {(environmentView.kind === "loading" || environmentView.kind === "reconnecting") && <p role="status" className="mb-3 text-sm text-muted-foreground">環境を読み込み中…</p>}
-          {environmentView.kind === "error" && <QueryErrorState error={environmentView.error} size="inline" action="プロジェクト環境を読み込む"
+          {environmentView.kind === "error" && <QueryErrorState error={environmentView.error} size="inline" action="プロジェクト環境の読み込み"
             className="mb-3" onRetry={environmentView.retry} retrying={environmentView.isFetching} />}
           {options?.error && !selectedGroup && <p role="alert" className="mb-3 text-sm text-destructive">{options.error}</p>}
           <ProjectRepositoryInput companyId={companyId} selected={repos} onChange={repos => { setRepos(repos); setGitGrantId(""); }} onConnect={() => setConnecting(true)} disabled={create.isPending} />

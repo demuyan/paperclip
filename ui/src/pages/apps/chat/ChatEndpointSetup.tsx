@@ -1193,7 +1193,7 @@ function ProviderConnectStep({
           </h1>
           <p className="mt-1 text-sm text-muted-foreground">
             {repairing
-              ? "再接続では、同じ App とインストールを確認し、Webhook URL、シークレット、安全な配信設定を更新します。App の再インストールやリポジトリのアクセス権は変更されません。保存済みの認証情報を再利用する場合は App ID と秘密鍵を空欄のままにしてください。GitHub で Webhooks · Active を有効にしたままにし、再接続後にテスト会話を送信してください。"
+              ? "再接続では、同じアプリとインストールを確認し、Webhook URL、シークレット、安全な配信設定を更新します。アプリの再インストールやリポジトリのアクセス権は変更されません。保存済みの認証情報を再利用する場合は App ID と秘密鍵を空欄のままにしてください。GitHub で Webhooks · Active を有効にしたままにし、再接続後にテスト会話を送信してください。"
               : "Webhook と権限を設定し、Paperclip で App を検証します。"}
           </p>
         </div>

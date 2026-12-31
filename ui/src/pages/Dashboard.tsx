@@ -531,7 +531,7 @@ export function Dashboard() {
       <QueryErrorState
         size="page"
         error={dashboardView.error}
-        action="ダッシュボードを読み込む"
+        action="ダッシュボードの読み込み"
         onRetry={dashboardView.retry}
         retrying={dashboardView.isFetching}
       />

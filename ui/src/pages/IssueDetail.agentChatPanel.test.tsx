@@ -480,8 +480,8 @@ describe("AgentChat desktop side panel toggle", () => {
     await clickToggle();
     const aside = container.querySelector("aside");
     expect(aside?.getAttribute("aria-hidden")).not.toBe("true");
-    expect(panelText()).toContain("Tasks");
-    expect(panelText()).toContain("This agent hasn't worked on any tasks yet.");
+    expect(panelText()).toContain(t("nav.tasks"));
+    expect(panelText()).toContain(t("miscScreens.agentWork.noTasks"));
     await clickToggle();
     expect(container.querySelector("aside")?.getAttribute("aria-hidden")).toBe("true");
   });
@@ -494,8 +494,8 @@ describe("AgentChat desktop side panel toggle", () => {
     await clickToggle();
     expect(container.querySelector("aside")?.getAttribute("aria-hidden")).not.toBe("true");
     await vi.waitFor(() => {
-      expect(container.querySelector('section[aria-label="Tasks from this conversation"]')).not.toBeNull();
-      expect(panelText()).toContain("Tasks created from this conversation will appear here.");
+      expect(container.querySelector(`section[aria-label="${t("miscScreens.conversationTasks.ariaLabel")}"]`)).not.toBeNull();
+      expect(panelText()).toContain(t("miscScreens.conversationTasks.empty"));
     });
   });
 
@@ -504,7 +504,7 @@ describe("AgentChat desktop side panel toggle", () => {
     await renderChat(null);
     await clickToggle();
     expect(container.querySelector("aside")?.getAttribute("aria-hidden")).not.toBe("true");
-    expect(panelText()).toContain("Tasks created from this conversation will appear here.");
+    expect(panelText()).toContain(t("miscScreens.conversationTasks.empty"));
   });
 
   it("lets the user stop a just-sent chat message before liveRuns arrives while typing a follow-up draft", async () => {

@@ -1,5 +1,5 @@
 import { describeError } from "@/api/errors";
-import { t } from "@/i18n";
+import { t, useTranslation } from "@/i18n";
 import { useQuery } from "@tanstack/react-query";
 import { grokBotApi } from "@/api/grokBot";
 import { Link } from "@/lib/router";
@@ -10,14 +10,15 @@ export const grokBotApprovalGuidance = () => t("errorCopy.grokBotApprovalGuidanc
 
 /** Reports observed Paperclip activity; this is not a provider availability indicator. */
 export function GrokBotWorkSummary({ companyId, agentId }: { companyId: string; agentId: string }) {
+  useTranslation();
   const state = useQuery({ queryKey: ["grok-binding", companyId, agentId], queryFn: ({ signal }) => grokBotApi.connection(companyId, agentId, signal), refetchInterval: 10000 });
   const data = state.data, binding = data?.binding, routine = binding?.routine;
   return <div className="space-y-2 text-sm">
-    {state.error && <p role="alert" className="text-destructive">Connection status could not be refreshed. {describeError(state.error).body}</p>}
-    <p>{data?.recoveryNeeded ? "Recovery needed" : binding?.assignment?.status === "offered" ? "Awaiting acknowledgement" : binding?.assignment ? "Working in Grok Bot" : routine?.verified ? "No active Paperclip work session" : "Connection setup incomplete"}</p>
+    {state.error && <p role="alert" className="text-destructive">{t("setupFlow.grokBot.refreshFailed", { detail: describeError(state.error).body })}</p>}
+    <p>{data?.recoveryNeeded ? t("setupFlow.grokBot.recoveryNeeded") : binding?.assignment?.status === "offered" ? t("setupFlow.grokBot.awaitingAcknowledgement") : binding?.assignment ? t("setupFlow.grokBot.working") : routine?.verified ? t("setupFlow.grokBot.noActiveSession") : t("setupFlow.grokBot.setupIncomplete")}</p>
     {data?.currentTask && <Link className="underline" to={`/issues/${data.currentTask.id}`}>{data.currentTask.identifier}: {data.currentTask.title}</Link>}
-    <p className="text-muted-foreground">Queued tasks: {data?.queuedTaskCount ?? "Checking…"}</p>
-    <p className="text-muted-foreground">Last contact: {routine?.lastContactAt ? new Date(routine.lastContactAt).toLocaleString() : "Not observed"}</p>
-    <p className="text-xs text-muted-foreground">Shows Paperclip-reported activity. {binding?.assignment && binding.assignment.status !== "offered" ? GROK_BOT_APPROVAL_GUIDANCE : "Open the Grok Bot desktop app to inspect the Bot’s complete activity."}</p>
+    <p className="text-muted-foreground">{t("setupFlow.grokBot.queuedTasks", { value: data?.queuedTaskCount ?? t("setupFlow.grokBot.checking") })}</p>
+    <p className="text-muted-foreground">{t("setupFlow.grokBot.lastContact", { time: routine?.lastContactAt ? new Date(routine.lastContactAt).toLocaleString() : t("setupFlow.grokBot.notObserved") })}</p>
+    <p className="text-xs text-muted-foreground">{t("setupFlow.grokBot.activityNote", { guidance: binding?.assignment && binding.assignment.status !== "offered" ? grokBotApprovalGuidance() : t("setupFlow.grokBot.openDesktopApp") })}</p>
   </div>;
 }

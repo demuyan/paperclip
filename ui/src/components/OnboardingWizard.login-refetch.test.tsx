@@ -9,6 +9,7 @@ import { ApiError } from "@/api/client";
 import { queryKeys } from "@/lib/queryKeys";
 import { OnboardingWizard } from "./OnboardingWizard";
 
+import { t } from "@/i18n";
 (globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 
 const mocks = vi.hoisted(() => ({
@@ -327,13 +328,13 @@ describe("OnboardingWizard active login survives background refetches", () => {
     expect(mocks.startClaudeSetupTokenLogin).toHaveBeenCalledTimes(1);
 
     const signInLink = [...document.querySelectorAll<HTMLAnchorElement>("a")].find(
-      (link) => link.textContent?.trim() === "Sign in",
+      (link) => link.textContent?.trim() === t("setupFlow.login.signIn"),
     );
     expect(signInLink).toBeDefined();
     act(() => signInLink!.click());
     await flush(6);
 
-    expect(document.body.textContent).toContain("Waiting for code…");
+    expect(document.body.textContent).toContain(t("setupFlow.login.waitingForCode"));
     const patchCallsBeforeRefetch = mocks.agentsUpdate.mock.calls.length;
 
     let resolveEnvs!: (value: unknown) => void;
@@ -355,8 +356,8 @@ describe("OnboardingWizard active login survives background refetches", () => {
 
     expect(mocks.cancelClaudeSetupTokenLogin).not.toHaveBeenCalled();
     expect(mocks.agentsUpdate).toHaveBeenCalledTimes(patchCallsBeforeRefetch);
-    expect(document.body.textContent).toContain("Waiting for code…");
-    expect(document.body.textContent).not.toContain("Retry sign in");
+    expect(document.body.textContent).toContain(t("setupFlow.login.waitingForCode"));
+    expect(document.body.textContent).not.toContain(t("setupFlow.login.retrySignIn"));
 
     await act(async () => {
       resolveEnvs([
@@ -389,7 +390,7 @@ describe("OnboardingWizard active login survives background refetches", () => {
 
     expect(mocks.cancelClaudeSetupTokenLogin).not.toHaveBeenCalled();
     expect(mocks.agentsUpdate).toHaveBeenCalledTimes(patchCallsBeforeRefetch);
-    expect(document.body.textContent).toContain("Waiting for code…");
-    expect(document.body.textContent).not.toContain("Retry sign in");
+    expect(document.body.textContent).toContain(t("setupFlow.login.waitingForCode"));
+    expect(document.body.textContent).not.toContain(t("setupFlow.login.retrySignIn"));
   });
 });

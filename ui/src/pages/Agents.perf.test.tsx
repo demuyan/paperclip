@@ -196,9 +196,9 @@ describe.each([
   { label: "Agents", renderPage: () => <Agents initialView="list" /> },
   { label: "Agents.production", renderPage: () => <ProductionAgents /> },
 ])("$label cache reuse and experimental gate", ({ label, renderPage }) => {
-  // Agents.production renders localized (Japanese) environment copy; Agents still renders English.
-  const loadingEnvironmentCopy = label === "Agents.production" ? "環境を読み込み中" : "Loading environment";
-  const environmentUnavailableCopy = label === "Agents.production" ? "環境を利用できません" : "Environment unavailable";
+  // Both pages render the same localized (Japanese) environment copy.
+  const loadingEnvironmentCopy = "環境を読み込み中";
+  const environmentUnavailableCopy = "環境を利用できません";
   let container: HTMLDivElement;
   let root: ReturnType<typeof createRoot> | null = null;
   let queryClient: QueryClient;
@@ -453,7 +453,7 @@ describe.each([
     // inherited agent must stay in Loading environment (never flash Local).
     expect(container.textContent).toContain(loadingEnvironmentCopy);
     expect(container.textContent).toContain("Secondary Host");
-    expect(container.querySelector('[title="Local - Paperclip host"]')).toBeNull();
+    expect(container.querySelector('[title="ローカル - Paperclip ホスト"]')).toBeNull();
 
     // Once instanceSettings arrives with defaultEnvironmentId: "env-1", inherited agent resolves to Remote Sandbox.
     await act(async () => {
@@ -466,7 +466,7 @@ describe.each([
 
     expect(container.textContent).toContain("Remote Sandbox");
     expect(container.textContent).not.toContain(loadingEnvironmentCopy);
-    expect(container.querySelector('[title="Local - Paperclip host"]')).toBeNull();
+    expect(container.querySelector('[title="ローカル - Paperclip ホスト"]')).toBeNull();
   });
 
   it("shows Environment unavailable instead of Local for inherited environments when /api/instance/settings fails", async () => {
@@ -491,7 +491,7 @@ describe.each([
     await flush();
 
     expect(container.textContent).toContain(environmentUnavailableCopy);
-    expect(container.querySelector('[title="Local - Paperclip host"]')).toBeNull();
+    expect(container.querySelector('[title="ローカル - Paperclip ホスト"]')).toBeNull();
   });
 
   it("holds feature queries until cold experimentalSettings resolves, then starts them in parallel and shares the live-runs polling channel across leader and follower tabs", async () => {
@@ -581,7 +581,7 @@ describe.each([
     // /agents resolved while /instance/settings/experimental is still in flight:
     // status must stay "loading" (never prematurely "resolved") and never show Local.
     expect(observedStatuses.at(-1)).toBe("loading");
-    expect(container.querySelector('[title="Local - Paperclip host"]')).toBeNull();
+    expect(container.querySelector('[title="ローカル - Paperclip ホスト"]')).toBeNull();
 
     await act(async () => {
       resolveExperimental({ enableBuiltInAgents: false, enableEnvironments: true });
@@ -590,7 +590,7 @@ describe.each([
 
     expect(observedStatuses.at(-1)).toBe("loading");
     expect(container.textContent).toContain(loadingEnvironmentCopy);
-    expect(container.querySelector('[title="Local - Paperclip host"]')).toBeNull();
+    expect(container.querySelector('[title="ローカル - Paperclip ホスト"]')).toBeNull();
 
     await act(async () => {
       resolveSettings({
@@ -628,6 +628,6 @@ describe.each([
     expect(lastStatus).toBe("error");
     expect(mockInstanceSettingsGet).toHaveBeenCalledTimes(0);
     expect(mockEnvironmentsList).toHaveBeenCalledTimes(0);
-    expect(container.querySelector('[title="Local - Paperclip host"]')).toBeNull();
+    expect(container.querySelector('[title="ローカル - Paperclip ホスト"]')).toBeNull();
   });
 });

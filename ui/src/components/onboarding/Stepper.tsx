@@ -1,3 +1,4 @@
+import { t, useTranslation } from "@/i18n";
 import { cn } from "../../lib/utils";
 
 /**
@@ -8,16 +9,28 @@ import { cn } from "../../lib/utils";
 export const AGENT_ARC_TOTAL_STEPS = 3;
 
 /**
+ * A label list whose entries resolve in the active locale each time they are
+ * read, so the module-level tables below follow a language change.
+ */
+function localizedLabels<const Keys extends readonly string[]>(keys: Keys): { readonly [Index in keyof Keys]: string } {
+  const labels: string[] = [];
+  keys.forEach((key, index) => {
+    Object.defineProperty(labels, index, { get: () => t(key), enumerable: true });
+  });
+  return labels as unknown as { readonly [Index in keyof Keys]: string };
+}
+
+/**
  * What each segment goes to. These are the labels assistive tech reads, in
  * place of a bare number: the wizard has its own step numbering, and two
  * controls both announcing "Step 1" while meaning different steps is worse
  * than no number at all. The strip's own "Step N of 3" line carries the count.
  */
-export const AGENT_ARC_STEP_LABELS = [
-  "Create your first agent",
-  "Connect a model",
-  "Review",
-] as const;
+export const AGENT_ARC_STEP_LABELS = localizedLabels([
+  "setupFlow.onboarding.stepCreateAgent",
+  "setupFlow.onboarding.connectModel",
+  "setupFlow.onboarding.stepReview",
+]);
 
 /** Wizard step numbers that make up the arc, in order. */
 export const AGENT_ARC_WIZARD_STEPS = [3, 4, 5] as const;
@@ -34,12 +47,12 @@ export const AGENT_ARC_WIZARD_STEPS = [3, 4, 5] as const;
 export const ONBOARDING_WIZARD_STEPS = [1, 3, 4, 5] as const;
 
 /** Destinations for the full walk, in the same order. */
-export const ONBOARDING_STEP_LABELS = [
-  "Name your organization",
-  "Create your first agent",
-  "Connect a model",
-  "Review",
-] as const;
+export const ONBOARDING_STEP_LABELS = localizedLabels([
+  "setupFlow.onboarding.stepNameOrganization",
+  "setupFlow.onboarding.stepCreateAgent",
+  "setupFlow.onboarding.connectModel",
+  "setupFlow.onboarding.stepReview",
+]);
 
 /**
  * Position in the full walk: how many of its steps are at or behind `step`.
@@ -107,6 +120,7 @@ export function Stepper({
   canJumpToStep?: (target: number) => boolean;
   onJumpToStep?: (target: number) => void;
 }) {
+  useTranslation();
   return (
     <div className="mb-11 flex items-center justify-center">
       {Array.from({ length: total }, (_, index) => index + 1).map((segment) => {
@@ -115,7 +129,7 @@ export function Stepper({
           <button
             key={segment}
             type="button"
-            aria-label={labels[segment - 1] ?? `Step ${segment}`}
+            aria-label={labels[segment - 1] ?? t("setupFlow.onboarding.stepNumber", { step: segment })}
             aria-current={segment === step ? "step" : undefined}
             disabled={!jumpable}
             onClick={() => jumpable && onJumpToStep?.(segment)}
@@ -136,7 +150,7 @@ export function Stepper({
       })}
       {/* Out of flow, so it neither takes a row nor picks up the gap. */}
       <span className="sr-only">
-        Step {step} of {total}
+        {t("setupFlow.onboarding.stepOf", { step, total })}
       </span>
     </div>
   );

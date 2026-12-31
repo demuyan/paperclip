@@ -1,3 +1,4 @@
+import { t, useTranslation } from "@/i18n";
 import type { ReactNode } from "react";
 import { PanelRight } from "lucide-react";
 import { StatusIcon } from "@/components/StatusIcon";
@@ -59,7 +60,7 @@ function PeekButton({ task }: { task: TaskPanelBrowseTask }) {
         <button
         type="button"
         data-task-peek=""
-        aria-label={`${shown ? "Show" : "Open"} ${task.identifier ?? task.title} in the side panel`}
+        aria-label={t(shown ? "taskPanelRecords.taskPanel.browse.showNamedInPanel" : "taskPanelRecords.taskPanel.browse.openNamedInPanel", { task: task.identifier ?? task.title })}
         aria-pressed={shown}
         className={cn(
           "absolute right-1.5 top-1.5 z-10 flex size-6 shrink-0 items-center justify-center rounded-md opacity-0 outline-none transition-opacity duration-(--motion-duration-fast) ease-(--motion-ease-standard) hover:bg-background focus-visible:opacity-100 focus-visible:ring-2 focus-visible:ring-ring active:translate-y-px group-hover/task-browse-row:opacity-100 pointer-coarse:opacity-100",
@@ -71,7 +72,7 @@ function PeekButton({ task }: { task: TaskPanelBrowseTask }) {
         </button>
       </TooltipTrigger>
       <TooltipContent side="top" align="end" sideOffset={4} className="flex items-center gap-2">
-        {shown ? "Showing in side panel" : "Open in side panel"}
+        {shown ? t("taskPanelRecords.taskPanel.browse.showingInPanel") : t("taskPanelRecords.taskPanel.browse.openInPanel")}
         {shown ? null : <kbd className="font-sans opacity-70">{TASK_PANEL_PEEK_SHORTCUT}</kbd>}
       </TooltipContent>
     </Tooltip>
@@ -89,6 +90,7 @@ export function TaskBrowseRow({
   tags?: readonly string[];
   issueLinkState?: unknown;
 }) {
+  useTranslation();
   const peek = useTaskPanelPeek();
   const pathId = taskPanelPathId(task);
   const detailState = withIssueDetailHeaderSeed(issueLinkState, task);
@@ -121,7 +123,7 @@ export function TaskBrowseRow({
           {tags.map((tag) => (
             <TaskBrowseTag key={tag}>{tag}</TaskBrowseTag>
           ))}
-          {current ? <TaskBrowseTag>Viewing</TaskBrowseTag> : null}
+          {current ? <TaskBrowseTag>{t("taskPanelRecords.taskPanel.browse.viewing")}</TaskBrowseTag> : null}
         </TaskBrowseMeta>
       </span>
       <PeekButton task={task} />

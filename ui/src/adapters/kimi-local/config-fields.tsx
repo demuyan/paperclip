@@ -1,3 +1,4 @@
+import { t, useTranslation } from "@/i18n";
 import { uiStyle } from "@/lib/ui-refresh";
 import { configFieldsForSection } from "../config-sections";
 import type { AdapterConfigFieldsProps } from "../types";
@@ -10,8 +11,8 @@ import { NativeSelect } from "../../components/ui/select";
 
 const inputClass =
   `w-full rounded-md border ${uiStyle("border-border px-2.5 py-1.5 bg-transparent outline-none text-sm font-mono placeholder:text-muted-foreground/40", "field-outline px-2.5 py-1.5 bg-transparent text-sm font-mono")}`;
-const instructionsFileHint =
-  "Absolute path to a markdown file (e.g. AGENTS.md) that defines this agent's behavior. Prepended to the Kimi prompt at runtime.";
+const instructionsFileHint = () =>
+  t("setupFlow.adapters.instructionsFileHintKimi");
 const KIMI_API_PROTOCOLS = ["kimi", "anthropic", "openai"] as const;
 
 type KimiApiConfig = {
@@ -41,6 +42,7 @@ export function KimiLocalConfigFields({
   mark,
   hideInstructionsFile,
 }: AdapterConfigFieldsProps) {
+  useTranslation();
   const effectiveEnv = isCreate
     ? values?.envBindings
     : eff("adapterConfig", "env", config.env);
@@ -98,7 +100,7 @@ export function KimiLocalConfigFields({
   return configFieldsForSection(section, (
     <>
       {!hideInstructionsFile && (
-        <Field label="Agent instructions file" hint={instructionsFileHint}>
+        <Field label={t("setupFlow.adapters.instructionsFile")} hint={instructionsFileHint()}>
           <div className="flex items-center gap-2">
             <DraftInput
               value={
@@ -124,11 +126,11 @@ export function KimiLocalConfigFields({
         </Field>
       )}
       <Field
-        label="Kimi API model name"
-        hint="Optional. When authenticating with KIMI_MODEL_API_KEY, sets KIMI_MODEL_NAME for the provider endpoint."
+        label={t("setupFlow.adapters.kimiModelName")}
+        hint={t("setupFlow.adapters.kimiModelNameHint")}
       >
         <DraftInput
-          aria-label="Kimi API model name"
+          aria-label={t("setupFlow.adapters.kimiModelName")}
           value={kimiModel}
           onCommit={(v) => commitKimiApi({ model: v, protocol: kimiProtocol, baseUrl: kimiBaseUrl })}
           immediate
@@ -136,9 +138,9 @@ export function KimiLocalConfigFields({
           placeholder="kimi-for-coding"
         />
       </Field>
-      <Field label="Kimi API protocol">
+      <Field label={t("setupFlow.adapters.kimiProtocol")}>
         <NativeSelect
-          aria-label="Kimi API protocol"
+          aria-label={t("setupFlow.adapters.kimiProtocol")}
           value={kimiProtocol}
           onChange={(event) =>
             commitKimiApi({ model: kimiModel, protocol: event.target.value, baseUrl: kimiBaseUrl })
@@ -152,16 +154,16 @@ export function KimiLocalConfigFields({
         </NativeSelect>
       </Field>
       <Field
-        label="Kimi API base URL"
-        hint="Optional override for your provider endpoint (sets KIMI_MODEL_BASE_URL)."
+        label={t("setupFlow.adapters.kimiBaseUrl")}
+        hint={t("setupFlow.adapters.kimiBaseUrlHint")}
       >
         <DraftInput
-          aria-label="Kimi API base URL"
+          aria-label={t("setupFlow.adapters.kimiBaseUrl")}
           value={kimiBaseUrl}
           onCommit={(v) => commitKimiApi({ model: kimiModel, protocol: kimiProtocol, baseUrl: v })}
           immediate
           className={inputClass}
-          placeholder="Provider default"
+          placeholder={t("setupFlow.adapters.providerDefault")}
         />
       </Field>
     </>

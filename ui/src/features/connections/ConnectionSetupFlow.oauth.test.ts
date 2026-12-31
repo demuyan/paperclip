@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 
 import { describe, expect, it } from "vitest";
+import { t } from "@/i18n";
 import type { ToolApplication, ToolConnection } from "@paperclipai/shared";
 import { getConnectableAppDefinition } from "@paperclipai/shared";
 import { readOAuthWindowFailureDetails, readOAuthWindowOutcome } from "@/lib/oauthWindowOutcome";
@@ -345,11 +346,11 @@ describe("connection intent OAuth failure reasons", () => {
       code: "oauth_state_expired",
     });
     expect(code).toBe("oauth_state_expired");
-    expect(oauthFailureMessage(code)).toMatch(/took too long/);
+    expect(oauthFailureMessage(code)).toBe(t("miscScreens.oauthFailure.stateExpired"));
   });
 
   it("explains a sign-in finished in another Paperclip session", () => {
-    expect(oauthFailureMessage("oauth_session_mismatch")).toMatch(/different Paperclip session/);
+    expect(oauthFailureMessage("oauth_session_mismatch")).toBe(t("miscScreens.oauthFailure.sessionMismatch"));
   });
 
   it("ignores malformed codes and never shows a raw code", () => {
@@ -358,28 +359,28 @@ describe("connection intent OAuth failure reasons", () => {
     expect(readConnectionIntentOAuthProviderError({ providerError: "<script>" })).toBeNull();
     expect(readConnectionIntentOAuthProviderError({ providerError: "invalid_scope" })).toBe("invalid_scope");
     const fallback = oauthFailureMessage("oauth_callback_http_500");
-    expect(fallback).toBe("Authorization did not complete. Try again when you’re ready.");
+    expect(fallback).toBe(t("miscScreens.oauthFailure.default"));
     expect(fallback).not.toContain("oauth_");
   });
 
   it("maps allowlisted callback providerError and Slack MCP error codes to actionable Paperclip copy", () => {
     expect(oauthCallbackErrorMessage("denied", "oauth_authorization_denied", "invalid_scope"))
-      .toMatch(/rejected the requested permissions/i);
+      .toBe(t("miscScreens.oauthFailure.provider.invalid_scope"));
     expect(oauthCallbackErrorMessage("denied", "oauth_authorization_denied", "invalid_redirect_uri"))
-      .toMatch(/rejected Paperclip’s callback URL/i);
+      .toBe(t("miscScreens.oauthFailure.provider.invalid_redirect_uri"));
     expect(oauthCallbackErrorMessage("failed", "slack_mcp_access_disabled"))
-      .toMatch(/Slack MCP access is disabled/i);
+      .toBe(t("miscScreens.oauthFailure.slackMcpDisabled"));
     expect(oauthCallbackErrorMessage("failed", "oauth_token_exchange_failed"))
-      .toMatch(/didn’t give Paperclip access/i);
+      .toBe(t("miscScreens.oauthFailure.tokenExchangeFailed"));
     expect(oauthCallbackErrorMessage("denied", "oauth_authorization_denied", "access_denied"))
-      .toBe("Authorization was cancelled or declined. Your saved connection was not changed.");
+      .toBe(t("miscScreens.oauthFailure.cancelled"));
     expect(oauthCallbackErrorMessage("failed", "unknown_raw_code", "attacker_raw_text"))
-      .toBe("Authorization did not complete. Your saved connection is still here, so you can try again.");
+      .toBe(t("miscScreens.oauthFailure.incompleteSaved"));
     for (const inheritedKey of ["__proto__", "constructor", "toString", "valueOf"]) {
       expect(readConnectionIntentOAuthProviderError({ providerError: inheritedKey })).toBeNull();
-      expect(oauthFailureMessage(null, inheritedKey)).toBe("Authorization did not complete. Try again when you’re ready.");
+      expect(oauthFailureMessage(null, inheritedKey)).toBe(t("miscScreens.oauthFailure.default"));
       expect(oauthCallbackErrorMessage("denied", "oauth_authorization_denied", inheritedKey))
-        .toBe("Authorization was cancelled or declined. Your saved connection was not changed.");
+        .toBe(t("miscScreens.oauthFailure.cancelled"));
     }
   });
 
@@ -447,7 +448,7 @@ describe("GitHub installation recovery from the sign-in window", () => {
       installationUrl: "https://github.com/apps/paperclip-for-github/installations/new",
       managementUrl: "https://github.com/settings/installations",
     });
-    expect(oauthFailureMessage("github_installation_required")).toMatch(/Paperclip for GitHub app isn’t installed/);
+    expect(oauthFailureMessage("github_installation_required")).toBe(t("miscScreens.oauthFailure.githubInstallationRequired"));
   });
 
   it("drops links that are not on github.com or belong to another failure", () => {

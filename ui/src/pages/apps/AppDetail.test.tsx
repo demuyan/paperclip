@@ -1,4 +1,5 @@
 // @vitest-environment jsdom
+import { t } from "@/i18n";
 import { act } from "react";
 import { createRoot } from "react-dom/client";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
@@ -246,9 +247,9 @@ describe("AppDetail custom MCP draft setup and error recovery", () => {
     await renderAppDetail("/apps/app/app-1/permissions");
 
     expect(setBreadcrumbsMock).toHaveBeenLastCalledWith([
-      { label: "Plugins", href: "/apps" },
+      { label: "プラグイン", href: "/apps" },
       { label: name, href },
-      { label: "Permissions" },
+      { label: "権限" },
     ]);
   });
 
@@ -280,8 +281,8 @@ describe("AppDetail custom MCP draft setup and error recovery", () => {
     await renderAppDetail("/apps/app/app-1/review");
 
     expect(setBreadcrumbsMock).toHaveBeenLastCalledWith([
-      { label: "Plugins", href: "/apps" },
-      { label: "SpreadJam Review" },
+      { label: "プラグイン", href: "/apps" },
+      { label: "SpreadJam のレビュー" },
     ]);
   });
 
@@ -309,7 +310,7 @@ describe("AppDetail custom MCP draft setup and error recovery", () => {
 
     expect(el.textContent).toContain("設定未完了");
     expect(el.textContent).not.toContain("一時停止");
-    expect(el.textContent).not.toContain("このアプリのツールを読み込み");
+    expect(el.textContent).not.toContain("このアプリのツールの読み込み");
     expect(el.textContent).toContain("api.spreadjam.com");
 
     const signInButton = Array.from(el.querySelectorAll("button")).find((button) =>
@@ -368,7 +369,7 @@ describe("AppDetail custom MCP draft setup and error recovery", () => {
       `/apps/${connection.id}/permissions?oauth=failed&code=oauth_token_exchange_failed&provider_error=invalid_redirect_uri`,
     );
 
-    expect(el.textContent).toContain("callback URL");
+    expect(el.textContent).toContain(t("miscScreens.oauthFailure.provider.invalid_redirect_uri"));
     const changeAuthLink = Array.from(el.querySelectorAll("a")).find((link) =>
       /サインイン方法を変更/.test(link.textContent ?? ""),
     );
@@ -393,7 +394,7 @@ describe("AppDetail custom MCP draft setup and error recovery", () => {
     const el = await renderAppDetail(`/apps/${connection.id}/permissions`);
 
     expect(el.textContent).toContain("再接続が必要です");
-    expect(el.textContent).not.toContain("このアプリのツールを読み込み");
+    expect(el.textContent).not.toContain("このアプリのツールの読み込み");
     const reconnectButtons = Array.from(el.querySelectorAll("button")).filter((button) =>
       /再接続/.test(button.textContent ?? ""),
     );

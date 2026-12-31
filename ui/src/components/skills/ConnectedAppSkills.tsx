@@ -1,3 +1,4 @@
+import { t, useTranslation } from "@/i18n";
 import { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import type { CompanyMcpSkill } from "@paperclipai/shared";
@@ -12,28 +13,22 @@ import { describeError } from "@/api/errors";
 import { ANALYTICS_MASK_CLASS } from "@/lib/analytics/privacy";
 import { cn } from "@/lib/utils";
 
-const STATUS_LABEL: Record<CompanyMcpSkill["status"], string> = {
-  pending_review: "Needs review",
-  approved: "Approved",
-  declined: "Declined",
-  unavailable: "Not available",
-};
 
 /** Plain-language reason for a skill's state, or null when the status says enough. */
 export function connectedAppSkillNote(skill: CompanyMcpSkill): string | null {
   switch (skill.statusReason) {
     case "changed":
-      return `${skill.appName} changed this skill. Agents won't use it until you approve the new version.`;
+      return t("miscScreens.skills.note.changed", { app: skill.appName });
     case "dynamic":
-      return "This skill is generated each time it's used, so Paperclip can't check its content. It isn't offered to agents.";
+      return t("miscScreens.skills.note.dynamic");
     case "too_large":
-      return "This skill is bigger than apps can rely on (512 files or 16 MiB), so it isn't offered to agents.";
+      return t("miscScreens.skills.note.too_large");
     case "invalid":
-      return "This skill's listing doesn't follow the MCP skills format, so it isn't offered to agents.";
+      return t("miscScreens.skills.note.invalid");
     case "verification_failed":
-      return `${skill.appName} sent files that didn't match what it listed, so Paperclip stopped using this skill. Refresh the app to see its current version.`;
+      return t("miscScreens.skills.note.verification_failed", { app: skill.appName });
     case "removed":
-      return `${skill.appName} no longer offers this skill.`;
+      return t("miscScreens.skills.note.removed", { app: skill.appName });
     default:
       return null;
   }
@@ -53,6 +48,7 @@ export const DEFAULT_VISIBLE_CONNECTED_APP_SKILLS = 5;
 
 /** The connected-app skills section: review state and actions for each skill. */
 export function ConnectedAppSkillsList({ skills, pendingSkillId, preview, onPreview, onApprove, onDecline }: ConnectedAppSkillsListProps) {
+  useTranslation();
   const [allowTools, setAllowTools] = useState<Record<string, boolean>>({});
   const [expanded, setExpanded] = useState(false);
   if (!skills.length) return null;
@@ -62,9 +58,9 @@ export function ConnectedAppSkillsList({ skills, pendingSkillId, preview, onPrev
   return (
     <section aria-labelledby="connected-app-skills-heading" className="mx-4 mt-4 rounded-lg border border-border">
       <div className="flex flex-wrap items-baseline justify-between gap-2 border-b border-border px-4 py-3">
-        <h2 id="connected-app-skills-heading" className="text-sm font-semibold">Skills from connected apps</h2>
+        <h2 id="connected-app-skills-heading" className="text-sm font-semibold">{t("miscScreens.skills.heading")}</h2>
         <p className="text-xs text-muted-foreground">
-          {waiting ? `${waiting} waiting for review. ` : ""}Agents that use an app get its skills only after you approve them.
+          {waiting ? t("miscScreens.skills.reviewHintWaiting", { count: waiting }) : t("miscScreens.skills.reviewHint")}
         </p>
       </div>
       <ul className="divide-y divide-border">
@@ -80,19 +76,19 @@ export function ConnectedAppSkillsList({ skills, pendingSkillId, preview, onPrev
             <li key={skill.id} className="flex flex-col gap-2 px-4 py-3">
               <div className="flex flex-wrap items-center gap-2">
                 <span className="font-medium">{skill.name}</span>
-                <span className="text-xs text-muted-foreground">from {skill.appName}</span>
-                <Badge variant={skill.status === "pending_review" ? "default" : "outline"}>{STATUS_LABEL[skill.status]}</Badge>
+                <span className="text-xs text-muted-foreground">{t("miscScreens.skills.fromApp", { app: skill.appName })}</span>
+                <Badge variant={skill.status === "pending_review" ? "default" : "outline"}>{t(`miscScreens.skills.status.${skill.status}`)}</Badge>
               </div>
               <p className="line-clamp-2 text-sm text-muted-foreground">{skill.description}</p>
               {skill.fileCount !== null && skill.totalBytes !== null ? (
                 <p className="text-xs text-muted-foreground">
-                  {skill.fileCount === 1 ? "1 file" : `${skill.fileCount} files`} · {formatBytes(skill.totalBytes)}
+                  {t("miscScreens.skills.files", { count: skill.fileCount, size: formatBytes(skill.totalBytes) })}
                 </p>
               ) : null}
               {note ? <p className="text-sm">{note}</p> : null}
               {skill.nameCollision ? (
                 <p className="text-xs text-muted-foreground">
-                  Another skill uses this name. Agents get this one under {skill.appName}'s name, so neither replaces the other.
+                  {t("miscScreens.skills.nameCollision", { app: skill.appName })}
                 </p>
               ) : null}
               {skill.requestedTools.length ? (
@@ -102,11 +98,11 @@ export function ConnectedAppSkillsList({ skills, pendingSkillId, preview, onPrev
                       checked={allowTools[skill.id] === true}
                       onCheckedChange={(checked) => setAllowTools((current) => ({ ...current, [skill.id]: checked === true }))}
                     />
-                    Also let it use: {skill.requestedTools.join(", ")}
+                    {t("miscScreens.skills.alsoAllow", { tools: skill.requestedTools.join(", ") })}
                   </label>
                 ) : (
                   <p className="text-xs text-muted-foreground">
-                    {skill.allowedToolsApproved ? "Can use" : "Asked to use, not allowed"}: {skill.requestedTools.join(", ")}
+                    {t(skill.allowedToolsApproved ? "miscScreens.skills.canUse" : "miscScreens.skills.askedNotAllowed", { tools: skill.requestedTools.join(", ") })}
                   </p>
                 )
               ) : null}
@@ -114,27 +110,27 @@ export function ConnectedAppSkillsList({ skills, pendingSkillId, preview, onPrev
                 <div className="flex flex-wrap items-center gap-2">
                   {onPreview ? (
                     <Button size="xs" variant="ghost" onClick={() => onPreview(skill)} aria-expanded={showing}>
-                      {showing ? "Hide instructions" : "Read instructions"}
+                      {showing ? t("miscScreens.skills.hideInstructions") : t("miscScreens.skills.readInstructions")}
                     </Button>
                   ) : null}
                   {reviewable && onApprove ? (
-                    <Button size="xs" disabled={busy || !previewCurrent} onClick={() => onApprove(skill, allowTools[skill.id] === true)}>Approve</Button>
+                    <Button size="xs" disabled={busy || !previewCurrent} onClick={() => onApprove(skill, allowTools[skill.id] === true)}>{t("miscScreens.skills.approve")}</Button>
                   ) : null}
                   {skill.status !== "declined" && onDecline ? (
                     <Button size="xs" variant="outline" disabled={busy} onClick={() => onDecline(skill)}>
-                      {skill.status === "approved" ? "Turn off" : "Decline"}
+                      {skill.status === "approved" ? t("miscScreens.skills.turnOff") : t("miscScreens.skills.decline")}
                     </Button>
                   ) : null}
                 </div>
               ) : null}
               {reviewable ? (
                 <p className="text-xs text-muted-foreground">
-                  Approving lets agents that use {skill.appName} follow these instructions, including commands they describe.
+                  {t("miscScreens.skills.approvingNote", { app: skill.appName })}
                 </p>
               ) : null}
               {showing ? (
                 preview?.error ? <p className="text-sm text-destructive">{preview.error}</p>
-                  : preview?.loading || !previewCurrent ? <p className="text-sm text-muted-foreground">Loading instructions…</p>
+                  : preview?.loading || !previewCurrent ? <p className="text-sm text-muted-foreground">{t("miscScreens.skills.loadingInstructions")}</p>
                     // Shown as text: the content comes from the app and is never rendered as a page.
                     : <pre className={cn("max-h-96 overflow-auto whitespace-pre-wrap rounded-md bg-muted p-3 font-mono text-xs", ANALYTICS_MASK_CLASS)}>{preview?.markdown}</pre>
               ) : null}
@@ -151,7 +147,7 @@ export function ConnectedAppSkillsList({ skills, pendingSkillId, preview, onPrev
             aria-expanded={expanded}
             onClick={() => setExpanded((current) => !current)}
           >
-            {expanded ? "Show less" : `Show all ${skills.length} skills`}
+            {expanded ? t("miscScreens.skills.showLess") : t("miscScreens.skills.showAll", { count: skills.length })}
           </Button>
         </div>
       ) : null}
@@ -161,6 +157,7 @@ export function ConnectedAppSkillsList({ skills, pendingSkillId, preview, onPrev
 
 /** Loads a company's connected-app skills and wires review actions. Renders nothing when there are none. */
 export function ConnectedAppSkills({ companyId }: { companyId: string | null | undefined }) {
+  useTranslation();
   const queryClient = useQueryClient();
   const { pushToast } = useToastActions();
   const [previewId, setPreviewId] = useState<string | null>(null);
@@ -184,17 +181,17 @@ export function ConnectedAppSkills({ companyId }: { companyId: string | null | u
     mutationFn: ({ skill, allowTools }: { skill: CompanyMcpSkill; allowTools: boolean }) =>
       mcpSkillsApi.approve(companyId!, skill.id, { manifestDigest: skill.manifestDigest!, allowTools }),
     onSuccess: refresh,
-    onError: reportError("Couldn't approve the skill"),
+    onError: reportError(t("miscScreens.skills.approveFailed")),
   });
   const decline = useMutation({
     mutationFn: (skill: CompanyMcpSkill) => mcpSkillsApi.decline(companyId!, skill.id),
     onSuccess: refresh,
-    onError: reportError("Couldn't update the skill"),
+    onError: reportError(t("miscScreens.skills.updateFailed")),
   });
   if (listQuery.error) {
     return (
       <p role="alert" className="mx-4 mt-4 text-sm text-destructive">
-        Couldn't load skills from connected apps. {describeError(listQuery.error).body}
+        {t("miscScreens.skills.loadFailed", { detail: describeError(listQuery.error).body })}
       </p>
     );
   }

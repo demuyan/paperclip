@@ -1,4 +1,5 @@
 import { useEffect } from "react";
+import { t, useTranslation } from "@/i18n";
 import { useParams, useSearchParams } from "@/lib/router";
 import { useBreadcrumbs } from "@/context/BreadcrumbContext";
 import { useCompany } from "@/context/CompanyContext";
@@ -16,28 +17,29 @@ import { TEMPLATES, type TemplateKey } from "./profile-model";
 export function ProfileWizardRoute({ mode }: { mode: "new" | "edit" }) {
   const { selectedCompany, selectedCompanyId } = useCompany();
   const { setBreadcrumbs } = useBreadcrumbs();
+  const language = useTranslation().i18n.language;
   const params = useParams<{ profileId?: string }>();
   const [searchParams] = useSearchParams();
 
   const templateParam = searchParams.get("template");
   const stepParam = Number(searchParams.get("step"));
-  const initialTemplate = TEMPLATES.some((t) => t.key === templateParam)
+  const initialTemplate = TEMPLATES.some((template) => template.key === templateParam)
     ? (templateParam as TemplateKey)
     : undefined;
   const initialStep = stepParam === 2 || stepParam === 3 ? stepParam : undefined;
 
   useEffect(() => {
     setBreadcrumbs([
-      { label: selectedCompany?.name ?? "Organization", href: "/dashboard" },
-      { label: "Apps", href: "/apps" },
-      { label: "Access profiles", href: advancedTabHref("profiles") },
-      { label: mode === "edit" ? "Resume draft" : "New profile" },
+      { label: selectedCompany?.name ?? t("toolsPages.profiles.crumb.organization"), href: "/dashboard" },
+      { label: t("toolsPages.profiles.crumb.apps"), href: "/apps" },
+      { label: t("toolsPages.profiles.crumb.accessProfiles"), href: advancedTabHref("profiles") },
+      { label: mode === "edit" ? t("toolsPages.profiles.crumb.resumeDraft") : t("toolsPages.profiles.crumb.newProfile") },
     ]);
     return () => setBreadcrumbs([]);
-  }, [setBreadcrumbs, selectedCompany?.name, mode]);
+  }, [setBreadcrumbs, selectedCompany?.name, mode, language]);
 
   if (!selectedCompanyId) {
-    return <div className="p-6 text-sm text-muted-foreground">Select an organization to create a profile.</div>;
+    return <div className="p-6 text-sm text-muted-foreground">{t("toolsPages.profiles.route.selectOrgToCreate")}</div>;
   }
 
   return (
@@ -45,10 +47,10 @@ export function ProfileWizardRoute({ mode }: { mode: "new" | "edit" }) {
       <div className="mx-auto flex w-full max-w-4xl flex-col gap-5 p-4 sm:p-6">
         <header>
           <h1 className="text-xl font-bold text-foreground">
-            {mode === "edit" ? "Finish your profile" : "New access profile"}
+            {mode === "edit" ? t("toolsPages.profiles.route.finishProfile") : t("toolsPages.profiles.route.newAccessProfile")}
           </h1>
           <p className="mt-1 text-sm text-muted-foreground">
-            Choose which tools this profile allows, then assign it to the agents that need them.
+            {t("toolsPages.profiles.route.wizardIntro")}
           </p>
         </header>
         <ProfileWizard

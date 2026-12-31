@@ -1,5 +1,6 @@
 // @vitest-environment jsdom
 import { act, type ComponentProps, type ReactNode } from "react";
+import { t } from "@/i18n";
 import { createRoot, type Root } from "react-dom/client";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import type { Issue } from "@paperclipai/shared";
@@ -22,6 +23,8 @@ import {
   writeTaskSidePanelState,
 } from "@/lib/task-side-panel-state";
 import { TaskSidePanel, type TaskSidePanelProps } from "./TaskSidePanel";
+
+const tp = (key: string, options?: Record<string, unknown>) => t(`taskPanelRecords.taskPanel.${key}`, options);
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 vi.mock("@/lib/router", () => ({
@@ -110,14 +113,14 @@ it("opens a requested task in its own tab and reads it without a composer", asyn
   seed();
   const onTaskOpened = vi.fn();
   await render({ openTask: { taskRef: "TASK-2", title: "Other task", requestId: 1 }, onTaskOpened });
-  expect(tabs()).toEqual(["Properties", "TASK-2*"]);
+  expect(tabs()).toEqual([tp("tabs.properties"), "TASK-2*"]);
   expect(onTaskOpened).toHaveBeenCalledTimes(1);
   expect(container.querySelector("h2")?.textContent).toBe("Other task");
   expect(container.textContent).toContain("Draft is ready for review.");
   expect(container.textContent).toContain("Write the launch post.");
-  expect(container.textContent).toContain("2 updates, newest first");
+  expect(container.textContent).toContain(tp("reader.updatesNewestFirst", { count: 2 }));
   expect(container.querySelector("textarea")).toBeNull();
-  const open = [...container.querySelectorAll("a")].find((link) => link.textContent === "Open task");
+  const open = [...container.querySelectorAll("a")].find((link) => link.textContent === tp("reader.openTask"));
   expect(open?.getAttribute("href")).toBe("/issues/TASK-2");
   expect(readTaskSidePanelState("account", "company", "task", false)?.state.activeTabId).toBe("task:TASK-2");
 });
@@ -125,25 +128,25 @@ it("opens a requested task in its own tab and reads it without a composer", asyn
 it("lets the panel's own task lists open a task beside them, once per task", async () => {
   seed();
   await render();
-  await act(async () => [...container.querySelectorAll<HTMLButtonElement>('[role="tab"]')].find((tab) => tab.textContent === "Properties")!.click());
-  expect(tabs()).toEqual(["Properties*"]);
-  await act(async () => [...container.querySelectorAll<HTMLButtonElement>("button")].find((element) => element.getAttribute("aria-label") === "Open a new tab")!.click());
-  const launcherTasks = [...document.querySelectorAll('[cmdk-item], [role="option"]')].find((item) => item.textContent?.includes("Browse all tasks"));
+  await act(async () => [...container.querySelectorAll<HTMLButtonElement>('[role="tab"]')].find((tab) => tab.textContent === tp("tabs.properties"))!.click());
+  expect(tabs()).toEqual([`${tp("tabs.properties")}*`]);
+  await act(async () => [...container.querySelectorAll<HTMLButtonElement>("button")].find((element) => element.getAttribute("aria-label") === tp("launcher.openNewTab"))!.click());
+  const launcherTasks = [...document.querySelectorAll('[cmdk-item], [role="option"]')].find((item) => item.textContent?.includes(tp("launcher.browseAll")));
   expect(launcherTasks).toBeTruthy();
   await act(async () => (launcherTasks as HTMLElement).click());
-  expect(tabs()).toEqual(["Properties", "Tasks*"]);
+  expect(tabs()).toEqual([tp("tabs.properties"), `${t("nav.tasks")}*`]);
   const probe = () => [...container.querySelectorAll<HTMLButtonElement>("button")].find((element) => element.textContent === "probe")!;
   await act(async () => probe().click());
-  expect(tabs()).toEqual(["Properties", "Tasks", "TASK-2*"]);
-  await act(async () => [...container.querySelectorAll<HTMLButtonElement>('[role="tab"]')].find((tab) => tab.textContent === "Tasks")!.click());
+  expect(tabs()).toEqual([tp("tabs.properties"), t("nav.tasks"), "TASK-2*"]);
+  await act(async () => [...container.querySelectorAll<HTMLButtonElement>('[role="tab"]')].find((tab) => tab.textContent === t("nav.tasks"))!.click());
   await act(async () => probe().click());
-  expect(tabs()).toEqual(["Properties", "Tasks", "TASK-2*"]);
+  expect(tabs()).toEqual([tp("tabs.properties"), t("nav.tasks"), "TASK-2*"]);
 });
 
 it("hands its open tabs to a task opened on the page from inside the panel", async () => {
   seed([taskPanelPropertiesTab(), taskPanelSubtasksTab(), taskPanelTaskTab("TASK-2", "Other task"), taskPanelAttachmentTab("file-1", "notes.txt")]);
   await render();
-  await act(async () => [...container.querySelectorAll<HTMLButtonElement>('[role="tab"]')].find((tab) => tab.textContent === "Tasks")!.click());
+  await act(async () => [...container.querySelectorAll<HTMLButtonElement>('[role="tab"]')].find((tab) => tab.textContent === t("nav.tasks"))!.click());
   const row = container.querySelector<HTMLAnchorElement>('a[href="/issues/TASK-3"]')!;
   const altClick = new MouseEvent("click", { bubbles: true, cancelable: true, button: 0, altKey: true });
   await act(async () => { row.dispatchEvent(altClick); });
@@ -163,7 +166,7 @@ it("arrives with the tabs that were open, in place of the ones saved for the tas
     activeTabId: "task:TASK-1",
   }, { id: "source" });
   await render();
-  expect(tabs()).toEqual(["Tasks*", "TASK-2"]);
+  expect(tabs()).toEqual([`${t("nav.tasks")}*`, "TASK-2"]);
   expect(readTaskSidePanelState("account", "company", "task", false)?.state).toMatchObject({
     tabs: [{ id: "subtasks" }, { id: "task:TASK-2" }], activeTabId: "subtasks",
   });
@@ -175,11 +178,11 @@ it("uses a hand-off once, so later tab changes on that task are not replaced", a
   carryTaskPanelStateTo("TASK-1", { tabs: [taskPanelSubtasksTab(), taskPanelTaskTab("TASK-2", "Other task")], activeTabId: "subtasks" }, { id: "source" });
   await render();
   await act(async () => container.querySelector<HTMLButtonElement>('button[aria-label="Close TASK-2: Other task"], button[aria-label="Close TASK-2"]')!.click());
-  expect(tabs()).toEqual(["Tasks*"]);
+  expect(tabs()).toEqual([`${t("nav.tasks")}*`]);
   await act(async () => root.unmount());
   root = createRoot(container);
   await render();
-  expect(tabs()).toEqual(["Tasks*"]);
+  expect(tabs()).toEqual([`${t("nav.tasks")}*`]);
 });
 
 it("marks another company's task title as masked for session replay", async () => {
@@ -199,5 +202,5 @@ it("marks another company's task title as masked for session replay", async () =
 it("keeps today's tabs when the Tasks tab does not browse and nothing was carried", async () => {
   seed();
   await render({ tasksTab: { count: 0, content: <div data-testid="tasks-index" /> }, taskPeekEnabled: false });
-  expect(tabs()).toEqual(["Properties*"]);
+  expect(tabs()).toEqual([`${tp("tabs.properties")}*`]);
 });

@@ -80,7 +80,7 @@ export function InstanceGeneralSettings({ embedded = false }: { embedded?: boole
       <QueryErrorState
         size={embedded ? "panel" : "page"}
         error={generalQuery.error}
-        action="全般設定を読み込む"
+        action="全般設定の読み込み"
         onRetry={generalView.retry}
         retrying={generalView.isFetching}
       />

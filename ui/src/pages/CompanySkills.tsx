@@ -1419,7 +1419,7 @@ export function DiscoveryGrid({
           ) : null}
           {error ? (
             <div className="py-6">
-              <QueryErrorState error={error} action="スキルを読み込む" onRetry={onRetry} retrying={retrying} />
+              <QueryErrorState error={error} action="スキルの読み込み" onRetry={onRetry} retrying={retrying} />
             </div>
           ) : loading ? (
             <PageSkeleton variant="list" />
@@ -1468,7 +1468,7 @@ export function DiscoveryGrid({
           ) : (
             <>
               <p className="mb-3 text-xs text-muted-foreground">
-                {sourceFilteredCards.length}件のスキル
+                {sourceFilteredCards.length} 件のスキル
                 {activeCategory ? <span className="capitalize"> · {activeCategory}</span> : null}
               </p>
               <div
@@ -2034,7 +2034,7 @@ function CatalogDetailPane({
         {fileQuery.isLoading || fileView.kind === "reconnecting" ? (
           <PageSkeleton variant="detail" />
         ) : fileView.kind === "error" ? (
-          <QueryErrorState error={fileQuery.error} action="ファイルを読み込む" onRetry={fileView.retry} retrying={fileView.isFetching} />
+          <QueryErrorState error={fileQuery.error} action="ファイルの読み込み" onRetry={fileView.retry} retrying={fileView.isFetching} />
         ) : !fileQuery.data ? (
           <div className="text-sm text-muted-foreground">確認するファイルを選択してください。</div>
         ) : fileQuery.data.markdown ? (

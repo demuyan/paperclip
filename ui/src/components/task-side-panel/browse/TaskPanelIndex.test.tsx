@@ -11,6 +11,11 @@ import { TaskPanelPeekContext, type TaskPanelPeek } from "@/context/TaskPanelPee
 import { resetTaskPanelBrowseForTests } from "@/lib/task-panel-browse";
 import { TaskPanelIndex } from "./TaskPanelIndex";
 
+const tp = (key: string, options?: Record<string, unknown>) => t(`taskPanelRecords.taskPanel.${key}`, options);
+// The chip label up to its count, whatever the count turns out to be.
+const chipPrefix = (status: string) => tp("index.statusChip", { label: t(`status.${status}`), count: 0 }).split("0")[0]!;
+const updatedIn = (period: string) => tp("index.tasksUpdated", { period: tp(`index.recency.${period}`).toLowerCase() });
+
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 const indexWork = vi.hoisted(() => ({ tasksIndexed: 0, limit: Number.POSITIVE_INFINITY }));
 vi.mock("@/lib/task-panel-browse", async (importActual) => {
@@ -74,7 +79,7 @@ function rowTitles(label: string) {
   return [...container.querySelectorAll(`ul[aria-label="${label}"] li a`)].map((link) => link.textContent);
 }
 async function type(value: string) {
-  const input = container.querySelector<HTMLInputElement>('input[aria-label="Filter tasks"]')!;
+  const input = container.querySelector<HTMLInputElement>(`input[aria-label="${tp("index.filterTasks")}"]`)!;
   await act(async () => {
     Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")!.set!.call(input, value);
     input.dispatchEvent(new Event("input", { bubbles: true }));
@@ -102,57 +107,57 @@ afterEach(async () => {
 
 it("leads with the subtasks, the next one first, and says how far along they are", async () => {
   await render();
-  expect(rowTitles("Subtasks")).toEqual([`${t("status.in_progress")}: Build the page`, `${t("status.todo")}: Price the hats`, `${t("status.done")}: Write the copy`]);
+  expect(rowTitles(tp("subtasks"))).toEqual([`${t("status.in_progress")}: Build the page`, `${t("status.todo")}: Price the hats`, `${t("status.done")}: Write the copy`]);
   const meter = container.querySelector('[role="progressbar"]')!;
-  expect(meter.getAttribute("aria-valuetext")).toBe("1 of 3 complete. 1 in progress, 1 to do.");
+  expect(meter.getAttribute("aria-valuetext")).toBe(tp("index.completionValueText", { completed: 1, total: 3, summary: "1 in progress, 1 to do" }));
   expect([...meter.children].map((segment) => segment.getAttribute("data-state"))).toEqual(["active", "idle", "done"]);
-  expect(container.querySelector('ul[aria-label="Subtasks"] li')?.textContent).toContain("ACM-3");
-  expect(container.querySelector('ul[aria-label="Subtasks"] li')?.textContent).toContain("Ada");
-  expect(container.querySelector('ul[aria-label="Subtasks"] li')?.textContent).toContain("Next");
+  expect(container.querySelector(`ul[aria-label="${tp("subtasks")}"] li`)?.textContent).toContain("ACM-3");
+  expect(container.querySelector(`ul[aria-label="${tp("subtasks")}"] li`)?.textContent).toContain("Ada");
+  expect(container.querySelector(`ul[aria-label="${tp("subtasks")}"] li`)?.textContent).toContain(tp("index.next"));
 });
 
 it("keeps every task behind one header that reads the same collapsed and expanded", async () => {
   await render();
-  const header = () => button((element) => element.textContent?.startsWith("All tasks") === true);
-  expect(header().textContent).toBe("All tasks(6)");
+  const header = () => button((element) => element.textContent?.startsWith(tp("index.allTasks")) === true);
+  expect(header().textContent).toBe(`${tp("index.allTasks")}(6)`);
   expect(header().getAttribute("aria-expanded")).toBe("false");
-  expect(container.querySelector('input[aria-label="Filter tasks"]')).toBeNull();
+  expect(container.querySelector(`input[aria-label="${tp("index.filterTasks")}"]`)).toBeNull();
   await act(async () => header().click());
-  expect(header().textContent).toBe("All tasks(6)");
+  expect(header().textContent).toBe(`${tp("index.allTasks")}(6)`);
   expect(header().getAttribute("aria-expanded")).toBe("true");
-  expect(rowTitles("Tasks updated last hour")[0]).toBe(`${t("status.blocked")}: Fix the checkout`);
-  expect(rowTitles("Tasks updated earlier")).toEqual([`${t("status.done")}: Old cleanup`]);
+  expect(rowTitles(updatedIn("lastHour"))[0]).toBe(`${t("status.blocked")}: Fix the checkout`);
+  expect(rowTitles(updatedIn("earlier"))).toEqual([`${t("status.done")}: Old cleanup`]);
   const viewing = [...container.querySelectorAll('li[aria-current="page"]')].map((row) => row.textContent);
   expect(viewing).toHaveLength(1);
-  expect(viewing[0]).toContain("Viewing");
+  expect(viewing[0]).toContain(tp("browse.viewing"));
 });
 
 it("filters by text and status, and clears both at once", async () => {
   await render();
-  await act(async () => button((element) => element.textContent?.startsWith("All tasks") === true).click());
+  await act(async () => button((element) => element.textContent?.startsWith(tp("index.allTasks")) === true).click());
   await type("the");
-  expect(button((element) => element.textContent?.startsWith("All tasks") === true).textContent).toBe("All tasks(5 of 6)");
-  await act(async () => button((element) => element.getAttribute("aria-label") === `${t("status.done")}, 1 task`).click());
-  expect(rowTitles("Tasks updated last hour")).toEqual([`${t("status.done")}: Write the copy`]);
+  expect(button((element) => element.textContent?.startsWith(tp("index.allTasks")) === true).textContent).toBe(`${tp("index.allTasks")}(${tp("index.shownOfTotal", { shown: 5, total: "6" })})`);
+  await act(async () => button((element) => element.getAttribute("aria-label") === tp("index.statusChip", { label: t("status.done"), count: 1 })).click());
+  expect(rowTitles(updatedIn("lastHour"))).toEqual([`${t("status.done")}: Write the copy`]);
   await type("nothing matches this");
-  expect(container.textContent).toContain("No tasks match this filter.");
-  await act(async () => button((element) => element.textContent === "Clear filter").click());
-  expect(container.querySelector<HTMLInputElement>('input[aria-label="Filter tasks"]')?.value).toBe("");
-  expect(button((element) => element.textContent?.startsWith("All tasks") === true).textContent).toBe("All tasks(6)");
+  expect(container.textContent).toContain(tp("index.noMatch"));
+  await act(async () => button((element) => element.textContent === tp("index.clearFilter")).click());
+  expect(container.querySelector<HTMLInputElement>(`input[aria-label="${tp("index.filterTasks")}"]`)?.value).toBe("");
+  expect(button((element) => element.textContent?.startsWith(tp("index.allTasks")) === true).textContent).toBe(`${tp("index.allTasks")}(6)`);
 });
 
 it("opens a task in the side panel from its row, and never offers the task on the page", async () => {
   await render();
-  await act(async () => button((element) => element.getAttribute("aria-label") === "Open ACM-3 in the side panel").click());
+  await act(async () => button((element) => element.getAttribute("aria-label") === tp("browse.openNamedInPanel", { task: "ACM-3" })).click());
   expect(peek.open).toHaveBeenCalledWith({ taskRef: "ACM-3", title: "Build the page" });
-  expect(button((element) => element.getAttribute("aria-label") === "Show ACM-4 in the side panel").getAttribute("aria-pressed")).toBe("true");
-  await act(async () => button((element) => element.textContent?.startsWith("All tasks") === true).click());
-  expect(container.querySelector('button[aria-label$="ACM-1 in the side panel"]')).toBeNull();
+  expect(button((element) => element.getAttribute("aria-label") === tp("browse.showNamedInPanel", { task: "ACM-4" })).getAttribute("aria-pressed")).toBe("true");
+  await act(async () => button((element) => element.textContent?.startsWith(tp("index.allTasks")) === true).click());
+  expect(container.querySelector(`button[aria-label="${tp("browse.openNamedInPanel", { task: "ACM-1" })}"], button[aria-label="${tp("browse.showNamedInPanel", { task: "ACM-1" })}"]`)).toBeNull();
 });
 
 it("opens the task on the page from a row's title", async () => {
   await render();
-  const title = [...container.querySelectorAll<HTMLAnchorElement>('ul[aria-label="Subtasks"] li a')][0]!;
+  const title = [...container.querySelectorAll<HTMLAnchorElement>(`ul[aria-label="${tp("subtasks")}"] li a`)][0]!;
   expect(title.getAttribute("href")).toBe("/issues/ACM-3");
   await act(async () => title.click());
   expect(peek.open).not.toHaveBeenCalled();
@@ -166,7 +171,7 @@ function pointer(target: Element, type: string) {
 
 it("keeps a row's side panel button in place through hover and press, so the click lands", async () => {
   await render();
-  const find = () => button((element) => element.getAttribute("aria-label") === "Open ACM-3 in the side panel");
+  const find = () => button((element) => element.getAttribute("aria-label") === tp("browse.openNamedInPanel", { task: "ACM-3" }));
   pointer(find(), "pointerover");
   const hovered = find();
   pointer(hovered, "pointerdown");
@@ -177,8 +182,8 @@ it("keeps a row's side panel button in place through hover and press, so the cli
 
 it("keeps a status chip in place through hover and press, so the filter toggles", async () => {
   await render();
-  await act(async () => button((element) => element.textContent?.startsWith("All tasks") === true).click());
-  const find = () => button((element) => element.getAttribute("aria-label") === `${t("status.done")}, 2 tasks`);
+  await act(async () => button((element) => element.textContent?.startsWith(tp("index.allTasks")) === true).click());
+  const find = () => button((element) => element.getAttribute("aria-label") === tp("index.statusChip", { label: t("status.done"), count: 2 }));
   pointer(find(), "pointerover");
   const hovered = find();
   pointer(hovered, "pointerdown");
@@ -193,10 +198,10 @@ it("shows the status a person sees, not the stored one", async () => {
     task("acm-21", { title: "Write the notes", status: "in_progress", displayStatus: "in_progress" }),
   ];
   await render();
-  await act(async () => button((element) => element.textContent?.startsWith("All tasks") === true).click());
-  expect(button((element) => element.getAttribute("aria-label") === `${t("status.monitoring")}, 1 task`)).toBeTruthy();
-  await act(async () => button((element) => element.getAttribute("aria-label") === `${t("status.in_progress")}, 1 task`).click());
-  expect(rowTitles("Tasks updated last hour")).toEqual([`${t("status.in_progress")}: Write the notes`]);
+  await act(async () => button((element) => element.textContent?.startsWith(tp("index.allTasks")) === true).click());
+  expect(button((element) => element.getAttribute("aria-label") === tp("index.statusChip", { label: t("status.monitoring"), count: 1 }))).toBeTruthy();
+  await act(async () => button((element) => element.getAttribute("aria-label") === tp("index.statusChip", { label: t("status.in_progress"), count: 1 })).click());
+  expect(rowTitles(updatedIn("lastHour"))).toEqual([`${t("status.in_progress")}: Write the notes`]);
 });
 
 it("indexes a full list only when its data arrives, however often the filter changes", async () => {
@@ -212,15 +217,15 @@ it("indexes a full list only when its data arrives, however often the filter cha
   const indexedOnLoad = indexWork.tasksIndexed;
   expect(indexedOnLoad).toBeGreaterThanOrEqual(listedTasks.length);
   indexWork.limit = indexedOnLoad;
-  await act(async () => button((element) => element.textContent?.startsWith("All tasks") === true).click());
-  expect(button((element) => element.textContent?.startsWith("All tasks") === true).textContent).toBe("All tasks(200+)");
+  await act(async () => button((element) => element.textContent?.startsWith(tp("index.allTasks")) === true).click());
+  expect(button((element) => element.textContent?.startsWith(tp("index.allTasks")) === true).textContent).toBe(`${tp("index.allTasks")}(200+)`);
   expect(container.querySelectorAll('[data-slot="task-browse-row"]').length).toBe(200 + subtasks.length);
   for (const query of ["t", "ta", "task number 1", "even ada", "even"]) await type(query);
-  await act(async () => button((element) => element.getAttribute("aria-label")?.startsWith(`${t("status.done")}, `) === true).click());
-  await act(async () => button((element) => element.getAttribute("aria-label")?.startsWith(`${t("status.blocked")}, `) === true).click());
-  const shownRows = container.querySelectorAll('section[aria-label="All tasks"] [data-slot="task-browse-row"]').length;
+  await act(async () => button((element) => element.getAttribute("aria-label")?.startsWith(chipPrefix("done")) === true).click());
+  await act(async () => button((element) => element.getAttribute("aria-label")?.startsWith(chipPrefix("blocked")) === true).click());
+  const shownRows = container.querySelectorAll(`section[aria-label="${tp("index.allTasks")}"] [data-slot="task-browse-row"]`).length;
   expect(shownRows).toBe(listedTasks.filter((item, position) => position % 2 === 0 && (item.status === "done" || item.status === "blocked")).length);
-  await act(async () => button((element) => element.textContent === "Clear").click());
-  expect(container.querySelectorAll('section[aria-label="All tasks"] [data-slot="task-browse-row"]').length).toBe(200);
+  await act(async () => button((element) => element.textContent === t("common.clear")).click());
+  expect(container.querySelectorAll(`section[aria-label="${tp("index.allTasks")}"] [data-slot="task-browse-row"]`).length).toBe(200);
   expect(indexWork.tasksIndexed).toBe(indexedOnLoad);
 });

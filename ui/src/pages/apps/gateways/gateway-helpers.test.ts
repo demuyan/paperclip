@@ -150,14 +150,14 @@ describe("isGatewayOn", () => {
 
 describe("formatScope", () => {
   it("labels organization, project, and agent scopes", () => {
-    expect(formatScope(gateway(), new Map(), new Map())).toBe("Organization");
+    expect(formatScope(gateway(), new Map(), new Map())).toBe("組織");
     expect(
       formatScope(
         gateway({ contextScopeType: "project", contextScopeId: "p1" }),
         new Map([["p1", "Support"]]),
         new Map(),
       ),
-    ).toBe("Project · Support");
+    ).toBe("プロジェクト · Support");
   });
 });
 

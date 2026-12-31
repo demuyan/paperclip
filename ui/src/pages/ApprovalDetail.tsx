@@ -117,7 +117,7 @@ export function ApprovalDetail() {
       refresh();
       navigate(`/approvals/${approvalId}?resolved=approved`, { replace: true });
     },
-    onError: (err) => setError(describeError(err, { action: "このリクエストを承認" }).body),
+    onError: (err) => setError(describeError(err, { action: "このリクエストの承認" }).body),
   });
 
   const rejectMutation = useMutation({
@@ -126,7 +126,7 @@ export function ApprovalDetail() {
       setError(null);
       refresh();
     },
-    onError: (err) => setError(describeError(err, { action: "このリクエストを却下" }).body),
+    onError: (err) => setError(describeError(err, { action: "このリクエストの却下" }).body),
   });
 
   const revisionMutation = useMutation({
@@ -135,7 +135,7 @@ export function ApprovalDetail() {
       setError(null);
       refresh();
     },
-    onError: (err) => setError(describeError(err, { action: "修正を依頼" }).body),
+    onError: (err) => setError(describeError(err, { action: "修正の依頼" }).body),
   });
 
   const resubmitMutation = useMutation({
@@ -177,7 +177,7 @@ export function ApprovalDetail() {
       <QueryErrorState
         size="page"
         error={approvalView.error}
-        action="この承認を読み込む"
+        action="この承認の読み込み"
         onRetry={approvalView.retry}
         retrying={approvalView.isFetching}
       />

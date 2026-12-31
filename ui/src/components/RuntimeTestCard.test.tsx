@@ -1,9 +1,16 @@
 // @vitest-environment jsdom
 import { flushSync } from "react-dom";
 import { createRoot, type Root } from "react-dom/client";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import type { AdapterEnvironmentTestResult } from "@paperclipai/shared";
 import { RuntimeTestCard } from "./RuntimeTestCard";
+
+import { i18n } from "@/i18n";
+import { DEFAULT_LOCALE } from "@/i18n/locales";
+
+// Every string asserted here comes from translation keys; pin the English copy.
+beforeAll(async () => { await i18n.changeLanguage("en"); });
+afterAll(async () => { await i18n.changeLanguage(DEFAULT_LOCALE); });
 
 let root: Root;
 let host: HTMLDivElement;

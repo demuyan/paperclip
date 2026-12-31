@@ -1,3 +1,4 @@
+import { t, useTranslation } from "@/i18n";
 import { useMemo, useState } from "react";
 import { useInfiniteQuery } from "@tanstack/react-query";
 import {
@@ -25,29 +26,29 @@ import { cn, relativeTime } from "@/lib/utils";
 type HistoryFilterTab = "all" | "properties" | "document" | "relations";
 
 const FILTER_TABS: ReadonlyArray<{ id: HistoryFilterTab; label: string }> = [
-  { id: "all", label: "All" },
-  { id: "properties", label: "Properties" },
-  { id: "document", label: "Document" },
-  { id: "relations", label: "Relations" },
+  { id: "all", label: "common.all" },
+  { id: "properties", label: "taskPanelRecords.records.history.tabProperties" },
+  { id: "document", label: "taskPanelRecords.records.history.document" },
+  { id: "relations", label: "taskPanelRecords.records.history.tabRelations" },
 ];
 
 const EVENT_KIND_LABELS: Record<RecordChangeEventKind, string> = {
-  created: "Created record",
-  updated: "Updated record",
-  archived: "Archived record",
-  restored: "Restored record",
-  document_updated: "Edited document",
-  relations_changed: "Updated relations",
-  attachments_changed: "Updated attachments",
-  issues_changed: "Updated linked tasks",
+  created: "taskPanelRecords.records.history.events.created",
+  updated: "taskPanelRecords.records.history.events.updated",
+  archived: "taskPanelRecords.records.history.events.archived",
+  restored: "taskPanelRecords.records.history.events.restored",
+  document_updated: "taskPanelRecords.records.history.events.document_updated",
+  relations_changed: "taskPanelRecords.records.history.events.relations_changed",
+  attachments_changed: "taskPanelRecords.records.history.events.attachments_changed",
+  issues_changed: "taskPanelRecords.records.history.events.issues_changed",
 };
 
 const SYSTEM_FIELD_LABELS: Record<string, string> = {
-  title: "Title",
-  recordKey: "Key",
-  externalRef: "External link",
-  archived: "Archived",
-  position: "Position",
+  title: "taskPanelRecords.records.fields.title",
+  recordKey: "taskPanelRecords.records.fields.key",
+  externalRef: "taskPanelRecords.records.history.externalLink",
+  archived: "common.archived",
+  position: "taskPanelRecords.records.history.position",
 };
 
 function formatScalarValue(
@@ -56,15 +57,15 @@ function formatScalarValue(
   userLabels?: ReadonlyMap<string, string>,
   agentLabels?: ReadonlyMap<string, string>,
 ): string {
-  if (value === null || value === undefined || value === "") return "Empty";
-  if (typeof value === "boolean") return value ? "Yes" : "No";
+  if (value === null || value === undefined || value === "") return t("taskPanelRecords.records.empty");
+  if (typeof value === "boolean") return value ? t("common.yes") : t("common.no");
   if (typeof value === "number") return String(value);
   if (typeof value === "string") {
     if (column?.kind === "user") {
-      return userLabels?.get(value) ?? "User";
+      return userLabels?.get(value) ?? t("common.user");
     }
     if (column?.kind === "agent") {
-      return agentLabels?.get(value) ?? "Agent";
+      return agentLabels?.get(value) ?? t("taskPanelRecords.records.share.agent");
     }
     if (column?.kind === "status" || column?.kind === "select") {
       const opt = column.config?.options?.find((o) => o.key === value);
@@ -73,7 +74,7 @@ function formatScalarValue(
     return value.length > 80 ? `${value.slice(0, 77)}…` : value;
   }
   if (Array.isArray(value)) {
-    if (value.length === 0) return "Empty";
+    if (value.length === 0) return t("taskPanelRecords.records.empty");
     return value
       .map((item) => formatScalarValue(item, column, userLabels, agentLabels))
       .join(", ");
@@ -111,17 +112,17 @@ function renderDiffItem(params: {
     if (diff.field === "document") {
       const revLabel =
         diff.restoredFromRevisionNumber != null
-          ? `Restored v${diff.restoredFromRevisionNumber} as v${diff.toRevisionNumber}`
+          ? t("taskPanelRecords.records.history.restoredRevision", { from: diff.restoredFromRevisionNumber, to: diff.toRevisionNumber })
           : diff.fromRevisionNumber != null
             ? `v${diff.fromRevisionNumber} → v${diff.toRevisionNumber}`
-            : `Created v${diff.toRevisionNumber}`;
+            : t("taskPanelRecords.records.history.createdRevision", { to: diff.toRevisionNumber });
       return (
         <div
           key={`doc-${index}`}
           className="flex flex-wrap items-center justify-between gap-2 text-xs text-muted-foreground"
         >
           <div className="flex flex-wrap items-center gap-1.5">
-            <span className="font-medium text-foreground">Document</span>
+            <span className="font-medium text-foreground">{t("taskPanelRecords.records.history.document")}</span>
             <span className="font-mono text-xs">{revLabel}</span>
             {diff.changeSummary ? (
               <span className="truncate text-muted-foreground">· {diff.changeSummary}</span>
@@ -138,7 +139,7 @@ function renderDiffItem(params: {
               className="h-6 px-1.5 text-xs text-muted-foreground hover:text-foreground"
             >
               <FileDiff className="size-3" />
-              View diff
+              {t("taskPanelRecords.records.history.viewDiff")}
             </Button>
           ) : null}
         </div>
@@ -147,7 +148,7 @@ function renderDiffItem(params: {
 
     if (diff.field === "attachments") {
       const col = diff.colId ? columnsById.get(diff.colId) : undefined;
-      const label = col?.name ?? diff.colName ?? (diff.colId ? diff.colKey : "Notes attachments");
+      const label = col?.name ?? diff.colName ?? (diff.colId ? diff.colKey : t("taskPanelRecords.records.history.notesAttachments"));
       return (
         <div key={`att-${index}`} className="flex flex-wrap items-center gap-1.5 text-xs">
           <span className="font-medium text-foreground">{label}</span>
@@ -174,13 +175,13 @@ function renderDiffItem(params: {
     if (diff.field === "issues") {
       return (
         <div key={`iss-${index}`} className="flex flex-wrap items-center gap-1.5 text-xs">
-          <span className="font-medium text-foreground">Tasks</span>
+          <span className="font-medium text-foreground">{t("nav.tasks")}</span>
           {diff.added.map((item, i) => (
             <span
               key={`add-${item.issueId ?? i}`}
               className="rounded bg-muted px-1.5 py-0.5 font-mono text-xs text-foreground"
             >
-              + {item.redacted ? "Private task" : (item.identifier ?? "Task")}
+              + {item.redacted ? t("taskPanelRecords.records.history.privateTask") : (item.identifier ?? t("taskPanelRecords.records.history.task"))}
             </span>
           ))}
           {(diff.updated ?? []).map((item, i) => (
@@ -188,7 +189,7 @@ function renderDiffItem(params: {
               key={`upd-${item.issueId ?? i}`}
               className="rounded bg-muted px-1.5 py-0.5 font-mono text-xs text-foreground"
             >
-              ~ {item.redacted ? "Private task" : (item.identifier ?? "Task")}
+              ~ {item.redacted ? t("taskPanelRecords.records.history.privateTask") : (item.identifier ?? t("taskPanelRecords.records.history.task"))}
             </span>
           ))}
           {diff.removed.map((item, i) => (
@@ -196,14 +197,14 @@ function renderDiffItem(params: {
               key={`rem-${item.issueId ?? i}`}
               className="rounded bg-muted/60 px-1.5 py-0.5 font-mono text-xs text-muted-foreground line-through"
             >
-              − {item.redacted ? "Private task" : (item.identifier ?? "Task")}
+              − {item.redacted ? t("taskPanelRecords.records.history.privateTask") : (item.identifier ?? t("taskPanelRecords.records.history.task"))}
             </span>
           ))}
         </div>
       );
     }
 
-    const fieldLabel = SYSTEM_FIELD_LABELS[diff.field] ?? diff.field;
+    const fieldLabel = (SYSTEM_FIELD_LABELS[diff.field] ? t(SYSTEM_FIELD_LABELS[diff.field]!) : diff.field);
     return (
       <div
         key={`sys-${diff.field}-${index}`}
@@ -228,9 +229,9 @@ function renderDiffItem(params: {
     const added = Array.isArray(diff.added) ? diff.added : [];
     const removed = Array.isArray(diff.removed) ? diff.removed : [];
     const resolveTitle = (id: unknown) => {
-      if (typeof id !== "string") return "Record";
+      if (typeof id !== "string") return t("taskPanelRecords.records.fields.record");
       const meta = entry.relatedRecordTitles?.[id];
-      if (!meta) return "Record";
+      if (!meta) return t("taskPanelRecords.records.fields.record");
       return meta.title;
     };
     return (
@@ -326,6 +327,7 @@ export function RecordHistorySection({
   onOpenDocumentDiff,
   className,
 }: RecordHistorySectionProps) {
+  useTranslation();
   const [expanded, setExpanded] = useState(defaultExpanded);
   const [activeTab, setActiveTab] = useState<HistoryFilterTab>("all");
 
@@ -381,7 +383,7 @@ export function RecordHistorySection({
   }, [activeTab, historyQuery.data]);
 
   return (
-    <section aria-label="Record history" className={cn("space-y-2.5", className)}>
+    <section aria-label={t("taskPanelRecords.records.history.sectionLabel")} className={cn("space-y-2.5", className)}>
       <div className="flex items-center justify-between gap-2">
         <button
           type="button"
@@ -395,11 +397,11 @@ export function RecordHistorySection({
             <ChevronRight className="size-3.5" aria-hidden="true" />
           )}
           <History className="size-3.5" aria-hidden="true" />
-          <span>History</span>
+          <span>{t("taskPanelRecords.records.history.title")}</span>
         </button>
 
         {expanded ? (
-          <div className="flex items-center gap-1" role="tablist" aria-label="Filter history">
+          <div className="flex items-center gap-1" role="tablist" aria-label={t("taskPanelRecords.records.history.filter")}>
             {FILTER_TABS.map((tab) => (
               <button
                 key={tab.id}
@@ -414,7 +416,7 @@ export function RecordHistorySection({
                     : "text-muted-foreground hover:bg-muted/40 hover:text-foreground",
                 )}
               >
-                {tab.label}
+                {t(tab.label)}
               </button>
             ))}
           </div>
@@ -430,15 +432,15 @@ export function RecordHistorySection({
                   <div className="flex flex-wrap items-center gap-1.5 text-xs text-muted-foreground">
                     <ActorIcon actorType={entry.actorType} />
                     <span className="font-medium text-foreground">
-                      {entry.actorLabel ?? "System"}
+                      {entry.actorLabel ?? t("taskPanelRecords.records.history.system")}
                     </span>
-                    <span>· {EVENT_KIND_LABELS[entry.eventKind]}</span>
+                    <span>· {t(EVENT_KIND_LABELS[entry.eventKind])}</span>
                     {entry.actorRunId ? (
                       <Link
                         to={`/agents/${entry.actorAgentId ?? ""}/runs/${entry.actorRunId}`}
                         className="font-mono text-xs text-info hover:underline"
                       >
-                        run
+                        {t("taskPanelRecords.records.history.run")}
                       </Link>
                     ) : null}
                     <span className="ml-auto font-mono text-xs text-muted-foreground">
@@ -465,11 +467,11 @@ export function RecordHistorySection({
               ))}
             </ol>
           ) : historyQuery.isLoading ? (
-            <p className="py-3 text-xs text-muted-foreground">Loading history…</p>
+            <p className="py-3 text-xs text-muted-foreground">{t("taskPanelRecords.records.history.loading")}</p>
           ) : historyQuery.error ? (
-            <p className="py-3 text-xs text-destructive">Could not load record history.</p>
+            <p className="py-3 text-xs text-destructive">{t("taskPanelRecords.records.history.loadFailed")}</p>
           ) : (
-            <p className="py-3 text-xs text-muted-foreground">No recorded changes yet.</p>
+            <p className="py-3 text-xs text-muted-foreground">{t("taskPanelRecords.records.history.empty")}</p>
           )}
 
           {historyQuery.hasNextPage ? (
@@ -482,7 +484,7 @@ export function RecordHistorySection({
                 onClick={() => void historyQuery.fetchNextPage()}
                 className="text-xs text-muted-foreground hover:text-foreground"
               >
-                {historyQuery.isFetchingNextPage ? "Loading…" : "Load more"}
+                {historyQuery.isFetchingNextPage ? t("taskPanelRecords.records.loading") : t("taskPanelRecords.records.loadMore")}
               </Button>
             </div>
           ) : null}

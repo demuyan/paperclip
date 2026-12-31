@@ -1,4 +1,5 @@
 import { CatalogTile } from "@/components/CatalogTile";
+import { t } from "@/i18n";
 import type { ReactNode } from "react";
 import {
   BarChart3,
@@ -92,8 +93,8 @@ export function PluginTile({
               installed && "opacity-0 transition-opacity group-hover:opacity-100 focus-visible:opacity-100",
             )}
             disabled={action.disabled}
-            title={action.title ?? `${action.label} ${name}`}
-            aria-label={`${action.label} ${name}`}
+            title={action.title ?? t("miscScreens.apps.actionForName", { action: action.label, name })}
+            aria-label={t("miscScreens.apps.actionForName", { action: action.label, name })}
             onClick={action.onSelect}
           >
             <Plus aria-hidden />

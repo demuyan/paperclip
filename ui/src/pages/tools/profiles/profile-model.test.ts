@@ -105,7 +105,7 @@ describe("toggleApp / toggleTool", () => {
     let sel = toggleApp(g, undefined); // all
     sel = toggleTool(g, sel, "g-delete");
     expect(sel).toEqual({ kind: "all_except", excluded: ["g-delete"] });
-    expect(appSelectionLabel(g, sel)).toBe("All Gmail except 1");
+    expect(appSelectionLabel(g, sel)).toBe("1 個を除く Gmail のすべて");
     expect(appCheckState(g, sel)).toBe("indeterminate");
     // re-check it -> back to all
     sel = toggleTool(g, sel, "g-delete");
@@ -117,7 +117,7 @@ describe("toggleApp / toggleTool", () => {
     let sel = toggleTool(g, undefined, "g-list");
     sel = toggleTool(g, sel, "g-read");
     expect(sel).toEqual({ kind: "some", included: ["g-list", "g-read"] });
-    expect(appSelectionLabel(g, sel)).toBe("2 of 4 Gmail tools");
+    expect(appSelectionLabel(g, sel)).toBe("Gmail のツール 4 個中 2 個");
   });
 
   it("keeps an explicit selection when every current tool is checked", () => {

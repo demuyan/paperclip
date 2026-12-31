@@ -1,3 +1,4 @@
+import { t, useTranslation } from "@/i18n";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import {
   ChevronLeft,
@@ -78,6 +79,7 @@ export function RecordMediaPreviewDialog({
   removeDisabled = false,
   contextLabel,
 }: RecordMediaPreviewDialogProps) {
+  useTranslation();
   const items = useMemo<readonly RecordHydratedAttachment[]>(() => {
     if (attachments && attachments.length > 0) return attachments;
     return attachment ? [attachment] : [];
@@ -207,8 +209,8 @@ export function RecordMediaPreviewDialog({
               variant="outline"
               size="icon"
               onClick={goPrev}
-              aria-label="Previous file"
-              title="Previous file (←)"
+              aria-label={t("taskPanelRecords.records.media.previousFile")}
+              title={t("taskPanelRecords.records.media.previousFileHint")}
               className="size-8 shrink-0 rounded-full bg-background/80 sm:size-9"
             >
               <ChevronLeft className="size-4" />
@@ -244,7 +246,7 @@ export function RecordMediaPreviewDialog({
                     // Ignore seek errors on synthetic test streams.
                   }
                 }}
-                aria-label={`Video player for ${current.filename}`}
+                aria-label={t("taskPanelRecords.records.media.videoPlayerFor", { filename: current.filename })}
                 className="h-auto max-h-full w-auto max-w-full rounded-md bg-muted/40 object-contain"
               />
             ) : current.mediaKind === "audio" ? (
@@ -252,7 +254,7 @@ export function RecordMediaPreviewDialog({
                 key={current.assetId}
                 src={current.contentPath}
                 controls
-                aria-label={`Audio player for ${current.filename}`}
+                aria-label={t("taskPanelRecords.records.media.audioPlayerFor", { filename: current.filename })}
                 className="w-full"
               />
             ) : (
@@ -278,8 +280,8 @@ export function RecordMediaPreviewDialog({
               variant="outline"
               size="icon"
               onClick={goNext}
-              aria-label="Next file"
-              title="Next file (→)"
+              aria-label={t("taskPanelRecords.records.media.nextFile")}
+              title={t("taskPanelRecords.records.media.nextFileHint")}
               className="size-8 shrink-0 rounded-full bg-background/80 sm:size-9"
             >
               <ChevronRight className="size-4" />
@@ -289,7 +291,7 @@ export function RecordMediaPreviewDialog({
 
         {hasMultiple ? (
           <div
-            aria-label="Gallery files"
+            aria-label={t("taskPanelRecords.records.media.galleryFiles")}
             className="shrink-0 overflow-x-auto px-1 py-1"
           >
             <div className="mx-auto flex w-max items-center gap-2">
@@ -300,7 +302,7 @@ export function RecordMediaPreviewDialog({
                     key={`${item.assetId}-${idx}`}
                     type="button"
                     onClick={() => setCurrentIndex(idx)}
-                    aria-label={`View ${item.filename}`}
+                    aria-label={t("taskPanelRecords.records.media.view", { filename: item.filename })}
                     aria-current={isActive ? "true" : undefined}
                     title={item.filename}
                     className={cn(
@@ -340,7 +342,7 @@ export function RecordMediaPreviewDialog({
               size="sm"
               onClick={() => onOpenChange(false)}
             >
-              Close
+              {t("common.close")}
             </Button>
             {onRemove && !removeDisabled ? (
               <Button
@@ -356,7 +358,7 @@ export function RecordMediaPreviewDialog({
                 className="text-destructive hover:bg-destructive/10 hover:text-destructive"
               >
                 <Trash2 className="size-3.5" />
-                Remove
+                {t("common.remove")}
               </Button>
             ) : null}
           </div>
@@ -369,7 +371,7 @@ export function RecordMediaPreviewDialog({
                 rel="noopener noreferrer"
               >
                 <ExternalLink className="size-3.5" />
-                Open
+                {t("taskPanelRecords.records.table.open")}
               </a>
             </Button>
             <Button asChild size="sm">
@@ -380,7 +382,7 @@ export function RecordMediaPreviewDialog({
                 rel="noopener noreferrer"
               >
                 <Download className="size-3.5" />
-                Download
+                {t("taskPanelRecords.records.media.downloadLabel")}
               </a>
             </Button>
           </div>

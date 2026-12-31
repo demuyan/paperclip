@@ -4,6 +4,7 @@ import { flushSync } from "react-dom";
 import { createRoot, type Root } from "react-dom/client";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { t } from "@/i18n";
 import { getConnectableAppDefinition, type ToolApplication, type ToolConnection } from "@paperclipai/shared";
 import { ConnectionSetupFlow } from "./ConnectionSetupFlow";
 
@@ -179,7 +180,7 @@ describe("ConnectionSetupFlow — Slack customer OAuth error surface and guidanc
 
     const alert = container.querySelector('[role="alert"]');
     expect(alert, "expected OAuth failure banner to be visible on KeyStep").not.toBeNull();
-    expect(alert?.textContent).toMatch(/rejected the requested permissions/i);
+    expect(alert?.textContent).toContain(t("miscScreens.oauthFailure.provider.invalid_scope"));
   });
 
   it("surfaces Slack MCP disabled callback errors in an alert banner on KeyStep", async () => {
@@ -190,7 +191,7 @@ describe("ConnectionSetupFlow — Slack customer OAuth error surface and guidanc
 
     const alert = container.querySelector('[role="alert"]');
     expect(alert, "expected Slack MCP disabled error banner to be visible").not.toBeNull();
-    expect(alert?.textContent).toMatch(/Slack MCP access is disabled/i);
+    expect(alert?.textContent).toContain(t("miscScreens.oauthFailure.slackMcpDisabled"));
   });
 
   it("shows Slack MCP setup prerequisites alongside the customer OAuth client fields", async () => {
@@ -244,7 +245,7 @@ describe("ConnectionSetupFlow — Slack customer OAuth error surface and guidanc
 
       const alert = container.querySelector('[role="alert"]');
       expect(alert).not.toBeNull();
-      expect(alert?.textContent).toBe("Authorization was cancelled or declined. Your saved connection was not changed.");
+      expect(alert?.textContent).toBe(t("miscScreens.oauthFailure.cancelled"));
     }
   });
 

@@ -157,7 +157,7 @@ export function AppDetail(props: { renderActions?: (connection: ToolConnection) 
   if (connection.isPending || view.kind === "reconnecting") return <p role="status">接続を読み込み中…</p>;
   if (view.kind === "error" && view.errorKind === "not_found") return <AppNotFound />;
   if (view.kind === "error") {
-    return <QueryErrorState size="page" error={connection.error} action="接続を読み込む" onRetry={view.retry} retrying={view.isFetching} />;
+    return <QueryErrorState size="page" error={connection.error} action="接続の読み込み" onRetry={view.retry} retrying={view.isFetching} />;
   }
   const pluginKey = connection.data && aiConnectionRouterPluginKey(connection.data);
   // Keyed so page state, such as a failed refresh's recovery link, never carries over to another connection.
@@ -896,7 +896,7 @@ function StandardAppDetail({ renderActions, renderAgentSettings, renderConnectio
   }
   if (connectionView.kind === "error" && connectionView.errorKind === "not_found") return <AppNotFound />;
   if (connectionView.kind === "error") {
-    return <AppReadError size="page" action="接続を読み込む" failure={connectionView} />;
+    return <AppReadError size="page" action="接続の読み込み" failure={connectionView} />;
   }
   if (!connection) return <AppNotFound />;
 

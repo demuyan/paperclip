@@ -1,3 +1,4 @@
+import { t, useTranslation } from "@/i18n";
 import { useCallback, useEffect, useMemo, useRef, useState, type ChangeEvent } from "react";
 import { useInfiniteQuery } from "@tanstack/react-query";
 import {
@@ -134,7 +135,7 @@ function InlineAttachmentMetaRow({
       {onPreview ? (
         <button
           type="button"
-          aria-label={`Preview ${attachment.filename}`}
+          aria-label={t("taskPanelRecords.records.media.preview", { filename: attachment.filename })}
           onClick={onPreview}
           className="flex min-w-0 flex-1 items-center gap-2.5 text-left"
         >
@@ -150,16 +151,16 @@ function InlineAttachmentMetaRow({
           download={attachment.filename}
           target="_blank"
           rel="noopener noreferrer"
-          aria-label={`Download ${attachment.filename}`}
+          aria-label={t("taskPanelRecords.records.media.download", { filename: attachment.filename })}
           className="inline-flex items-center gap-1 rounded px-2 py-1 text-xs text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
         >
           <Download className="size-3.5" />
-          <span>Download</span>
+          <span>{t("taskPanelRecords.records.media.downloadLabel")}</span>
         </a>
         {canRemove && onRemove ? (
           <button
             type="button"
-            aria-label={`Remove ${attachment.filename}`}
+            aria-label={t("taskPanelRecords.records.media.remove", { filename: attachment.filename })}
             onClick={onRemove}
             className="inline-flex size-6 items-center justify-center rounded text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
           >
@@ -177,12 +178,12 @@ function resolveRevisionAuthor(
   agentLabels?: ReadonlyMap<string, string>,
 ): string {
   if (revision.createdByAgentId) {
-    return agentLabels?.get(revision.createdByAgentId) ?? "Agent";
+    return agentLabels?.get(revision.createdByAgentId) ?? t("taskPanelRecords.records.share.agent");
   }
   if (revision.createdByUserId) {
-    return userLabels?.get(revision.createdByUserId) ?? "User";
+    return userLabels?.get(revision.createdByUserId) ?? t("common.user");
   }
-  return "System";
+  return t("taskPanelRecords.records.history.system");
 }
 
 function toDocumentDiffRevisions(
@@ -288,7 +289,7 @@ function RecordDocumentHistoryMenu({
             type="button"
             variant="ghost"
             size="xs"
-            aria-label="Document history"
+            aria-label={t("taskPanelRecords.records.doc.history")}
             className="font-mono text-xs text-muted-foreground hover:text-foreground"
           >
             <History className="size-3.5" />
@@ -298,7 +299,7 @@ function RecordDocumentHistoryMenu({
         <DropdownMenuContent align="end" className={cn("w-80 p-1.5", ANALYTICS_WORK_CONTENT_CLASS)}>
           <div className="flex items-center justify-between border-b border-border/60 px-2 py-1.5">
             <span className="text-xs font-medium text-foreground">
-              Document revisions
+              {t("taskPanelRecords.records.doc.revisions")}
             </span>
             {latestRevNumber >= 2 ? (
               <Button
@@ -309,7 +310,7 @@ function RecordDocumentHistoryMenu({
                 className="h-6 px-2 text-xs text-muted-foreground hover:text-foreground"
               >
                 <FileDiff className="size-3" />
-                Compare
+                {t("taskPanelRecords.records.doc.compare")}
               </Button>
             ) : null}
           </div>
@@ -333,7 +334,7 @@ function RecordDocumentHistoryMenu({
                             </span>
                             {rev.isLatest ? (
                               <span className="rounded bg-muted px-1 py-0.5 text-xs font-medium text-muted-foreground">
-                                Latest
+                                {t("taskPanelRecords.records.doc.latest")}
                               </span>
                             ) : null}
                             <span className="truncate text-muted-foreground">
@@ -356,13 +357,13 @@ function RecordDocumentHistoryMenu({
                               type="button"
                               variant="ghost"
                               size="xs"
-                              aria-label={`Diff revision v${rev.revisionNumber}`}
+                              aria-label={t("taskPanelRecords.records.doc.diffRevision", { number: rev.revisionNumber })}
                               onClick={() =>
                                 handleOpenDiff(rev.revisionNumber - 1, rev.revisionNumber)
                               }
                               className="h-6 px-1.5 text-xs text-muted-foreground hover:text-foreground"
                             >
-                              Diff
+                              {t("taskPanelRecords.records.doc.diff")}
                             </Button>
                           ) : null}
                           {!rev.isLatest && !readOnly && onRestoreRevision ? (
@@ -371,12 +372,12 @@ function RecordDocumentHistoryMenu({
                               variant="ghost"
                               size="xs"
                               disabled={pending || Boolean(restoringRevisionId)}
-                              aria-label={`Restore revision v${rev.revisionNumber}`}
+                              aria-label={t("taskPanelRecords.records.doc.restoreRevision", { number: rev.revisionNumber })}
                               onClick={() => void handleRestore(rev.id)}
                               className="h-6 px-1.5 text-xs text-muted-foreground hover:text-foreground"
                             >
                               <RotateCcw className="size-3" />
-                              {isRestoringThis ? "…" : "Restore"}
+                              {isRestoringThis ? "…" : t("common.restore")}
                             </Button>
                           ) : null}
                         </div>
@@ -395,23 +396,23 @@ function RecordDocumentHistoryMenu({
                       className="w-full text-xs text-muted-foreground hover:text-foreground"
                     >
                       {revisionsQuery.isFetchingNextPage
-                        ? "Loading older revisions…"
-                        : "Load older revisions"}
+                        ? t("taskPanelRecords.records.doc.loadingOlder")
+                        : t("taskPanelRecords.records.doc.loadOlder")}
                     </Button>
                   </div>
                 ) : null}
               </>
             ) : revisionsQuery.isLoading ? (
               <div className="px-2 py-4 text-center text-xs text-muted-foreground">
-                Loading revisions…
+                {t("taskPanelRecords.records.doc.loadingRevisions")}
               </div>
             ) : revisionsQuery.error ? (
               <div className="px-2 py-4 text-center text-xs text-destructive">
-                Could not load revisions.
+                {t("taskPanelRecords.records.doc.revisionsFailed")}
               </div>
             ) : (
               <div className="px-2 py-4 text-center text-xs text-muted-foreground">
-                No revisions yet.
+                {t("taskPanelRecords.records.doc.noRevisions")}
               </div>
             )}
           </div>
@@ -478,6 +479,7 @@ export function RecordDocumentSection({
   onUploadInlineAttachment,
   onRemoveInlineAttachment,
 }: RecordDocumentSectionProps) {
+  useTranslation();
   const theme = useResolvedTheme();
   const savedBody = document?.body ?? body ?? "";
   const [editing, setEditing] = useState(false);
@@ -658,7 +660,7 @@ export function RecordDocumentSection({
       id: normalizedSrc,
       assetId: normalizedSrc,
       columnId: null,
-      filename: filenameSegment || "Image",
+      filename: filenameSegment || t("taskPanelRecords.records.media.image"),
       contentType: "image/png",
       byteSize: 0,
       mediaKind: "image",
@@ -670,7 +672,7 @@ export function RecordDocumentSection({
   if (editing) {
     return (
       <section
-        aria-label="Record notes editor"
+        aria-label={t("taskPanelRecords.records.doc.notesEditor")}
         className="space-y-3"
         onKeyDown={(event) => {
           if (event.key === "Escape" && draftBody === savedBody) {
@@ -683,7 +685,7 @@ export function RecordDocumentSection({
           ref={attachInputRef}
           type="file"
           multiple
-          aria-label="Attach file to notes"
+          aria-label={t("taskPanelRecords.records.doc.attachToNotes")}
           onChange={(e) => void handleAttachFileSelection(e)}
           className="sr-only"
         />
@@ -693,8 +695,8 @@ export function RecordDocumentSection({
             ref={editorRef}
             value={draftBody}
             onChange={setDraftBody}
-            ariaLabel="Record document Markdown body"
-            placeholder="Write notes, or drop images, videos, and files…"
+            ariaLabel={t("taskPanelRecords.records.doc.markdownBody")}
+            placeholder={t("taskPanelRecords.records.doc.placeholder")}
             bordered={false}
             className="bg-transparent"
             contentClassName={RECORD_DOCUMENT_CONTENT_CLASS}
@@ -729,7 +731,7 @@ export function RecordDocumentSection({
                 {onRemoveInlineAttachment && att.columnId === null ? (
                   <button
                     type="button"
-                    aria-label={`Remove ${att.filename}`}
+                    aria-label={t("taskPanelRecords.records.media.remove", { filename: att.filename })}
                     onClick={() => void onRemoveInlineAttachment(att.assetId)}
                     className="inline-flex size-4 items-center justify-center rounded text-muted-foreground hover:bg-accent hover:text-foreground"
                   >
@@ -750,7 +752,7 @@ export function RecordDocumentSection({
               disabled={pending || uploadingInline}
               onClick={handleCancel}
             >
-              Cancel
+              {t("common.cancel")}
             </Button>
             {onUploadInlineAttachment ? (
               <Button
@@ -758,11 +760,11 @@ export function RecordDocumentSection({
                 variant="outline"
                 size="sm"
                 disabled={pending || uploadingInline}
-                aria-label="Attach file"
+                aria-label={t("taskPanelRecords.records.doc.attachFile")}
                 onClick={() => attachInputRef.current?.click()}
               >
                 <Paperclip className="size-3.5" />
-                <span>{uploadingInline ? "Uploading…" : "Attach"}</span>
+                <span>{uploadingInline ? t("taskPanelRecords.records.files.uploading") : t("taskPanelRecords.records.doc.attach")}</span>
               </Button>
             ) : null}
           </div>
@@ -773,7 +775,7 @@ export function RecordDocumentSection({
             disabled={pending || uploadingInline}
             onClick={handleSave}
           >
-            {pending ? "Saving…" : "Save"}
+            {pending ? t("taskPanelRecords.records.dialogs.saving") : t("common.save")}
           </Button>
         </div>
       </section>
@@ -784,7 +786,7 @@ export function RecordDocumentSection({
     const latestRevNumber = document?.latestRevisionNumber ?? 0;
     const isEmptyNotes = !savedBody.trim() && inlineMediaAttachments.length === 0;
     return (
-      <section aria-label="Record notes" className="group/doc space-y-3">
+      <section aria-label={t("taskPanelRecords.records.doc.notes")} className="group/doc space-y-3">
         {!readOnly || canShowHistory ? (
           <div className="flex items-center justify-end gap-1">
             {canShowHistory && companyId ? (
@@ -806,12 +808,12 @@ export function RecordDocumentSection({
                 type="button"
                 variant="ghost"
                 size="xs"
-                aria-label="Edit notes"
+                aria-label={t("taskPanelRecords.records.doc.editNotes")}
                 onClick={startEditing}
                 className="text-muted-foreground hover:text-foreground"
               >
                 <FilePenLine className="size-3.5" />
-                Edit
+                {t("common.edit")}
               </Button>
             ) : null}
           </div>
@@ -823,7 +825,7 @@ export function RecordDocumentSection({
             onClick={startEditing}
             className="min-h-24 w-full rounded-md px-1.5 py-2 text-left text-sm text-muted-foreground/60 transition-colors hover:bg-muted/25 hover:text-muted-foreground"
           >
-            Add notes…
+            {t("taskPanelRecords.records.doc.addNotes")}
           </button>
         ) : null}
 
@@ -843,7 +845,7 @@ export function RecordDocumentSection({
         ) : null}
 
         {inlineMediaAttachments.length > 0 ? (
-          <div className="space-y-2.5 px-1.5" aria-label="Attached media and files">
+          <div className="space-y-2.5 px-1.5" aria-label={t("taskPanelRecords.records.doc.attachedMedia")}>
             {inlineMediaAttachments.map((att) => {
               const sizeLabel = formatRecordByteSize(att.byteSize);
               const canRemove = Boolean(
@@ -865,7 +867,7 @@ export function RecordDocumentSection({
                       playsInline
                       preload="auto"
                       onLoadedMetadata={(e) => seekInitialVideoFrame(e.currentTarget)}
-                      aria-label={`Video player for ${att.filename}`}
+                      aria-label={t("taskPanelRecords.records.media.videoPlayerFor", { filename: att.filename })}
                       className="block max-h-96 w-full bg-muted/30"
                     />
                     <figcaption className="border-t border-border/60">
@@ -888,7 +890,7 @@ export function RecordDocumentSection({
                   >
                     <button
                       type="button"
-                      aria-label={`Preview ${att.filename}`}
+                      aria-label={t("taskPanelRecords.records.media.preview", { filename: att.filename })}
                       onClick={() => setPreviewAttachment(att)}
                       className="block w-full bg-muted/20 p-2"
                     >
@@ -923,7 +925,7 @@ export function RecordDocumentSection({
                       <audio
                         src={att.contentPath}
                         controls
-                        aria-label={`Audio player for ${att.filename}`}
+                        aria-label={t("taskPanelRecords.records.media.audioPlayerFor", { filename: att.filename })}
                         className="w-full"
                       />
                     </div>
@@ -969,7 +971,7 @@ export function RecordDocumentSection({
               return {
                 attachments: notesGalleryAttachments,
                 initialIndex: galleryIdx,
-                contextLabel: "Attachments",
+                contextLabel: t("taskPanelRecords.records.doc.attachments"),
               };
             }
             return { attachment: previewAttachment };
@@ -988,13 +990,13 @@ export function RecordDocumentSection({
   }
 
   return (
-    <section aria-label="Record notes">
+    <section aria-label={t("taskPanelRecords.records.doc.notes")}>
       <button
         type="button"
         onClick={startEditing}
         className="min-h-24 w-full rounded-md px-1.5 py-2 text-left text-sm text-muted-foreground/60 transition-colors hover:bg-muted/25 hover:text-muted-foreground"
       >
-        Add notes…
+        {t("taskPanelRecords.records.doc.addNotes")}
       </button>
     </section>
   );

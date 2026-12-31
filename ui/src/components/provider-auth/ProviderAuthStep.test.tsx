@@ -5,6 +5,7 @@ import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { ProviderAuthStep } from "./ProviderAuthStep";
 
+import { t } from "@/i18n";
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 (globalThis as any).IS_REACT_ACT_ENVIRONMENT = true;
 
@@ -155,8 +156,8 @@ function buttonByText(label: string) {
 
 describe("ProviderAuthStep inline subscription card and Connections", () => {
   it.each([
-    ["claude_local", "Waiting for code…"],
-    ["codex_local", "Waiting…"],
+    ["claude_local", "setupFlow.login.waitingForCode"],
+    ["codex_local", "setupFlow.login.waiting"],
   ] as const)("keeps %s sign-in in the inline card and hides footer when configured", async (adapter, waiting) => {
     mocks.healthGet.mockResolvedValue({ localAiLoginSupported: true });
     mocks.checkLocalLogin.mockResolvedValue({
@@ -194,17 +195,17 @@ describe("ProviderAuthStep inline subscription card and Connections", () => {
     });
     await vi.waitFor(() => {
       const signIn = host.querySelector<HTMLAnchorElement>('a[href="https://example.test/login"]');
-      expect(signIn?.textContent?.trim()).toBe("Sign in");
+      expect(signIn?.textContent?.trim()).toBe(t("setupFlow.login.signIn"));
       expect(signIn?.target).toBe("_blank");
       expect(signIn?.relList.contains("noopener")).toBe(true);
       expect(signIn?.relList.contains("noreferrer")).toBe(true);
     });
     flushSync(() => host.querySelector<HTMLAnchorElement>('a[href="https://example.test/login"]')!.click());
-    expect(buttonByText(waiting)?.disabled).toBe(true);
+    expect(buttonByText(t(waiting))?.disabled).toBe(true);
     expect(buttonByText("Next")).toBeUndefined();
-    expect(buttonByText("Back")).toBeUndefined();
+    expect(buttonByText(t("common.back"))).toBeUndefined();
     const reopen = host.querySelector('a[href="https://example.test/login"]');
-    expect(reopen?.textContent).toBe("Open sign-in link again");
+    expect(reopen?.textContent).toBe(t("setupFlow.login.reopenLink"));
   });
 
   it("auto-saves a ready local account and completes once", async () => {
@@ -267,13 +268,13 @@ describe("ProviderAuthStep hosted Google Antigravity sign-in", () => {
 
     await vi.waitFor(() => expect(mocks.startLocalLogin).toHaveBeenCalledTimes(1));
     await vi.waitFor(() =>
-      expect(host.querySelector('input[aria-label="Antigravity authorization code or callback URL"]')).not.toBeNull(),
+      expect(host.querySelector(`input[aria-label="${t("setupFlow.login.antigravityAuthCodeOrUrl")}"]`)).not.toBeNull(),
     );
     expect(host.querySelector('img[src="/brands/apps/antigravity.svg"]')).not.toBeNull();
 
     const openSpy = vi.spyOn(window, "open").mockReturnValue(null);
     try {
-      const signInCta = buttonByText("Sign in to Antigravity");
+      const signInCta = buttonByText(t("setupFlow.login.signInTo", { provider: "Antigravity" }));
       expect(signInCta).toBeDefined();
       expect(signInCta!.disabled).toBe(false);
       flushSync(() => signInCta!.click());
@@ -302,9 +303,9 @@ describe("ProviderAuthStep hosted Google Antigravity sign-in", () => {
     await vi.waitFor(() =>
       expect(host.textContent).toContain("Google sign-in did not complete. Start sign-in again."),
     );
-    const startSignInCta = buttonByText("Start sign in");
+    const startSignInCta = buttonByText(t("setupFlow.login.startSignIn"));
     expect(startSignInCta).toBeDefined();
-    expect(buttonByText("Restart sign-in")).toBeUndefined();
+    expect(buttonByText(t("setupFlow.login.restartSignIn"))).toBeUndefined();
 
     flushSync(() => startSignInCta!.click());
     await vi.waitFor(() => expect(mocks.startLocalLogin).toHaveBeenCalledTimes(2));
@@ -324,7 +325,7 @@ describe("ProviderAuthStep hosted Google Antigravity sign-in", () => {
 
     await vi.waitFor(() => expect(mocks.startLocalLogin).toHaveBeenCalledTimes(1));
     await vi.waitFor(() =>
-      expect(host.querySelector('input[aria-label="Antigravity authorization code or callback URL"]')).not.toBeNull(),
+      expect(host.querySelector(`input[aria-label="${t("setupFlow.login.antigravityAuthCodeOrUrl")}"]`)).not.toBeNull(),
     );
     expect(host.textContent).toContain("127.0.0.1");
   });
@@ -412,7 +413,7 @@ describe("ProviderAuthStep mode switching, smart default, and saved credentials"
     });
     expect(host.querySelector("select")).toBeNull();
     expect(mocks.loginPanel).toHaveBeenCalled();
-    expect(buttonByText("Use API key instead")).toBeDefined();
+    expect(buttonByText(t("setupFlow.onboarding.useApiKey"))).toBeDefined();
   });
 
   it("uses smart default (API key when saved key exists and no subscription) when allowSavedCredentials is true", () => {
@@ -434,7 +435,7 @@ describe("ProviderAuthStep mode switching, smart default, and saved credentials"
     });
     expect(host.querySelector("select")?.value).toBe("k1");
     expect(buttonByText("Use saved API key")).toBeDefined();
-    expect(buttonByText("Use subscription instead")).toBeDefined();
+    expect(buttonByText(t("setupFlow.onboarding.useSubscription"))).toBeDefined();
   });
 
   it("preserves the pasted API key when switching providers via Switch to <Provider>", () => {
@@ -693,7 +694,7 @@ describe("ProviderAuthStep cancellation, retry CTA, and draft invalidation", () 
       onSessionChange?: (sessionId: string | null) => void;
     };
     flushSync(() => panelProps.onSessionChange?.("session-abc"));
-    flushSync(() => buttonByText("Back")!.click());
+    flushSync(() => buttonByText(t("common.back"))!.click());
 
     expect(onBack).toHaveBeenCalledOnce();
     expect(onSessionCancelled).toHaveBeenCalledWith("session-abc");
@@ -755,7 +756,7 @@ describe("ProviderAuthStep cancellation, retry CTA, and draft invalidation", () 
       );
     });
 
-    flushSync(() => buttonByText("Use API key instead")!.click());
+    flushSync(() => buttonByText(t("setupFlow.onboarding.useApiKey"))!.click());
     expect(onDraftChanged).toHaveBeenCalledTimes(1);
 
     const input = host.querySelector('input[type="password"], input[aria-label="API key"]') as HTMLInputElement;

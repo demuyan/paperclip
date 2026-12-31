@@ -324,7 +324,7 @@ export function Artifacts() {
       ) : artifactsView.kind === "error" ? (
         <QueryErrorState
           error={artifactsView.error}
-          action="成果物を読み込む"
+          action="成果物の読み込み"
           onRetry={artifactsView.retry}
           retrying={artifactsView.isFetching}
         />

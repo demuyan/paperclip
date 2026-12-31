@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { t } from "@/i18n";
 import type { CompanySkillVersion } from "@paperclipai/shared";
 import {
   formatReleaseDate,
@@ -47,7 +48,7 @@ describe("formatReleaseDate", () => {
 
 describe("releaseOptionLabel", () => {
   it("renders name and released date", () => {
-    expect(releaseOptionLabel(makeRelease())).toBe("V7 — Roster champion · released 2026-07-21");
+    expect(releaseOptionLabel(makeRelease())).toBe(t("miscScreens.agentSkills.releasedOn", { name: "V7 — Roster champion", date: "2026-07-21" }));
   });
 
   it("falls back gracefully without a date", () => {

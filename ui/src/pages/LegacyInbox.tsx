@@ -1663,7 +1663,7 @@ export function Inbox() {
       navigate(`/approvals/${id}?resolved=approved`);
     },
     onError: (err) => {
-      setActionError(describeError(err, { action: "このリクエストを承認" }).body);
+      setActionError(describeError(err, { action: "このリクエストの承認" }).body);
     },
   });
 
@@ -1674,7 +1674,7 @@ export function Inbox() {
       queryClient.invalidateQueries({ queryKey: queryKeys.approvals.list(selectedCompanyId!) });
     },
     onError: (err) => {
-      setActionError(describeError(err, { action: "このリクエストを却下" }).body);
+      setActionError(describeError(err, { action: "このリクエストの却下" }).body);
     },
   });
 
@@ -1689,7 +1689,7 @@ export function Inbox() {
       queryClient.invalidateQueries({ queryKey: queryKeys.companies.all });
     },
     onError: (err) => {
-      setActionError(describeError(err, { action: "参加リクエストを承認" }).body);
+      setActionError(describeError(err, { action: "参加リクエストの承認" }).body);
     },
   });
 
@@ -1702,7 +1702,7 @@ export function Inbox() {
       queryClient.invalidateQueries({ queryKey: queryKeys.sidebarBadges(selectedCompanyId!) });
     },
     onError: (err) => {
-      setActionError(describeError(err, { action: "参加リクエストを却下" }).body);
+      setActionError(describeError(err, { action: "参加リクエストの却下" }).body);
     },
   });
 
@@ -1730,7 +1730,7 @@ export function Inbox() {
     onError: (error) => {
       pushToast({
         title: "実行の再試行に失敗しました",
-        body: describeError(error, { action: "実行を再試行" }).body,
+        body: describeError(error, { action: "実行の再試行" }).body,
         tone: "error",
       });
     },
@@ -1803,7 +1803,7 @@ export function Inbox() {
       return { companyId: selectedCompanyId, previousData };
     },
     onError: (err, id, context) => {
-      setActionError(describeError(err, { action: "タスクをアーカイブ" }).body);
+      setActionError(describeError(err, { action: "タスクのアーカイブ" }).body);
       if (context?.companyId) clearLocalInboxArchive(context.companyId, id);
       setArchivingIssueIds((prev) => {
         const next = new Set(prev);
@@ -1844,7 +1844,7 @@ export function Inbox() {
       return { companyId: selectedCompanyId };
     },
     onError: (err, id, context) => {
-      setActionError(describeError(err, { action: "受信トレイのアーカイブを取り消し" }).body);
+      setActionError(describeError(err, { action: "受信トレイのアーカイブの取り消し" }).body);
       if (context?.companyId) {
         beginLocalInboxArchive(context.companyId, id);
         boundLocalInboxArchive(context.companyId, id);

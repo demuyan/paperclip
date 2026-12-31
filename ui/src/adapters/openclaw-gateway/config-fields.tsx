@@ -1,3 +1,4 @@
+import { t, useTranslation } from "@/i18n";
 import { uiStyle } from "@/lib/ui-refresh";
 import { configFieldsForSection } from "../config-sections";
 import { useEffect, useState } from "react";
@@ -111,6 +112,7 @@ export function OpenClawGatewayConfigFields({
   eff,
   mark,
 }: AdapterConfigFieldsProps) {
+  useTranslation();
   const configuredHeaders =
     config.headers && typeof config.headers === "object" && !Array.isArray(config.headers)
       ? (config.headers as Record<string, unknown>)
@@ -145,7 +147,7 @@ export function OpenClawGatewayConfigFields({
 
   return configFieldsForSection(section, (
     <>
-      <Field label="Gateway URL" hint={help.webhookUrl}>
+      <Field label={t("setupFlow.adapters.gatewayUrl")} hint={help.webhookUrl}>
         <DraftInput
           value={
             isCreate
@@ -173,7 +175,7 @@ export function OpenClawGatewayConfigFields({
 
       {/* Auth and Identity - available in both create and edit modes */}
       <SecretField
-        label="Gateway auth token"
+        label={t("setupFlow.adapters.gatewayAuthToken")}
         value={
           isCreate
             ? values!.authToken ?? ""
@@ -184,10 +186,10 @@ export function OpenClawGatewayConfigFields({
             ? set!({ authToken: v })
             : commitGatewayToken(v)
         }
-        placeholder="OpenClaw gateway token"
+        placeholder={t("setupFlow.adapters.openclawGatewayToken")}
       />
 
-      <Field label="Agent ID">
+      <Field label={t("setupFlow.adapters.agentId")}>
         <DraftInput
           value={
             isCreate
@@ -205,7 +207,7 @@ export function OpenClawGatewayConfigFields({
         />
       </Field>
 
-      <Field label="Session strategy">
+      <Field label={t("setupFlow.adapters.sessionStrategy")}>
         <select
           value={
             isCreate
@@ -219,14 +221,14 @@ export function OpenClawGatewayConfigFields({
           }
           className={inputClass}
         >
-          <option value="fixed">Fixed</option>
-          <option value="issue">Per issue</option>
-          <option value="run">Per run</option>
+          <option value="fixed">{t("setupFlow.adapters.fixed")}</option>
+          <option value="issue">{t("setupFlow.adapters.perIssue")}</option>
+          <option value="run">{t("setupFlow.adapters.perRun")}</option>
         </select>
       </Field>
 
       {(isCreate ? values!.sessionKeyStrategy ?? "fixed" : sessionStrategy) === "fixed" && (
-        <Field label="Session key">
+        <Field label={t("setupFlow.adapters.sessionKey")}>
           <DraftInput
             value={
               isCreate
@@ -246,7 +248,7 @@ export function OpenClawGatewayConfigFields({
       )}
 
       <SecretField
-        label="Password (alternative auth)"
+        label={t("setupFlow.adapters.passwordAlternativeAuth")}
         value={
           isCreate
             ? values!.password ?? ""
@@ -257,10 +259,10 @@ export function OpenClawGatewayConfigFields({
             ? set!({ password: v })
             : mark("adapterConfig", "password", v || undefined)
         }
-        placeholder="Gateway shared password"
+        placeholder={t("setupFlow.adapters.gatewaySharedPassword")}
       />
 
-      <Field label="Role">
+      <Field label={t("setupFlow.adapters.role")}>
         <DraftInput
           value={
             isCreate
@@ -278,7 +280,7 @@ export function OpenClawGatewayConfigFields({
         />
       </Field>
 
-      <Field label="Scopes (comma-separated)">
+      <Field label={t("setupFlow.adapters.scopes")}>
         <DraftInput
           value={
             isCreate
@@ -310,7 +312,7 @@ export function OpenClawGatewayConfigFields({
         mark={mark}
       />
 
-      <Field label="Paperclip API URL override">
+      <Field label={t("setupFlow.adapters.paperclipApiUrlOverride")}>
         <DraftInput
           value={
             isCreate
@@ -328,7 +330,7 @@ export function OpenClawGatewayConfigFields({
         />
       </Field>
 
-      <Field configSection="runPolicy" label="Timeout (seconds)">
+      <Field configSection="runPolicy" label={t("setupFlow.adapters.timeoutSeconds")}>
         <DraftInput
           value={
             isCreate
@@ -350,7 +352,7 @@ export function OpenClawGatewayConfigFields({
         />
       </Field>
 
-      <Field label="Headers JSON">
+      <Field label={t("setupFlow.adapters.headersJson")}>
         <HeadersJsonTextarea
           isCreate={isCreate}
           createDraft={isCreate ? values!.headersJson ?? "" : ""}
@@ -376,7 +378,7 @@ export function OpenClawGatewayConfigFields({
       </Field>
 
       {!isCreate && (
-        <Field label="Claimed API key path">
+        <Field label={t("setupFlow.adapters.claimedApiKeyPath")}>
           <DraftInput
             value={eff("adapterConfig", "claimedApiKeyPath", String(config.claimedApiKeyPath ?? ""))}
             onCommit={(v) => mark("adapterConfig", "claimedApiKeyPath", v || undefined)}
@@ -387,7 +389,7 @@ export function OpenClawGatewayConfigFields({
         </Field>
       )}
 
-      <Field configSection="runPolicy" label="Wait timeout (ms)">
+      <Field configSection="runPolicy" label={t("setupFlow.adapters.waitTimeoutMs")}>
         <DraftInput
           value={
             isCreate
@@ -411,7 +413,7 @@ export function OpenClawGatewayConfigFields({
         />
       </Field>
 
-      <Field label="Disable device auth">
+      <Field label={t("setupFlow.adapters.disableDeviceAuth")}>
         <label className="flex items-center gap-2 text-sm">
           <input
             type="checkbox"
@@ -426,11 +428,11 @@ export function OpenClawGatewayConfigFields({
                 : mark("adapterConfig", "disableDeviceAuth", e.target.checked || undefined)
             }
           />
-          Skip device key authentication
+          {t("setupFlow.adapters.skipDeviceKeyAuth")}
         </label>
       </Field>
 
-      <Field label="Auto-pair on first connect">
+      <Field label={t("setupFlow.adapters.autoPair")}>
         <label className="flex items-center gap-2 text-sm">
           <input
             type="checkbox"
@@ -445,14 +447,13 @@ export function OpenClawGatewayConfigFields({
                 : mark("adapterConfig", "autoPairOnFirstConnect", e.target.checked)
             }
           />
-          Automatically approve device pairing
+          {t("setupFlow.adapters.autoApprovePairing")}
         </label>
       </Field>
 
-      <Field label="Device auth">
+      <Field label={t("setupFlow.adapters.deviceAuth")}>
         <div className="text-xs text-muted-foreground leading-relaxed">
-          When enabled, Paperclip persists a device key during onboarding so pairing approvals
-          remain stable across runs.
+          {t("setupFlow.adapters.deviceAuthNote")}
         </div>
       </Field>
     </>

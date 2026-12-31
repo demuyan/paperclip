@@ -6,6 +6,7 @@ import { createRoot } from "react-dom/client";
 import { focusManager, QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { api } from "@/api/client";
+import { t } from "@/i18n";
 import type { AuditActionRecord } from "@/api/audit";
 import { ConnectivityProvider, createConnectivityStore, type ConnectivityStore } from "@/lib/connectivity";
 import { queryKeys } from "@/lib/queryKeys";
@@ -189,7 +190,7 @@ describe("AuditFeed infinite query stability", () => {
     expect(getSpy).toHaveBeenCalledTimes(1);
 
     const loadMoreButton = Array.from(container.querySelectorAll("button")).find(
-      (button) => button.textContent?.trim() === "Load more",
+      (button) => button.textContent?.trim() === t("miscScreens.audit.loadMore"),
     );
     expect(loadMoreButton).toBeTruthy();
 
@@ -291,7 +292,7 @@ describe("AuditFeed infinite query stability", () => {
 
     const findLoadMoreButton = () =>
       Array.from(container.querySelectorAll("button")).find(
-        (button) => button.textContent?.trim() === "Load more",
+        (button) => button.textContent?.trim() === t("miscScreens.audit.loadMore"),
       );
 
     expect(findLoadMoreButton()?.disabled).toBe(false);

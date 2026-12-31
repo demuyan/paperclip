@@ -1,3 +1,4 @@
+import { useTranslation } from "@/i18n";
 import { useResolvedViewerId } from "@/hooks/useResolvedViewerId";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
@@ -90,6 +91,7 @@ function ProvenanceLine({
  * hands the loaded data to `ResponsibilitiesHomeLayout`.
  */
 export function Responsibilities() {
+  useTranslation();
   const { selectedCompanyId, loading: companiesLoading } = useCompany();
   const viewer = useResolvedViewerId();
   const mountsOwnerDashboard = !viewer.error && Boolean(selectedCompanyId && viewer.userId);

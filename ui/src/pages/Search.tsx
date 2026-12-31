@@ -140,7 +140,7 @@ function shapeError(error: unknown): { message: string; status?: number } {
   if (!error) return { message: "不明なエラー" };
   const status = (error as { status?: number } | null)?.status;
   return {
-    message: describeError(error, { action: "検索を実行" }).body,
+    message: describeError(error, { action: "検索の実行" }).body,
     status: typeof status === "number" ? status : undefined,
   };
 }

@@ -1,3 +1,4 @@
+import { t, useTranslation } from "@/i18n";
 import { useEffect, type MutableRefObject } from "react";
 import { Check } from "lucide-react";
 import type { ManagedAiHarnessOption } from "../ai-connections/managed-harness";
@@ -26,6 +27,7 @@ export function OnboardingManagedHarnessStep({
   onSubmit: () => void;
   onRetrySetup: () => void;
 }) {
+  useTranslation();
   const effectiveDisabled = setupError ? loading : (!canSubmit || loading || preparingEnvironment);
 
   useEffect(() => {
@@ -44,10 +46,10 @@ export function OnboardingManagedHarnessStep({
       <div className="rounded-lg border border-border bg-card px-4 py-3.5 space-y-1.5">
         <div className="flex items-center gap-2 text-sm font-medium text-foreground">
           <Check className="size-4 text-primary shrink-0" />
-          <span>{managedHarness.label} is ready</span>
+          <span>{t("setupFlow.onboarding.harnessReady", { label: managedHarness.label })}</span>
         </div>
         <p className="text-xs text-muted-foreground leading-relaxed">
-          Use {managedHarness.label} with no sign-in, API key, or model setup required.
+          {t("setupFlow.onboarding.harnessNoSetup", { label: managedHarness.label })}
         </p>
       </div>
 
@@ -59,8 +61,8 @@ export function OnboardingManagedHarnessStep({
 
       <FooterNav
         onBack={onBack}
-        primaryLabel={setupError ? "Retry" : "Continue"}
-        loadingLabel={preparingEnvironment ? "Creating your agent…" : "Connecting…"}
+        primaryLabel={setupError ? t("setupFlow.onboarding.retry") : t("setupFlow.onboarding.continue")}
+        loadingLabel={preparingEnvironment ? t("setupFlow.onboarding.creatingAgent") : t("setupFlow.onboarding.connecting")}
         loading={loading || preparingEnvironment}
         primaryDisabled={effectiveDisabled}
         onPrimary={setupError ? onRetrySetup : onSubmit}

@@ -1,3 +1,4 @@
+import { t, useTranslation } from "@/i18n";
 import { useMemo, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Bot, Globe, Lock, Trash2, UserPlus } from "lucide-react";
@@ -53,9 +54,9 @@ import { cn } from "@/lib/utils";
 export type DatabaseShareLevel = "view" | "edit" | "manage";
 
 const SHARE_LEVEL_LABELS: Record<DatabaseShareLevel, string> = {
-  view: "Can view",
-  edit: "Can edit",
-  manage: "Can manage",
+  view: "taskPanelRecords.records.share.canView",
+  edit: "taskPanelRecords.records.share.canEdit",
+  manage: "taskPanelRecords.records.share.canManage",
 };
 
 export function permissionToShareLevel(
@@ -129,20 +130,20 @@ export function OpenDatabaseConfirmDialog({
   onOpenChange,
   onConfirm,
 }: OpenDatabaseConfirmDialogProps) {
+  useTranslation();
   return (
     <AlertDialog open={open} onOpenChange={onOpenChange}>
       <AlertDialogContent className={ANALYTICS_WORK_CONTENT_CLASS}>
         <AlertDialogHeader>
-          <AlertDialogTitle>Open {databaseName} to the company?</AlertDialogTitle>
+          <AlertDialogTitle>{t("taskPanelRecords.records.share.confirmOpenTitle", { name: databaseName })}</AlertDialogTitle>
           <AlertDialogDescription>
-            Everyone in the company and its agents will be able to browse and edit
-            records in this database.
+            {t("taskPanelRecords.records.share.confirmOpenBody")}
           </AlertDialogDescription>
         </AlertDialogHeader>
         <AlertDialogFooter className="sm:justify-between">
-          <AlertDialogCancel disabled={pending}>Cancel</AlertDialogCancel>
+          <AlertDialogCancel disabled={pending}>{t("common.cancel")}</AlertDialogCancel>
           <AlertDialogAction disabled={pending} onClick={onConfirm}>
-            {pending ? "Opening…" : "Open to company"}
+            {pending ? t("taskPanelRecords.records.share.opening") : t("taskPanelRecords.records.share.openToCompany")}
           </AlertDialogAction>
         </AlertDialogFooter>
       </AlertDialogContent>
@@ -171,6 +172,7 @@ export function DatabaseShareDialog({
   open,
   onOpenChange,
 }: DatabaseShareDialogProps) {
+  useTranslation();
   const queryClient = useQueryClient();
   const { pushToast } = useToastActions();
 
@@ -255,7 +257,7 @@ export function DatabaseShareDialog({
       )
       .map((entry) => {
         const displayName =
-          entry.user!.name ?? entry.user!.email ?? "Unknown user";
+          entry.user!.name ?? entry.user!.email ?? t("taskPanelRecords.records.share.unknownUser");
         return {
           key: `user:${entry.user!.id}`,
           value: `user:${entry.user!.id}`,
@@ -287,10 +289,10 @@ export function DatabaseShareDialog({
 
     return [
       ...(people.length
-        ? [{ id: "people", label: "People", options: people }]
+        ? [{ id: "people", label: t("taskPanelRecords.records.share.people"), options: people }]
         : []),
       ...(agentOptions.length
-        ? [{ id: "agents", label: "Agents", options: agentOptions }]
+        ? [{ id: "agents", label: t("nav.agents"), options: agentOptions }]
         : []),
     ];
   }, [activePrincipalKeys, agentsQuery.data, directoryQuery.data?.users]);
@@ -330,7 +332,7 @@ export function DatabaseShareDialog({
     },
     onError: (err) => {
       pushToast({
-        title: "Couldn't update database access",
+        title: t("taskPanelRecords.records.share.updateFailed"),
         body: describeError(err).body,
         tone: "error",
       });
@@ -349,7 +351,7 @@ export function DatabaseShareDialog({
     savePermissionsMutation.mutate({
       nextAccessMode: "restricted",
       nextGrants: currentGrants,
-      toastTitle: `${database.name} is now private`,
+      toastTitle: t("taskPanelRecords.records.share.nowPrivate", { name: database.name }),
     });
   };
 
@@ -359,7 +361,7 @@ export function DatabaseShareDialog({
       {
         nextAccessMode: "company_open",
         nextGrants: currentGrants,
-        toastTitle: `${database.name} is now open to the company`,
+        toastTitle: t("taskPanelRecords.records.share.nowOpen", { name: database.name }),
       },
       {
         onSuccess: () => {
@@ -390,7 +392,7 @@ export function DatabaseShareDialog({
       {
         nextAccessMode: "restricted",
         nextGrants,
-        toastTitle: "Database access updated",
+        toastTitle: t("taskPanelRecords.records.share.accessUpdated"),
       },
       {
         onSuccess: () => {
@@ -433,12 +435,12 @@ export function DatabaseShareDialog({
     savePermissionsMutation.mutate({
       nextAccessMode: accessMode,
       nextGrants,
-      toastTitle: "Access removed",
+      toastTitle: t("taskPanelRecords.records.share.accessRemoved"),
     });
   };
 
   const ownerUser = ownerUserId ? usersById.get(ownerUserId) : undefined;
-  const ownerDisplayName = ownerUser?.name ?? "Workspace owner";
+  const ownerDisplayName = ownerUser?.name ?? t("taskPanelRecords.records.share.workspaceOwner");
   const nonOwnerPermissions = permissions.filter(
     (perm) => !(perm.principalType === "user" && perm.principalId === ownerUserId),
   );
@@ -475,10 +477,10 @@ export function DatabaseShareDialog({
                   aria-hidden="true"
                 />
               )}
-              <span className="truncate">Share {database.name}</span>
+              <span className="truncate">{t("taskPanelRecords.records.share.title", { name: database.name })}</span>
             </DialogTitle>
             <DialogDescription className="sr-only">
-              Manage who can view or edit {database.name}.
+              {t("taskPanelRecords.records.share.description", { name: database.name })}
             </DialogDescription>
           </DialogHeader>
 
@@ -486,12 +488,12 @@ export function DatabaseShareDialog({
             <div className="flex items-center justify-between gap-3 rounded-md border border-border bg-muted/30 px-3 py-2.5">
               <div className="min-w-0">
                 <div className="text-sm font-medium text-foreground">
-                  {isPrivate ? "Private" : "Open to company"}
+                  {isPrivate ? t("taskPanelRecords.records.share.private") : t("taskPanelRecords.records.share.openToCompany")}
                 </div>
                 <div className="text-xs text-muted-foreground">
                   {isPrivate
-                    ? "Only invited people and agents"
-                    : "Everyone in the company can access"}
+                    ? t("taskPanelRecords.records.share.privateHint")
+                    : t("taskPanelRecords.records.share.openHint")}
                 </div>
               </div>
 
@@ -505,7 +507,7 @@ export function DatabaseShareDialog({
                     onClick={() => setConfirmOpenCompany(true)}
                   >
                     <Globe className="size-3.5" aria-hidden="true" />
-                    Open to company…
+                    {t("taskPanelRecords.records.share.openToCompanyEllipsis")}
                   </Button>
                 ) : (
                   <Button
@@ -516,7 +518,7 @@ export function DatabaseShareDialog({
                     onClick={handleMakePrivate}
                   >
                     <Lock className="size-3.5" aria-hidden="true" />
-                    Make private
+                    {t("taskPanelRecords.records.share.makePrivate")}
                   </Button>
                 )
               ) : null}
@@ -527,7 +529,7 @@ export function DatabaseShareDialog({
                 {directoryView.kind === "error" ||
                 agentsView.kind === "error" ? (
                   <p className="text-xs text-destructive">
-                    Couldn&apos;t load the company directory.
+                    {t("taskPanelRecords.records.share.directoryFailed")}
                   </p>
                 ) : null}
 
@@ -539,29 +541,29 @@ export function DatabaseShareDialog({
                       renderValue={(option) =>
                         option
                           ? renderAccessIdentity(option)
-                          : "Add a person or agent"
+                          : t("taskPanelRecords.records.share.addMember")
                       }
                       renderOption={renderAccessIdentity}
                       onValueChange={setSelection}
-                      placeholder="Add a person or agent"
-                      triggerAriaLabel="Add a person or agent"
-                      searchPlaceholder="Search people and agents"
-                      emptyMessage="No more members to add"
+                      placeholder={t("taskPanelRecords.records.share.addMember")}
+                      triggerAriaLabel={t("taskPanelRecords.records.share.addMember")}
+                      searchPlaceholder={t("taskPanelRecords.records.share.searchMembers")}
+                      emptyMessage={t("taskPanelRecords.records.share.noMoreMembers")}
                       loading={directoryLoading}
                       disablePortal
                       className="min-w-0 flex-1"
                     />
                     <NativeSelect
-                      aria-label="Invite access level"
+                      aria-label={t("taskPanelRecords.records.share.inviteLevel")}
                       value={inviteLevel}
                       onChange={(e) =>
                         setInviteLevel(e.target.value as DatabaseShareLevel)
                       }
                       className="h-9 w-auto shrink-0 py-1 text-base whitespace-nowrap md:text-xs"
                     >
-                      <option value="edit">Can edit</option>
-                      <option value="view">Can view</option>
-                      <option value="manage">Can manage</option>
+                      <option value="edit">{t("taskPanelRecords.records.share.canEdit")}</option>
+                      <option value="view">{t("taskPanelRecords.records.share.canView")}</option>
+                      <option value="manage">{t("taskPanelRecords.records.share.canManage")}</option>
                     </NativeSelect>
                     <Button
                       type="button"
@@ -572,21 +574,19 @@ export function DatabaseShareDialog({
                       onClick={handleAddMember}
                     >
                       <UserPlus className="size-3.5" aria-hidden="true" />
-                      Add
+                      {t("common.add")}
                     </Button>
                   </div>
                 ) : null}
 
                 {sharingWithSharedAgent ? (
                   <p className="rounded-md border border-border bg-muted px-3 py-2 text-xs text-foreground">
-                    This shared agent can retain private database context in its
-                    memory and workspace for later runs. Removing access cannot
-                    erase what it has already learned.
+                    {t("taskPanelRecords.records.share.sharedAgentWarning")}
                   </p>
                 ) : null}
 
                 <div
-                  aria-label="Database access members"
+                  aria-label={t("taskPanelRecords.records.share.members")}
                   className="divide-y divide-border/60"
                 >
                   <div className="flex items-center justify-between gap-3 py-2">
@@ -598,7 +598,7 @@ export function DatabaseShareDialog({
                       />
                     </div>
                     <span className="shrink-0 text-xs text-muted-foreground">
-                      Owner
+                      {t("taskPanelRecords.records.share.owner")}
                     </span>
                   </div>
 
@@ -617,7 +617,7 @@ export function DatabaseShareDialog({
                         ? (user?.name ?? perm.principalId)
                         : perm.principalType === "agent"
                           ? (agent?.name ?? perm.principalId)
-                          : `${perm.principalId} role`;
+                          : t("taskPanelRecords.records.share.roleLabel", { role: perm.principalId });
 
                     return (
                       <div
@@ -645,7 +645,7 @@ export function DatabaseShareDialog({
                                   {displayLabel}
                                 </div>
                                 <div className="text-xs text-muted-foreground">
-                                  Agent
+                                  {t("taskPanelRecords.records.share.agent")}
                                 </div>
                               </div>
                             </div>
@@ -655,7 +655,7 @@ export function DatabaseShareDialog({
                                 {perm.principalId}
                               </div>
                               <div className="text-xs text-muted-foreground">
-                                Company role
+                                {t("taskPanelRecords.records.share.companyRole")}
                               </div>
                             </div>
                           )}
@@ -664,7 +664,7 @@ export function DatabaseShareDialog({
                         {canManage ? (
                           <div className="flex shrink-0 items-center gap-1">
                             <NativeSelect
-                              aria-label={`Access level for ${displayLabel}`}
+                              aria-label={t("taskPanelRecords.records.share.levelFor", { name: displayLabel })}
                               value={level}
                               disabled={permissionsMutationDisabled}
                               onChange={(e) =>
@@ -675,15 +675,15 @@ export function DatabaseShareDialog({
                               }
                               className="h-7 w-auto shrink-0 py-0.5 text-base whitespace-nowrap md:text-xs"
                             >
-                              <option value="edit">Can edit</option>
-                              <option value="view">Can view</option>
-                              <option value="manage">Can manage</option>
+                              <option value="edit">{t("taskPanelRecords.records.share.canEdit")}</option>
+                              <option value="view">{t("taskPanelRecords.records.share.canView")}</option>
+                              <option value="manage">{t("taskPanelRecords.records.share.canManage")}</option>
                             </NativeSelect>
                             <Button
                               type="button"
                               variant="ghost"
                               size="icon-xs"
-                              aria-label={`Remove ${displayLabel}`}
+                              aria-label={t("taskPanelRecords.records.share.removeMember", { name: displayLabel })}
                               disabled={permissionsMutationDisabled}
                               onClick={() => handleRemoveMember(perm)}
                             >
@@ -692,7 +692,7 @@ export function DatabaseShareDialog({
                           </div>
                         ) : (
                           <span className="shrink-0 text-xs text-muted-foreground">
-                            {SHARE_LEVEL_LABELS[level]}
+                            {t(SHARE_LEVEL_LABELS[level])}
                           </span>
                         )}
                       </div>
@@ -701,13 +701,13 @@ export function DatabaseShareDialog({
 
                   {permissionsWaiting ? (
                     <p className="py-2.5 text-xs text-muted-foreground">
-                      Loading access…
+                      {t("taskPanelRecords.records.share.loading")}
                     </p>
                   ) : null}
 
                   {permissionsView.kind === "error" ? (
                     <p className="py-2.5 text-xs text-destructive">
-                      Couldn&apos;t load database access.
+                      {t("taskPanelRecords.records.share.loadFailed")}
                     </p>
                   ) : null}
                 </div>

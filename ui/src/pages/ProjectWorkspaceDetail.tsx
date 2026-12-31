@@ -407,7 +407,7 @@ export function ProjectWorkspaceDetail() {
       <QueryErrorState
         size="page"
         error={projectView.error}
-        action="このワークスペースを読み込む"
+        action="このワークスペースの読み込み"
         onRetry={projectView.retry}
         retrying={projectView.isFetching}
       />

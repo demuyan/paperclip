@@ -102,7 +102,7 @@ describe("Responsibilities routine filter", () => {
 
     // Default: all 3 areas (including empty Legal) and all 3 responsibilities.
     await vi.waitFor(() => {
-      expect(container.querySelector("[data-dashboard-counts]")?.textContent).toBe("3 areas and 3 responsibilities");
+      expect(container.querySelector("[data-dashboard-counts]")?.textContent).toBe("領域 3 件、責務 3 件");
     });
     expect(container.querySelector('[data-responsibility-id="resp-fundraising"] [data-routine-agents="agent-codex"]')).not.toBeNull();
     expect(container.querySelector('[data-responsibility-id="resp-lp-updates"] [data-routine-agents]')).toBeNull();
@@ -126,7 +126,7 @@ describe("Responsibilities routine filter", () => {
     act(() => hasRoutines!.click());
     await flush();
     expect(filterBtn?.getAttribute("data-active")).toBe("true");
-    expect(container.querySelector("[data-dashboard-counts]")?.textContent).toBe("2 areas and 2 responsibilities");
+    expect(container.querySelector("[data-dashboard-counts]")?.textContent).toBe("領域 2 件、責務 2 件");
     expect(container.querySelector('[data-responsibility-id="resp-fundraising"]')).not.toBeNull();
     expect(container.querySelector('[data-responsibility-id="resp-portfolio"]')).not.toBeNull();
     expect(container.querySelector('[data-responsibility-id="resp-lp-updates"]')).toBeNull();
@@ -134,7 +134,7 @@ describe("Responsibilities routine filter", () => {
     // Switch to "No routines".
     act(() => noRoutines!.click());
     await flush();
-    expect(container.querySelector("[data-dashboard-counts]")?.textContent).toBe("1 area and 1 responsibility");
+    expect(container.querySelector("[data-dashboard-counts]")?.textContent).toBe("領域 1 件、責務 1 件");
     expect(container.querySelector('[data-responsibility-id="resp-lp-updates"]')).not.toBeNull();
     expect(container.querySelector('[data-responsibility-id="resp-fundraising"]')).toBeNull();
 
@@ -142,7 +142,7 @@ describe("Responsibilities routine filter", () => {
     act(() => noRoutines!.click());
     await flush();
     expect(filterBtn?.getAttribute("data-active")).toBe("false");
-    expect(container.querySelector("[data-dashboard-counts]")?.textContent).toBe("3 areas and 3 responsibilities");
+    expect(container.querySelector("[data-dashboard-counts]")?.textContent).toBe("領域 3 件、責務 3 件");
     expect(container.querySelector('[data-responsibility-id="resp-fundraising"]')).not.toBeNull();
     expect(container.querySelector('[data-responsibility-id="resp-lp-updates"]')).not.toBeNull();
   });

@@ -1,3 +1,4 @@
+import { t, useTranslation } from "@/i18n";
 import { useState } from "react";
 import type { AiConnectionBinding } from "@paperclipai/shared";
 import { useAzureFoundryEnabled } from "@/hooks/useAzureFoundryEnabled";
@@ -22,6 +23,7 @@ export function OnboardingGatewaySetup({
   className?: string;
   onComplete: (binding: Exclude<AiConnectionBinding, { mode: "responsible_user" }>) => void;
 }) {
+  useTranslation();
   const [openMode, setOpenMode] = useState<"gateway" | "microsoft-foundry" | null>(null);
   const { enabled: azureFoundryEnabled } = useAzureFoundryEnabled();
   return <>
@@ -34,23 +36,23 @@ export function OnboardingGatewaySetup({
           disabled={disabled}
           onClick={() => setOpenMode("microsoft-foundry")}
         >
-          Use Microsoft Foundry
+          {t("setupFlow.onboarding.useFoundry")}
         </Button>
       )}
       <Button type="button" variant="ghost" className={className} disabled={disabled} onClick={() => setOpenMode("gateway")}>
-        Use a custom gateway
+        {t("setupFlow.onboarding.useCustomGateway")}
       </Button>
     </div>
     <Dialog open={openMode !== null} onOpenChange={(nextOpen) => { if (!nextOpen) setOpenMode(null); }}>
       <DialogContent className="max-h-(--sz-85vh) overflow-y-auto sm:max-w-2xl" onKeyDown={event => event.stopPropagation()}>
         <DialogHeader>
           <DialogTitle>
-            {openMode === "microsoft-foundry" ? "Microsoft Foundry connection" : "Custom gateway connection"}
+            {openMode === "microsoft-foundry" ? t("setupFlow.onboarding.foundryConnection") : t("setupFlow.onboarding.customGatewayConnection")}
           </DialogTitle>
           <DialogDescription>
             {openMode === "microsoft-foundry"
-              ? "Connect your Azure Microsoft Foundry project, then choose a model deployment and test it with your agent."
-              : "Save the connection, then choose a model and test it with your agent."}
+              ? t("setupFlow.onboarding.foundryDescription")
+              : t("setupFlow.onboarding.gatewayDescription")}
           </DialogDescription>
         </DialogHeader>
         {openMode && (
@@ -60,7 +62,7 @@ export function OnboardingGatewaySetup({
             environmentId={environmentId}
             initialProvider={openMode === "microsoft-foundry" ? "microsoft-foundry" : "gateway"}
             initialProtocol={adapterType === "codex_local" ? "responses" : "messages"}
-            submitLabel="Save connection"
+            submitLabel={t("setupFlow.onboarding.saveConnection")}
             onCancel={() => setOpenMode(null)}
             onComplete={binding => { setOpenMode(null); onComplete(binding); }}
           />
@@ -83,6 +85,7 @@ export function OnboardingCloudProviderSetup({
   disabled?: boolean;
   onComplete: (binding: Exclude<AiConnectionBinding, { mode: "responsible_user" }>) => void;
 }) {
+  useTranslation();
   const [open, setOpen] = useState(false);
   const { enabled: azureFoundryEnabled } = useAzureFoundryEnabled();
   return <>
@@ -95,17 +98,17 @@ export function OnboardingCloudProviderSetup({
       onClick={() => setOpen(true)}
     >
       {azureFoundryEnabled
-        ? "Use Microsoft Foundry, Bedrock, or another model gateway"
-        : "Use Bedrock or another model gateway"}
+        ? t("setupFlow.onboarding.useFoundryBedrockGateway")
+        : t("setupFlow.onboarding.useBedrockGateway")}
     </Button>
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogContent className="max-h-(--sz-85vh) overflow-y-auto sm:max-w-2xl" onKeyDown={event => event.stopPropagation()}>
         <DialogHeader>
-          <DialogTitle>Connect a cloud or gateway model provider</DialogTitle>
+          <DialogTitle>{t("setupFlow.onboarding.cloudProviderTitle")}</DialogTitle>
           <DialogDescription>
             {azureFoundryEnabled
-              ? "Connect Microsoft Foundry, Amazon Bedrock, OpenRouter, or a custom OpenAI/Anthropic gateway for your agent."
-              : "Connect Amazon Bedrock, OpenRouter, or a custom OpenAI/Anthropic gateway for your agent."}
+              ? t("setupFlow.onboarding.cloudProviderDescriptionFoundry")
+              : t("setupFlow.onboarding.cloudProviderDescription")}
           </DialogDescription>
         </DialogHeader>
         <AiProviderSetup
@@ -113,7 +116,7 @@ export function OnboardingCloudProviderSetup({
           agentId={agentId}
           environmentId={environmentId}
           advancedOnly
-          submitLabel="Save connection"
+          submitLabel={t("setupFlow.onboarding.saveConnection")}
           onCancel={() => setOpen(false)}
           onComplete={binding => { setOpen(false); onComplete(binding); }}
         />

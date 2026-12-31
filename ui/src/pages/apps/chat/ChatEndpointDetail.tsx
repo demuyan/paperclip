@@ -1,3 +1,4 @@
+import { t, useTranslation } from "@/i18n";
 import { SpekoPhoneLine } from "@/components/voice/SpekoPhoneLine";
 import { SpekoIncomingCalls } from "@/components/voice/SpekoIncomingCalls";
 import { PhotonPendingSenders } from "./PhotonPendingSenders";
@@ -251,6 +252,7 @@ export function connectionHealthPresentation(
 }
 
 export function ChatEndpointDetail() {
+  const { i18n } = useTranslation();
   const { userId, settled: identitySettled } = useAccountIdentity();
   const { endpointId = "", tab: routeTab, reviewId } = useParams<{
     endpointId: string;
@@ -296,8 +298,7 @@ export function ChatEndpointDetail() {
     const definition = chatPluginDefinition(endpoint.provider);
     const slug = definition?.slug ?? endpoint.provider;
     const pluginName = definition?.name ?? providerNames[endpoint.provider] ?? slug;
-    const tabLabel = activeTab[0].toUpperCase() + activeTab.slice(1);
-    const label = `${endpointName} ${tabLabel}`;
+    const label = t("miscScreens.apps.breadcrumbWithTab", { name: endpointName, tab: t(`miscScreens.apps.chatTab.${activeTab}`) });
     setBreadcrumbs([
       { label: "プラグイン", href: "/apps" },
       { label: pluginName, href: appPluginHref(appGalleryPluginKey(slug)) },
@@ -306,7 +307,7 @@ export function ChatEndpointDetail() {
         : [{ label }]),
     ]);
     return () => setBreadcrumbs([]);
-  }, [activeTab, endpoint, endpointName, reviewId, setBreadcrumbs]);
+  }, [activeTab, endpoint, endpointName, reviewId, setBreadcrumbs, i18n.language]);
 
   if (!activeTab)
     return <Navigate replace to={`/apps/chat/${endpointId}/settings`} />;

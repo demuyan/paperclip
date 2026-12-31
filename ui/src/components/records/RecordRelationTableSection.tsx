@@ -1,3 +1,4 @@
+import { t, useTranslation } from "@/i18n";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
@@ -104,6 +105,7 @@ export function RecordRelationTableSection({
   onOptionIndexEntry,
   onRowRender,
 }: RecordRelationTableSectionProps) {
+  useTranslation();
   const navigate = useNavigate();
   const queryClient = useQueryClient();
   const [collapsed, setCollapsed] = useState(false);
@@ -566,7 +568,7 @@ export function RecordRelationTableSection({
             error: linkedRecordsQueryView.error,
             retry: linkedRecordsQueryView.retry,
             retrying: linkedRecordsQueryView.isFetching,
-            action: `load linked ${column.name}`,
+            action: t("taskPanelRecords.records.relation.loadAction", { column: column.name }),
           }
         : null;
 
@@ -595,7 +597,7 @@ export function RecordRelationTableSection({
       companyId={companyId}
       records={resolvedRecords}
       columns={tableColumns}
-      primaryTitleLabel={targetDb?.singularName || "Name"}
+      primaryTitleLabel={targetDb?.singularName || t("taskPanelRecords.records.dialogs.name")}
       wrapContent={viewSettings.wrapContent}
       scrollable={!fullBleed}
       sorts={effectiveSorts}
@@ -626,7 +628,7 @@ export function RecordRelationTableSection({
 
   return (
     <div
-      aria-label={`${column.name} related records`}
+      aria-label={t("taskPanelRecords.records.relation.sectionLabel", { column: column.name })}
       className="space-y-1.5"
     >
       <div className="record-page-column flex items-center justify-between gap-2">
@@ -635,7 +637,7 @@ export function RecordRelationTableSection({
             <button
               type="button"
               aria-expanded={!collapsed}
-              aria-label={collapsed ? `Expand ${column.name}` : `Collapse ${column.name}`}
+              aria-label={t(collapsed ? "taskPanelRecords.records.relation.expand" : "taskPanelRecords.records.relation.collapse", { column: column.name })}
               onClick={() => setCollapsed((prev) => !prev)}
               className="inline-flex size-5 shrink-0 items-center justify-center rounded text-muted-foreground transition-colors hover:bg-muted/60 hover:text-foreground"
             >
@@ -660,8 +662,8 @@ export function RecordRelationTableSection({
                 state={targetDatabaseLinkState}
                 aria-label={
                   urlFilterField
-                    ? `Open ${targetDbLabel} filtered by ${record.title}`
-                    : `Open ${targetDbLabel} database`
+                    ? t("taskPanelRecords.records.relation.openFiltered", { database: targetDbLabel, record: record.title })
+                    : t("taskPanelRecords.records.relation.openDatabase", { database: targetDbLabel })
                 }
                 className="truncate hover:underline underline-offset-4"
               >
@@ -684,11 +686,11 @@ export function RecordRelationTableSection({
                 type="button"
                 variant="ghost"
                 size="xs"
-                aria-label={`Link record to ${column.name}`}
+                aria-label={t("taskPanelRecords.records.cell.linkRecord", { column: column.name })}
                 className="h-6 gap-1 px-1.5 text-xs text-muted-foreground hover:text-foreground"
               >
                 <Plus className="size-3" />
-                <span>Link</span>
+                <span>{t("taskPanelRecords.records.link")}</span>
               </Button>
             </PopoverTrigger>
             <PopoverContent align="end" className={cn("w-64 space-y-2 p-2", ANALYTICS_WORK_CONTENT_CLASS)}>
@@ -700,8 +702,8 @@ export function RecordRelationTableSection({
                 <Input
                   value={linkSearch}
                   onChange={(e) => setLinkSearch(e.target.value)}
-                  placeholder="Search…"
-                  aria-label={`Search records for ${column.name}`}
+                  placeholder={t("taskPanelRecords.records.searchPlaceholder")}
+                  aria-label={t("taskPanelRecords.records.cell.searchRecordsFor", { column: column.name })}
                   className="h-7 pl-7 text-base md:text-xs"
                   autoFocus
                 />
@@ -710,11 +712,11 @@ export function RecordRelationTableSection({
               <div className="max-h-48 space-y-0.5 overflow-y-auto">
                 {candidateRecordsQuery.isLoading ? (
                   <p className="px-2 py-2 text-xs text-muted-foreground">
-                    Loading…
+                    {t("taskPanelRecords.records.loading")}
                   </p>
                 ) : candidates.length === 0 ? (
                   <p className="px-2 py-2 text-xs text-muted-foreground">
-                    No matching records
+                    {t("taskPanelRecords.records.noMatchingRecords")}
                   </p>
                 ) : (
                   candidates.map((candidate) => (
@@ -765,13 +767,12 @@ export function RecordRelationTableSection({
         <div className="record-page-column flex items-center gap-1.5 px-2 py-1.5 text-xs text-muted-foreground">
           <Lock className="size-3 shrink-0" aria-hidden="true" />
           <span>
-            Private database · {items.length}{" "}
-            {items.length === 1 ? "linked record" : "linked records"}
+            {t("taskPanelRecords.records.relation.privateLinked", { count: items.length })}
           </span>
         </div>
       ) : visibleItems.length === 0 ? (
         <p className="record-page-column px-2 text-xs text-muted-foreground/60">
-          No linked {column.name.toLowerCase()}
+          {t("taskPanelRecords.records.relation.noLinked", { column: column.name.toLowerCase() })}
         </p>
       ) : collapsed ? null : isTableLoading && fallbackRecords.length === 0 ? (
         <div className="record-page-column space-y-1.5 py-1">

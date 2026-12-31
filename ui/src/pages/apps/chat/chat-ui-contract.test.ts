@@ -123,7 +123,7 @@ describe("chat connector UI contract", () => {
     const setup = source("./ChatEndpointSetup.tsx");
     for (const reconnectCopy of [
       "アプリの再インストールや、ワークスペース・チャンネルへの参加状況は変更されません",
-      "の再インストールやリポジトリのアクセス権は変更されません",
+      "再接続では、同じアプリとインストールを確認し、Webhook URL、シークレット、安全な配信設定を更新します。アプリの再インストールやリポジトリのアクセス権は変更されません。",
       "サーバーへのボットの追加や削除は行いません",
       "Teams アプリのアップロードや再インストールは行いません",
       "Paperclip の Webhook とコマンドメニューを自動的に更新します",

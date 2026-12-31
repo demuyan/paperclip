@@ -367,7 +367,7 @@ export function SkillStudio() {
       <QueryErrorState
         size="page"
         error={detailView.error}
-        action="このスキルを読み込む"
+        action="このスキルの読み込み"
         onRetry={detailView.retry}
         retrying={detailView.isFetching}
       />
@@ -793,7 +793,7 @@ function StudioLanding({
 
   // No skills at all (or still loading) -> today's empty/loading fallback.
   if (recentView.kind === "error" && recentSkills.length === 0) {
-    return <QueryErrorState size="page" error={recentView.error} action="最近のスキルを読み込む" onRetry={recentView.retry} retrying={recentView.isFetching} />;
+    return <QueryErrorState size="page" error={recentView.error} action="最近のスキルの読み込み" onRetry={recentView.retry} retrying={recentView.isFetching} />;
   }
   if (recentSkills.length === 0) {
     return (
@@ -1613,7 +1613,7 @@ function SkillPane({
           onPointerDownCapture={markBodyInteracted}
         >
           {fileView.kind === "error" ? (
-            <QueryErrorState size="panel" error={fileView.error} action="このファイルを読み込む" onRetry={fileView.retry} retrying={fileView.isFetching} />
+            <QueryErrorState size="panel" error={fileView.error} action="このファイルの読み込み" onRetry={fileView.retry} retrying={fileView.isFetching} />
           ) : fileQuery.data?.encoding === "base64" ? <SkillBinaryFile file={fileQuery.data} /> : isMarkdown && markdownBlock ? (
             <MarkdownEditor
               key={`body:${selectedFile}`}

@@ -17,6 +17,7 @@ import { createAppQueryClient } from "../lib/query-client";
 import { queryKeys } from "../lib/queryKeys";
 import type { ConnectivityStore } from "../lib/connectivity";
 
+import { t } from "@/i18n";
 const mockAgentsApi = vi.hoisted(() => ({
   get: vi.fn(),
   adapterModels: vi.fn(),
@@ -261,14 +262,14 @@ describe("AgentConfigForm session replay masking", () => {
       </QueryClientProvider>,
     ));
     await vi.waitFor(() => expect(container.textContent).toContain("WXYZ-1234"));
-    expect(container.textContent).not.toContain("This sign-in expired.");
+    expect(container.textContent).not.toContain(t("setupFlow.login.expired"));
     client.setQueryData(["adapter-login-status", "company-1", "codex_local", "session-1"], {
       sessionId: "session-1", environmentId: "sandbox-1", status: "failed", prompt: null,
       expiresAt: new Date(Date.now() - 1).toISOString(),
       failure: { reason: "login_command_failed", message: null },
     });
-    await vi.waitFor(() => expect(container.textContent).toContain("This sign-in expired."));
-    expect(container.textContent).toContain("Retry sign in");
+    await vi.waitFor(() => expect(container.textContent).toContain(t("setupFlow.login.expired")));
+    expect(container.textContent).toContain(t("setupFlow.login.retrySignIn"));
   });
 
   async function mountClaudeLogin(promptError?: Error) {
@@ -295,7 +296,7 @@ describe("AgentConfigForm session replay masking", () => {
           adapterType="claude_local" autoStart chrome="onboarding" />
       </QueryClientProvider>,
     ));
-    const codeInput = () => container.querySelector<HTMLInputElement>('input[placeholder="Paste authorization code here"]');
+    const codeInput = () => container.querySelector<HTMLInputElement>(`input[placeholder="${t("setupFlow.login.pasteAuthCode")}"]`);
     await vi.waitFor(() => expect(client.getQueryData(["claude-setup-token-status", "company-1", session.sessionId])).toEqual(session));
     await vi.waitFor(() => {
       if (promptError) expect(client.getQueryState(["claude-setup-token-prompt", "company-1", session.sessionId])?.error).toBe(promptError);
@@ -319,7 +320,7 @@ describe("AgentConfigForm session replay masking", () => {
     await vi.waitFor(() => expect(client.getQueryState(["claude-setup-token-status", "company-1", session.sessionId])?.error).toBe(error));
     await flushReact();
 
-    expect(container.textContent).not.toContain("Retry sign in");
+    expect(container.textContent).not.toContain(t("setupFlow.login.retrySignIn"));
     expect(codeInput()).not.toBeNull();
     expect(codeInput()!.disabled).toBe(false);
     expect(mockAgentsApi.startClaudeSetupTokenLogin).toHaveBeenCalledOnce();
@@ -340,7 +341,7 @@ describe("AgentConfigForm session replay masking", () => {
     const { client, container, codeInput, session } = await mountClaudeLogin();
     mockAgentsApi.getClaudeSetupTokenLoginStatus.mockRejectedValue(new ApiError("Status failed", status, null));
     await act(() => client.refetchQueries({ queryKey: ["claude-setup-token-status", "company-1", session.sessionId] }));
-    await vi.waitFor(() => expect(container.textContent).toContain("Retry sign in"));
+    await vi.waitFor(() => expect(container.textContent).toContain(t("setupFlow.login.retrySignIn")));
     expect(codeInput()).toBeNull();
     expect(mockAgentsApi.submitClaudeSetupTokenBrowserCode).not.toHaveBeenCalled();
     client.clear();
@@ -348,7 +349,7 @@ describe("AgentConfigForm session replay masking", () => {
 
   it("waits for the Claude link through a transient prompt-read failure", async () => {
     const { client, container, codeInput, session } = await mountClaudeLogin(new ApiError("Unavailable", 503, null));
-    expect(container.textContent).not.toContain("Retry sign in");
+    expect(container.textContent).not.toContain(t("setupFlow.login.retrySignIn"));
     expect(container.querySelector('a[href="https://auth.example.test/claude"]')).toBeNull();
     await act(() => client.refetchQueries({ queryKey: ["claude-setup-token-prompt", "company-1", session.sessionId] }));
     await vi.waitFor(() => expect(container.querySelector('a[href="https://auth.example.test/claude"]')).not.toBeNull());
@@ -362,7 +363,7 @@ describe("AgentConfigForm session replay masking", () => {
     const { client, container, codeInput, session } = await mountClaudeLogin();
     mockAgentsApi.getClaudeSetupTokenLoginStatus.mockResolvedValue({ ...session, status });
     await act(() => client.refetchQueries({ queryKey: ["claude-setup-token-status", "company-1", session.sessionId] }));
-    await vi.waitFor(() => expect(container.textContent).toContain("Retry sign in"));
+    await vi.waitFor(() => expect(container.textContent).toContain(t("setupFlow.login.retrySignIn")));
     expect(codeInput()).toBeNull();
     expect(mockAgentsApi.submitClaudeSetupTokenBrowserCode).not.toHaveBeenCalled();
     client.clear();
@@ -458,9 +459,9 @@ describe("AgentConfigForm session replay masking", () => {
       );
     });
     await flushReact();
-    const testButton = () => container.querySelector<HTMLButtonElement>('section[aria-label="Runtime test"] button');
-    expect(container.querySelector('section[aria-label="Runtime test"] h3')?.textContent).toBe("Test your agent");
-    expect(testButton()).toMatchObject({ disabled: true, textContent: "Run test" });
+    const testButton = () => container.querySelector<HTMLButtonElement>(`section[aria-label="${t("setupFlow.runtimeTest.label")}"] button`);
+    expect(container.querySelector(`section[aria-label="${t("setupFlow.runtimeTest.label")}"] h3`)?.textContent).toBe(t("setupFlow.runtimeTest.connection.idle.title"));
+    expect(testButton()).toMatchObject({ disabled: true, textContent: t("setupFlow.runtimeTest.connection.idle.action") });
     expect(testButton()?.querySelector("svg.animate-spin")).toBeNull();
     await act(async () => { testButton()?.dispatchEvent(new MouseEvent("click", { bubbles: true })); });
     expect(mockAgentsApi.testEnvironment).not.toHaveBeenCalled();
@@ -470,7 +471,7 @@ describe("AgentConfigForm session replay masking", () => {
         { ...agent, status: "idle", lifecycleState: "ready" });
     });
     await flushReact();
-    expect(testButton()).toMatchObject({ disabled: false, textContent: "Run test" });
+    expect(testButton()).toMatchObject({ disabled: false, textContent: t("setupFlow.runtimeTest.connection.idle.action") });
   });
 
   it("offers Google Antigravity in the Harness dropdown, displays its logo, exposes Daytona and Unikraft environments, and saves native ACPX config", async () => {

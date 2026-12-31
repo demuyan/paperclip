@@ -112,7 +112,7 @@ export function SkillSources() {
     </header>
     <SkillsPageNavigation activeView="sources" />
     {(view.kind === 'loading' || view.kind === 'reconnecting') && <p role="status" className="text-sm text-muted-foreground">ソースを読み込み中…</p>}
-    {view.kind === 'error' && <QueryErrorState error={view.error} action="スキルソースを読み込む" onRetry={view.retry} retrying={view.isFetching} />}
+    {view.kind === 'error' && <QueryErrorState error={view.error} action="スキルソースの読み込み" onRetry={view.retry} retrying={view.isFetching} />}
     {query.data?.length === 0 && availableProjects.length === 0 && <div className="flex flex-col items-start gap-3 py-8"><p className="text-sm text-muted-foreground">まだリポジトリが追加されていません。スキルをインポートして {selectedCompany?.name ?? 'この組織'} で利用できるようにしましょう。</p><Button variant="outline" onClick={() => navigate('/skills/sources/new')}>GitHubからインポート</Button></div>}
     {projectsView.kind === 'error' && <p role="alert" className="text-sm text-destructive">{describeError(projectRepositories.error).body} <Button variant="ghost" size="sm" onClick={() => void projectRepositories.refetch()}>再試行</Button></p>}
     {adopt.error && <p role="alert" className="text-sm text-destructive">{describeError(adopt.error).body}</p>}

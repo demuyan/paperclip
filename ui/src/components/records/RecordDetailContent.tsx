@@ -1,3 +1,4 @@
+import { t, useTranslation } from "@/i18n";
 import {
   useCallback,
   useEffect,
@@ -73,10 +74,10 @@ import {
 } from "./record-utils";
 
 const RELATIONSHIP_LABELS: Record<RecordIssueLinkRelationship, string> = {
-  related: "Related",
-  work: "Work",
-  origin: "Origin",
-  output: "Output",
+  related: "taskPanelRecords.records.detail.relationship.related",
+  work: "taskPanelRecords.records.detail.relationship.work",
+  origin: "taskPanelRecords.records.detail.relationship.origin",
+  output: "taskPanelRecords.records.detail.relationship.output",
 };
 
 interface RecordLinkedTasksSectionProps {
@@ -94,6 +95,7 @@ export function RecordLinkedTasksSection({
   onLinkTask,
   onUnlinkTask,
 }: RecordLinkedTasksSectionProps) {
+  useTranslation();
   const [adding, setAdding] = useState(false);
   const [taskRef, setTaskRef] = useState("");
   const [relationship, setRelationship] = useState<RecordIssueLinkRelationship>("related");
@@ -111,7 +113,7 @@ export function RecordLinkedTasksSection({
     <div className="-mx-1.5 flex flex-col gap-0.5 rounded-md px-1.5 py-1 transition-colors hover:bg-muted/20 sm:flex-row sm:items-start sm:gap-3">
       <div className="flex w-full shrink-0 items-center gap-2 text-xs text-muted-foreground sm:h-7 sm:w-44">
         <ListTodo className="size-3.5 shrink-0 text-muted-foreground" aria-hidden="true" />
-        <span className="truncate">Tasks</span>
+        <span className="truncate">{t("nav.tasks")}</span>
       </div>
 
       <div className="w-full min-w-0 space-y-1 py-0.5 sm:flex-1">
@@ -146,14 +148,14 @@ export function RecordLinkedTasksSection({
                   <div className="flex shrink-0 items-center gap-1.5">
                     {task.relationship !== "related" ? (
                       <span className="text-xs text-muted-foreground">
-                        {RELATIONSHIP_LABELS[task.relationship]}
+                        {t(RELATIONSHIP_LABELS[task.relationship])}
                       </span>
                     ) : null}
                     {!readOnly ? (
                       <button
                         type="button"
                         disabled={pending}
-                        aria-label={`Unlink task ${displayId}`}
+                        aria-label={t("taskPanelRecords.records.detail.unlinkTask", { id: displayId })}
                         onClick={() => onUnlinkTask(task.issueId)}
                         className="inline-flex size-4 items-center justify-center rounded text-muted-foreground opacity-100 transition-opacity sm:opacity-0 sm:group-hover/task:opacity-100 focus-visible:opacity-100 hover:bg-accent hover:text-foreground disabled:opacity-50"
                       >
@@ -169,7 +171,7 @@ export function RecordLinkedTasksSection({
 
         {readOnly ? (
           linkedTasks.length === 0 ? (
-            <span className="px-1.5 text-xs text-muted-foreground/50">Empty</span>
+            <span className="px-1.5 text-xs text-muted-foreground/50">{t("taskPanelRecords.records.empty")}</span>
           ) : null
         ) : adding ? (
           <form
@@ -187,12 +189,12 @@ export function RecordLinkedTasksSection({
                 }
               }}
               placeholder="PAP-142"
-              aria-label="Task identifier to link"
+              aria-label={t("taskPanelRecords.records.detail.taskIdentifier")}
               autoFocus
               className="h-7 w-32 font-mono text-base md:text-xs"
             />
             <NativeSelect
-              aria-label="Task link relationship"
+              aria-label={t("taskPanelRecords.records.detail.taskRelationship")}
               value={relationship}
               onChange={(e) =>
                 setRelationship(e.target.value as RecordIssueLinkRelationship)
@@ -201,7 +203,7 @@ export function RecordLinkedTasksSection({
             >
               {RECORD_ISSUE_LINK_RELATIONSHIPS.map((rel) => (
                 <option key={rel} value={rel}>
-                  {RELATIONSHIP_LABELS[rel]}
+                  {t(RELATIONSHIP_LABELS[rel])}
                 </option>
               ))}
             </NativeSelect>
@@ -210,7 +212,7 @@ export function RecordLinkedTasksSection({
               size="xs"
               disabled={pending || !taskRef.trim()}
             >
-              Link
+              {t("taskPanelRecords.records.link")}
             </Button>
             <Button
               type="button"
@@ -221,7 +223,7 @@ export function RecordLinkedTasksSection({
                 setAdding(false);
               }}
             >
-              Cancel
+              {t("common.cancel")}
             </Button>
           </form>
         ) : (
@@ -232,7 +234,7 @@ export function RecordLinkedTasksSection({
             className="inline-flex min-h-6 items-center gap-1 rounded px-1.5 py-0.5 text-xs text-muted-foreground/70 transition-colors hover:bg-muted/50 hover:text-foreground disabled:opacity-50"
           >
             <Plus className="size-3" />
-            <span>Link task</span>
+            <span>{t("taskPanelRecords.records.detail.linkTask")}</span>
           </button>
         )}
       </div>
@@ -312,6 +314,7 @@ export function RecordDetailContent({
   onPromoteRecord,
   onToggleArchive,
 }: RecordDetailContentProps) {
+  useTranslation();
   usePageContentReady(Boolean(database) || !databaseLoading, null, { enabled: mode === "page" });
 
   const [editingTitle, setEditingTitle] = useState(false);
@@ -427,7 +430,7 @@ export function RecordDetailContent({
           type="button"
           variant="ghost"
           size="icon-xs"
-          aria-label="Record actions"
+          aria-label={t("taskPanelRecords.records.detail.actions")}
           disabled={pending}
           className="text-muted-foreground hover:text-foreground"
         >
@@ -439,12 +442,12 @@ export function RecordDetailContent({
           {isArchived ? (
             <>
               <ArchiveRestore className="size-3.5" />
-              Restore record
+              {t("taskPanelRecords.records.detail.restore")}
             </>
           ) : (
             <>
               <Archive className="size-3.5" />
-              Archive record
+              {t("taskPanelRecords.records.detail.archive")}
             </>
           )}
         </DropdownMenuItem>
@@ -458,9 +461,9 @@ export function RecordDetailContent({
         <div className="flex items-center justify-between gap-2 pr-8">
           <div className="flex min-w-0 flex-1 items-center gap-1">
             <Button asChild variant="ghost" size="xs" className="text-muted-foreground hover:text-foreground">
-              <Link to={`/records/item/${record.id}`} aria-label="Open full page">
+              <Link to={`/records/item/${record.id}`} aria-label={t("taskPanelRecords.records.detail.openFullPage")}>
                 <Maximize2 className="size-3.5" />
-                <span>Open full page</span>
+                <span>{t("taskPanelRecords.records.detail.openFullPage")}</span>
               </Link>
             </Button>
             {databasePath && databaseLabel ? (
@@ -497,7 +500,7 @@ export function RecordDetailContent({
                   onChange={(e) => setTitleDraft(e.target.value)}
                   onBlur={commitTitle}
                   onKeyDown={handleTitleKeyDown}
-                  aria-label="Edit record title"
+                  aria-label={t("taskPanelRecords.records.detail.editTitle")}
                   autoFocus
                   className={cn(
                     "px-1.5",
@@ -541,7 +544,7 @@ export function RecordDetailContent({
                     onClick={() => onPromoteRecord()}
                     className="h-6 px-2 text-xs"
                   >
-                    Promote
+                    {t("taskPanelRecords.records.detail.promote")}
                   </Button>
                 ) : null}
               </div>
@@ -550,13 +553,13 @@ export function RecordDetailContent({
             {isPrivateDatabase ? (
               <span className="inline-flex items-center gap-1 rounded border border-border px-2 py-0.5 text-xs text-muted-foreground">
                 <Lock className="size-3" aria-hidden="true" />
-                <span>Private database</span>
+                <span>{t("taskPanelRecords.records.detail.privateDatabase")}</span>
               </span>
             ) : null}
 
             {isArchived ? (
               <Badge variant="secondary" className="text-xs font-normal">
-                Archived
+                {t("common.archived")}
               </Badge>
             ) : null}
 
@@ -588,13 +591,13 @@ export function RecordDetailContent({
           <span>{error}</span>
           {conflictError && onReloadConflict ? (
             <Button type="button" variant="outline" size="xs" onClick={onReloadConflict}>
-              Reload latest
+              {t("taskPanelRecords.records.detail.reloadLatest")}
             </Button>
           ) : null}
         </div>
       ) : null}
 
-      <section aria-label="Record properties" className="record-page-column space-y-0.5">
+      <section aria-label={t("taskPanelRecords.records.detail.properties")} className="record-page-column space-y-0.5">
         {scalarColumns.map((col) => (
           <div
             key={col.id}
@@ -648,7 +651,7 @@ export function RecordDetailContent({
       />
 
       {relationColumns.length > 0 ? (
-        <section aria-label="Related records">
+        <section aria-label={t("taskPanelRecords.records.detail.relatedRecords")}>
           <div aria-hidden="true" className="record-page-column border-t border-border/60" />
           <div className="space-y-5 pt-4">
             {relationColumns.map((col) => (
@@ -819,6 +822,7 @@ export function RecordDetailDrawer({
   mentions,
   onClose,
 }: RecordDetailDrawerProps) {
+  useTranslation();
   const open = Boolean(recordId);
   const [preferredWidth, setPreferredWidth] = useState<number>(() => readStoredRecordDrawerWidth());
   const [viewportWidth, setViewportWidth] = useState<number>(() => readViewportWidth());
@@ -995,7 +999,7 @@ export function RecordDetailDrawer({
         <div
           role="separator"
           aria-orientation="vertical"
-          aria-label="Resize record drawer"
+          aria-label={t("taskPanelRecords.records.detail.resizeDrawer")}
           aria-valuemin={minDrawerWidth}
           aria-valuemax={maxDrawerWidth}
           aria-valuenow={displayedWidth}
@@ -1021,7 +1025,7 @@ export function RecordDetailDrawer({
         </div>
 
         <SheetHeader className="sr-only">
-          <SheetTitle>{recordQuery.data?.title ?? "Record"}</SheetTitle>
+          <SheetTitle>{recordQuery.data?.title ?? t("taskPanelRecords.records.fields.record")}</SheetTitle>
         </SheetHeader>
 
         <div className="min-h-0 flex-1 overflow-y-auto p-3.5 pt-3 sm:p-5 sm:pt-3.5">
@@ -1036,7 +1040,7 @@ export function RecordDetailDrawer({
             <QueryErrorState
               size="panel"
               error={recordQuery.error}
-              action="load record details"
+              action={t("taskPanelRecords.records.detail.loadAction")}
               onRetry={queryView.retry}
               retrying={queryView.isFetching}
             />

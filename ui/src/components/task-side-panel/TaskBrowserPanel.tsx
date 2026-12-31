@@ -1,3 +1,4 @@
+import { t, useTranslation } from "@/i18n";
 import { useEffect, useRef, useState } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { type BrowserUseControl, type TaskBrowser } from "@paperclipai/shared";
@@ -25,6 +26,7 @@ export function TaskBrowserPanel({
   active?: boolean;
   onOpenActiveBrowser?: () => void;
 }) {
+  useTranslation();
   const cache = useQueryClient();
   const [actionError, setActionError] = useState<string | null>(null);
   const [refresh, setRefresh] = useState(0);
@@ -156,24 +158,24 @@ export function TaskBrowserPanel({
     onSuccess: () => {
       void cache.invalidateQueries({ queryKey: ["task-browsers", issueId] });
     },
-    onError: () => setActionError("The browser action failed. Try again."),
+    onError: () => setActionError(t("taskPanelRecords.taskPanel.browser.actionFailed")),
   });
   const message = accessError
-    ? "You no longer have access to this browser."
+    ? t("taskPanelRecords.taskPanel.browser.noAccess")
     : (browser?.error ?? actionError);
   const heading = accessError
-    ? "Browser access unavailable"
+    ? t("taskPanelRecords.taskPanel.browser.accessUnavailable")
     : browser?.status === "starting"
-      ? "Starting browser…"
+      ? t("taskPanelRecords.taskPanel.browser.starting")
       : browser?.status === "stopping"
-        ? "Closing browser…"
+        ? t("taskPanelRecords.taskPanel.browser.closingBrowser")
         : browser?.status === "closed"
-          ? "Browser closed"
+          ? t("taskPanelRecords.taskPanel.browser.closed")
           : browser?.status === "failed"
-            ? "Browser could not start"
+            ? t("taskPanelRecords.taskPanel.browser.startFailed")
             : viewable
-              ? "Connecting to browser…"
-              : "No browser open";
+              ? t("taskPanelRecords.taskPanel.browser.connecting")
+              : t("taskPanelRecords.taskPanel.browser.noneOpen");
   const waiting =
     !message &&
     (browser?.status === "starting" ||
@@ -187,7 +189,7 @@ export function TaskBrowserPanel({
         <div className="flex min-h-0 flex-1 flex-col items-center justify-center overflow-auto p-6">
           <QueryErrorState
             error={viewerError}
-            action="connect to the live browser view"
+            action={t("taskPanelRecords.taskPanel.browser.connectAction")}
             onRetry={viewer.view.retry}
             retrying={viewer.view.isFetching}
             className="max-w-sm"
@@ -198,7 +200,7 @@ export function TaskBrowserPanel({
           <iframe
             ref={frameRef}
             key={refresh}
-            title="Live Browser Use browser"
+            title={t("taskPanelRecords.taskPanel.browser.frameTitle")}
             src={url}
             onLoad={() => setViewerLoad("loaded")}
             referrerPolicy="no-referrer"
@@ -216,23 +218,22 @@ export function TaskBrowserPanel({
                     className="size-5 animate-spin text-muted-foreground motion-reduce:animate-none"
                     aria-hidden="true"
                   />
-                  <p className="text-sm">Connecting to browser…</p>
+                  <p className="text-sm">{t("taskPanelRecords.taskPanel.browser.connecting")}</p>
                 </>
               ) : (
                 <>
                   <p className="text-sm font-medium">
-                    The live view did not load
+                    {t("taskPanelRecords.taskPanel.browser.liveViewFailed")}
                   </p>
                   <p className="max-w-sm text-sm text-muted-foreground">
-                    Reconnect the view or open this task in another browser. The
-                    remote browser is still running.
+                    {t("taskPanelRecords.taskPanel.browser.liveViewFailedBody")}
                   </p>
                   <Button
                     variant="outline"
                     size="sm"
                     onClick={reconnect}
                   >
-                    Reconnect view
+                    {t("taskPanelRecords.taskPanel.browser.reconnect")}
                   </Button>
                 </>
               )}
@@ -261,20 +262,20 @@ export function TaskBrowserPanel({
               {message ??
                 (browser?.status === "closed"
                   ? onOpenActiveBrowser
-                    ? "Another browser is still open on this task."
-                    : "Send a task message to ask the agent to open another browser."
+                    ? t("taskPanelRecords.taskPanel.browser.anotherOpen")
+                    : t("taskPanelRecords.taskPanel.browser.askForAnother")
                   : browser?.status === "starting"
-                    ? "The live view will appear here when it is ready."
+                    ? t("taskPanelRecords.taskPanel.browser.liveViewPending")
                     : browser?.status === "stopping"
-                      ? "Waiting for Browser Use to confirm shutdown."
+                      ? t("taskPanelRecords.taskPanel.browser.waitingShutdown")
                       : !viewable
-                        ? "Ask the agent to browse a website in a task message."
+                        ? t("taskPanelRecords.taskPanel.browser.askToBrowse")
                         : null)}
             </p>
           </div>
           {browser?.status === "closed" && !accessError && onOpenActiveBrowser && (
             <Button variant="outline" size="sm" onClick={onOpenActiveBrowser}>
-              Open active browser
+              {t("taskPanelRecords.taskPanel.browser.openActive")}
             </Button>
           )}
         </div>
@@ -289,8 +290,7 @@ export function TaskBrowserPanel({
       )}
       {viewable && presenceError && (
         <p role="alert" className="px-3 py-2 text-xs text-destructive">
-          Could not keep this browser open. Check your connection before the
-          timer runs out.
+          {t("taskPanelRecords.taskPanel.browser.presenceFailed")}
         </p>
       )}
       {viewable && viewport.error && (

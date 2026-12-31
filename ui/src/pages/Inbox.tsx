@@ -1994,7 +1994,7 @@ function StreamlinedInbox({
       navigate(`/approvals/${id}?resolved=approved`);
     },
     onError: (err) => {
-      setActionError(describeError(err, { action: "このリクエストを承認" }).body);
+      setActionError(describeError(err, { action: "このリクエストの承認" }).body);
     },
   });
 
@@ -2005,7 +2005,7 @@ function StreamlinedInbox({
       queryClient.invalidateQueries({ queryKey: queryKeys.approvals.list(selectedCompanyId!) });
     },
     onError: (err) => {
-      setActionError(describeError(err, { action: "このリクエストを却下" }).body);
+      setActionError(describeError(err, { action: "このリクエストの却下" }).body);
     },
   });
 

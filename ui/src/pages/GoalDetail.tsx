@@ -182,7 +182,7 @@ export function GoalDetail() {
 
   if (isLoading || goalView.kind === "reconnecting") return <PageSkeleton variant="detail" />;
   if (goalView.kind === "error") {
-    return <QueryErrorState size="page" error={error} action="この目標を読み込む" onRetry={goalView.retry} retrying={goalView.isFetching} />;
+    return <QueryErrorState size="page" error={error} action="この目標の読み込み" onRetry={goalView.retry} retrying={goalView.isFetching} />;
   }
   if (!goal) return null;
 

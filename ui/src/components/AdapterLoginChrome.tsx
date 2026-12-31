@@ -1,3 +1,4 @@
+import { t, useTranslation } from "@/i18n";
 import { createContext, useContext, useEffect, useId, useRef, useState, type ClipboardEvent, type ReactNode } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { Copy, Check, Loader2 } from "lucide-react";
@@ -100,6 +101,7 @@ export function OnboardingLoginCard({
   loading?: boolean;
   children: ReactNode;
 }) {
+  useTranslation();
   if (revealTogether) {
     return (
       <div data-login-card="" className="relative rounded-xl bg-muted/40 p-4">
@@ -111,7 +113,7 @@ export function OnboardingLoginCard({
           {children}
         </div>
         {loading && (
-          <div role="status" aria-label="Preparing the sign-in" className="absolute inset-0 grid place-items-center">
+          <div role="status" aria-label={t("setupFlow.login.preparing")} className="absolute inset-0 grid place-items-center">
             <Loader2 className="size-4 animate-spin text-muted-foreground" />
           </div>
         )}
@@ -125,7 +127,7 @@ export function OnboardingLoginCard({
         data-login-card=""
         className="flex min-h-(--sz-108px) items-center justify-center rounded-xl bg-muted/40"
         role="status"
-        aria-label="Preparing the sign-in"
+        aria-label={t("setupFlow.login.preparing")}
       >
         <Loader2 className="size-4 animate-spin text-muted-foreground" />
       </div>
@@ -256,6 +258,7 @@ export function OnboardingLoginCodeRow({
   code: string;
   autoCopy?: boolean;
 }) {
+  useTranslation();
   const [copied, setCopied] = useState(false);
   const timeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const autoCopiedRef = useRef(false);
@@ -336,13 +339,13 @@ export function OnboardingLoginCodeRow({
             animate={{ opacity: 1, y: 0, transition: COPIED_REVEAL }}
             exit={{ opacity: 0, transition: COPIED_REVEAL }}
           >
-            Copied!
+            {t("setupFlow.login.copied")}
           </motion.span>
         )}
       </AnimatePresence>
       <LoginCardCopyButton
         value={code}
-        label="Copy the code"
+        label={t("setupFlow.login.copyCode")}
         onCopied={() => {
           // No wait here. A press is a direct action, and delaying its
           // acknowledgement would read as the button having missed.
@@ -396,10 +399,10 @@ export function OnboardingCardField({
   onSubmit,
   onPaste,
   disabled,
-  label = "Authorization code",
+  label = t("setupFlow.login.authCode"),
   description,
   describedBy,
-  placeholder = "Paste authorization code here",
+  placeholder = t("setupFlow.login.pasteAuthCode"),
   masked = false,
   autoFocus = false,
   className,
@@ -501,6 +504,7 @@ export function ProviderSubscriptionCard({
   loading?: boolean;
   children: ReactNode;
 }) {
+  useTranslation();
   const retry = useContext(OnboardingSignInRetry) ?? onRetry;
   const refresh = onRefresh ?? retry;
   const mark =
@@ -528,30 +532,29 @@ export function ProviderSubscriptionCard({
   if (failure) {
     return (
       <OnboardingLoginCard revealTogether instruction={<span role="alert" className="grid gap-1">
-        <span>{failureMessage ?? (failure === "expired" ? "This sign-in expired. Retry signing in to get a new code." : "Sign-in didn’t finish. Try signing in again.")}</span>
-        <span>Your setup is saved.</span>
+        <span>{failureMessage ?? (failure === "expired" ? t("setupFlow.login.expired") : t("setupFlow.login.failed"))}</span>
+        <span>{t("setupFlow.login.setupSaved")}</span>
       </span>}>
         <div className="flex min-h-(--sz-44px) flex-col gap-3 sm:flex-row sm:items-center">
           {retry && <Button type="button" className="gap-1 rounded-full py-0 pl-3 pr-6" onClick={retry}>
-            {mark && <span className="size-(--sz-30px) shrink-0">{mark}</span>}Retry sign in
+            {mark && <span className="size-(--sz-30px) shrink-0">{mark}</span>}{t("setupFlow.login.retrySignIn")}
           </Button>}
           {children}
         </div>
       </OnboardingLoginCard>
     );
   }
-  const nextInstruction = mode === "submitted_code" ? "Return to this window and enter the authorization code."
-    : mode === "displayed_code" ? "Enter the code below in the sign-in window."
+  const nextInstruction = mode === "submitted_code" ? t("setupFlow.login.nextSubmittedCode")
+    : mode === "displayed_code" ? t("setupFlow.login.nextDisplayedCode")
     : mode === "hosted_redirect"
       ? (isHostedAntigravityCodeCallback(authorizationUrl)
-          ? "Return here and paste the authorization code."
-          : "Return here and paste the authorization code or callback URL.")
-    : "Finish signing in and return to this window.";
-  const signInInstruction = `Sign into your ${providerName} account`;
+          ? t("setupFlow.login.nextHostedCode")
+          : t("setupFlow.login.nextHostedCodeOrUrl"))
+    : t("setupFlow.login.nextBrowser");
   return (
     <OnboardingLoginCard revealTogether loading={loading} instruction={
       <span className="grid gap-1">
-        <span>1. {signInInstruction}{mode === "submitted_code" && " and copy the authorization code"}.</span>
+        <span>1. {mode === "submitted_code" ? t("setupFlow.login.stepSignInAndCopy", { provider: providerName }) : t("setupFlow.login.stepSignIn", { provider: providerName })}</span>
         <span>2. {nextInstruction}</span>
       </span>
     }>
@@ -560,7 +563,7 @@ export function ProviderSubscriptionCard({
           {waiting ? (
             <Button type="button" disabled className="rounded-full px-5">
               <Loader2 className="size-4 motion-safe:animate-spin" />
-              {mode === "submitted_code" ? "Waiting for code…" : "Waiting…"}
+              {mode === "submitted_code" ? t("setupFlow.login.waitingForCode") : t("setupFlow.login.waiting")}
             </Button>
           ) : authorizationUrl ? (
             <Button asChild className={cn("gap-1 rounded-full py-0 pl-3 pr-6", ANALYTICS_NO_CAPTURE_CLASS)}>
@@ -573,12 +576,12 @@ export function ProviderSubscriptionCard({
                   if (event.button === 1) markAuthorizationOpened();
                 }}
               >
-                {mark && <span className="size-(--sz-30px) shrink-0">{mark}</span>}Sign in
+                {mark && <span className="size-(--sz-30px) shrink-0">{mark}</span>}{t("setupFlow.login.signIn")}
               </a>
             </Button>
           ) : (
             <Button type="button" disabled className="gap-1 rounded-full py-0 pl-3 pr-6">
-              {mark && <span className="size-(--sz-30px) shrink-0">{mark}</span>}Sign in
+              {mark && <span className="size-(--sz-30px) shrink-0">{mark}</span>}{t("setupFlow.login.signIn")}
             </Button>
           )}
           <div className="min-h-(--sz-44px) min-w-0 sm:flex-1">{children}</div>
@@ -595,17 +598,17 @@ export function ProviderSubscriptionCard({
               rel="noopener noreferrer"
               className={cn("underline underline-offset-2 hover:text-foreground", ANALYTICS_NO_CAPTURE_CLASS)}
             >
-              Open sign-in link again
+              {t("setupFlow.login.reopenLink")}
             </a>
             {waitingLong && refresh && (
               <span>
-                Taking a while?{" "}
+                {t("setupFlow.login.takingAWhile")}{" "}
                 <button
                   type="button"
                   className="underline underline-offset-2 hover:text-foreground"
                   onClick={refresh}
                 >
-                  Get a new link
+                  {t("setupFlow.login.newLink")}
                 </button>
               </span>
             )}
@@ -622,11 +625,12 @@ export function ProviderApiKeyCard({
 }: Omit<Parameters<typeof OnboardingCardField>[0], "masked" | "label"> & {
   providerName: string;
 }) {
+  useTranslation();
   return (
     <OnboardingLoginCard
-      instruction={`Provide your ${providerName} API key to connect`}
+      instruction={t("setupFlow.login.provideApiKey", { provider: providerName })}
     >
-      <OnboardingCardField {...field} label="API key" masked />
+      <OnboardingCardField {...field} label={t("setupFlow.shared.apiKey")} masked />
     </OnboardingLoginCard>
   );
 }
@@ -681,32 +685,32 @@ export function resolveLocalLoginPrimaryAction({
   if (!login || login.status === "ready") return null;
   const browserLogin = isBrowserLoginAdapter(adapterType);
   if (login.preparing) {
-    return { kind: "preparing", label: "Preparing sign-in…", icon: "spinner", disabled: true };
+    return { kind: "preparing", label: t("setupFlow.login.preparingEllipsis"), icon: "spinner", disabled: true };
   }
   if (Boolean(login.error) || login.status === "expired") {
     return {
       kind: "retry",
-      label: login.isolated === false ? "Check again" : "Start sign in",
+      label: login.isolated === false ? t("setupFlow.login.checkAgain") : t("setupFlow.login.startSignIn"),
       icon: "arrow",
       disabled: false,
     };
   }
   if (submitting) {
-    return { kind: "connecting", label: "Connecting", icon: "spinner", disabled: true };
+    return { kind: "connecting", label: t("setupFlow.login.connecting"), icon: "spinner", disabled: true };
   }
   if (browserLogin && isHttpAuthorizationUrl(login.authorizationUrl)) {
     return {
       kind: "open_sign_in",
-      label: `Sign in to ${connectSourceName(adapterType)}`,
+      label: t("setupFlow.login.signInTo", { provider: connectSourceName(adapterType) }),
       icon: "none",
       disabled: false,
       url: login.authorizationUrl,
     };
   }
   if (browserLogin && !login.authorizationUrl) {
-    return { kind: "preparing", label: "Preparing sign-in…", icon: "spinner", disabled: true };
+    return { kind: "preparing", label: t("setupFlow.login.preparingEllipsis"), icon: "spinner", disabled: true };
   }
-  return { kind: "waiting", label: "Connect", icon: "arrow", disabled: true };
+  return { kind: "waiting", label: t("setupFlow.login.connect"), icon: "arrow", disabled: true };
 }
 
 /** Shared controller hook that wires local/hosted sign-in state to a host's FooterNav primary CTA. */
@@ -764,6 +768,7 @@ export function LocalProviderLoginInstructions({ adapterType, login, hostedRedir
   onSubmittingChange?: (submitting: boolean) => void;
   login?: { isolated?: boolean; authorizationUrl?: string | null; code?: string | null; accountLabel?: string | null; submitCode?: (code: string) => Promise<void>; preparing: boolean; status?: "ready" | "sign_in_required" | "expired" | null; error: string | null; retry: () => void };
 }) {
+  useTranslation();
   const [browserCode, setBrowserCode] = useState("");
   const [submitting, setSubmitting] = useState(false);
   const [codeSubmitted, setCodeSubmitted] = useState(false);
@@ -828,7 +833,7 @@ export function LocalProviderLoginInstructions({ adapterType, login, hostedRedir
     setBrowserCode(value);
     void submitBrowserCode(value);
   }
-  if (login?.preparing) return <p role="status" className="flex items-center gap-2 text-sm text-muted-foreground"><Loader2 className="size-4 animate-spin" />Preparing sign-in…</p>;
+  if (login?.preparing) return <p role="status" className="flex items-center gap-2 text-sm text-muted-foreground"><Loader2 className="size-4 animate-spin" />{t("setupFlow.login.preparingEllipsis")}</p>;
   const ready = login?.status === "ready";
   const needsRetry = Boolean(login?.error) || login?.status === "expired";
   const safeAuthorizationUrl = isHttpAuthorizationUrl(login?.authorizationUrl) ? login.authorizationUrl : null;
@@ -843,16 +848,16 @@ export function LocalProviderLoginInstructions({ adapterType, login, hostedRedir
   }
   return <div className="min-w-0 max-w-full space-y-3 text-sm text-muted-foreground">
     {ready ? <>
-      <p role="status" className={cn("flex items-center gap-2 text-foreground", ANALYTICS_MASK_CLASS)}><Check className="size-4 shrink-0 text-(--status-task-icon-done)" />{login?.accountLabel ?? provider} is signed in. Click Connect to use this account.</p>
-      {browserLogin && <button type="button" className="underline underline-offset-4" onClick={() => login?.retry()}>Use a different account</button>}
-    </> : !browserLogin && <p>{isolated ? `Sign in to ${provider} for this connection on the machine running Paperclip. Your existing terminal login stays separate.` : `Connect uses your local ${provider} account on the machine running Paperclip.`}</p>}
+      <p role="status" className={cn("flex items-center gap-2 text-foreground", ANALYTICS_MASK_CLASS)}><Check className="size-4 shrink-0 text-(--status-task-icon-done)" />{t("setupFlow.login.signedIn", { account: login?.accountLabel ?? provider })}</p>
+      {browserLogin && <button type="button" className="underline underline-offset-4" onClick={() => login?.retry()}>{t("setupFlow.login.useDifferentAccount")}</button>}
+    </> : !browserLogin && <p>{isolated ? t("setupFlow.login.isolatedHint", { provider }) : t("setupFlow.login.localAccountHint", { provider })}</p>}
     {awaitingBrowserSignIn && <p role="status" className="flex items-center justify-center gap-2">
       <Loader2 aria-hidden="true" className="size-4 shrink-0 motion-safe:animate-spin" />
-      Preparing browser sign-in…
+      {t("setupFlow.login.preparingBrowser")}
     </p>}
     {(submitting || codeSubmitted) && !ready && !needsRetry && <p role="status" className="flex items-center gap-2">
       <Loader2 aria-hidden="true" className="size-4 shrink-0 animate-spin" />
-      Finishing sign-in…
+      {t("setupFlow.login.finishing")}
     </p>}
     {browserLogin && !ready && !submitting && !codeSubmitted && !needsRetry && safeAuthorizationUrl && <ProviderSubscriptionCard
       adapterType={adapterType}
@@ -877,18 +882,18 @@ export function LocalProviderLoginInstructions({ adapterType, login, hostedRedir
             disabled={submitting}
           />
           <Button type="button" disabled={!browserCode.trim() || submitting} onClick={() => void submitBrowserCode()}>
-            Submit code
+            {t("setupFlow.login.submitCode")}
           </Button>
         </div>
         {submitError && <p role="alert" className="px-2 text-xs text-destructive">{submitError}</p>}
       </div> : hostedGoogleRedirect ? <div className="flex flex-col gap-2">
         {optionalHostedGoogleRedirect && <p className="px-2 text-xs text-muted-foreground">
-          Finish signing in in the Antigravity browser window, then return here. If your browser is on another machine and the <code className="font-mono">127.0.0.1</code> redirect page won’t load, copy the full URL from your address bar and paste it below.
+          {t("setupFlow.login.antigravityRemoteBefore")}<code className="font-mono">127.0.0.1</code>{t("setupFlow.login.antigravityRemoteAfter")}
         </p>}
         <div className="grid gap-3 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-center">
           <OnboardingCardField
-            label={isHostedAntigravityCodeCallback(safeAuthorizationUrl) ? "Antigravity authorization code" : "Antigravity authorization code or callback URL"}
-            placeholder={isHostedAntigravityCodeCallback(safeAuthorizationUrl) ? "Paste authorization code here" : "Paste authorization code or callback URL here"}
+            label={isHostedAntigravityCodeCallback(safeAuthorizationUrl) ? t("setupFlow.login.antigravityAuthCode") : t("setupFlow.login.antigravityAuthCodeOrUrl")}
+            placeholder={isHostedAntigravityCodeCallback(safeAuthorizationUrl) ? t("setupFlow.login.pasteAuthCode") : t("setupFlow.login.pasteAuthCodeOrUrl")}
             className={cn(ANALYTICS_MASK_CLASS, ANALYTICS_NO_CAPTURE_CLASS)}
             value={browserCode}
             onChange={(value) => {
@@ -900,14 +905,14 @@ export function LocalProviderLoginInstructions({ adapterType, login, hostedRedir
             disabled={submitting}
           />
           <Button type="button" disabled={!browserCode.trim() || submitting} onClick={() => void submitBrowserCode()}>
-            Submit
+            {t("common.submit")}
           </Button>
         </div>
         {submitError && <p role="alert" className="px-2 text-xs text-destructive">{submitError}</p>}
-      </div> : adapterType === "antigravity_runtime" ? <p>Finish signing in in the Antigravity browser window, then return here.</p>
-        : adapterType === "grok_local" && !login?.code ? <p>Finish signing in in the browser window, then return here. Grok signs in through Cursor, so the page may say Cursor.</p>
+      </div> : adapterType === "antigravity_runtime" ? <p>{t("setupFlow.login.finishAntigravity")}</p>
+        : adapterType === "grok_local" && !login?.code ? <p>{t("setupFlow.login.finishGrok")}</p>
         : <OnboardingLoginCodeRow code={login?.code ?? ""} />}
     </ProviderSubscriptionCard>}
-    {showInlineRetry && <button type="button" className="underline underline-offset-4" onClick={login!.retry}>{isolated ? "Restart sign-in" : "Check again"}</button>}
+    {showInlineRetry && <button type="button" className="underline underline-offset-4" onClick={login!.retry}>{isolated ? t("setupFlow.login.restartSignIn") : t("setupFlow.login.checkAgain")}</button>}
   </div>;
 }

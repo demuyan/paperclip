@@ -1,3 +1,4 @@
+import { t } from "@/i18n";
 import {
   useCallback,
   useEffect,
@@ -268,7 +269,7 @@ export function useRecordTableColumnWidths(databaseId?: string) {
       return {
         role: "separator" as const,
         "aria-orientation": "vertical" as const,
-        "aria-label": `Resize ${columnLabel} column`,
+        "aria-label": t("taskPanelRecords.records.table.resizeColumn", { column: columnLabel }),
         "aria-valuemin": getMinRecordTableColumnWidth(columnKey),
         "aria-valuemax": MAX_COLUMN_WIDTH,
         "aria-valuenow": currentWidth,

@@ -1,3 +1,4 @@
+import { t, useTranslation } from "@/i18n";
 import { useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
 import {
   AlignLeft,
@@ -130,7 +131,7 @@ export function RecordOptionBadge({
  * shared vertically-centered row.
  */
 export function RecordDialogFooter({
-  cancelLabel = "Cancel",
+  cancelLabel,
   onCancel,
   submitLabel,
   onSubmit,
@@ -150,10 +151,11 @@ export function RecordDialogFooter({
   pendingLabel?: string;
   destructive?: boolean;
 }) {
+  useTranslation();
   return (
     <DialogFooter className="flex-row items-center justify-between gap-3 border-t border-border pt-4 sm:flex-row sm:justify-between">
       <Button type="button" variant="ghost" onClick={onCancel} disabled={pending}>
-        {cancelLabel}
+        {cancelLabel ?? t("common.cancel")}
       </Button>
       <Button
         type={submitType}
@@ -174,9 +176,10 @@ export function RecordBreadcrumbsNav({
   crumbs: readonly Breadcrumb[];
   trailing?: ReactNode;
 }) {
+  useTranslation();
   return (
     <div className={cn("flex flex-wrap items-center justify-between gap-2", ANALYTICS_WORK_CONTENT_CLASS)}>
-      <nav aria-label="Database breadcrumb" className="flex flex-wrap items-center gap-1.5 text-sm">
+      <nav aria-label={t("taskPanelRecords.records.breadcrumb")} className="flex flex-wrap items-center gap-1.5 text-sm">
         {crumbs.map((crumb, idx) => {
           const isLast = idx === crumbs.length - 1;
           const isFolderSegment = idx > 0 && crumb.href?.startsWith("/records/") && !isLast;
@@ -287,6 +290,7 @@ export function RecordFolderTreeRail({
   onSelectFolder,
   onRenameFolder,
 }: RecordFolderTreeRailProps) {
+  useTranslation();
   const [expanded, setExpanded] = useState<Set<string>>(() => {
     const initial = new Set<string>();
     for (const root of folders) {
@@ -348,7 +352,7 @@ export function RecordFolderTreeRail({
             {hasChildren ? (
               <button
                 type="button"
-                aria-label={isOpen ? `Collapse folder ${node.name}` : `Expand folder ${node.name}`}
+                aria-label={t(isOpen ? "taskPanelRecords.records.folders.collapse" : "taskPanelRecords.records.folders.expand", { name: node.name })}
                 onClick={() => toggleExpanded(node.path)}
                 className="inline-flex size-5 shrink-0 items-center justify-center rounded text-muted-foreground hover:bg-accent hover:text-foreground"
               >
@@ -383,7 +387,7 @@ export function RecordFolderTreeRail({
                   type="button"
                   variant="ghost"
                   size="icon-xs"
-                  aria-label={`Actions for folder ${node.path}`}
+                  aria-label={t("taskPanelRecords.records.folders.actions", { path: node.path })}
                   className="shrink-0 opacity-100 transition-opacity sm:opacity-0 sm:group-hover:opacity-100 focus-visible:opacity-100 data-[state=open]:opacity-100"
                 >
                   <MoreHorizontal className="size-3.5" />
@@ -392,7 +396,7 @@ export function RecordFolderTreeRail({
               <DropdownMenuContent align="end" className={ANALYTICS_WORK_CONTENT_CLASS}>
                 <DropdownMenuItem onClick={() => onRenameFolder(node.path)}>
                   <Pencil className="size-3.5" />
-                  Rename
+                  {t("taskPanelRecords.records.folders.rename")}
                 </DropdownMenuItem>
               </DropdownMenuContent>
             </DropdownMenu>
@@ -410,7 +414,7 @@ export function RecordFolderTreeRail({
 
   return (
     <aside
-      aria-label="Database folders"
+      aria-label={t("taskPanelRecords.records.folders.railLabel")}
       className={cn("w-full shrink-0 md:w-(--sz-folder-rail)", ANALYTICS_WORK_CONTENT_CLASS)}
     >
       <ul className="space-y-0.5">
@@ -426,7 +430,7 @@ export function RecordFolderTreeRail({
             )}
           >
             <Database className="size-3.5 shrink-0" aria-hidden="true" />
-            <span className="truncate">All databases</span>
+            <span className="truncate">{t("taskPanelRecords.records.folders.allDatabases")}</span>
           </Link>
         </li>
         {folders.map(renderFolderNode)}
@@ -436,18 +440,18 @@ export function RecordFolderTreeRail({
 }
 
 const FILTER_OPERATOR_LABELS: Record<RecordFilterOperator, string> = {
-  eq: "equals",
-  neq: "not equals",
-  contains: "contains",
-  not_contains: "does not contain",
-  in: "in list",
-  not_in: "not in list",
-  gt: ">",
-  gte: ">=",
-  lt: "<",
-  lte: "<=",
-  is_empty: "is empty",
-  is_not_empty: "is not empty",
+  eq: "taskPanelRecords.records.filterOps.eq",
+  neq: "taskPanelRecords.records.filterOps.neq",
+  contains: "taskPanelRecords.records.filterOps.contains",
+  not_contains: "taskPanelRecords.records.filterOps.not_contains",
+  in: "taskPanelRecords.records.filterOps.in",
+  not_in: "taskPanelRecords.records.filterOps.not_in",
+  gt: "taskPanelRecords.records.filterOps.gt",
+  gte: "taskPanelRecords.records.filterOps.gte",
+  lt: "taskPanelRecords.records.filterOps.lt",
+  lte: "taskPanelRecords.records.filterOps.lte",
+  is_empty: "taskPanelRecords.records.filterOps.is_empty",
+  is_not_empty: "taskPanelRecords.records.filterOps.is_not_empty",
 };
 
 const INTERACTIVE_OPERATORS: RecordFilterOperator[] = [
@@ -489,6 +493,7 @@ export function RecordViewToolbarActions({
   sortOpen: controlledSortOpen,
   onSortOpenChange,
 }: RecordFilterSortToolbarProps) {
+  useTranslation();
   const [uncontrolledFilterOpen, setUncontrolledFilterOpen] = useState(false);
   const [uncontrolledSortOpen, setUncontrolledSortOpen] = useState(false);
   const [searchExpanded, setSearchExpanded] = useState(Boolean(search));
@@ -547,8 +552,8 @@ export function RecordViewToolbarActions({
             type="button"
             variant="ghost"
             size="icon-xs"
-            aria-label="Filter records"
-            title="Filter"
+            aria-label={t("taskPanelRecords.records.filter.filterRecords")}
+            title={t("common.filter")}
             className={cn(
               "text-muted-foreground hover:text-foreground",
               (filterOpen || filters.length > 0) && "text-primary",
@@ -567,7 +572,7 @@ export function RecordViewToolbarActions({
           <form onSubmit={handleAddFilter} className="space-y-2.5">
             <div className="space-y-1">
               <Label htmlFor="record-filter-field" className="text-xs">
-                Property
+                {t("taskPanelRecords.records.filter.property")}
               </Label>
               <NativeSelect
                 id="record-filter-field"
@@ -592,8 +597,8 @@ export function RecordViewToolbarActions({
                 }}
                 className="h-8 text-base md:text-xs"
               >
-                <option value="title">Title</option>
-                <option value="hasLinkedTasks">Has linked tasks</option>
+                <option value="title">{t("taskPanelRecords.records.fields.title")}</option>
+                <option value="hasLinkedTasks">{t("taskPanelRecords.records.fields.hasLinkedTasks")}</option>
                 {columns.map((col) => (
                   <option key={col.id} value={col.key}>
                     {col.name}
@@ -604,7 +609,7 @@ export function RecordViewToolbarActions({
 
             <div className="space-y-1">
               <Label htmlFor="record-filter-op" className="text-xs">
-                Condition
+                {t("taskPanelRecords.records.filter.condition")}
               </Label>
               <NativeSelect
                 id="record-filter-op"
@@ -614,7 +619,7 @@ export function RecordViewToolbarActions({
               >
                 {INTERACTIVE_OPERATORS.map((op) => (
                   <option key={op} value={op}>
-                    {FILTER_OPERATOR_LABELS[op]}
+                    {t(FILTER_OPERATOR_LABELS[op])}
                   </option>
                 ))}
               </NativeSelect>
@@ -623,7 +628,7 @@ export function RecordViewToolbarActions({
             {!isUnary ? (
               <div className="space-y-1">
                 <Label htmlFor="record-filter-val" className="text-xs">
-                  Value
+                  {t("taskPanelRecords.records.filter.value")}
                 </Label>
                 {draftField === "hasLinkedTasks" || selectedColumn?.kind === "boolean" ? (
                   <NativeSelect
@@ -632,8 +637,8 @@ export function RecordViewToolbarActions({
                     onChange={(e) => setDraftValue(e.target.value)}
                     className="h-8 text-base md:text-xs"
                   >
-                    <option value="true">True</option>
-                    <option value="false">False</option>
+                    <option value="true">{t("taskPanelRecords.records.filter.true")}</option>
+                    <option value="false">{t("taskPanelRecords.records.filter.false")}</option>
                   </NativeSelect>
                 ) : selectedColumn?.kind === "select" || selectedColumn?.kind === "status" ? (
                   <NativeSelect
@@ -654,7 +659,7 @@ export function RecordViewToolbarActions({
                     type={selectedColumn?.kind === "number" ? "number" : "text"}
                     value={draftValue}
                     onChange={(e) => setDraftValue(e.target.value)}
-                    placeholder="Value…"
+                    placeholder={t("taskPanelRecords.records.filter.valuePlaceholder")}
                     className="h-8 text-base md:text-xs"
                   />
                 )}
@@ -668,10 +673,10 @@ export function RecordViewToolbarActions({
                 size="xs"
                 onClick={() => setFilterOpen(false)}
               >
-                Cancel
+                {t("common.cancel")}
               </Button>
               <Button type="submit" size="xs">
-                Add filter
+                {t("taskPanelRecords.records.filter.add")}
               </Button>
             </div>
           </form>
@@ -684,8 +689,8 @@ export function RecordViewToolbarActions({
             type="button"
             variant="ghost"
             size="icon-xs"
-            aria-label="Sort records"
-            title="Sort"
+            aria-label={t("taskPanelRecords.records.sort.sortRecords")}
+            title={t("common.sort")}
             className={cn(
               "text-muted-foreground hover:text-foreground",
               (sortOpen || hasCustomSort) && "text-primary",
@@ -701,20 +706,20 @@ export function RecordViewToolbarActions({
             ANALYTICS_WORK_CONTENT_CLASS,
           )}
         >
-          <div className="text-xs font-medium text-foreground">Sort by</div>
+          <div className="text-xs font-medium text-foreground">{t("taskPanelRecords.records.sort.sortBy")}</div>
           <div className="flex items-center gap-1.5">
             <NativeSelect
-              aria-label="Sort records by"
+              aria-label={t("taskPanelRecords.records.sort.sortRecordsBy")}
               value={activeSort.field}
               onChange={(e) =>
                 onSortsChange([{ field: e.target.value, direction: activeSort.direction }])
               }
               className="h-8 flex-1 py-1 text-base md:text-xs"
             >
-              <option value="position">Manual order</option>
-              <option value="title">Title</option>
-              <option value="updatedAt">Updated</option>
-              <option value="createdAt">Created</option>
+              <option value="position">{t("taskPanelRecords.records.sort.manualOrder")}</option>
+              <option value="title">{t("taskPanelRecords.records.fields.title")}</option>
+              <option value="updatedAt">{t("common.updated")}</option>
+              <option value="createdAt">{t("common.created")}</option>
               {columns
                 .filter(
                   (c) => c.kind !== "relation" && c.kind !== "json" && c.kind !== "files",
@@ -731,7 +736,7 @@ export function RecordViewToolbarActions({
               variant="outline"
               size="icon-xs"
               aria-label={
-                activeSort.direction === "asc" ? "Sort descending" : "Sort ascending"
+                activeSort.direction === "asc" ? t("taskPanelRecords.records.sort.descending") : t("taskPanelRecords.records.sort.ascending")
               }
               onClick={() =>
                 onSortsChange([
@@ -760,7 +765,7 @@ export function RecordViewToolbarActions({
                   setSortOpen(false);
                 }}
               >
-                Reset sort
+                {t("taskPanelRecords.records.sort.reset")}
               </Button>
             </div>
           ) : null}
@@ -786,14 +791,14 @@ export function RecordViewToolbarActions({
                 setSearchExpanded(false);
               }
             }}
-            placeholder="Type to search…"
-            aria-label="Search records"
+            placeholder={t("taskPanelRecords.records.search.placeholder")}
+            aria-label={t("taskPanelRecords.records.search.searchRecords")}
             className="h-7 w-36 pr-6 pl-7 text-base sm:w-44 md:text-xs"
           />
           {search ? (
             <button
               type="button"
-              aria-label="Clear search"
+              aria-label={t("taskPanelRecords.records.search.clear")}
               onClick={() => {
                 onSearchChange("");
                 searchInputRef.current?.focus();
@@ -809,8 +814,8 @@ export function RecordViewToolbarActions({
           type="button"
           variant="ghost"
           size="icon-xs"
-          aria-label="Toggle search records"
-          title="Search"
+          aria-label={t("taskPanelRecords.records.search.toggle")}
+          title={t("common.search")}
           onClick={() => {
             setSearchExpanded(true);
             requestAnimationFrame(() => searchInputRef.current?.focus());
@@ -841,6 +846,7 @@ export function RecordActiveFiltersRow({
   relationLabels?: ReadonlyMap<string, string>;
   recordLabels?: ReadonlyMap<string, string>;
 }) {
+  useTranslation();
   if (filters.length === 0) return null;
 
   const findColumn = (field: string): RecordColumn | undefined =>
@@ -849,13 +855,13 @@ export function RecordActiveFiltersRow({
   const fieldLabel = (clause: RecordFilterClause): string => {
     const field = clause.field;
     if (isRecordIdFilterField(field, columns)) {
-      return Array.isArray(clause.value) && clause.value.length > 1 ? "Records" : "Record";
+      return Array.isArray(clause.value) && clause.value.length > 1 ? t("taskPanelRecords.records.fields.records") : t("taskPanelRecords.records.fields.record");
     }
-    if (field === "title") return "Title";
-    if (field === "recordKey") return "Key";
-    if (field === "hasLinkedTasks") return "Has linked tasks";
-    if (field === "updatedAt") return "Updated";
-    if (field === "createdAt") return "Created";
+    if (field === "title") return t("taskPanelRecords.records.fields.title");
+    if (field === "recordKey") return t("taskPanelRecords.records.fields.key");
+    if (field === "hasLinkedTasks") return t("taskPanelRecords.records.fields.hasLinkedTasks");
+    if (field === "updatedAt") return t("common.updated");
+    if (field === "createdAt") return t("common.created");
     return findColumn(field)?.name ?? field;
   };
 
@@ -868,7 +874,7 @@ export function RecordActiveFiltersRow({
     if (col.kind === "relation") {
       const resolved = relationLabels?.get(str);
       if (resolved) return { text: resolved, humanLabel: true };
-      if (isRecordUuidLike(str)) return { text: "Linked record", humanLabel: true };
+      if (isRecordUuidLike(str)) return { text: t("taskPanelRecords.records.filter.linkedRecord"), humanLabel: true };
       return { text: str, humanLabel: false };
     }
     if (col.kind === "select" || col.kind === "status" || col.kind === "multi_select") {
@@ -896,12 +902,12 @@ export function RecordActiveFiltersRow({
       if (Array.isArray(clause.value)) {
         if (clause.value.length === 1) {
           const id = String(clause.value[0]);
-          return { text: recordLabels?.get(id) ?? "1 selected record", humanLabel: true };
+          return { text: recordLabels?.get(id) ?? t("taskPanelRecords.records.filter.selectedRecords", { count: 1 }), humanLabel: true };
         }
-        return { text: `${clause.value.length} selected records`, humanLabel: true };
+        return { text: t("taskPanelRecords.records.filter.selectedRecords", { count: clause.value.length }), humanLabel: true };
       }
       const id = String(clause.value);
-      return { text: recordLabels?.get(id) ?? "1 selected record", humanLabel: true };
+      return { text: recordLabels?.get(id) ?? t("taskPanelRecords.records.filter.selectedRecords", { count: 1 }), humanLabel: true };
     }
     const col = findColumn(clause.field);
     if (Array.isArray(clause.value)) {
@@ -927,7 +933,7 @@ export function RecordActiveFiltersRow({
           >
             <span>{label}</span>
             <span className="text-muted-foreground">
-              {FILTER_OPERATOR_LABELS[clause.operator]}
+              {t(FILTER_OPERATOR_LABELS[clause.operator])}
             </span>
             {formattedValue ? (
               <span
@@ -942,7 +948,7 @@ export function RecordActiveFiltersRow({
             ) : null}
             <button
               type="button"
-              aria-label={`Remove filter on ${label}`}
+              aria-label={t("taskPanelRecords.records.filter.remove", { label })}
               onClick={() => onFiltersChange(filters.filter((_, i) => i !== idx))}
               className="inline-flex size-4 items-center justify-center rounded-full hover:bg-accent"
             >
@@ -957,7 +963,7 @@ export function RecordActiveFiltersRow({
         size="xs"
         onClick={() => onFiltersChange([])}
       >
-        Reset
+        {t("common.reset")}
       </Button>
     </div>
   );

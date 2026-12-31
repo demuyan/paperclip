@@ -11,6 +11,7 @@ import { onboardingDraftStorage } from "../lib/onboarding-state";
 import { OnboardingWizard } from "./OnboardingWizard";
 
 
+import { t } from "@/i18n";
 const COMPANY = { id: "company-burst", name: "Initech", issuePrefix: "INI", status: "active" };
 const SETUP_AGENT = {
   id: "agent-burst",
@@ -122,7 +123,7 @@ describe("OnboardingWizard connect step typing", () => {
     );
 
     (await waitFor(() => button("Claude"), "the Claude tile")).click();
-    (await waitFor(() => button("Use API key instead"), "the API key link")).click();
+    (await waitFor(() => button(t("setupFlow.onboarding.useApiKey")), "the API key link")).click();
     const field = await waitFor(
       () => document.querySelector<HTMLInputElement>('input[aria-label="API key"]'),
       "the API key field",

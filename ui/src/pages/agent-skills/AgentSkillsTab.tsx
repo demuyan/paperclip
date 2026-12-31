@@ -1,3 +1,4 @@
+import { t, useTranslation } from "@/i18n";
 import { ToolbarSearch } from "@/components/ToolbarSearch";
 import { uiRefresh, uiStyle } from "@/lib/ui-refresh";
 import { useEffect, useMemo, useRef, useState } from "react";
@@ -40,8 +41,7 @@ import {
   agentSkillVersionsQueryOptions,
 } from "../agent-detail/overview-queries";
 
-const MATERIALIZATION_NOTE =
-  "Enabled skills are materialized into the stable Paperclip-managed prompt bundle on the agent's next run.";
+const MATERIALIZATION_NOTE_KEY = "miscScreens.agentSkills.materializationNote";
 
 export const RECOMMENDED_MAX_PINNED_SKILLS = 10;
 
@@ -85,6 +85,7 @@ function pinsFromEntries(entries: AgentDesiredSkillEntry[] | undefined): Record<
 }
 
 export function AgentSkillsTab({ agent, companyId }: { agent: Agent; companyId?: string }) {
+  const { i18n } = useTranslation();
   const queryClient = useQueryClient();
   const [skillDraft, setSkillDraft] = useState<string[]>([]);
   const [lastSavedSkills, setLastSavedSkills] = useState<string[]>([]);
@@ -325,7 +326,8 @@ export function AgentSkillsTab({ agent, companyId }: { agent: Agent; companyId?:
         description: skill.description,
         categories: skill.categories,
       })),
-    [companySkills, skillSnapshot],
+    // i18n.language: the source label falls back to translated copy.
+    [companySkills, skillSnapshot, i18n.language],
   );
 
   // Adapter-detected, user-installed / unmanaged skills → read-only rows.
@@ -384,15 +386,15 @@ export function AgentSkillsTab({ agent, companyId }: { agent: Agent; companyId?:
   const applicationLabel = useMemo(() => {
     switch (skillSnapshot?.mode) {
       case "persistent":
-        return "Kept in workspace";
+        return t("miscScreens.agentSkills.mode.persistent");
       case "ephemeral":
-        return "Applied on next run";
+        return t("miscScreens.agentSkills.mode.ephemeral");
       case "unsupported":
-        return "Tracked only";
+        return t("miscScreens.agentSkills.mode.unsupported");
       default:
         return null;
     }
-  }, [skillSnapshot?.mode]);
+  }, [skillSnapshot?.mode, i18n.language]);
 
   const unsupportedMessage = useMemo(() => {
     if (!unsupported) return null;
@@ -401,13 +403,13 @@ export function AgentSkillsTab({ agent, companyId }: { agent: Agent; companyId?:
       typeof agent.adapterConfig.agent === "string" &&
       agent.adapterConfig.agent === "custom"
     ) {
-      return "Paperclip cannot manage skills for custom ACP commands yet.";
+      return t("miscScreens.agentSkills.unsupported.customAcp");
     }
     if (agent.adapterType === "openclaw_gateway") {
-      return "Paperclip cannot manage OpenClaw skills here. Visit your OpenClaw instance to manage this agent's skills.";
+      return t("miscScreens.agentSkills.unsupported.openclaw");
     }
-    return "Paperclip cannot manage skills for this adapter yet. Manage them in the adapter directly.";
-  }, [agent.adapterConfig.agent, agent.adapterType, unsupported]);
+    return t("miscScreens.agentSkills.unsupported.adapter");
+  }, [agent.adapterConfig.agent, agent.adapterType, unsupported, i18n.language]);
 
   const hasUnsavedChanges = !sameSkillSelection(skillDraft, lastSavedSkills);
 
@@ -448,7 +450,7 @@ export function AgentSkillsTab({ agent, companyId }: { agent: Agent; companyId?:
       && row.key === PAPERCLIP_CORE_SKILL_KEY;
     const rowDisabled = unsupported || legacyPaperclipBlocked;
     const rowDisabledReason = legacyPaperclipBlocked
-      ? "Paperclip Runner uses native semantic coordination and cannot attach the legacy Paperclip operational skill."
+      ? t("miscScreens.agentSkills.runnerLegacyBlocked")
       : unsupportedMessage;
     const showReleasePicker =
       releasePickerActive && variant === "enabled" && row.key === PAPERCLIP_CORE_SKILL_KEY;
@@ -469,7 +471,7 @@ export function AgentSkillsTab({ agent, companyId }: { agent: Agent; companyId?:
         badge={
           showReleasePicker && pinnedRelease ? (
             <Badge variant="secondary" className="text-(length:--text-nano)">
-              Beta · {releaseShortLabel(pinnedRelease)}
+              {t("miscScreens.agentSkills.betaBadge", { release: releaseShortLabel(pinnedRelease) })}
             </Badge>
           ) : undefined
         }
@@ -488,6 +490,8 @@ export function AgentSkillsTab({ agent, companyId }: { agent: Agent; companyId?:
   };
 
   const libraryEmpty = libraryRows.length === 0;
+  // The key stays its own emphasized element, so the sentence is split around its slot.
+  const [staleKeyBefore, staleKeyAfter = ""] = t("miscScreens.agentSkills.staleKey", { key: "\u0001" }).split("\u0001");
   const syncLimitExceeded =
     Boolean(syncSkills.error) && errorCodes(syncSkills.error).includes("agent_skill_limit_exceeded");
 
@@ -516,8 +520,8 @@ export function AgentSkillsTab({ agent, companyId }: { agent: Agent; companyId?:
         <div className="flex flex-wrap items-center gap-2">
           <span className="text-sm font-medium text-foreground">
             {supportsOnDemandLibrary
-              ? `${enabledRows.length} pinned · ${libraryRows.length} in library`
-              : `${enabledRows.length} of ${libraryRows.length} enabled`}
+              ? t("miscScreens.agentSkills.summaryPinned", { pinned: enabledRows.length, library: libraryRows.length })
+              : t("miscScreens.agentSkills.summaryEnabled", { enabled: enabledRows.length, total: libraryRows.length })}
           </span>
           {applicationLabel ? (
             <Tooltip>
@@ -527,7 +531,7 @@ export function AgentSkillsTab({ agent, companyId }: { agent: Agent; companyId?:
                 </span>
               </TooltipTrigger>
               <TooltipContent side="bottom" className="max-w-xs">
-                {unsupported ? unsupportedMessage : MATERIALIZATION_NOTE}
+                {unsupported ? unsupportedMessage : t(MATERIALIZATION_NOTE_KEY)}
               </TooltipContent>
             </Tooltip>
           ) : null}
@@ -536,25 +540,25 @@ export function AgentSkillsTab({ agent, companyId }: { agent: Agent; companyId?:
             unsaved={hasUnsavedChanges}
             error={syncSkills.isError && hasUnsavedChanges} // query-error-ok: syncSkills is a save mutation result, not a query read
           />
-          <div data-canonical-toolbar="agent-skills" role="toolbar" aria-label="Agent skills controls" className="ml-auto flex w-full flex-col items-stretch gap-2 sm:w-auto sm:flex-row sm:items-center">
+          <div data-canonical-toolbar="agent-skills" role="toolbar" aria-label={t("miscScreens.agentSkills.controlsAria")} className="ml-auto flex w-full flex-col items-stretch gap-2 sm:w-auto sm:flex-row sm:items-center">
             {uiRefresh ? (
-              <ToolbarSearch query={search} onQueryChange={setSearch} label="Search skills" placeholder="Search skills" />
+              <ToolbarSearch query={search} onQueryChange={setSearch} label={t("miscScreens.agentSkills.search")} placeholder={t("miscScreens.agentSkills.search")} />
             ) : (
               <div className="relative w-full sm:w-auto">
                 <Search className="pointer-events-none absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-muted-foreground" />
                 <Input
                   value={search}
                   onChange={(event) => setSearch(event.target.value)}
-                  placeholder="Search skills"
+                  placeholder={t("miscScreens.agentSkills.search")}
                   className="h-8 w-full pl-8 sm:w-56"
-                  aria-label="Search skills"
+                  aria-label={t("miscScreens.agentSkills.search")}
                 />
               </div>
             )}
             <Button asChild variant="outline" size="sm" className="shrink-0">
               <Link to="/skills" className="no-underline">
                 <Store className="h-3.5 w-3.5" />
-                Browse skills store
+                {t("miscScreens.agentSkills.browseStore")}
               </Link>
             </Button>
           </div>
@@ -564,7 +568,7 @@ export function AgentSkillsTab({ agent, companyId }: { agent: Agent; companyId?:
           <QueryErrorState
             size="inline"
             error={serverSearchQuery.error}
-            action="search full skill descriptions"
+            action={t("miscScreens.agentSkills.searchDescriptionsAction")}
             onRetry={serverSearchView.retry}
             retrying={serverSearchView.isFetching}
           />
@@ -572,7 +576,7 @@ export function AgentSkillsTab({ agent, companyId }: { agent: Agent; companyId?:
 
         {syncSkills.isError ? ( // query-error-ok: syncSkills is a save mutation result; copy rendered from the mutation error below
           syncLimitExceeded ? (
-            <InlineBanner tone="danger" compact title="Skill limit exceeded">
+            <InlineBanner tone="danger" compact title={t("miscScreens.agentSkills.limitExceeded")}>
               {describeError(syncSkills.error).body}
             </InlineBanner>
           ) : (
@@ -590,8 +594,8 @@ export function AgentSkillsTab({ agent, companyId }: { agent: Agent; companyId?:
           compact
           title={
             supportsOnDemandLibrary
-              ? `${enabledRows.length} skills pinned (recommended ≤ ${RECOMMENDED_MAX_PINNED_SKILLS})`
-              : `${enabledRows.length} skills enabled (recommended ≤ ${RECOMMENDED_MAX_PINNED_SKILLS})`
+              ? t("miscScreens.agentSkills.overPinned", { count: enabledRows.length, max: RECOMMENDED_MAX_PINNED_SKILLS })
+              : t("miscScreens.agentSkills.overEnabled", { count: enabledRows.length, max: RECOMMENDED_MAX_PINNED_SKILLS })
           }
           actions={
             !unsupported && supportsOnDemandLibrary ? (
@@ -602,14 +606,14 @@ export function AgentSkillsTab({ agent, companyId }: { agent: Agent; companyId?:
                 onClick={handleUnpinAllToLibrary}
                 disabled={syncSkills.isPending}
               >
-                Unpin all to library
+                {t("miscScreens.agentSkills.unpinAll")}
               </Button>
             ) : undefined
           }
         >
           {supportsOnDemandLibrary
-            ? "Pinning many always-on skills slows startup and crowds the prompt. Unpinned library skills remain discoverable on demand via search_skills."
-            : "Enabling many skills at once slows startup and can crowd or truncate the agent's prompt."}
+            ? t("miscScreens.agentSkills.overPinnedBody")
+            : t("miscScreens.agentSkills.overEnabledBody")}
         </InlineBanner>
       ) : null}
 
@@ -629,7 +633,7 @@ export function AgentSkillsTab({ agent, companyId }: { agent: Agent; companyId?:
               className={`flex items-center justify-between gap-3 border-b ${uiStyle("border-amber-300/40 bg-amber-50/60 px-3 py-2 text-xs text-amber-800 last:border-b-0 dark:border-amber-500/20 dark:bg-amber-950/20 dark:text-amber-200", "border-warning/30 bg-warning-surface px-3 py-2 text-xs text-warning last:border-b-0")}`}
             >
               <span className="min-w-0 truncate">
-                <span className="font-medium">{key}</span> is enabled but missing from the organization library.
+                {staleKeyBefore}<span className="font-medium">{key}</span>{staleKeyAfter}
               </span>
               <button
                 type="button"
@@ -637,7 +641,7 @@ export function AgentSkillsTab({ agent, companyId }: { agent: Agent; companyId?:
                 className={`inline-flex shrink-0 items-center gap-1 rounded-md border ${uiStyle("border-amber-400/50 px-2 py-0.5 font-medium transition-colors hover:bg-amber-100/60 dark:hover:bg-amber-900/30", "border-warning/30 px-2 py-0.5 font-medium transition-colors hover:bg-warning/15")}`}
               >
                 <X className="h-3 w-3" />
-                Remove
+                {t("miscScreens.agentSkills.remove")}
               </button>
             </div>
           ))}
@@ -650,7 +654,7 @@ export function AgentSkillsTab({ agent, companyId }: { agent: Agent; companyId?:
         <QueryErrorState
           size="inline"
           error={skillSnapshotQuery.error}
-          action="load agent skills"
+          action={t("miscScreens.agentSkills.loadAgentSkillsAction")}
           onRetry={skillSnapshotView.retry}
           retrying={skillSnapshotView.isFetching}
         />
@@ -658,7 +662,7 @@ export function AgentSkillsTab({ agent, companyId }: { agent: Agent; companyId?:
         <QueryErrorState
           size="inline"
           error={companySkillsQuery.error}
-          action="load organization skills"
+          action={t("miscScreens.agentSkills.loadOrgSkillsAction")}
           onRetry={companySkillsView.retry}
           retrying={companySkillsView.isFetching}
         />
@@ -667,10 +671,10 @@ export function AgentSkillsTab({ agent, companyId }: { agent: Agent; companyId?:
       ) : (
         <div className="space-y-4">
           <SkillSection
-            title={supportsOnDemandLibrary ? "Pinned (always-on)" : "Enabled on this agent"}
+            title={supportsOnDemandLibrary ? t("miscScreens.agentSkills.pinnedTitle") : t("miscScreens.agentSkills.enabledTitle")}
             description={
               supportsOnDemandLibrary
-                ? "Loaded into every run's prompt. Keep this small (≤10) for fast startup and sharp context."
+                ? t("miscScreens.agentSkills.pinnedDescription")
                 : undefined
             }
             count={filteredEnabled.length}
@@ -681,20 +685,20 @@ export function AgentSkillsTab({ agent, companyId }: { agent: Agent; companyId?:
               <SectionEmpty>
                 {search
                   ? supportsOnDemandLibrary
-                    ? "No pinned skills match your search."
-                    : "No enabled skills match your search."
+                    ? t("miscScreens.agentSkills.noPinnedMatch")
+                    : t("miscScreens.agentSkills.noEnabledMatch")
                   : supportsOnDemandLibrary
-                    ? "No skills pinned yet. This agent can still discover library skills on demand."
-                    : "No skills enabled on this agent yet."}
+                    ? t("miscScreens.agentSkills.noPinned")
+                    : t("miscScreens.agentSkills.noEnabled")}
               </SectionEmpty>
             )}
           </SkillSection>
 
           <SkillSection
-            title={supportsOnDemandLibrary ? "Library (on-demand)" : "Available from the library"}
+            title={supportsOnDemandLibrary ? t("miscScreens.agentSkills.libraryTitle") : t("miscScreens.agentSkills.availableTitle")}
             description={
               supportsOnDemandLibrary
-                ? "Already discoverable on demand via search_skills — pin only what this agent needs on every run."
+                ? t("miscScreens.agentSkills.libraryDescription")
                 : undefined
             }
             count={filteredAvailable.length}
@@ -705,13 +709,13 @@ export function AgentSkillsTab({ agent, companyId }: { agent: Agent; companyId?:
               <SectionEmpty>
                 {search
                   ? supportsOnDemandLibrary
-                    ? "No library skills match your search."
-                    : "No available skills match your search."
+                    ? t("miscScreens.agentSkills.noLibraryMatch")
+                    : t("miscScreens.agentSkills.noAvailableMatch")
                   : libraryEmpty
-                    ? "Import skills into the organization library to enable them here."
+                    ? t("miscScreens.agentSkills.importToEnable")
                     : supportsOnDemandLibrary
-                      ? "Every library skill is pinned on this agent."
-                      : "Every library skill is enabled on this agent."}
+                      ? t("miscScreens.agentSkills.allPinned")
+                      : t("miscScreens.agentSkills.allEnabled")}
               </SectionEmpty>
             )}
           </SkillSection>
@@ -727,7 +731,7 @@ export function AgentSkillsTab({ agent, companyId }: { agent: Agent; companyId?:
                     )}
                   />
                   <span className="text-xs font-medium text-muted-foreground">
-                    Automatic and detected skills (read-only)
+                    {t("miscScreens.agentSkills.detectedTitle")}
                   </span>
                   <span className={uiStyle("text-xs text-muted-foreground/70", "text-xs text-muted-foreground")}>{filteredDetected.length}</span>
                 </CollapsibleTrigger>
@@ -737,7 +741,7 @@ export function AgentSkillsTab({ agent, companyId }: { agent: Agent; companyId?:
                       <AgentSkillRow key={row.key} variant="readonly" data={row} />
                     ))
                   ) : (
-                    <SectionEmpty>No detected skills match your search.</SectionEmpty>
+                    <SectionEmpty>{t("miscScreens.agentSkills.noDetectedMatch")}</SectionEmpty>
                   )}
                 </CollapsibleContent>
               </div>
@@ -745,7 +749,7 @@ export function AgentSkillsTab({ agent, companyId }: { agent: Agent; companyId?:
           ) : null}
 
           <div className="text-xs text-muted-foreground">
-            Adapter: {adapterLabels[agent.adapterType] ?? agent.adapterType}
+            {t("miscScreens.agentSkills.adapter", { name: adapterLabels[agent.adapterType] ?? agent.adapterType })}
           </div>
         </div>
       )}
@@ -766,7 +770,7 @@ function SaveStatusChip({
     return (
       <span className="inline-flex items-center gap-1.5 text-xs text-muted-foreground">
         <Loader2 className="h-3.5 w-3.5 animate-spin" />
-        Saving…
+        {t("miscScreens.agentSkills.saving")}
       </span>
     );
   }
@@ -774,7 +778,7 @@ function SaveStatusChip({
     return (
       <span className="inline-flex items-center gap-1.5 text-xs text-destructive">
         <AlertCircle className="h-3.5 w-3.5" />
-        Couldn’t save
+        {t("miscScreens.agentSkills.saveFailed")}
       </span>
     );
   }
@@ -782,14 +786,14 @@ function SaveStatusChip({
     return (
       <span className="inline-flex items-center gap-1.5 text-xs text-muted-foreground">
         <Loader2 className="h-3.5 w-3.5 animate-spin" />
-        Saving soon…
+        {t("miscScreens.agentSkills.savingSoon")}
       </span>
     );
   }
   return (
     <span className={`inline-flex items-center gap-1.5 text-xs ${uiStyle("text-(--status-task-done)", "text-(--status-task-label-done)")}`}>
       <CheckCircle2 className="h-3.5 w-3.5" />
-      Saved
+      {t("miscScreens.agentSkills.saved")}
     </span>
   );
 }
@@ -830,15 +834,15 @@ function EmptyLibraryCard() {
     <div className="flex flex-col items-center gap-3 rounded-lg border border-dashed border-border px-6 py-10 text-center">
       <Store className="h-8 w-8 text-muted-foreground/60" />
       <div className="space-y-1">
-        <p className="text-sm font-medium text-foreground">No skills in the organization library</p>
+        <p className="text-sm font-medium text-foreground">{t("miscScreens.agentSkills.emptyLibraryTitle")}</p>
         <p className="text-xs text-muted-foreground">
-          Install skills to the organization, then enable them on this agent.
+          {t("miscScreens.agentSkills.emptyLibraryBody")}
         </p>
       </div>
       <Button asChild variant="outline" size="sm">
         <Link to="/skills" className="no-underline">
           <Store className="h-3.5 w-3.5" />
-          Browse skills store
+          {t("miscScreens.agentSkills.browseStore")}
         </Link>
       </Button>
     </div>

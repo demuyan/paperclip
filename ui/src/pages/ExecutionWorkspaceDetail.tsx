@@ -717,7 +717,7 @@ function ExecutionWorkspaceRoutinesList({
             <QueryErrorState
               size="inline"
               error={routinesView.error}
-              action="ワークスペースルーティンを読み込む"
+              action="ワークスペースルーティンの読み込み"
               onRetry={routinesView.retry}
               retrying={routinesView.isFetching}
             />
@@ -996,7 +996,7 @@ export function ExecutionWorkspaceDetail() {
       <QueryErrorState
         size="page"
         error={workspaceQuery.error}
-        action="このワークスペースを読み込む"
+        action="このワークスペースの読み込み"
         onRetry={workspaceView.retry}
         retrying={workspaceView.isFetching}
       />
@@ -1542,7 +1542,7 @@ export function ExecutionWorkspaceDetail() {
               <QueryErrorState
                 size="inline"
                 error={opsView.error}
-                action="ワークスペース操作を読み込む"
+                action="ワークスペース操作の読み込み"
                 onRetry={opsView.retry}
                 retrying={opsView.isFetching}
               />
@@ -1582,7 +1582,7 @@ export function ExecutionWorkspaceDetail() {
               title="ワークスペース概要"
               description="サマライザーが最新のワークスペース状況、次のステップ、対応が必要な項目をここに保持します。"
             />
-            {linkedIssuesView.kind === "error" ? <QueryErrorState error={linkedIssuesView.error} action="ワークスペースのタスクを読み込む" onRetry={linkedIssuesView.retry} retrying={linkedIssuesView.isFetching} /> : (
+            {linkedIssuesView.kind === "error" ? <QueryErrorState error={linkedIssuesView.error} action="ワークスペースのタスクの読み込み" onRetry={linkedIssuesView.retry} retrying={linkedIssuesView.isFetching} /> : (
             <ExecutionWorkspaceIssuesList
               companyId={workspace.companyId}
               workspace={workspace}

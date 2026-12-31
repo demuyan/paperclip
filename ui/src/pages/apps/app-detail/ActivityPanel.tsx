@@ -180,7 +180,7 @@ export function humanizeEvent(
           : `${who} が ${action} を実行しましたが完了しませんでした`,
       };
     case "call_failed":
-      return { primary: `${lower(who)} の ${action} が失敗しました` };
+      return { primary: `${who} の ${action} が失敗しました` };
     case "call_denied":
       return {
         primary: testRunnerLabel
@@ -260,10 +260,6 @@ function lifecycleLinkLabel(event: ToolConnectionLifecycleEvent): string {
 function numberFrom(value: unknown): number {
   const n = Number(value ?? 0);
   return Number.isFinite(n) ? n : 0;
-}
-
-function lower(who: string): string {
-  return who === "An agent" ? "an agent" : who;
 }
 
 function dotColor(event: ToolCallEvent): string {

@@ -4,6 +4,7 @@ import { createRoot } from "react-dom/client";
 import { MemoryRouter } from "react-router-dom";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type { CompanyMcpSkill, FolderListItem, FolderListResult } from "@paperclipai/shared";
+import { t } from "@/i18n";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { ConnectedAppSkillsList } from "@/components/skills/ConnectedAppSkills";
 import { DiscoveryGrid, type DiscoveryCard } from "./CompanySkills";
@@ -11,6 +12,9 @@ import { DiscoveryGrid as ProductionDiscoveryGrid } from "./CompanySkills.produc
 
 vi.mock("@/lib/router", async () => await import("react-router-dom"));
 vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
+
+// The leading words of the "Show more (N remaining)" button, whatever the count.
+const SHOW_MORE_PREFIX = t("miscScreens.skills.showMore", { count: 0 }).split("0")[0]!;
 
 const originalIntersectionObserver = globalThis.IntersectionObserver;
 
@@ -137,12 +141,12 @@ describe("DiscoveryGrid progressive rendering", () => {
     });
 
     // Total count header stays accurate while DOM mounts only the first 48 cards.
-    expect(host.textContent).toContain("283件のスキル");
+    expect(host.textContent).toContain("283 件のスキル");
     expect(countSkillCards(host)).toBe(48);
 
     // Click "Show more (235 remaining)" to reveal the next 48 cards -> 96.
     const showMoreButton = Array.from(host.querySelectorAll("button")).find((btn) =>
-      /show more\s*\(235 remaining\)/i.test(btn.textContent ?? ""),
+      btn.textContent?.trim() === t("miscScreens.skills.showMore", { count: 235 }),
     );
     expect(showMoreButton).toBeDefined();
     await act(async () => {
@@ -166,14 +170,14 @@ describe("DiscoveryGrid progressive rendering", () => {
     await act(async () => {
       root.render(renderDiscoveryGrid(host, { cards: filteredCards, search: "Filtered" }));
     });
-    expect(host.textContent).toContain("120件のスキル");
+    expect(host.textContent).toContain("120 件のスキル");
     expect(countSkillCards(host)).toBe(48);
 
     // Returning to the original filter (A -> B -> A) stays reset at 48 instead of restoring 144.
     await act(async () => {
       root.render(renderDiscoveryGrid(host, { cards, search: "" }));
     });
-    expect(host.textContent).toContain("283件のスキル");
+    expect(host.textContent).toContain("283 件のスキル");
     expect(countSkillCards(host)).toBe(48);
 
     await act(async () => root.unmount());
@@ -243,7 +247,7 @@ describe("DiscoveryGrid progressive rendering", () => {
     });
 
     const showMoreButton = Array.from(host.querySelectorAll("button")).find((btn) =>
-      /show more\s*\(102 remaining\)/i.test(btn.textContent ?? ""),
+      btn.textContent?.trim() === t("miscScreens.skills.showMore", { count: 102 }),
     );
     expect(showMoreButton).toBeDefined();
     showMoreButton!.focus();
@@ -420,7 +424,7 @@ describe("DiscoveryGrid progressive rendering", () => {
     expect(host.textContent).toContain("120 件のスキル");
     expect(countSkillCards(host)).toBe(48);
     const showMoreButton = Array.from(host.querySelectorAll("button")).find((btn) =>
-      /show more\s*\(72 remaining\)/i.test(btn.textContent ?? ""),
+      btn.textContent?.trim() === t("miscScreens.skills.showMore", { count: 72 }),
     );
     expect(showMoreButton).toBeDefined();
     await act(async () => {
@@ -443,7 +447,7 @@ describe("DiscoveryGrid progressive rendering", () => {
 
     expect(countSkillCards(host)).toBe(48);
     const showMoreButton = Array.from(host.querySelectorAll("button")).find((btn) =>
-      /show more\s*\(12 remaining\)/i.test(btn.textContent ?? ""),
+      btn.textContent?.trim() === t("miscScreens.skills.showMore", { count: 12 }),
     );
     expect(showMoreButton).toBeDefined();
     await act(async () => {
@@ -452,7 +456,7 @@ describe("DiscoveryGrid progressive rendering", () => {
     expect(countSkillCards(host)).toBe(60);
     expect(
       Array.from(host.querySelectorAll("button")).find((btn) =>
-        /show more/i.test(btn.textContent ?? ""),
+        (btn.textContent ?? "").includes(SHOW_MORE_PREFIX),
       ),
     ).toBeUndefined();
 
@@ -470,11 +474,11 @@ describe("ConnectedAppSkillsList collapsible rows", () => {
       root.render(<ConnectedAppSkillsList skills={skills} />);
     });
 
-    expect(host.textContent).toContain("7 waiting for review.");
+    expect(host.textContent).toContain(t("miscScreens.skills.reviewHintWaiting", { count: 7 }));
     expect(host.querySelectorAll("li").length).toBe(5);
 
     const expandButton = Array.from(host.querySelectorAll("button")).find((btn) =>
-      /show all 25 skills/i.test(btn.textContent ?? ""),
+      btn.textContent?.trim() === t("miscScreens.skills.showAll", { count: 25 }),
     );
     expect(expandButton).toBeDefined();
     await act(async () => {
@@ -483,7 +487,7 @@ describe("ConnectedAppSkillsList collapsible rows", () => {
     expect(host.querySelectorAll("li").length).toBe(25);
 
     const collapseButton = Array.from(host.querySelectorAll("button")).find((btn) =>
-      /show less/i.test(btn.textContent ?? ""),
+      btn.textContent?.trim() === t("miscScreens.skills.showLess"),
     );
     expect(collapseButton).toBeDefined();
     await act(async () => {
@@ -506,7 +510,7 @@ describe("ConnectedAppSkillsList collapsible rows", () => {
     expect(host.querySelectorAll("li").length).toBe(5);
     expect(
       Array.from(host.querySelectorAll("button")).find((btn) =>
-        /show all|show less/i.test(btn.textContent ?? ""),
+        btn.textContent?.trim() === t("miscScreens.skills.showAll", { count: 5 }) || btn.textContent?.trim() === t("miscScreens.skills.showLess"),
       ),
     ).toBeUndefined();
 

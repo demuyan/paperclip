@@ -1,3 +1,4 @@
+import { t, useTranslation } from "@/i18n";
 import { ImageOff } from "lucide-react";
 
 export function RecordUnresolvedImagePlaceholder({
@@ -9,6 +10,7 @@ export function RecordUnresolvedImagePlaceholder({
   alt: string;
   title?: string;
 }) {
+  useTranslation();
   return (
     <span
       data-unresolved-markdown-image="true"
@@ -25,7 +27,7 @@ export function RecordUnresolvedImagePlaceholder({
           {src}
         </span>
         <span className="block text-xs text-muted-foreground/80">
-          Relative image path — attach a matching image or link an asset record to preview.
+          {t("taskPanelRecords.records.media.unresolvedImage")}
         </span>
       </span>
     </span>

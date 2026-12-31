@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import type { FolderListItem } from "@paperclipai/shared";
 import { Button } from "@/components/ui/button";
+import { t, useTranslation } from "@/i18n";
 
 export const INITIAL_VISIBLE_CARDS = 48;
 
@@ -124,6 +125,7 @@ export function DiscoveryLoadMoreFooter({
   sentinelRef: (node: HTMLDivElement | null) => void;
   onShowMore: () => void;
 }) {
+  useTranslation();
   if (remainingCount <= 0) return null;
   return (
     <div ref={sentinelRef} className="mt-6 flex justify-center">
@@ -133,7 +135,7 @@ export function DiscoveryLoadMoreFooter({
         size="sm"
         onClick={onShowMore}
       >
-        Show more ({remainingCount} remaining)
+        {t("miscScreens.skills.showMore", { count: remainingCount })}
       </Button>
     </div>
   );

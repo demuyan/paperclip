@@ -7,6 +7,7 @@ import { AI_CONNECTION_CAPABILITIES, AI_PROVIDERS, ANTIGRAVITY_API_KEY_DEFAULT_M
 import { queryKeys } from "@/lib/queryKeys";
 import { AgentBasicsDialog, isCoreProviderAdapter } from "./AgentBasicsDialog";
 
+import { t } from "@/i18n";
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 (globalThis as any).IS_REACT_ACT_ENVIRONMENT = true;
 
@@ -235,8 +236,8 @@ describe("AgentBasicsDialog single-modal New Agent flow", () => {
     flushSync(() => claudeRadio.click());
     flushSync(() => findButton("Next")!.click());
 
-    await vi.waitFor(() => expect(findButton("Use API key instead")).toBeDefined());
-    flushSync(() => findButton("Use API key instead")!.click());
+    await vi.waitFor(() => expect(findButton(t("setupFlow.onboarding.useApiKey"))).toBeDefined());
+    flushSync(() => findButton(t("setupFlow.onboarding.useApiKey"))!.click());
 
     const keyInput = document.body.querySelector<HTMLInputElement>('input[aria-label="API key"]')!;
     flushSync(() => setInputValue(keyInput, "sk-ant-api03-new-agent-key"));
@@ -305,8 +306,8 @@ describe("AgentBasicsDialog single-modal New Agent flow", () => {
       );
     });
 
-    await vi.waitFor(() => expect(findButton("Use API key instead")).toBeDefined());
-    flushSync(() => findButton("Use API key instead")!.click());
+    await vi.waitFor(() => expect(findButton(t("setupFlow.onboarding.useApiKey"))).toBeDefined());
+    flushSync(() => findButton(t("setupFlow.onboarding.useApiKey"))!.click());
 
     const keyInput = document.body.querySelector<HTMLInputElement>('input[aria-label="API key"]')!;
     flushSync(() => setInputValue(keyInput, "AIza-test-key"));
@@ -431,8 +432,8 @@ describe("AgentBasicsDialog single-modal New Agent flow", () => {
       );
     });
 
-    await vi.waitFor(() => expect(findButton("Use API key instead")).toBeDefined());
-    flushSync(() => findButton("Use API key instead")!.click());
+    await vi.waitFor(() => expect(findButton(t("setupFlow.onboarding.useApiKey"))).toBeDefined());
+    flushSync(() => findButton(t("setupFlow.onboarding.useApiKey"))!.click());
 
     const keyInput = document.body.querySelector<HTMLInputElement>('input[aria-label="API key"]')!;
     flushSync(() => setInputValue(keyInput, "sk-ant-api03-resumed-key"));

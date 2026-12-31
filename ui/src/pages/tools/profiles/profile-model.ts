@@ -4,6 +4,7 @@ import type {
   ToolProfileEntry,
   ToolRiskLevel,
 } from "@paperclipai/shared";
+import { t } from "@/i18n";
 import type { ToolProfileEntryInput } from "@/api/tools";
 
 /**
@@ -30,10 +31,11 @@ export function toolCapability(tool: ToolCatalogEntry): ToolCapability {
   return "read";
 }
 
+/** Labels resolve when read, so the table follows the current locale. */
 export const CAPABILITY_LABEL: Record<ToolCapability, string> = {
-  read: "Read-only",
-  write: "Makes changes",
-  destructive: "Destructive",
+  get read() { return t("toolsPages.profiles.capability.read"); },
+  get write() { return t("toolsPages.profiles.capability.write"); },
+  get destructive() { return t("toolsPages.profiles.capability.destructive"); },
 };
 
 // --- App grouping ----------------------------------------------------------
@@ -66,7 +68,7 @@ export function groupCatalogByApp(
       const name =
         (tool.applicationId ? applicationsById.get(tool.applicationId) : null) ??
         connectionsById.get(tool.connectionId) ??
-        "Tools";
+        t("toolsPages.profiles.model.toolsGroup");
       group = {
         appKey,
         applicationId: tool.applicationId,
@@ -97,13 +99,13 @@ export type WizardSelections = Record<string, AppSelection>;
 /** Set of catalog-entry ids currently allowed for one app, given the catalog. */
 export function selectedToolIds(group: AppGroup, selection: AppSelection | undefined): Set<string> {
   if (!selection || selection.kind === "none") return new Set();
-  if (selection.kind === "all") return new Set(group.tools.map((t) => t.id));
+  if (selection.kind === "all") return new Set(group.tools.map((tool) => tool.id));
   if (selection.kind === "all_except") {
     const excluded = new Set(selection.excluded);
-    return new Set(group.tools.filter((t) => !excluded.has(t.id)).map((t) => t.id));
+    return new Set(group.tools.filter((tool) => !excluded.has(tool.id)).map((tool) => tool.id));
   }
   const included = new Set(selection.included);
-  return new Set(group.tools.filter((t) => included.has(t.id)).map((t) => t.id));
+  return new Set(group.tools.filter((tool) => included.has(tool.id)).map((tool) => tool.id));
 }
 
 export function isToolSelected(
@@ -131,16 +133,16 @@ export function appCheckState(group: AppGroup, selection: AppSelection | undefin
 export function appSelectionLabel(group: AppGroup, selection: AppSelection | undefined): string {
   const total = group.tools.length;
   const state = appCheckState(group, selection);
-  if (state === "unchecked") return "None selected";
+  if (state === "unchecked") return t("toolsPages.profiles.model.noneSelected");
   if (selection?.kind === "all" || (selection?.kind === "all_except" && selection.excluded.length === 0)) {
-    return `All ${group.name} tools (${total})`;
+    return t("toolsPages.profiles.model.allAppTools", { app: group.name, total });
   }
   if (selection?.kind === "all_except") {
     const n = selection.excluded.length;
-    return `All ${group.name} except ${n}`;
+    return t("toolsPages.profiles.model.allAppExcept", { app: group.name, n });
   }
   const n = selectedToolIds(group, selection).size;
-  return `${n} of ${total} ${group.name} tools`;
+  return t("toolsPages.profiles.model.someAppTools", { app: group.name, n, total });
 }
 
 // --- Checkbox reducers -----------------------------------------------------
@@ -168,7 +170,7 @@ export function toggleTool(
     else excluded.add(toolId);
     if (excluded.size === 0) return { kind: "all" };
     if (excluded.size >= group.tools.length) return { kind: "none" };
-    return { kind: "all_except", excluded: group.tools.filter((t) => excluded.has(t.id)).map((t) => t.id) };
+    return { kind: "all_except", excluded: group.tools.filter((tool) => excluded.has(tool.id)).map((tool) => tool.id) };
   }
 
   // App box is off: explicit per-tool includes (future tools stay blocked).
@@ -176,7 +178,7 @@ export function toggleTool(
   if (willSelect) included.add(toolId);
   else included.delete(toolId);
   if (included.size === 0) return { kind: "none" };
-  return { kind: "some", included: group.tools.filter((t) => included.has(t.id)).map((t) => t.id) };
+  return { kind: "some", included: group.tools.filter((tool) => included.has(tool.id)).map((tool) => tool.id) };
 }
 
 // --- Advanced rules (AP18) -------------------------------------------------
@@ -313,10 +315,10 @@ export function parseEntries(
   for (const group of groups) {
     const on = appOn.has(group.appKey);
     const excluded = [...(excludesByApp.get(group.appKey) ?? [])].filter((id) =>
-      group.tools.some((t) => t.id === id),
+      group.tools.some((tool) => tool.id === id),
     );
     const included = [...(includesByApp.get(group.appKey) ?? [])].filter((id) =>
-      group.tools.some((t) => t.id === id),
+      group.tools.some((tool) => tool.id === id),
     );
     if (on) {
       selections[group.appKey] = excluded.length > 0 ? { kind: "all_except", excluded } : { kind: "all" };
@@ -367,17 +369,26 @@ export interface TemplateDef {
   description: string;
 }
 
+/** Title and description resolve when read, so they follow the current locale. */
+function templateDef(key: TemplateKey): TemplateDef {
+  return {
+    key,
+    get title() { return t(`toolsPages.profiles.template.${key}.title`); },
+    get description() { return t(`toolsPages.profiles.template.${key}.description`); },
+  };
+}
+
 export const TEMPLATES: TemplateDef[] = [
-  { key: "read_only", title: "Read-only", description: "See and fetch, but never change anything." },
-  { key: "everyday", title: "Everyday work", description: "Read and make routine changes — no destructive tools." },
-  { key: "full_access", title: "Full access", description: "Everything every connected app offers." },
-  { key: "scratch", title: "Start from scratch", description: "An empty profile you build up tool by tool." },
-  { key: "copy", title: "Copy an existing profile", description: "Start from a profile you already have." },
+  templateDef("read_only"),
+  templateDef("everyday"),
+  templateDef("full_access"),
+  templateDef("scratch"),
+  templateDef("copy"),
 ];
 
 function capabilityPredicate(key: TemplateKey): (tool: ToolCatalogEntry) => boolean {
-  if (key === "read_only") return (t) => toolCapability(t) === "read";
-  if (key === "everyday") return (t) => toolCapability(t) !== "destructive";
+  if (key === "read_only") return (tool) => toolCapability(tool) === "read";
+  if (key === "everyday") return (tool) => toolCapability(tool) !== "destructive";
   return () => true; // full_access
 }
 
@@ -390,7 +401,7 @@ export function templateSelections(key: TemplateKey, groups: AppGroup[]): Wizard
   }
   const matches = capabilityPredicate(key);
   for (const group of groups) {
-    const matchingIds = group.tools.filter(matches).map((t) => t.id);
+    const matchingIds = group.tools.filter(matches).map((tool) => tool.id);
     if (matchingIds.length === 0) selections[group.appKey] = { kind: "none" };
     else if (matchingIds.length === group.tools.length) selections[group.appKey] = { kind: "all" };
     else selections[group.appKey] = { kind: "some", included: matchingIds };

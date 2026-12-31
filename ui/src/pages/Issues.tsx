@@ -407,7 +407,7 @@ function OrganizationIssues({
     ? <EmptyState icon={CircleDot} message="アーカイブ済みのタスクを表示するにはサインインしてください。" />
     : <p role="status">アーカイブ済みのタスクを読み込み中…</p>;
 
-  if (issuesView.kind === "error") return <QueryErrorState size="page" error={issuesView.error} action="タスクを読み込む" onRetry={issuesView.retry} retrying={issuesView.isFetching} />;
+  if (issuesView.kind === "error") return <QueryErrorState size="page" error={issuesView.error} action="タスクの読み込み" onRetry={issuesView.retry} retrying={issuesView.isFetching} />;
 
   return (
     <div>

@@ -3,6 +3,7 @@ import {
   Layers,
   Network,
 } from "lucide-react";
+import { t } from "@/i18n";
 
 /**
  * The Advanced door is mounted under `/apps/advanced` (PAP-10862, plan D8).
@@ -17,15 +18,16 @@ export function advancedTabHref(tab: ToolTabKey): string {
 }
 
 // M8a/M8b — the prosumer-facing Advanced setup tabs (PAP-10839 wires). The only
-// screens where "MCP" vocabulary is permitted (PAP-10827).
+// screens where "MCP" vocabulary is permitted (PAP-10827). Labels are getters so
+// they follow the current locale when read.
 export const ADVANCED_TABS = [
-  { key: "paste-config", label: "Paste a config", icon: ClipboardPaste },
+  { key: "paste-config", get label() { return t("toolsPages.tabs.pasteConfig"); }, icon: ClipboardPaste },
 ] as const;
 
 // The pre-Apps developer surface, kept reachable behind the Advanced door.
 export const DEVELOPER_TABS = [
-  { key: "gateways", label: "Gateways", icon: Network },
-  { key: "profiles", label: "Profiles", icon: Layers },
+  { key: "gateways", get label() { return t("toolsPages.tabs.gateways"); }, icon: Network },
+  { key: "profiles", get label() { return t("toolsPages.tabs.profiles"); }, icon: Layers },
 ] as const;
 
 export const TOOL_TABS = [...ADVANCED_TABS, ...DEVELOPER_TABS] as const;
@@ -33,7 +35,7 @@ export const TOOL_TABS = [...ADVANCED_TABS, ...DEVELOPER_TABS] as const;
 export type ToolTabKey = (typeof TOOL_TABS)[number]["key"];
 
 export function isAdvancedSetupTab(tab: ToolTabKey): boolean {
-  return ADVANCED_TABS.some((t) => t.key === tab);
+  return ADVANCED_TABS.some((entry) => entry.key === tab);
 }
 
 /** Developer tabs hidden behind an experimental flag (gated in the sidebar). */

@@ -13,6 +13,10 @@ import { LogViewer } from "@/components/run-log/LogViewer";
 import { AuditFeed } from "./AuditFeed";
 import { AuditFeed as ProductionAuditFeed } from "./AuditFeed.production";
 
+// Both feed variants must render the same localized upsell copy.
+const UPSELL_TITLE = "エージェント監査は Paperclip Enterprise 向けの機能です";
+const UPSELL_BODY = "エージェント監査ログでは、コメント、タスク変更、承認、実行など、エージェントが行ったすべての操作と各操作の担当者を検索・エクスポート可能な記録として確認できます。閲覧するには管理者に audit:view_agent_actions 権限の付与を依頼してください。";
+
 const getCurrentBoardAccessMock = vi.hoisted(() => vi.fn());
 const listUserDirectoryMock = vi.hoisted(() => vi.fn());
 const listAgentsMock = vi.hoisted(() => vi.fn());
@@ -200,10 +204,9 @@ describe("permission-gated AuditFeed and LogViewer", () => {
   });
 
   it.each([
-    // AuditFeed.tsx still renders the English upsell; only AuditFeed.production.tsx is localized.
-    ["AuditFeed", AuditFeed, "Agent audit is a Paperclip Enterprise view"],
-    ["AuditFeed.production", ProductionAuditFeed, "エージェント監査は Paperclip Enterprise 向けの機能です"],
-  ] as const)("renders AuditUpsell on Agent Activity (%s) with zero 403 requests when audit:view_agent_actions is absent", async (_label, Component, upsellTitle) => {
+    ["AuditFeed", AuditFeed],
+    ["AuditFeed.production", ProductionAuditFeed],
+  ] as const)("renders AuditUpsell on Agent Activity (%s) with zero 403 requests when audit:view_agent_actions is absent", async (_label, Component) => {
     getCurrentBoardAccessMock.mockResolvedValue({
       userId: "user-1",
       source: "session",
@@ -221,7 +224,8 @@ describe("permission-gated AuditFeed and LogViewer", () => {
 
     await renderWithProviders(<Component companyId="company-1" lockedAgentId="agent-1" hideHeader />);
 
-    expect(container.textContent).toContain(upsellTitle);
+    expect(container.textContent).toContain(UPSELL_TITLE);
+    expect(container.textContent).toContain(UPSELL_BODY);
     expect(listAgentActionsMock).not.toHaveBeenCalled();
     expect(listAgentsMock).not.toHaveBeenCalled();
     expect(listUserDirectoryMock).not.toHaveBeenCalled();
@@ -250,7 +254,7 @@ describe("permission-gated AuditFeed and LogViewer", () => {
         hideHeader
       />,
     );
-    expect(container.textContent).toContain("Agent audit is a Paperclip Enterprise view");
+    expect(container.textContent).toContain(UPSELL_TITLE);
     expect(listAgentActionsMock).not.toHaveBeenCalled();
 
     flushSync(() => root.unmount());

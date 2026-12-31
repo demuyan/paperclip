@@ -1,3 +1,4 @@
+import { t, useTranslation } from "@/i18n";
 import { bindOrgLayout } from "@/lib/layout-flag";
 import { uiStyle } from "@/lib/ui-refresh";
 import { PrimaryAgentIndicator } from "@/components/primary-agent/PrimaryAgentPresentation";
@@ -61,21 +62,21 @@ interface EnvironmentDescriptor {
 }
 
 const localEnvironmentDescriptor: EnvironmentDescriptor = {
-  label: "Local",
-  detail: "Paperclip host",
-  title: "Local - Paperclip host",
+  get label() { return t("setupFlow.agents.local"); },
+  get detail() { return t("setupFlow.agents.paperclipHost"); },
+  get title() { return t("setupFlow.agents.localTitle"); },
 };
 
 const loadingEnvironmentDescriptor: EnvironmentDescriptor = {
   label: "—",
-  detail: "Loading environment",
-  title: "Loading environment",
+  get detail() { return t("setupFlow.agents.loadingEnvironment"); },
+  get title() { return t("setupFlow.agents.loadingEnvironment"); },
 };
 
 const unavailableEnvironmentDescriptor: EnvironmentDescriptor = {
   label: "—",
-  detail: "Environment unavailable",
-  title: "Environment unavailable",
+  get detail() { return t("setupFlow.agents.environmentUnavailable"); },
+  get title() { return t("setupFlow.agents.environmentUnavailable"); },
 };
 
 // Agents in these states never appear in the agents list — `terminated` is
@@ -127,7 +128,7 @@ function getSandboxProviderLabel(
   const provider = typeof environment.config.provider === "string"
     ? environment.config.provider.trim()
     : "";
-  if (!provider) return "Sandbox";
+  if (!provider) return t("setupFlow.agents.sandbox");
   return capabilities?.sandboxProviders?.[provider]?.displayName ?? provider;
 }
 
@@ -136,11 +137,11 @@ function describeEnvironment(
   capabilities?: EnvironmentCapabilities | null,
 ): EnvironmentDescriptor {
   const detail = isPlatformManagedEnvironment(environment)
-    ? "Managed by Paperclip"
+    ? t("setupFlow.agents.managedByPaperclip")
     : environment.driver === "sandbox"
-      ? `${getSandboxProviderLabel(environment, capabilities)} sandbox provider`
+      ? t("setupFlow.agents.sandboxProvider", { provider: getSandboxProviderLabel(environment, capabilities) })
       : environment.driver === "local"
-        ? "Paperclip host"
+        ? t("setupFlow.agents.paperclipHost")
         : formatEnvironmentDriver(environment.driver);
 
   return {
@@ -152,9 +153,9 @@ function describeEnvironment(
 
 function describeMissingEnvironment(environmentId: string): EnvironmentDescriptor {
   return {
-    label: "Unknown environment",
+    label: t("setupFlow.agents.unknownEnvironment"),
     detail: environmentId.slice(0, 8),
-    title: `Unknown environment - ${environmentId}`,
+    title: t("setupFlow.agents.unknownEnvironmentTitle", { id: environmentId }),
   };
 }
 
@@ -204,6 +205,7 @@ export function filterOrgTree(nodes: OrgNode[], tab: FilterTab, builtInAgentIds:
 export type AgentsView = "list" | "org";
 
 export function Agents({ initialView = "list" }: { initialView?: AgentsView } = {}) {
+  useTranslation();
   const agentChatPins = useAgentChatPins();
   const [query, setQuery] = useState("");
   const chartActionsRef = useRef<OrgChartActions | null>(null);
@@ -302,7 +304,7 @@ export function Agents({ initialView = "list" }: { initialView?: AgentsView } = 
   }, [agents, environmentsById, environmentCapabilities, instanceDefaultEnvironmentId, instanceDefaultEnvironmentStatus]);
 
   useEffect(() => {
-    setBreadcrumbs([{ label: "Agents" }]);
+    setBreadcrumbs([{ label: t("setupFlow.agents.breadcrumb") }]);
   }, [setBreadcrumbs]);
 
   useEffect(() => {
@@ -332,7 +334,7 @@ export function Agents({ initialView = "list" }: { initialView?: AgentsView } = 
       <QueryErrorState
         size="page"
         error={agentsView.error}
-        action="エージェントを読み込む"
+        action="エージェントの読み込み"
         onRetry={agentsView.retry}
         retrying={agentsView.isFetching}
       />
@@ -482,7 +484,7 @@ export function Agents({ initialView = "list" }: { initialView?: AgentsView } = 
       {effectiveView === "org" && orgTreeView.kind === "error" && (
         <QueryErrorState
           error={orgTreeView.error}
-          action="組織図を読み込む"
+          action="組織図の読み込み"
           onRetry={orgTreeView.retry}
           retrying={orgTreeView.isFetching}
         />

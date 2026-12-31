@@ -11,6 +11,7 @@ import { DialogProvider, useDialog } from "../context/DialogContext";
 import { onboardingDraftStorage } from "../lib/onboarding-state";
 import { OnboardingWizard } from "./OnboardingWizard";
 
+import { t } from "@/i18n";
 const COMPANY = { id: "company-ag", name: "Antigravity Labs", issuePrefix: "AGL", status: "active" };
 const SETUP_AGENT = {
   id: "agent-ag",
@@ -239,7 +240,7 @@ describe("OnboardingWizard Antigravity integration", () => {
     mountWizard();
 
     (await waitFor(() => button("Antigravity"), "the Antigravity tile")).click();
-    (await waitFor(() => button("Use API key instead"), "the API key link")).click();
+    (await waitFor(() => button(t("setupFlow.onboarding.useApiKey")), "the API key link")).click();
 
     const field = await waitFor(
       () => document.querySelector<HTMLInputElement>('input[aria-label="API key"]'),
@@ -285,7 +286,7 @@ describe("OnboardingWizard Antigravity integration", () => {
     mountWizard();
 
     (await waitFor(() => button("Antigravity"), "the Antigravity tile")).click();
-    (await waitFor(() => button("Use API key instead"), "the API key link")).click();
+    (await waitFor(() => button(t("setupFlow.onboarding.useApiKey")), "the API key link")).click();
 
     const field = await waitFor(
       () => document.querySelector<HTMLInputElement>('input[aria-label="API key"]'),

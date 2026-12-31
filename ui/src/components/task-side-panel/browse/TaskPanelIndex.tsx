@@ -1,3 +1,4 @@
+import { t, useTranslation } from "@/i18n";
 import { useMemo, useState, type CSSProperties } from "react";
 import type { Issue, Project } from "@paperclipai/shared";
 import { ArrowUpRight, ChevronDown, ChevronUp, Search, X } from "lucide-react";
@@ -24,12 +25,24 @@ import {
   writeTaskPanelBrowseState,
   type TaskPanelBrowseState,
   type TaskPanelBrowseTask,
+  type TaskPanelRecency,
 } from "@/lib/task-panel-browse";
 import { taskStatusLabel } from "@/lib/task-status-presentation";
 import { cn, projectRouteRef } from "@/lib/utils";
 import { TaskBrowseRows } from "./TaskBrowseRow";
 
 type AssigneeName = (task: TaskPanelBrowseTask) => string;
+
+const RECENCY_LABEL_KEYS: Record<TaskPanelRecency, string> = {
+  "Last hour": "taskPanelRecords.taskPanel.index.recency.lastHour",
+  "Earlier today": "taskPanelRecords.taskPanel.index.recency.earlierToday",
+  Yesterday: "taskPanelRecords.taskPanel.index.recency.yesterday",
+  Earlier: "taskPanelRecords.taskPanel.index.recency.earlier",
+};
+
+function recencyLabel(label: TaskPanelRecency): string {
+  return t(RECENCY_LABEL_KEYS[label]);
+}
 
 function Subtasks({
   parent,
@@ -47,9 +60,9 @@ function Subtasks({
   const completed = items.filter((item) => item.status === "done").length;
   const summary = summarizeOpenSubtasks(items);
   return (
-    <section className="flex flex-col gap-3" aria-label="Subtasks">
+    <section className="flex flex-col gap-3" aria-label={t("taskPanelRecords.taskPanel.subtasks")}>
       <div className="flex items-center justify-between gap-3">
-        <h2 className="text-sm font-medium">Subtasks</h2>
+        <h2 className="text-sm font-medium">{t("taskPanelRecords.taskPanel.subtasks")}</h2>
         {parent.identifier ? (
           <span className="font-mono text-xs text-muted-foreground">{parent.identifier}</span>
         ) : null}
@@ -58,11 +71,11 @@ function Subtasks({
         <div
           className="flex gap-0.5"
           role="progressbar"
-          aria-label="Subtask completion"
+          aria-label={t("taskPanelRecords.taskPanel.index.subtaskCompletion")}
           aria-valuemin={0}
           aria-valuemax={items.length}
           aria-valuenow={completed}
-          aria-valuetext={`${completed} of ${items.length} complete. ${summary}.`}
+          aria-valuetext={t("taskPanelRecords.taskPanel.index.completionValueText", { completed, total: items.length, summary })}
         >
           {ordered.map((item) => (
             <span
@@ -76,26 +89,26 @@ function Subtasks({
         <div className="flex items-center justify-between gap-3 text-xs text-muted-foreground">
           <span className="min-w-0 truncate">{summary}</span>
           <span className="shrink-0 tabular-nums">
-            {completed} of {items.length} complete
+            {t("taskPanelRecords.taskPanel.index.completion", { completed, total: items.length })}
           </span>
         </div>
       </div>
       {rootBlocker ? (
         <section className="flex flex-col gap-1.5" aria-labelledby="task-root-blocker-heading">
           <h3 id="task-root-blocker-heading" className="text-xs font-medium text-muted-foreground">
-            Root blocker
+            {t("taskPanelRecords.taskPanel.index.rootBlocker")}
           </h3>
           <div className="-mx-2">
-            <RelationNavigationList items={[rootBlocker]} emptyMessage="" ariaLabel="Root blocker" issueLinkState={issueLinkState} />
+            <RelationNavigationList items={[rootBlocker]} emptyMessage="" ariaLabel={t("taskPanelRecords.taskPanel.index.rootBlocker")} issueLinkState={issueLinkState} />
           </div>
         </section>
       ) : null}
       <TaskBrowseRows
         items={ordered}
-        ariaLabel="Subtasks"
+        ariaLabel={t("taskPanelRecords.taskPanel.subtasks")}
         assigneeName={assigneeName}
         issueLinkState={issueLinkState}
-        tagsFor={(item) => (item.id === nextAction?.id ? [item.status === "blocked" ? "Blocked" : "Next"] : [])}
+        tagsFor={(item) => (item.id === nextAction?.id ? [item.status === "blocked" ? t("status.blocked") : t("taskPanelRecords.taskPanel.index.next")] : [])}
       />
     </section>
   );
@@ -111,7 +124,7 @@ function AllTasksHeader({ open, count, onToggle }: { open: boolean; count: strin
         onClick={onToggle}
         className="flex h-8 w-full items-center gap-1.5 rounded-md px-2 text-left outline-none hover:bg-accent/50 focus-visible:ring-2 focus-visible:ring-ring"
       >
-        <span className="font-medium">All tasks</span>
+        <span className="font-medium">{t("taskPanelRecords.taskPanel.index.allTasks")}</span>
         {count ? <span className="tabular-nums text-muted-foreground">({count})</span> : null}
         <Chevron className="ml-auto size-4 shrink-0 text-muted-foreground" aria-hidden />
       </button>
@@ -127,7 +140,7 @@ function StatusChip({ status, count, active, onToggle }: { status: string; count
         <button
         type="button"
         aria-pressed={active}
-        aria-label={`${label}, ${count} ${count === 1 ? "task" : "tasks"}`}
+        aria-label={t("taskPanelRecords.taskPanel.index.statusChip", { label, count })}
         disabled={count === 0 && !active}
         onClick={onToggle}
         className={cn(
@@ -196,8 +209,8 @@ function AllTasks({
     });
 
   return (
-    <section className="flex flex-col" aria-label="All tasks">
-      <AllTasksHeader open count={dirty && total ? `${shown.length} of ${total}` : total} onToggle={toggleOpen} />
+    <section className="flex flex-col" aria-label={t("taskPanelRecords.taskPanel.index.allTasks")}>
+      <AllTasksHeader open count={dirty && total ? t("taskPanelRecords.taskPanel.index.shownOfTotal", { shown: shown.length, total }) : total} onToggle={toggleOpen} />
       <div className="sticky -top-4 z-20 -mx-4 flex flex-col gap-1.5 bg-card px-4 pt-2 pb-1 after:pointer-events-none after:absolute after:inset-x-0 after:top-full after:h-3 after:bg-linear-to-b after:from-card after:to-transparent">
         <label className="flex h-8 items-center gap-2 rounded-md border border-border bg-background px-2 focus-within:border-ring">
           <Search className="size-3.5 shrink-0 text-muted-foreground" aria-hidden />
@@ -210,12 +223,12 @@ function AllTasks({
                 clear();
               }
             }}
-            placeholder="Filter by title, ID or assignee"
-            aria-label="Filter tasks"
+            placeholder={t("taskPanelRecords.taskPanel.index.filterPlaceholder")}
+            aria-label={t("taskPanelRecords.taskPanel.index.filterTasks")}
             className="h-full min-w-0 flex-1 bg-transparent text-sm outline-none placeholder:text-muted-foreground"
           />
         </label>
-        <div className="flex h-6 items-center gap-1" role="group" aria-label="Filter by status">
+        <div className="flex h-6 items-center gap-1" role="group" aria-label={t("taskPanelRecords.taskPanel.index.filterByStatus")}>
           {present.map((status) => (
             <StatusChip
               key={status}
@@ -228,45 +241,45 @@ function AllTasks({
           {dirty ? (
             <Button type="button" variant="ghost" size="xs" className="ml-auto text-muted-foreground" onClick={clear}>
               <X aria-hidden />
-              Clear
+              {t("common.clear")}
             </Button>
           ) : null}
         </div>
       </div>
       {!tasks ? (
         tasksView.kind === "error" ? (
-          <QueryErrorState error={tasksView.error} action="load tasks" onRetry={tasksView.retry} retrying={tasksView.isFetching} className="pt-4" />
+          <QueryErrorState error={tasksView.error} action={t("taskPanelRecords.taskPanel.index.loadAction")} onRetry={tasksView.retry} retrying={tasksView.isFetching} className="pt-4" />
         ) : (
-          <p role="status" className="pt-4 text-sm text-muted-foreground">Loading tasks…</p>
+          <p role="status" className="pt-4 text-sm text-muted-foreground">{t("taskPanelRecords.taskPanel.index.loading")}</p>
         )
       ) : shown.length > 0 ? (
         groups.map((group) => (
           <section key={group.label} className="flex flex-col gap-1 pt-3 first-of-type:pt-2">
-            <h3 className="text-xs font-medium text-muted-foreground">{group.label}</h3>
+            <h3 className="text-xs font-medium text-muted-foreground">{recencyLabel(group.label)}</h3>
             <TaskBrowseRows
               items={group.items}
-              ariaLabel={`Tasks updated ${group.label.toLowerCase()}`}
+              ariaLabel={t("taskPanelRecords.taskPanel.index.tasksUpdated", { period: recencyLabel(group.label).toLowerCase() })}
               assigneeName={assigneeName}
               issueLinkState={issueLinkState}
-              tagsFor={(item) => (item.parentId === parentId ? ["Subtask"] : [])}
+              tagsFor={(item) => (item.parentId === parentId ? [t("taskPanelRecords.taskPanel.index.subtaskTag")] : [])}
             />
           </section>
         ))
       ) : dirty ? (
         <div className="flex flex-col items-center gap-3 py-10 text-center text-sm text-muted-foreground">
-          <p className="text-pretty">No tasks match this filter. Press Esc in the filter box, or clear it here.</p>
+          <p className="text-pretty">{t("taskPanelRecords.taskPanel.index.noMatch")}</p>
           <Button type="button" variant="outline" size="xs" onClick={clear}>
-            Clear filter
+            {t("taskPanelRecords.taskPanel.index.clearFilter")}
           </Button>
         </div>
       ) : (
-        <p className="py-10 text-center text-sm text-muted-foreground">No tasks yet.</p>
+        <p className="py-10 text-center text-sm text-muted-foreground">{t("taskPanelRecords.taskPanel.index.noTasks")}</p>
       )}
       <Link
         to="/issues"
         className="mt-3 flex w-fit items-center gap-1 rounded-sm text-xs text-muted-foreground outline-none hover:text-foreground hover:underline focus-visible:ring-2 focus-visible:ring-ring"
       >
-        {tasks && tasks.length >= TASK_PANEL_ALL_TASKS_LIMIT ? "Open the Tasks page for older tasks" : "Open the Tasks page"}
+        {tasks && tasks.length >= TASK_PANEL_ALL_TASKS_LIMIT ? t("taskPanelRecords.taskPanel.index.openTasksPageOlder") : t("taskPanelRecords.taskPanel.index.openTasksPage")}
         <ArrowUpRight className="size-3" aria-hidden />
       </Link>
     </section>
@@ -304,6 +317,7 @@ export function TaskPanelIndex({
   onRetry,
   issueLinkState,
 }: TaskPanelIndexProps) {
+  useTranslation();
   const { assigneeName } = useTaskPanelPeople(task.companyId);
   const [browse, setBrowse] = useState(() => readTaskPanelBrowseState(task.companyId));
   const updateBrowse = (next: TaskPanelBrowseState) => {
@@ -327,7 +341,7 @@ export function TaskPanelIndex({
     const key = item.projectId ?? "no-project";
     const project = item.projectId ? projectsById.get(item.projectId) ?? item.project : null;
     const group = groups.get(key) ?? {
-      name: project?.name ?? (item.projectId ? "Project" : "No project"),
+      name: project?.name ?? (item.projectId ? t("common.project") : t("taskPanelRecords.taskPanel.index.noProject")),
       path: item.projectId ? `/projects/${projectRouteRef(project ?? { id: item.projectId })}/issues` : undefined,
       tasks: [],
     };
@@ -336,19 +350,19 @@ export function TaskPanelIndex({
   }
 
   return (
-    <section className="flex flex-col gap-6" aria-label="Tasks">
+    <section className="flex flex-col gap-6" aria-label={t("nav.tasks")}>
       {createdFrom && (
-        <TaskGroup name="Created from">
+        <TaskGroup name={t("taskPanelRecords.taskPanel.index.createdFrom")}>
           <IssueCreatedFromNote createdFrom={createdFrom} issueLinkState={issueLinkState} className="text-sm" />
         </TaskGroup>
       )}
       {visibleAncestors.length > 0 && (
-        <TaskGroup name="Ancestors">
+        <TaskGroup name={t("taskPanelRecords.taskPanel.index.ancestors")}>
           <div className="-mx-2">
             <RelationNavigationList
               items={[...visibleAncestors].reverse()}
               emptyMessage=""
-              ariaLabel="Ancestor tasks, root to parent"
+              ariaLabel={t("taskPanelRecords.taskPanel.index.ancestorTasks")}
               issueLinkState={issueLinkState}
             />
           </div>
@@ -359,14 +373,14 @@ export function TaskPanelIndex({
       )}
       {[...groups.entries()].sort(([, a], [, b]) => a.name.localeCompare(b.name)).map(([id, group]) => (
         <TaskGroup key={id} name={group.name} projectPath={group.path}>
-          <TaskBrowseRows items={group.tasks} ariaLabel={`${group.name} tasks`} assigneeName={assigneeName} issueLinkState={issueLinkState} />
+          <TaskBrowseRows items={group.tasks} ariaLabel={t("taskPanelRecords.taskPanel.index.groupTasks", { name: group.name })} assigneeName={assigneeName} issueLinkState={issueLinkState} />
         </TaskGroup>
       ))}
-      {isLoading && <p role="status" className="text-sm text-muted-foreground">Loading tasks…</p>}
+      {isLoading && <p role="status" className="text-sm text-muted-foreground">{t("taskPanelRecords.taskPanel.index.loading")}</p>}
       {hasError && (
         <div role="alert" className="flex items-center gap-2 text-sm text-destructive">
-          <span>Could not load all related tasks.</span>
-          {onRetry && <Button variant="ghost" size="sm" onClick={onRetry}>Retry</Button>}
+          <span>{t("taskPanelRecords.taskPanel.index.relatedFailed")}</span>
+          {onRetry && <Button variant="ghost" size="sm" onClick={onRetry}>{t("errorCopy.retry")}</Button>}
         </div>
       )}
       <AllTasks

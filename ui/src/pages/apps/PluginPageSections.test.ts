@@ -1,9 +1,15 @@
-import { describe, expect, it } from "vitest";
+import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { i18n } from "@/i18n";
+import { DEFAULT_LOCALE } from "@/i18n/locales";
 import type { ConnectionMethodDef } from "@paperclipai/shared";
 import { pluginHost, pluginSignIn } from "./PluginPageSections";
 
 const method = (auth: ConnectionMethodDef["auth"], serverUrl?: string) =>
   ({ key: auth, transport: "mcp_remote", auth, ownershipModes: [], whenToUse: "", defaults: serverUrl ? { serverUrl } : undefined }) as unknown as ConnectionMethodDef;
+
+// The sign-in labels are asserted in English, so pin the locale for this file.
+beforeAll(async () => { await i18n.changeLanguage("en"); });
+afterAll(async () => { await i18n.changeLanguage(DEFAULT_LOCALE); });
 
 describe("plugin page facts", () => {
   it("reads the host from the first method that names a valid server", () => {

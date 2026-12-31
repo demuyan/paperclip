@@ -1,3 +1,4 @@
+import { t, useTranslation } from "@/i18n";
 import { useMemo } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { recordsApi, useRecordDetailMutations } from "@/api/records";
@@ -22,6 +23,7 @@ export function TaskRecordPanel({
   companyId: string;
   recordId: string;
 }) {
+  useTranslation();
   const recordQuery = useQuery({
     queryKey: queryKeys.records.detail(companyId, recordId),
     queryFn: () => recordsApi.getRecord(companyId, recordId),
@@ -71,7 +73,7 @@ export function TaskRecordPanel({
 
   if (recordQuery.isLoading || queryView.kind === "reconnecting") {
     return (
-      <div className="space-y-4" role="status" aria-label="Loading record">
+      <div className="space-y-4" role="status" aria-label={t("taskPanelRecords.taskPanel.record.loading")}>
         <Skeleton className="h-8 w-2/3" />
         <Skeleton className="h-5 w-1/2" />
         <Skeleton className="h-32 w-full" />
@@ -84,14 +86,14 @@ export function TaskRecordPanel({
     if (queryView.errorKind === "not_found") {
       return (
         <div className="py-8 text-sm text-muted-foreground" role="status">
-          Record no longer available.
+          {t("taskPanelRecords.taskPanel.record.unavailable")}
         </div>
       );
     }
     if (queryView.errorKind === "forbidden") {
       return (
         <div className="py-8 text-sm text-muted-foreground" role="alert">
-          You do not have access to this record.
+          {t("taskPanelRecords.taskPanel.record.forbidden")}
         </div>
       );
     }
@@ -100,7 +102,7 @@ export function TaskRecordPanel({
         <QueryErrorState
           size="panel"
           error={recordQuery.error}
-          action="load record details"
+          action={t("taskPanelRecords.records.detail.loadAction")}
           onRetry={queryView.retry}
           retrying={queryView.isFetching}
         />
@@ -111,7 +113,7 @@ export function TaskRecordPanel({
   if (!record) {
     return (
       <div className="py-8 text-sm text-muted-foreground" role="status">
-        Record no longer available.
+        {t("taskPanelRecords.taskPanel.record.unavailable")}
       </div>
     );
   }
@@ -122,7 +124,7 @@ export function TaskRecordPanel({
         <QueryErrorState
           size="inline"
           error={databaseQuery.error}
-          action="load database fields"
+          action={t("taskPanelRecords.taskPanel.record.loadFieldsAction")}
           onRetry={databaseQueryView.retry}
           retrying={databaseQueryView.isFetching}
         />
@@ -131,7 +133,7 @@ export function TaskRecordPanel({
         <QueryErrorState
           size="inline"
           error={agentsQuery.error}
-          action="load agents"
+          action={t("taskPanelRecords.taskPanel.record.loadAgentsAction")}
           onRetry={agentsQueryView.retry}
           retrying={agentsQueryView.isFetching}
         />
@@ -140,7 +142,7 @@ export function TaskRecordPanel({
         <QueryErrorState
           size="inline"
           error={membersQuery.error}
-          action="load company members"
+          action={t("taskPanelRecords.taskPanel.record.loadMembersAction")}
           onRetry={membersQueryView.retry}
           retrying={membersQueryView.isFetching}
         />

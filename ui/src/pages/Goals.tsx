@@ -50,7 +50,7 @@ export function Goals() {
       <QueryErrorState
         size="page"
         error={goalsView.error}
-        action="目標を読み込む"
+        action="目標の読み込み"
         onRetry={goalsView.retry}
         retrying={goalsView.isFetching}
       />

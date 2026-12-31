@@ -86,7 +86,7 @@ describe("Secrets page provider helpers", () => {
         null,
       ),
     ).toBe(
-      "AWS Secrets Manager はこの Paperclip サーバーで設定されていません。 利用可能な保管庫を選択するか、管理者に設定を依頼してください。",
+      "AWS Secrets Manager はこの Paperclip サーバーで設定されていません。利用可能な保管庫を選択するか、管理者に設定を依頼してください。",
     );
   });
 
@@ -109,7 +109,7 @@ describe("Secrets page provider helpers", () => {
         health,
       ),
     ).toBe(
-      "AWS Secrets Manager はこの Paperclip サーバーで設定されていません。 利用可能な保管庫を選択するか、管理者に設定を依頼してください。 AWS Secrets Manager provider is not ready: missing PAPERCLIP_SECRETS_AWS_DEPLOYMENT_ID.",
+      "AWS Secrets Manager はこの Paperclip サーバーで設定されていません。利用可能な保管庫を選択するか、管理者に設定を依頼してください。 AWS Secrets Manager provider is not ready: missing PAPERCLIP_SECRETS_AWS_DEPLOYMENT_ID.",
     );
   });
 

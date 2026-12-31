@@ -1,3 +1,4 @@
+import { t, useTranslation } from "@/i18n";
 import { useRef, type ReactNode } from "react";
 import { AnimatePresence, motion } from "motion/react";
 
@@ -35,7 +36,7 @@ export type ModelSource = {
 
 export const otherModelsTile: ModelSource = {
   id: "other",
-  label: "Other Models",
+  get label() { return t("setupFlow.onboarding.otherModels"); },
   icon: <Cpu className="size-5" />,
 };
 
@@ -44,15 +45,16 @@ export function AccountProviderTiles({ source, mode, onOtherModels }: {
   mode: ModelConnectionMode;
   onOtherModels: () => void;
 }) {
-  return <ModelSourceTiles label="Connect your model provider" sources={[source, otherModelsTile]}
+  useTranslation();
+  return <ModelSourceTiles label={t("setupFlow.onboarding.connectProvider")} sources={[source, otherModelsTile]}
     selectedId={source.id} mode={mode} collapsed={false} animateLayout={false}
     onSelect={id => { if (id === otherModelsTile.id) onOtherModels(); }} />;
 }
 
 const CREDENTIAL_TAG_LABEL: Record<ModelConnectionMode, string> = {
-  subscription: "Subscription",
-  api: "API key",
-  advanced: "Custom Gateway",
+  get subscription() { return t("setupFlow.onboarding.subscription"); },
+  get api() { return t("setupFlow.shared.apiKey"); },
+  get advanced() { return t("setupFlow.onboarding.customGateway"); },
 };
 
 /**
@@ -69,6 +71,7 @@ export function CredentialTag({ mode, animateLayout = true, layoutDependency }: 
   animateLayout?: boolean;
   layoutDependency?: string;
 }) {
+  useTranslation();
   return (
     <span className="relative flex h-4 w-full items-center justify-center overflow-hidden text-(length:--text-micro) text-muted-foreground">
       <AnimatePresence initial={false} mode="sync">

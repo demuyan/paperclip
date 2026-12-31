@@ -1,3 +1,4 @@
+import { t } from "@/i18n";
 import { uiStyle } from "@/lib/ui-refresh";
 import { connectionRemovalToast, GOOGLE_CONTENT_DELETION_NOTICE } from "@/features/connections/googleAccessRemoval";
 import { AGGREGATOR_NAMES, aggregatorManagementUrl, isAppAggregator, type AggregatorAppSnapshot, type AggregatorAppsResponse } from "@paperclipai/shared/aggregator-apps";
@@ -497,7 +498,7 @@ function connectorAction(
   // Tool connectors retain their capability-specific setup verbs.
   if (row.entry) {
     return {
-      label: row.entry.methods?.every(method => method.purpose === "ai") ? "接続" : connectionSetupVerbForApp(row.entry),
+      label: row.entry.methods?.every(method => method.purpose === "ai") ? "接続" : connectionSetupVerbForApp(row.entry) === "Add key" ? t("miscScreens.apps.setupVerb.addKey") : t("miscScreens.apps.setupVerb.connect"),
       href: connectHrefFor(row.entry),
     };
   }
@@ -1246,7 +1247,7 @@ export function Browse({ renderAccountDetails = (connection) => connection.conne
       {loadFailure ? (
         <QueryErrorState
           error={loadFailure.error}
-          action="すべてのコネクタを読み込む"
+          action="すべてのコネクタの読み込み"
           onRetry={() => {
             loadFailure.retry();
             void galleryQuery.refetch();
@@ -1259,7 +1260,7 @@ export function Browse({ renderAccountDetails = (connection) => connection.conne
       ) : null}
 
       {refreshAggregator.error ? <p role="alert" className="text-sm text-destructive">ゲートウェイを更新できませんでした。最後に確認されたアカウントを表示しています。</p> : null}
-      {aiDefaultsView.kind === "error" && <QueryErrorState size="inline" error={aiDefaultsView.error} action="AIアカウントのデフォルト設定を読み込む"
+      {aiDefaultsView.kind === "error" && <QueryErrorState size="inline" error={aiDefaultsView.error} action="AIアカウントのデフォルト設定の読み込み"
         onRetry={aiDefaultsView.retry} retrying={aiDefaultsView.isFetching} />}
       {aiDefaults.error && aiDefaults.failedProvider && <AiDefaultError provider={AI_PROVIDERS[aiDefaults.failedProvider].name}
         pending={aiDefaults.pending(aiDefaults.failedProvider)} onRetry={aiDefaults.retry} />}
@@ -1564,7 +1565,7 @@ export function ConnectorCard({
           disabled={!action.href && !row.aggregatorApp}
           title={action.title}
           onClick={onPrimaryAction}
-          aria-label={`${action.label} ${row.name}`}
+          aria-label={t("miscScreens.apps.actionForName", { action: action.label, name: row.name })}
         >
           {action.label}
         </Button>}
@@ -1730,7 +1731,7 @@ export function ConnectorCard({
           ) : null}
           {variant === "page" && setupEnabled ? (
             <div className="flex h-12 items-center px-2">
-              <Button type="button" variant="ghost" size="sm" disabled={!action.href && !row.aggregatorApp} title={action.title} aria-label={`${action.label} ${row.name}`} onClick={onPrimaryAction}>
+              <Button type="button" variant="ghost" size="sm" disabled={!action.href && !row.aggregatorApp} title={action.title} aria-label={t("miscScreens.apps.actionForName", { action: action.label, name: row.name })} onClick={onPrimaryAction}>
                 <Plus aria-hidden />
                 {action.label}
               </Button>

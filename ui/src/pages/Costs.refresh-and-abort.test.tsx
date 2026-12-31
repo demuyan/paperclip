@@ -397,7 +397,7 @@ describe("Costs, AuditHub, and AgentBudgetsPanel network efficiency", () => {
     });
 
     const customPresetButton = Array.from(container.querySelectorAll("button")).find(
-      (btn) => btn.textContent?.trim() === "Custom",
+      (btn) => btn.textContent?.trim() === "カスタム",
     );
     expect(customPresetButton).toBeDefined();
 

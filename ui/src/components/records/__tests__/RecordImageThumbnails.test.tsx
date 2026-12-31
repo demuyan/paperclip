@@ -2,7 +2,7 @@
 import { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { MemoryRouter } from "react-router-dom";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import type {
   CompanyRecord,
   RecordColumn,
@@ -13,6 +13,12 @@ import { RecordBoardView } from "@/components/records/RecordBoardView";
 import { RecordDocumentSection } from "@/components/records/RecordDocumentSection";
 import { RecordMediaPreviewDialog } from "@/components/records/RecordMediaPreviewDialog";
 import { RecordFilesCell } from "@/components/records/RecordTableView";
+import { i18n } from "@/i18n";
+import { DEFAULT_LOCALE } from "@/i18n/locales";
+
+// These assertions read the English copy; the app default locale is Japanese.
+beforeAll(async () => { await i18n.changeLanguage("en"); });
+afterAll(async () => { await i18n.changeLanguage(DEFAULT_LOCALE); });
 
 vi.mock("@/components/MarkdownEditor", () => ({
   MarkdownEditor: ({ value }: { value: string }) => <div>{value}</div>,

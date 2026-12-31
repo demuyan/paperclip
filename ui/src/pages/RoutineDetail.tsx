@@ -326,7 +326,7 @@ function RoutineDetailPage({ companyId, routineId, view }: { companyId: string; 
         setSaveConflict(true);
         return;
       }
-      setSaveError(error instanceof PartialRoutineSaveError ? error.message : describeError(error, { action: "ルーティンを保存" }).body);
+      setSaveError(error instanceof PartialRoutineSaveError ? error.message : describeError(error, { action: "ルーティンの保存" }).body);
       void refreshRoutine().catch(() => undefined);
     },
   });
@@ -372,7 +372,7 @@ function RoutineDetailPage({ companyId, routineId, view }: { companyId: string; 
       setSaveConflict(false);
       setSaveError(null);
     } catch (error) {
-      setSaveError(describeError(error, { action: "ルーティンを再読み込み" }).body);
+      setSaveError(describeError(error, { action: "ルーティンの再読み込み" }).body);
     }
   }, [loadDirectResponsibility, refreshRoutine]);
 
@@ -382,7 +382,7 @@ function RoutineDetailPage({ companyId, routineId, view }: { companyId: string; 
       setRemovedWebhooks((current) => current.filter((item) => item.id !== trigger.id));
       await refreshRoutine();
     },
-    onError: (error) => setSaveError(describeError(error, { action: "Webhook を復元" }).body),
+    onError: (error) => setSaveError(describeError(error, { action: "Webhook の復元" }).body),
   });
   const removeWebhook = useMutation({
     mutationFn: (trigger: RoutineTrigger) => routinesApi.updateTrigger(trigger.id, { archived: true }),
@@ -390,7 +390,7 @@ function RoutineDetailPage({ companyId, routineId, view }: { companyId: string; 
       setRemovedWebhooks((current) => [...current, trigger]);
       await refreshRoutine();
     },
-    onError: (error) => setSaveError(describeError(error, { action: "Webhook を削除" }).body),
+    onError: (error) => setSaveError(describeError(error, { action: "Webhook の削除" }).body),
   });
 
   const onRestoreSecretMaterials = useCallback(
@@ -515,7 +515,7 @@ function RoutineDetailPage({ companyId, routineId, view }: { companyId: string; 
       <QueryErrorState
         size="page"
         error={routineView.error}
-        action="このルーティンを読み込む"
+        action="このルーティンの読み込み"
         onRetry={routineView.retry}
         retrying={routineView.isFetching}
       />
@@ -536,11 +536,11 @@ function RoutineDetailPage({ companyId, routineId, view }: { companyId: string; 
   const loadErrors = [
     // The routine stays on screen through a failed refresh; say so instead of showing stale data silently.
     ...(routineView.kind === "error"
-      ? [{ action: "このルーティンを更新", error: routineView.error, retry: routineView.retry, retrying: routineView.isFetching }]
+      ? [{ action: "このルーティンの更新", error: routineView.error, retry: routineView.retry, retrying: routineView.isFetching }]
       : []),
     ...options.loadErrors,
     ...(linksView.kind === "error"
-      ? [{ action: "このルーティンの担当範囲を読み込む", error: linksView.error, retry: linksView.retry, retrying: linksView.isFetching }]
+      ? [{ action: "このルーティンの担当範囲の読み込み", error: linksView.error, retry: linksView.retry, retrying: linksView.isFetching }]
       : []),
     // An "Edit" request waits for the settings read; if it failed, say so instead of never opening the editor.
     ...(editRequest.pending && responsibilitiesFlag.error
@@ -569,7 +569,7 @@ function RoutineDetailPage({ companyId, routineId, view }: { companyId: string; 
             <QueryErrorState
               size="inline"
               error={historyView.error}
-              action="このルーティンのタスクを読み込む"
+              action="このルーティンのタスクの読み込み"
               onRetry={historyView.retry}
               retrying={historyView.isFetching}
             />
