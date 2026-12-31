@@ -200,9 +200,10 @@ describe("permission-gated AuditFeed and LogViewer", () => {
   });
 
   it.each([
-    ["AuditFeed", AuditFeed],
-    ["AuditFeed.production", ProductionAuditFeed],
-  ] as const)("renders AuditUpsell on Agent Activity (%s) with zero 403 requests when audit:view_agent_actions is absent", async (_label, Component) => {
+    // AuditFeed.tsx still renders the English upsell; only AuditFeed.production.tsx is localized.
+    ["AuditFeed", AuditFeed, "Agent audit is a Paperclip Enterprise view"],
+    ["AuditFeed.production", ProductionAuditFeed, "エージェント監査は Paperclip Enterprise 向けの機能です"],
+  ] as const)("renders AuditUpsell on Agent Activity (%s) with zero 403 requests when audit:view_agent_actions is absent", async (_label, Component, upsellTitle) => {
     getCurrentBoardAccessMock.mockResolvedValue({
       userId: "user-1",
       source: "session",
@@ -220,7 +221,7 @@ describe("permission-gated AuditFeed and LogViewer", () => {
 
     await renderWithProviders(<Component companyId="company-1" lockedAgentId="agent-1" hideHeader />);
 
-    expect(container.textContent).toContain("Agent audit is a Paperclip Enterprise view");
+    expect(container.textContent).toContain(upsellTitle);
     expect(listAgentActionsMock).not.toHaveBeenCalled();
     expect(listAgentsMock).not.toHaveBeenCalled();
     expect(listUserDirectoryMock).not.toHaveBeenCalled();

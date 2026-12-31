@@ -91,7 +91,7 @@ async function renderEditor(props: {
 
 function projectTrigger(): HTMLButtonElement | null {
   const label = [...container.querySelectorAll("label")].find(
-    (el) => el.textContent?.trim() === "Project",
+    (el) => el.textContent?.trim() === "プロジェクト",
   );
   const targetId = label?.getAttribute("for");
   return targetId ? (container.querySelector(`button[id="${CSS.escape(targetId)}"]`) as HTMLButtonElement | null) : null;
@@ -103,12 +103,12 @@ async function openProjectPicker() {
     trigger.click();
   });
   await vi.waitFor(() => {
-    expect(document.body.querySelector('input[placeholder="Search projects..."]')).not.toBeNull();
+    expect(document.body.querySelector('input[placeholder="プロジェクトを検索..."]')).not.toBeNull();
   });
 }
 
 async function typeSearch(value: string) {
-  const input = document.body.querySelector('input[placeholder="Search projects..."]') as HTMLInputElement;
+  const input = document.body.querySelector('input[placeholder="プロジェクトを検索..."]') as HTMLInputElement;
   await act(async () => {
     const setter = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")!.set!;
     setter.call(input, value);
@@ -144,8 +144,9 @@ describe("ChatExecutionDefaults", () => {
     });
 
     expect(container.querySelectorAll("select")).toHaveLength(0);
-    expect(container.textContent).not.toContain("Workspace");
-    expect(container.textContent).toContain("New tasks use the project’s default workspace.");
+    // The hint copy mentions the workspace in Japanese, so check the field label itself is absent.
+    expect([...container.querySelectorAll("label")].some((el) => el.textContent?.trim() === "ワークスペース")).toBe(false);
+    expect(container.textContent).toContain("新しいタスクはプロジェクトのデフォルトワークスペースを使用します。");
     expect(mocks.workspaces).not.toHaveBeenCalled();
 
     expect(projectTrigger()!.textContent).toContain("Paperclip");
@@ -155,22 +156,22 @@ describe("ChatExecutionDefaults", () => {
     const visibleOptions = [...document.body.querySelectorAll('[data-mobile-entity-picker-list] button')].map(
       (btn) => btn.textContent?.trim(),
     );
-    expect(visibleOptions).toEqual(["Use task defaults", "Security Ops"]);
+    expect(visibleOptions).toEqual(["タスクのデフォルトを使用", "Security Ops"]);
     await clickOption("Security Ops");
 
     expect(projectTrigger()!.textContent).toContain("Security Ops");
-    expect(projectTrigger()!.querySelector('[aria-label="Private project"]')).not.toBeNull();
+    expect(projectTrigger()!.querySelector('[aria-label="非公開プロジェクト"]')).not.toBeNull();
 
     await openProjectPicker();
     const reorderedLabels = [...document.body.querySelectorAll('[data-mobile-entity-picker-list] button')].map(
       (btn) => btn.textContent?.trim(),
     );
-    expect(reorderedLabels.slice(0, 2)).toEqual(["Use task defaults", "Security Ops"]);
+    expect(reorderedLabels.slice(0, 2)).toEqual(["タスクのデフォルトを使用", "Security Ops"]);
     await clickOption("Security Ops");
 
     await submitForm();
     expect(mocks.save).toHaveBeenCalledWith({ projectId: "proj-secret" });
-    expect(container.textContent).toContain("Saved for new tasks.");
+    expect(container.textContent).toContain("新しいタスク用に保存しました。");
     expect(localStorage.getItem("paperclip:recent-projects")).toContain("proj-secret");
     expect(localStorage.getItem("paperclip:recent-projects:company-1")).toBeNull();
   });
@@ -182,13 +183,13 @@ describe("ChatExecutionDefaults", () => {
       allowWorkspace: false,
     });
 
-    expect(projectTrigger()!.textContent).toContain("Use connection defaults");
-    expect(container.textContent).toContain("New tasks inherit the connection’s project and its default workspace.");
+    expect(projectTrigger()!.textContent).toContain("接続のデフォルトを使用");
+    expect(container.textContent).toContain("新しいタスクは接続のプロジェクトとそのデフォルトワークスペースを継承します。");
 
     await openProjectPicker();
-    await clickOption("No project");
-    expect(projectTrigger()!.textContent).toContain("No project");
-    expect(container.textContent).toContain("New tasks use the default task workspace. Select a project to use its default workspace.");
+    await clickOption("プロジェクトなし");
+    expect(projectTrigger()!.textContent).toContain("プロジェクトなし");
+    expect(container.textContent).toContain("新しいタスクはデフォルトのタスクワークスペースを使用します。プロジェクトのデフォルトワークスペースを使用するにはプロジェクトを選択してください。");
 
     await submitForm();
     expect(mocks.save).toHaveBeenCalledWith({ projectId: null });
@@ -210,12 +211,12 @@ describe("ChatExecutionDefaults", () => {
     });
 
     expect(mocks.workspaces).toHaveBeenCalledWith("company-1", { selectableForTask: true });
-    expect(projectTrigger()!.textContent).toContain("Use task defaults");
+    expect(projectTrigger()!.textContent).toContain("タスクのデフォルトを使用");
     expect(container.querySelectorAll("select")).toHaveLength(1);
 
     await openProjectPicker();
-    await clickOption("No project");
-    expect(projectTrigger()!.textContent).toContain("No project");
+    await clickOption("プロジェクトなし");
+    expect(projectTrigger()!.textContent).toContain("プロジェクトなし");
 
     await submitForm();
     expect(mocks.save).toHaveBeenCalledWith({ projectId: null });
@@ -225,11 +226,11 @@ describe("ChatExecutionDefaults", () => {
       value: { projectId: null },
       allowWorkspace: true,
     });
-    expect(projectTrigger()!.textContent).toContain("No project");
+    expect(projectTrigger()!.textContent).toContain("プロジェクトなし");
 
     await openProjectPicker();
-    await clickOption("Use task defaults");
-    expect(projectTrigger()!.textContent).toContain("Use task defaults");
+    await clickOption("タスクのデフォルトを使用");
+    expect(projectTrigger()!.textContent).toContain("タスクのデフォルトを使用");
 
     await submitForm();
     expect(mocks.save).toHaveBeenCalledWith(null);
@@ -241,12 +242,12 @@ describe("ChatExecutionDefaults", () => {
       allowWorkspace: false,
     });
 
-    expect(projectTrigger()!.textContent).toContain("Saved project (unavailable)");
+    expect(projectTrigger()!.textContent).toContain("保存済みプロジェクト（利用不可）");
 
     await openProjectPicker();
-    await clickOption("Use task defaults");
-    expect(projectTrigger()!.textContent).toContain("Use task defaults");
-    expect(container.textContent).toContain("New tasks use the default task workspace. Select a project to use its default workspace.");
+    await clickOption("タスクのデフォルトを使用");
+    expect(projectTrigger()!.textContent).toContain("タスクのデフォルトを使用");
+    expect(container.textContent).toContain("新しいタスクはデフォルトのタスクワークスペースを使用します。プロジェクトのデフォルトワークスペースを使用するにはプロジェクトを選択してください。");
 
     await submitForm();
     expect(mocks.save).toHaveBeenCalledWith(null);
@@ -294,7 +295,7 @@ describe("ChatExecutionDefaults", () => {
     const initialButtons = [...document.body.querySelectorAll('[data-mobile-entity-picker-list] button')];
     expect(initialButtons).toHaveLength(TOTAL + 2);
     expect(initialButtons.slice(0, 3).map((btn) => btn.textContent?.trim())).toEqual([
-      "Use connection defaults",
+      "接続のデフォルトを使用",
       "Project 0350",
       "Project 0120",
     ]);
@@ -303,7 +304,7 @@ describe("ChatExecutionDefaults", () => {
     const filteredLabels = [...document.body.querySelectorAll('[data-mobile-entity-picker-list] button')].map(
       (btn) => btn.textContent?.trim(),
     );
-    expect(filteredLabels).toEqual(["Use connection defaults", "Project 0399"]);
+    expect(filteredLabels).toEqual(["接続のデフォルトを使用", "Project 0399"]);
 
     await clickOption("Project 0399");
     expect(projectTrigger()!.textContent).toContain("Project 0399");

@@ -258,7 +258,7 @@ describe("AgentConfigForm managed-sandbox-only adapter test", () => {
       }),
     );
 
-    await clickByText(container, "Test");
+    await clickByText(container, "テスト");
 
     expect(mockAgentsApi.testEnvironment).toHaveBeenCalledTimes(1);
     expect(mockAgentsApi.testEnvironment).toHaveBeenCalledWith(
@@ -287,7 +287,7 @@ describe("AgentConfigForm managed-sandbox-only adapter test", () => {
       }),
     );
 
-    await clickByText(container, "Test");
+    await clickByText(container, "テスト");
 
     expect(mockAgentsApi.testEnvironment).toHaveBeenCalledTimes(1);
     expect(mockAgentsApi.testEnvironment).toHaveBeenCalledWith(
@@ -306,7 +306,7 @@ describe("AgentConfigForm managed-sandbox-only adapter test", () => {
       }),
     );
 
-    await clickByText(container, "Test");
+    await clickByText(container, "テスト");
 
     expect(mockAgentsApi.testEnvironment).not.toHaveBeenCalled();
     expect(container.textContent).toContain("no managed sandbox environment is available to test in");

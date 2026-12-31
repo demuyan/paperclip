@@ -137,7 +137,7 @@ describe("DiscoveryGrid progressive rendering", () => {
     });
 
     // Total count header stays accurate while DOM mounts only the first 48 cards.
-    expect(host.textContent).toContain("283 skills");
+    expect(host.textContent).toContain("283件のスキル");
     expect(countSkillCards(host)).toBe(48);
 
     // Click "Show more (235 remaining)" to reveal the next 48 cards -> 96.
@@ -166,14 +166,14 @@ describe("DiscoveryGrid progressive rendering", () => {
     await act(async () => {
       root.render(renderDiscoveryGrid(host, { cards: filteredCards, search: "Filtered" }));
     });
-    expect(host.textContent).toContain("120 skills");
+    expect(host.textContent).toContain("120件のスキル");
     expect(countSkillCards(host)).toBe(48);
 
     // Returning to the original filter (A -> B -> A) stays reset at 48 instead of restoring 144.
     await act(async () => {
       root.render(renderDiscoveryGrid(host, { cards, search: "" }));
     });
-    expect(host.textContent).toContain("283 skills");
+    expect(host.textContent).toContain("283件のスキル");
     expect(countSkillCards(host)).toBe(48);
 
     await act(async () => root.unmount());
@@ -372,8 +372,8 @@ describe("DiscoveryGrid progressive rendering", () => {
     // Folder badges rendered via O(1) foldersById lookup.
     expect(host.textContent).toContain("Folder 0");
     // Lazy menu: MoveToMenu / DropdownMenuContent is NOT mounted before opening.
-    expect(host.textContent).not.toContain("Move to folder…");
-    expect(host.querySelectorAll('button[aria-label^="More actions for "]').length).toBe(48);
+    expect(host.textContent).not.toContain("フォルダに移動…");
+    expect(host.querySelectorAll('button[aria-label$=" のその他の操作"]').length).toBe(48);
 
     await act(async () => root.unmount());
   });
@@ -417,7 +417,7 @@ describe("DiscoveryGrid progressive rendering", () => {
       );
     });
 
-    expect(host.textContent).toContain("120 skills");
+    expect(host.textContent).toContain("120 件のスキル");
     expect(countSkillCards(host)).toBe(48);
     const showMoreButton = Array.from(host.querySelectorAll("button")).find((btn) =>
       /show more\s*\(72 remaining\)/i.test(btn.textContent ?? ""),

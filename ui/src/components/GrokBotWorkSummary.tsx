@@ -1,9 +1,12 @@
 import { describeError } from "@/api/errors";
+import { t } from "@/i18n";
 import { useQuery } from "@tanstack/react-query";
 import { grokBotApi } from "@/api/grokBot";
 import { Link } from "@/lib/router";
 
 export const GROK_BOT_APPROVAL_GUIDANCE = "If work stalls, check the Grok Bot desktop app for pending approvals, especially during file uploads.";
+/** The same guidance in the active locale, for surfaces whose surrounding copy is localized. */
+export const grokBotApprovalGuidance = () => t("errorCopy.grokBotApprovalGuidance");
 
 /** Reports observed Paperclip activity; this is not a provider availability indicator. */
 export function GrokBotWorkSummary({ companyId, agentId }: { companyId: string; agentId: string }) {

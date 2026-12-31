@@ -262,7 +262,7 @@ describe("AppDetail custom MCP draft setup and error recovery", () => {
     await renderAppDetail(`/apps/${connection.id}/permissions`);
 
     expect(setBreadcrumbsMock).toHaveBeenLastCalledWith([
-      { label: "Plugins", href: "/apps" },
+      { label: "プラグイン", href: "/apps" },
       { label: "PostHog", href: "/apps/plugin/gallery%3Aposthog" },
       { label: "Dotta’s PostHog" },
     ]);
@@ -307,13 +307,13 @@ describe("AppDetail custom MCP draft setup and error recovery", () => {
 
     const el = await renderAppDetail(`/apps/${connection.id}/permissions`);
 
-    expect(el.textContent).toContain("Setup incomplete");
-    expect(el.textContent).not.toContain("Paused");
-    expect(el.textContent).not.toContain("Couldn't load tools for this app");
+    expect(el.textContent).toContain("設定未完了");
+    expect(el.textContent).not.toContain("一時停止");
+    expect(el.textContent).not.toContain("このアプリのツールを読み込み");
     expect(el.textContent).toContain("api.spreadjam.com");
 
     const signInButton = Array.from(el.querySelectorAll("button")).find((button) =>
-      /Sign in/i.test(button.textContent ?? ""),
+      /サインイン/.test(button.textContent ?? ""),
     );
     expect(signInButton).toBeTruthy();
 
@@ -324,14 +324,14 @@ describe("AppDetail custom MCP draft setup and error recovery", () => {
     expect(startOAuthSpy).toHaveBeenCalledWith(connection.id, undefined);
 
     const changeAuthLink = Array.from(el.querySelectorAll("a")).find((link) =>
-      /Change sign-in method/i.test(link.textContent ?? ""),
+      /サインイン方法を変更/.test(link.textContent ?? ""),
     );
     expect(changeAuthLink).toBeTruthy();
     expect(changeAuthLink?.getAttribute("href")).toContain(`/apps/byo?resume=${connection.id}`);
     expect(changeAuthLink?.getAttribute("href")).toContain("editAuth=1");
 
     const removeButton = Array.from(el.querySelectorAll("button")).find((button) =>
-      /Remove/i.test(button.textContent ?? ""),
+      /削除/.test(button.textContent ?? ""),
     );
     expect(removeButton).toBeTruthy();
   });
@@ -346,7 +346,7 @@ describe("AppDetail custom MCP draft setup and error recovery", () => {
     const el = await renderAppDetail(`/apps/${connection.id}/permissions`);
 
     const signInButton = Array.from(el.querySelectorAll("button")).find((button) =>
-      /Sign in/i.test(button.textContent ?? ""),
+      /サインイン/.test(button.textContent ?? ""),
     );
     expect(signInButton).toBeTruthy();
     await act(async () => {
@@ -370,7 +370,7 @@ describe("AppDetail custom MCP draft setup and error recovery", () => {
 
     expect(el.textContent).toContain("callback URL");
     const changeAuthLink = Array.from(el.querySelectorAll("a")).find((link) =>
-      /Change sign-in method/i.test(link.textContent ?? ""),
+      /サインイン方法を変更/.test(link.textContent ?? ""),
     );
     expect(changeAuthLink).toBeTruthy();
   });
@@ -392,14 +392,14 @@ describe("AppDetail custom MCP draft setup and error recovery", () => {
 
     const el = await renderAppDetail(`/apps/${connection.id}/permissions`);
 
-    expect(el.textContent).toContain("Reconnect required");
-    expect(el.textContent).not.toContain("Couldn't load tools for this app");
+    expect(el.textContent).toContain("再接続が必要です");
+    expect(el.textContent).not.toContain("このアプリのツールを読み込み");
     const reconnectButtons = Array.from(el.querySelectorAll("button")).filter((button) =>
-      /Reconnect/i.test(button.textContent ?? ""),
+      /再接続/.test(button.textContent ?? ""),
     );
     expect(reconnectButtons.length).toBeGreaterThan(0);
     const changeAuthLinks = Array.from(el.querySelectorAll("a")).filter((link) =>
-      /Change sign-in method/i.test(link.textContent ?? ""),
+      /サインイン方法を変更/.test(link.textContent ?? ""),
     );
     expect(changeAuthLinks.length).toBeGreaterThan(0);
   });
@@ -416,11 +416,11 @@ describe("AppDetail custom MCP draft setup and error recovery", () => {
 
     const el = await renderAppDetail(`/apps/${connection.id}/permissions`);
 
-    expect(el.textContent).toContain("Connected");
-    expect(el.textContent).toContain("Connection details");
-    expect(el.textContent).toContain("Danger zone");
+    expect(el.textContent).toContain("接続済み");
+    expect(el.textContent).toContain("接続の詳細");
+    expect(el.textContent).toContain("危険な操作");
     const changeAuthLink = Array.from(el.querySelectorAll("a")).find((link) =>
-      /Change sign-in method/i.test(link.textContent ?? ""),
+      /サインイン方法を変更/.test(link.textContent ?? ""),
     );
     expect(changeAuthLink).toBeTruthy();
     expect(changeAuthLink?.getAttribute("href")).toContain(`/apps/byo?reconnect=${connection.id}`);
@@ -448,9 +448,9 @@ describe("AppDetail custom MCP draft setup and error recovery", () => {
 
     const el = await renderAppDetail(`/apps/${connection.id}/permissions`);
 
-    expect(el.textContent).toContain("Agent for this connection");
+    expect(el.textContent).toContain("この接続のエージェント");
     const signInButton = Array.from(el.querySelectorAll("button")).find((button) =>
-      button.textContent?.includes("Sign in to SpreadJam"),
+      button.textContent?.includes("SpreadJam にサインイン"),
     ) as HTMLButtonElement | undefined;
     expect(signInButton).toBeTruthy();
     expect(signInButton?.disabled).toBe(true);
@@ -518,7 +518,7 @@ describe("AppDetail custom MCP draft setup and error recovery", () => {
 
     const el = await renderAppDetail(`/apps/${connection.id}/permissions`);
     const connectAsMe = Array.from(el.querySelectorAll("button")).find((button) =>
-      /Connect (your account|as me)/i.test(button.textContent ?? ""),
+      /自分として接続/.test(button.textContent ?? ""),
     );
     expect(connectAsMe).toBeTruthy();
 
@@ -535,7 +535,7 @@ describe("AppDetail custom MCP draft setup and error recovery", () => {
         await vi.advanceTimersByTimeAsync(2_600);
       });
       expect(authCancelMock).not.toHaveBeenCalled();
-      expect(el.textContent).toContain("Waiting for sign-in to finish");
+      expect(el.textContent).toContain("新しいタブでサインインが完了するのを待っています");
 
       // Once the user's new active grant appears on a later poll, sign-in completes cleanly.
       await act(async () => {
@@ -581,7 +581,7 @@ describe("AppDetail custom MCP draft setup and error recovery", () => {
 
       const el = await renderAppDetail(`/apps/${connection.id}/permissions`);
       const signInButton = Array.from(el.querySelectorAll("button")).find((button) =>
-        button.textContent?.includes("Sign in to SpreadJam"),
+        button.textContent?.includes("SpreadJam にサインイン"),
       );
       expect(signInButton).toBeTruthy();
 
@@ -590,7 +590,7 @@ describe("AppDetail custom MCP draft setup and error recovery", () => {
         await Promise.resolve();
         await Promise.resolve();
       });
-      expect(el.textContent).toContain("Waiting for sign-in to finish");
+      expect(el.textContent).toContain("新しいタブでのサインイン完了を待っています");
 
       // Simulate the callback tab announcing a denied OAuth return.
       await act(async () => {
@@ -604,7 +604,7 @@ describe("AppDetail custom MCP draft setup and error recovery", () => {
         sender.close();
       });
 
-      expect(el.textContent).not.toContain("Waiting for sign-in to finish");
+      expect(el.textContent).not.toContain("新しいタブでのサインイン完了を待っています");
       expect(authCancelMock).toHaveBeenCalledTimes(1);
       expect(el.querySelector('[role="alert"]')?.textContent).toBeTruthy();
     } finally {
@@ -624,10 +624,10 @@ describe("AppDetail custom MCP draft setup and error recovery", () => {
 
     const el = await renderAppDetail(`/apps/${connection.id}/permissions`);
 
-    expect(el.textContent).toContain("Needs attention");
-    expect(el.textContent).toContain("Reconnect required");
-    expect(el.textContent).not.toContain("Finish connecting SpreadJam");
-    expect(el.textContent).toContain("Danger zone");
+    expect(el.textContent).toContain("要対応");
+    expect(el.textContent).toContain("再接続が必要です");
+    expect(el.textContent).not.toContain("SpreadJam の接続を完了");
+    expect(el.textContent).toContain("危険な操作");
   });
 
   it("keeps saved Buffer mcp-oauth connections reconnectable while marking retired managed Buffer connections unsupported", async () => {
@@ -656,10 +656,10 @@ describe("AppDetail custom MCP draft setup and error recovery", () => {
     setupDefaultMocks(savedLocalOAuth, { galleryApps: [bufferEntry] });
 
     const oauthEl = await renderAppDetail(`/apps/${savedLocalOAuth.id}/permissions`);
-    expect(oauthEl.textContent).toContain("Reconnect required");
-    expect(oauthEl.textContent).not.toContain("Connection no longer supported");
+    expect(oauthEl.textContent).toContain("再接続が必要です");
+    expect(oauthEl.textContent).not.toContain("この接続はサポートされなくなりました");
     const oauthCardReconnectButtons = Array.from(oauthEl.querySelectorAll("button")).filter((button) =>
-      /Reconnect/i.test(button.textContent ?? ""),
+      /再接続/.test(button.textContent ?? ""),
     );
     expect(oauthCardReconnectButtons.length).toBeGreaterThan(0);
 
@@ -686,14 +686,14 @@ describe("AppDetail custom MCP draft setup and error recovery", () => {
       );
     });
     const dangerZoneButton = Array.from(container.querySelectorAll("button")).find((button) =>
-      button.textContent?.includes("Danger zone"),
+      button.textContent?.includes("危険な操作"),
     );
     expect(dangerZoneButton).toBeTruthy();
     await act(async () => {
       dangerZoneButton!.click();
     });
     const oauthSettingsReconnectButtons = Array.from(container.querySelectorAll("button")).filter((button) =>
-      /^Reconnect$/i.test((button.textContent ?? "").trim()),
+      /^再接続$/.test((button.textContent ?? "").trim()),
     );
     expect(oauthSettingsReconnectButtons).toHaveLength(1);
 
@@ -727,9 +727,9 @@ describe("AppDetail custom MCP draft setup and error recovery", () => {
     setupDefaultMocks(savedManaged, { galleryApps: [bufferEntry] });
 
     const managedEl = await renderAppDetail(`/apps/${savedManaged.id}/permissions`);
-    expect(managedEl.textContent).toContain("Connection no longer supported");
+    expect(managedEl.textContent).toContain("この接続はサポートされなくなりました");
     const addSupportedLink = Array.from(managedEl.querySelectorAll("a")).find((link) =>
-      /Add supported connection/i.test(link.textContent ?? ""),
+      /サポートされている接続を追加/.test(link.textContent ?? ""),
     );
     expect(addSupportedLink?.getAttribute("href")).toBe("/apps/connect?source=buffer");
 
@@ -757,14 +757,14 @@ describe("AppDetail custom MCP draft setup and error recovery", () => {
       );
     });
     const managedDangerZoneButton = Array.from(managedDangerContainer.querySelectorAll("button")).find((button) =>
-      button.textContent?.includes("Danger zone"),
+      button.textContent?.includes("危険な操作"),
     );
     expect(managedDangerZoneButton).toBeTruthy();
     await act(async () => {
       managedDangerZoneButton!.click();
     });
     const managedSettingsReconnectButtons = Array.from(managedDangerContainer.querySelectorAll("button")).filter((button) =>
-      /^Reconnect$/i.test((button.textContent ?? "").trim()),
+      /^再接続$/.test((button.textContent ?? "").trim()),
     );
     expect(managedSettingsReconnectButtons).toHaveLength(0);
   });

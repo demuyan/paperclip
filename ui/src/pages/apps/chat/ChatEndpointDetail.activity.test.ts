@@ -11,12 +11,12 @@ import {
 
 describe("chat endpoint lifecycle health presentation", () => {
   it.each<[ChatEndpointStatus, string]>([
-    ["paused", "Connection is paused. Resume it to receive new messages."],
-    ["draft", "Connection setup is incomplete."],
-    ["verifying", "Connection verification is in progress."],
-    ["attention", "Connection needs attention."],
-    ["revoked", "Connection access is revoked. Reconnect to verify access."],
-    ["archived", "Connection has been removed from Paperclip."],
+    ["paused", "接続は一時停止中です。新しいメッセージを受信するには再開してください。"],
+    ["draft", "接続のセットアップが完了していません。"],
+    ["verifying", "接続を確認中です。"],
+    ["attention", "接続に確認が必要です。"],
+    ["revoked", "接続のアクセス権が取り消されました。アクセスを確認するには再接続してください。"],
+    ["archived", "接続は Paperclip から削除されました。"],
   ])("prioritizes %s over stale connected health", (status, message) => {
     const presentation = connectionHealthPresentation({
       status,
@@ -30,7 +30,7 @@ describe("chat endpoint lifecycle health presentation", () => {
 
   it("shows the paused lifecycle even without a previous health event", () => {
     expect(connectionHealthPresentation({ status: "paused" }).message).toBe(
-      "Connection is paused. Resume it to receive new messages.",
+      "接続は一時停止中です。新しいメッセージを受信するには再開してください。",
     );
   });
 
@@ -44,7 +44,7 @@ describe("chat endpoint lifecycle health presentation", () => {
         }),
       ).toMatchObject({
         error: "Gateway timed out",
-        errorLabel: "Last reported error",
+        errorLabel: "最後に報告されたエラー",
       });
     },
   );
@@ -54,7 +54,7 @@ describe("chat endpoint lifecycle health presentation", () => {
     (status) => {
       expect(
         connectionHealthPresentation({ status, lastError: "Access denied" }),
-      ).toMatchObject({ error: "Access denied", errorLabel: "Reason" });
+      ).toMatchObject({ error: "Access denied", errorLabel: "理由" });
     },
   );
 
@@ -120,7 +120,7 @@ describe("chat endpoint ambiguous-delivery resolution eligibility", () => {
       resolutionActions: ["retry_anyway"],
     });
     expect(activityResolutionActions(item)).toEqual(["retry_anyway"]);
-    expect(activityResolutionDescription(item)).toContain("not the file bytes");
+    expect(activityResolutionDescription(item)).toContain("ファイル本体ではなく");
     expect(
       activityResolutionActions({ ...item, resolutionActions: [] }),
     ).toEqual([]);

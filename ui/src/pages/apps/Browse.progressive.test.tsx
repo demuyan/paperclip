@@ -250,7 +250,7 @@ describe("Browse progressive render and aggregator poll stability", () => {
     await renderBrowse("/APP/apps");
 
     await vi.waitFor(() => {
-      expect(host.querySelector('[aria-label="Loading connectors"]')).toBeNull();
+      expect(host.querySelector('[aria-label="コネクタを読み込み中"]')).toBeNull();
       expect(host.querySelector('[role="listitem"][data-app-slug="slack"]')).not.toBeNull();
       expect(host.querySelector('[role="listitem"][data-app-slug="github"]')).not.toBeNull();
     });
@@ -263,7 +263,7 @@ describe("Browse progressive render and aggregator poll stability", () => {
 
     await vi.waitFor(() => {
       const slackTile = host.querySelector('[role="listitem"][data-app-slug="slack"]');
-      expect(slackTile?.textContent).toContain("Connected");
+      expect(slackTile?.textContent).toContain("接続済み");
     });
   });
 
@@ -274,7 +274,7 @@ describe("Browse progressive render and aggregator poll stability", () => {
     await renderBrowse("/APP/apps?source=installed");
 
     await vi.waitFor(() => {
-      expect(host.querySelector('[aria-label="Loading connectors"]')).not.toBeNull();
+      expect(host.querySelector('[aria-label="コネクタを読み込み中"]')).not.toBeNull();
     });
 
     await act(async () => {
@@ -282,7 +282,7 @@ describe("Browse progressive render and aggregator poll stability", () => {
     });
 
     await vi.waitFor(() => {
-      expect(host.querySelector('[aria-label="Loading connectors"]')).toBeNull();
+      expect(host.querySelector('[aria-label="コネクタを読み込み中"]')).toBeNull();
     });
   });
 
@@ -303,7 +303,7 @@ describe("Browse progressive render and aggregator poll stability", () => {
     root = createRoot(host);
     await renderBrowse("/APP/apps", client);
 
-    expect(host.querySelector('[aria-label="Loading connectors"]')).toBeNull();
+    expect(host.querySelector('[aria-label="コネクタを読み込み中"]')).toBeNull();
     expect(host.querySelector('[role="listitem"][data-app-slug="slack"]')).not.toBeNull();
     expect(toolsApi.listGallery).toHaveBeenCalledTimes(1);
     expect(toolsApi.listConnections).toHaveBeenCalledTimes(1);

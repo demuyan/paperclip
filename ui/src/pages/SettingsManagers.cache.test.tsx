@@ -167,7 +167,7 @@ describe("Settings manager pages focus and revisit caching", () => {
     expect(mocks.pluginsList).toHaveBeenCalledTimes(2);
     expect(mocks.pluginsListBundled).toHaveBeenCalledTimes(2);
 
-    const disableBtn = container.querySelector('button[title="Disable"]') as HTMLButtonElement | null;
+    const disableBtn = container.querySelector('button[title="無効化"]') as HTMLButtonElement | null;
     expect(disableBtn).not.toBeNull();
     await act(async () => { disableBtn!.click(); });
     await flush();
@@ -192,7 +192,7 @@ describe("Settings manager pages focus and revisit caching", () => {
     root = await remount(root, container, queryClient, <AdapterManager />);
     expect(mocks.adaptersList).toHaveBeenCalledTimes(2);
 
-    const toggleBtn = container.querySelector('button[title="Hide from agent menus"]') as HTMLButtonElement | null;
+    const toggleBtn = container.querySelector('button[title="エージェントメニューから非表示"]') as HTMLButtonElement | null;
     expect(toggleBtn).not.toBeNull();
     await act(async () => { toggleBtn!.click(); });
     await flush();
@@ -221,7 +221,7 @@ describe("Settings manager pages focus and revisit caching", () => {
     expect(mocks.listJoinRequests).toHaveBeenCalledTimes(2);
 
     const approveBtn = Array.from(container.querySelectorAll("button")).find((btn) =>
-      btn.textContent?.includes("Approve human"),
+      btn.textContent?.trim() === "承認",
     );
     expect(approveBtn).toBeDefined();
     await act(async () => { approveBtn!.click(); });
@@ -242,19 +242,19 @@ describe("Settings manager pages focus and revisit caching", () => {
     const findButton = (text: string) =>
       Array.from(document.body.querySelectorAll("button")).find((btn) => btn.textContent?.trim() === text);
 
-    await act(async () => { findButton("Remove")!.click(); });
+    await act(async () => { findButton("削除")!.click(); });
     await flush();
     expect(mocks.listIssues).toHaveBeenCalledTimes(1);
-    expect(document.body.textContent).toContain("0 open assigned tasks");
+    expect(document.body.textContent).toContain("未完了の割り当てタスク: 0件");
 
-    await act(async () => { findButton("Cancel")!.click(); });
+    await act(async () => { findButton("キャンセル")!.click(); });
     await flush();
 
     now += 5_000;
-    await act(async () => { findButton("Remove")!.click(); });
+    await act(async () => { findButton("削除")!.click(); });
     await flush();
     expect(mocks.listIssues).toHaveBeenCalledTimes(2);
-    expect(document.body.textContent).toContain("1 open assigned task");
+    expect(document.body.textContent).toContain("未完了の割り当てタスク: 1件");
     expect(document.body.textContent).toContain("Newly assigned task");
 
     now += 120_000;

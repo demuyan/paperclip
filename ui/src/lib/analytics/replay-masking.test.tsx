@@ -103,7 +103,7 @@ const MASKED_SURFACES: Array<{ file: string; content: string }> = [
   { file: "components/EmailTaskActivity.tsx", content: "{p.request.subject" },
   { file: "pages/apps/Browse.tsx", content: "{accountName}\n          </button>" },
   { file: "pages/apps/Browse.tsx", content: "{connectionToRemove?.accountName" },
-  { file: "pages/apps/Browse.tsx", content: "“{connection.name}”" },
+  { file: "pages/apps/Browse.tsx", content: "「{connection.name}」" },
   { file: "pages/apps/Connections.tsx", content: ">{row.displayName}</span>" },
   { file: "pages/apps/AppDetail.tsx", content: "<h1 className={cn(\"text-xl font-semibold\", ANALYTICS_MASK_CLASS)}>{appName}" },
   { file: "pages/apps/AppDetail.tsx", content: "<h1 className={cn(\"truncate text-2xl leading-8 font-semibold tracking-tight text-foreground\", ANALYTICS_MASK_CLASS)}>{appName}" },
@@ -130,7 +130,7 @@ const MASKED_SURFACES: Array<{ file: string; content: string }> = [
   { file: "pages/apps/AggregatorConnectDialog.tsx", content: "{existing.map(" },
   { file: "pages/apps/app-detail/ConnectedAggregatorApps.tsx", content: "{accounts[0].alias}" },
   { file: "pages/apps/chat/GitHubBotConfiguration.tsx", content: "@{person.login}</p>" },
-  { file: "pages/apps/chat/GitHubBotConfiguration.tsx", content: "`@${candidate.login} is already listed" },
+  { file: "pages/apps/chat/GitHubBotConfiguration.tsx", content: "`@${candidate.login} はすでにユーザー一覧に登録されています" },
   { file: "pages/apps/chat/GitHubChatSetup.tsx", content: "{legacyIdentity?.login}" },
   { file: "pages/apps/chat/GitHubChatSetup.tsx", content: "{state.identity.login}" },
   { file: "pages/apps/chat/GitHubChatSetup.tsx", content: "{account.login ?? account.name}" },
@@ -170,7 +170,7 @@ const MASKED_SURFACES: Array<{ file: string; content: string }> = [
   { file: "pages/apps/chat/ChatEndpointDetail.tsx", content: "{link.paperclipUserLabel ?? link.externalLabel}</p>" },
   { file: "pages/apps/chat/ChatConversationList.tsx", content: "{conversationDestination(row, provider)}" },
   { file: "pages/apps/chat/ChatConversationList.tsx", content: "{row.externalLabel}" },
-  { file: "pages/apps/chat/ChatIdentityConfirm.tsx", content: "Future messages from {identity.externalLabel}" },
+  { file: "pages/apps/chat/ChatIdentityConfirm.tsx", content: "今後 {identity.externalLabel} からのメッセージ" },
   { file: "pages/apps/chat/ChatIdentityConfirm.tsx", content: "{identity.externalDetail ?" },
   { file: "pages/apps/chat/SlackIdentityStep.tsx", content: "{identity.externalLabel}</p>" },
   { file: "components/AccountQuotaPanels.tsx", content: "{account.accountLabel ?? \"Subscription account\"}" },
@@ -181,7 +181,7 @@ const MASKED_SURFACES: Array<{ file: string; content: string }> = [
   { file: "components/ai-connections/AiConnectionPoolRunDetails.tsx", content: "Task-pinned pool account · {account?.accountName" },
   { file: "components/AdapterLoginChrome.tsx", content: "{login?.accountLabel ?? provider} is signed in." },
   { file: "components/chat/ExternallyConnectedTaskBanner.tsx", content: "{binding.externalLabel} ·" },
-  { file: "pages/apps/chat/ChatEndpointDetail.tsx", content: "Confirm {confirmationFor" },
+  { file: "pages/apps/chat/ChatEndpointDetail.tsx", content: "{confirmationFor ?? \"このアカウント\"} を確認" },
   { file: "components/ai-connections/AiConnectionSelect.tsx", content: "{label ?? aiConnectionDisplayLabel(connection)}" },
   { file: "components/voice/SpekoCallHistory.tsx", content: "{report.transcript.map(" },
   { file: "components/AttentionQueueRow.tsx", content: "{detailLine}" },
@@ -562,7 +562,7 @@ describe("session replay text masking", () => {
       <ChatConversationList provider={provider} rows={[{ id: "c1", externalLabel: label, externalUrl, state: "completed", updatedAt: "2026-01-01T00:00:00Z" }]} />,
     );
     expect(replayLeaks(label)).toEqual({ rendered: true, recorded: false });
-    expect(replayLeaks("Completed")).toEqual({ rendered: true, recorded: true });
+    expect(replayLeaks("完了")).toEqual({ rendered: true, recorded: true });
   });
 
   it.each(MASKED_SURFACES)("keeps the source mask on $content in $file", ({ file, content }) => {

@@ -205,7 +205,7 @@ describe("SlackSetup chatSetupMethod plugin slot", () => {
     await renderSlackSetup(makeEndpoint("managed"));
 
     expect(container.querySelector('[data-testid="legacy-managed-slack-setup"]')).toBeNull();
-    expect(container.textContent).toContain("Loading Slack");
+    expect(container.textContent).toContain("Slack を読み込み中");
   });
 
   it("falls back to legacy ManagedSlackSetup when discovery fails transiently (e.g. exhausted 429)", async () => {
@@ -221,7 +221,7 @@ describe("SlackSetup chatSetupMethod plugin slot", () => {
     await renderSlackSetup(makeEndpoint("managed"));
 
     expect(container.querySelector('[data-testid="legacy-managed-slack-setup"]')).toBeTruthy();
-    expect(container.textContent).not.toContain("Loading Slack");
+    expect(container.textContent).not.toContain("Slack を読み込み中");
   });
 
   it("renders OwnSlackAppSetup without querying managed plugin slots for non-managed setup", async () => {
@@ -293,7 +293,7 @@ describe("SlackSetup chatSetupMethod plugin slot", () => {
     });
     await renderWith();
     expect(container.querySelector('[data-testid="legacy-managed-slack-setup"]')).toBeTruthy();
-    expect(container.textContent).not.toContain("Loading Slack");
+    expect(container.textContent).not.toContain("Slack を読み込み中");
     expect(mockManagedSlackMount).toHaveBeenCalledTimes(1);
     expect(mockManagedSlackUnmount).not.toHaveBeenCalled();
 

@@ -671,14 +671,14 @@ describe("AgentDetail Identity readiness, parallel entry fetch, and agents dedup
     const container = renderAt("/agents/fry/identity", queryClient);
     await flushReact();
 
-    const renameButton = container.querySelector('button[aria-label="Rename AGENTS.md"]') as HTMLButtonElement | null;
+    const renameButton = container.querySelector('button[aria-label="AGENTS.md の名前を変更"]') as HTMLButtonElement | null;
     expect(renameButton).not.toBeNull();
     act(() => {
       renameButton!.click();
     });
     await flushReact();
 
-    const input = container.querySelector('input[aria-label="Markdown file name"]') as HTMLInputElement | null;
+    const input = container.querySelector('input[aria-label="Markdown ファイル名"]') as HTMLInputElement | null;
     expect(input).not.toBeNull();
     const nativeInputValueSetter = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")?.set;
     act(() => {

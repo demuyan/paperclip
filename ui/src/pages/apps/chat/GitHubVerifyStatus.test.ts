@@ -65,7 +65,7 @@ describe("deriveGitHubVerifyView", () => {
         expectedHeading: "Signed webhook delivery",
         expectedPrimaryHref:
           "https://github.com/organizations/acme/settings/installations/12345",
-        expectedPrimaryLabel: "Manage GitHub App installation",
+        expectedPrimaryLabel: "GitHub App のインストールを管理",
         botOverride: {
           ...baseBot,
           setup: { ...baseBot.setup, webhookVerifiedAt: null },
@@ -78,78 +78,78 @@ describe("deriveGitHubVerifyView", () => {
         expectedHeading: "GitHub App identity",
         expectedPrimaryHref:
           "https://github.com/organizations/acme/settings/installations/12345",
-        expectedPrimaryLabel: "Manage GitHub App installation",
+        expectedPrimaryLabel: "GitHub App のインストールを管理",
       },
       installation_missing: {
         key: "permissions",
         label: "Review installation permissions",
         expectedMode: "error",
-        expectedHeading: "GitHub App installation is missing",
+        expectedHeading: "GitHub App のインストールが見つかりません",
         expectedPrimaryHref:
           "https://github.com/apps/maya-reviews/installations/new",
-        expectedPrimaryLabel: "Install App on GitHub",
+        expectedPrimaryLabel: "GitHub に App をインストール",
       },
       installation_suspended: {
         key: "permissions",
         label: "Review installation permissions",
         expectedMode: "error",
-        expectedHeading: "GitHub App installation is suspended",
+        expectedHeading: "GitHub App のインストールが一時停止されています",
         expectedPrimaryHref:
           "https://github.com/organizations/acme/settings/installations/12345",
-        expectedPrimaryLabel: "Manage GitHub App installation",
+        expectedPrimaryLabel: "GitHub App のインストールを管理",
       },
       permissions_missing: {
         key: "permissions",
         label: "Review installation permissions",
         expectedMode: "error",
-        expectedHeading: "GitHub App permissions need approval",
+        expectedHeading: "GitHub App の権限の承認が必要です",
         expectedPrimaryHref:
           "https://github.com/organizations/acme/settings/installations/12345",
-        expectedPrimaryLabel: "Manage GitHub App installation",
+        expectedPrimaryLabel: "GitHub App のインストールを管理",
       },
       permissions_required: {
         key: "repositories",
         label: "Enabled repositories",
         expectedMode: "error",
-        expectedHeading: "GitHub App permissions need approval",
+        expectedHeading: "GitHub App の権限の承認が必要です",
         expectedPrimaryHref:
           "https://github.com/organizations/acme/settings/installations/12345",
-        expectedPrimaryLabel: "Manage GitHub App installation",
+        expectedPrimaryLabel: "GitHub App のインストールを管理",
       },
       no_installation_repositories: {
         key: "repositories",
         label: "Enabled repositories",
         expectedMode: "error",
-        expectedHeading: "No repositories granted on GitHub",
+        expectedHeading: "GitHub でリポジトリが許可されていません",
         expectedPrimaryHref:
           "https://github.com/organizations/acme/settings/installations/12345",
-        expectedPrimaryLabel: "Manage GitHub App installation",
+        expectedPrimaryLabel: "GitHub App のインストールを管理",
       },
       no_enabled_repositories: {
         key: "repositories",
         label: "Enabled repositories",
         expectedMode: "error",
-        expectedHeading: "No repositories enabled in Paperclip",
+        expectedHeading: "Paperclip で有効なリポジトリがありません",
         expectedPrimaryHref: "/apps/chat/endpoint-1/access",
-        expectedPrimaryLabel: "Open Access settings",
+        expectedPrimaryLabel: "アクセス設定を開く",
       },
       repositories_sync_failed: {
         key: "repositories",
         label: "Enabled repositories",
         expectedMode: "error",
-        expectedHeading: "Could not load repositories from GitHub",
+        expectedHeading: "GitHub からリポジトリを読み込めませんでした",
         expectedPrimaryHref:
           "https://github.com/organizations/acme/settings/installations/12345",
-        expectedPrimaryLabel: "Manage GitHub App installation",
+        expectedPrimaryLabel: "GitHub App のインストールを管理",
       },
       repositories_inaccessible: {
         key: "repositories",
         label: "Enabled repositories",
         expectedMode: "error",
-        expectedHeading: "GitHub denied access to selected repositories",
+        expectedHeading: "GitHub が選択されたリポジトリへのアクセスを拒否しました",
         expectedPrimaryHref:
           "https://github.com/organizations/acme/settings/installations/12345",
-        expectedPrimaryLabel: "Manage GitHub App installation",
+        expectedPrimaryLabel: "GitHub App のインストールを管理",
       },
       runtime_unsupported: {
         key: "runtime",
@@ -158,7 +158,7 @@ describe("deriveGitHubVerifyView", () => {
         expectedHeading: "Agent runtime supports bot tools",
         expectedPrimaryHref:
           "https://github.com/organizations/acme/settings/installations/12345",
-        expectedPrimaryLabel: "Manage GitHub App installation",
+        expectedPrimaryLabel: "GitHub App のインストールを管理",
       },
       sandbox_required: {
         key: "isolation",
@@ -167,7 +167,7 @@ describe("deriveGitHubVerifyView", () => {
         expectedHeading: "Isolated sandbox",
         expectedPrimaryHref:
           "https://github.com/organizations/acme/settings/installations/12345",
-        expectedPrimaryLabel: "Manage GitHub App installation",
+        expectedPrimaryLabel: "GitHub App のインストールを管理",
       },
       tools_missing: {
         key: "tools",
@@ -176,7 +176,7 @@ describe("deriveGitHubVerifyView", () => {
         expectedHeading: "Assigned agent tools",
         expectedPrimaryHref:
           "https://github.com/organizations/acme/settings/installations/12345",
-        expectedPrimaryLabel: "Manage GitHub App installation",
+        expectedPrimaryLabel: "GitHub App のインストールを管理",
       },
     };
 
@@ -251,7 +251,7 @@ describe("deriveGitHubVerifyView", () => {
     if (view.mode === "error") {
       expect(view.links[0]).toEqual({
         href: "https://github.com/organizations/acme/settings/installations/12345",
-        label: "Manage GitHub App installation",
+        label: "GitHub App のインストールを管理",
         external: true,
         primary: true,
       });
@@ -295,7 +295,7 @@ describe("deriveGitHubVerifyView", () => {
     if (view.mode === "error") {
       expect(view.links[0]).toEqual({
         href: "https://github.com/apps/maya-reviews/installations/new",
-        label: "Install App on GitHub",
+        label: "GitHub に App をインストール",
         external: true,
         primary: true,
       });
@@ -334,7 +334,7 @@ describe("deriveGitHubVerifyView", () => {
       expect(view.links).toEqual([
         {
           href: "/apps/chat/endpoint-1/settings",
-          label: "Connection settings",
+          label: "接続設定",
           external: false,
           primary: false,
         },
@@ -359,11 +359,11 @@ describe("deriveGitHubVerifyView", () => {
     });
     expect(deriveGitHubVerifyView(state, baseBot, true, false)).toEqual({
       mode: "checking",
-      statusText: "Checking GitHub access…",
+      statusText: "GitHub アクセスを確認中…",
     });
     expect(deriveGitHubVerifyView(state, baseBot, false, true)).toEqual({
       mode: "checking",
-      statusText: "Checking GitHub access…",
+      statusText: "GitHub アクセスを確認中…",
     });
   });
 

@@ -260,7 +260,7 @@ describe("AgentConfigForm harness switching and runner effort handling", () => {
     });
     await flushReact();
 
-    const harnessTrigger = container.querySelector<HTMLElement>('[aria-label="Harness"]');
+    const harnessTrigger = container.querySelector<HTMLElement>('[aria-label="ハーネス"]');
     expect(harnessTrigger).not.toBeNull();
     await act(async () => {
       harnessTrigger!.click();
@@ -277,7 +277,7 @@ describe("AgentConfigForm harness switching and runner effort handling", () => {
     await flushReact();
 
     // Paperclip Runner OpenCode rejects thinking effort / variant settings, so Thinking effort must be hidden
-    expect(container.querySelector('[aria-label="Thinking effort"]')).toBeNull();
+    expect(container.querySelector('[aria-label="思考レベル"]')).toBeNull();
 
     // Triggering Test must strip Grok-specific keys while preserving adapter-agnostic keys
     expect(triggerTest).not.toBeNull();
@@ -347,9 +347,9 @@ describe("AgentConfigForm harness switching and runner effort handling", () => {
     await flushReact();
 
     // Saved variant stays visible so the user can clear it to Auto
-    const effortTrigger = container.querySelector<HTMLElement>('[aria-label="Thinking effort"]');
+    const effortTrigger = container.querySelector<HTMLElement>('[aria-label="思考レベル"]');
     expect(effortTrigger).not.toBeNull();
-    expect(effortTrigger?.textContent).toContain("High");
+    expect(effortTrigger?.textContent).toContain("高");
 
     await act(async () => {
       effortTrigger!.click();
@@ -357,7 +357,7 @@ describe("AgentConfigForm harness switching and runner effort handling", () => {
     await flushReact();
 
     const autoOption = [...document.querySelectorAll<HTMLElement>('[role="option"], button')].find(
-      (el) => el.textContent?.trim() === "Auto",
+      (el) => el.textContent?.trim() === "自動",
     );
     expect(autoOption).toBeDefined();
     await act(async () => {
@@ -366,7 +366,7 @@ describe("AgentConfigForm harness switching and runner effort handling", () => {
     await flushReact();
 
     // Once cleared, Thinking effort hides and Test no longer sends variant
-    expect(container.querySelector('[aria-label="Thinking effort"]')).toBeNull();
+    expect(container.querySelector('[aria-label="思考レベル"]')).toBeNull();
 
     await act(async () => {
       triggerTest!();
@@ -415,7 +415,7 @@ describe("AgentConfigForm harness switching and runner effort handling", () => {
     });
     await flushReact();
 
-    const harnessTrigger = container.querySelector<HTMLElement>('[aria-label="Harness"]');
+    const harnessTrigger = container.querySelector<HTMLElement>('[aria-label="ハーネス"]');
     await act(async () => {
       harnessTrigger!.click();
     });
@@ -430,7 +430,7 @@ describe("AgentConfigForm harness switching and runner effort handling", () => {
     });
     await flushReact();
 
-    const effortTrigger = container.querySelector<HTMLElement>('[aria-label="Thinking effort"]');
-    expect(effortTrigger?.textContent).toContain("Auto");
+    const effortTrigger = container.querySelector<HTMLElement>('[aria-label="思考レベル"]');
+    expect(effortTrigger?.textContent).toContain("自動");
   });
 });

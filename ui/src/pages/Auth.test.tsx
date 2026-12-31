@@ -150,7 +150,7 @@ describe("AuthPage", () => {
   it("fails closed when deployment metadata cannot be loaded", async () => {
     healthMock.mockRejectedValue(new Error("offline"));
     const { root } = await mount();
-    await vi.waitFor(() => expect(container.textContent).toContain("Couldn't check sign-in"));
+    await vi.waitFor(() => expect(container.textContent).toContain("失敗しました: サインイン状態を確認"));
     expect(container.querySelector("form")).toBeNull();
     await act(() => root.unmount());
   });
@@ -210,7 +210,7 @@ describe("AuthPage", () => {
     const { root } = await mount();
 
     const createOne = Array.from(container.querySelectorAll("button")).find(
-      (button) => button.textContent === "Create one",
+      (button) => button.textContent === "新規作成",
     );
     expect(createOne).not.toBeNull();
 
@@ -380,15 +380,15 @@ describe("CliAuthPage rate-limit recovery", () => {
       .mockResolvedValueOnce(response(pending()));
     await mountCli();
     expect(fetchCli).toHaveBeenCalledTimes(1);
-    expect(cliContainer.textContent).toContain("Retrying shortly");
-    expect(cliContainer.textContent).not.toContain("CLI auth challenge unavailable");
+    expect(cliContainer.textContent).toContain("まもなく再試行します");
+    expect(cliContainer.textContent).not.toContain("CLI認証チャレンジが利用できません");
     await advance(1999);
     expect(fetchCli).toHaveBeenCalledTimes(1);
     await advance(1);
     expect(fetchCli).toHaveBeenCalledTimes(2);
     expect(cliClient!.getQueryState(challengeQueryKey)).toMatchObject({ status: "success", fetchStatus: "idle", data: { status: "pending" } });
     await advance(1);
-    expect(cliContainer.textContent).toContain("Approve Paperclip CLI access");
+    expect(cliContainer.textContent).toContain("Paperclip CLI アクセスを承認");
     expect(fetchCli.mock.calls.map(([url, init]) => [String(url), init?.method]))
       .toEqual([[challengePath, "GET"], [challengePath, "GET"]]);
   });
@@ -425,7 +425,7 @@ describe("CliAuthPage rate-limit recovery", () => {
     fetchCli.mockResolvedValueOnce(response(pending(new Date(Date.now() + 1500).toISOString())))
       .mockImplementation(async () => response({ error: "Too many CLI auth requests", details: { retryAfterSeconds: 2 } }, 429));
     await mountCli();
-    expect(cliContainer.textContent).toContain("Approve Paperclip CLI access");
+    expect(cliContainer.textContent).toContain("Paperclip CLI アクセスを承認");
     await reactAct(async () => { void cliClient!.invalidateQueries({ queryKey: challengeQueryKey }); });
     await advance(0);
     expect(fetchCli).toHaveBeenCalledTimes(2);
@@ -451,7 +451,7 @@ describe("CliAuthPage rate-limit recovery", () => {
       return response({ ...pending(), status: reads > 2 ? "approved" : "pending" });
     });
     await mountCli();
-    const approve = [...cliContainer.querySelectorAll("button")].find(button => button.textContent === "Approve CLI access");
+    const approve = [...cliContainer.querySelectorAll("button")].find(button => button.textContent === "CLIアクセスを承認");
     expect(approve).toBeDefined();
     await reactAct(async () => { approve!.click(); });
     await advance(0);
@@ -461,7 +461,7 @@ describe("CliAuthPage rate-limit recovery", () => {
     expect(reads).toBe(3);
     expect(cliClient!.getQueryState(challengeQueryKey)).toMatchObject({ status: "success", fetchStatus: "idle", data: { status: "approved" } });
     await advance(1);
-    expect(cliContainer.textContent).toContain("CLI access approved");
+    expect(cliContainer.textContent).toContain("CLIアクセスを承認しました");
     expect(fetchCli.mock.calls.filter(([, init]) => init?.method === "POST").map(([url]) => String(url)))
       .toEqual([`/api/cli-auth/challenges/${challengeId}/approve`]);
   });

@@ -66,30 +66,30 @@ function identities(
 describe("dedicated GitHub identity shared by picked agents", () => {
   it("names every agent that uses the dedicated account", async () => {
     await render(identities([oldBot, newBot]));
-    expect(container.textContent).toContain("These agents use this GitHub account");
-    expect(container.textContent).toContain("Used by Review Bot, Triage Bot");
-    expect(container.textContent).not.toContain("Used only by");
+    expect(container.textContent).toContain("これらのエージェントは、指示を出した人ではなく、この GitHub アカウントを全員の作業に使用します。");
+    expect(container.textContent).toContain("使用エージェント: Review Bot, Triage Bot");
+    expect(container.textContent).not.toContain("専用エージェント: ");
   });
 
   it("keeps the single-agent wording when only the signed-in agent uses it", async () => {
     await render(identities([oldBot]));
-    expect(container.textContent).toContain("This agent uses this GitHub account");
-    expect(container.textContent).toContain("Used only by Review Bot");
+    expect(container.textContent).toContain("このエージェントは、指示を出した人ではなく、この GitHub アカウントを全員の作業に使用します。");
+    expect(container.textContent).toContain("専用エージェント: Review Bot");
   });
 
   it("offers the share control only to someone who can share the account", async () => {
     const shareAgents = { agents: [oldBot, newBot], pending: false, onSave: vi.fn() };
     await render(identities([oldBot, newBot], { canShare: true, shareAgents }));
-    expect(container.textContent).toContain("Shared with 1 agent");
+    expect(container.textContent).toContain("1 体のエージェントと共有中");
     await act(() => root.unmount());
     container.remove();
     await render(identities([oldBot], { canShare: true, shareAgents }));
-    expect(container.textContent).toContain("Share this account with other agents");
+    expect(container.textContent).toContain("他のエージェントとこのアカウントを共有");
     await act(() => root.unmount());
     container.remove();
     await render(identities([oldBot, newBot], { canShare: false, shareAgents }));
-    expect(container.textContent).not.toContain("Shared with");
-    expect(container.textContent).not.toContain("Share this account");
+    expect(container.textContent).not.toContain("体のエージェントと共有中");
+    expect(container.textContent).not.toContain("他のエージェントとこのアカウントを共有");
   });
 
   it("keeps the sharing picker linear in a company with hundreds of agents and does no new sorting on rerenders", async () => {
@@ -110,7 +110,7 @@ describe("dedicated GitHub identity shared by picked agents", () => {
     const shared = [oldBot, ...Array.from({ length: 300 }, (_, index) => ({ id: `agent-${index + 1}`, name: `Agent ${index + 1}`, urlKey: `agent-${index + 1}` }))];
     const sharing = { canShare: true, shareAgents: { agents: counted, pending: false, onSave: vi.fn() } };
     await render(identities(shared, sharing));
-    expect(container.textContent).toContain("Shared with 300 agents");
+    expect(container.textContent).toContain("300 体のエージェントと共有中");
     const firstRender = reads;
     limit = firstRender + 20 * AGENT_COUNT * RERENDER_READS_PER_AGENT;
     for (let index = 0; index < 20; index += 1) await act(() => root.render(<MemoryRouter>{identities(shared, sharing)}</MemoryRouter>));

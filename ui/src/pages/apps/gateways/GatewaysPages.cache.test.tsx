@@ -142,7 +142,7 @@ describe("GatewaysList and GatewayDetail query caching and focus hygiene", () =>
     });
     await flush();
     expect(container.textContent).toContain("Engineering MCP");
-    expect(container.textContent).toContain("Client snippets");
+    expect(container.textContent).toContain("クライアントスニペット");
     for (const spy of Object.values(spies)) expect(spy).toHaveBeenCalledTimes(1);
 
     await act(async () => {
@@ -188,7 +188,7 @@ describe("GatewaysList and GatewayDetail query caching and focus hygiene", () =>
     await flush();
     for (const spy of Object.values(spies)) expect(spy).toHaveBeenCalledTimes(2);
 
-    const toggleButton = container.querySelector('[aria-label="Toggle gateway"]') as HTMLButtonElement | null;
+    const toggleButton = container.querySelector('[aria-label="ゲートウェイを切り替え"]') as HTMLButtonElement | null;
     expect(toggleButton).not.toBeNull();
     await act(async () => {
       toggleButton!.click();

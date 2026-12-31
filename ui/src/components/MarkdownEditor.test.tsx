@@ -4,6 +4,7 @@ import { flushSync } from "react-dom";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { issuesApi } from "@/api/issues";
 import { queryKeys } from "@/lib/queryKeys";
+import { t } from "@/i18n";
 import { EditorMentionChips } from "./EditorMentionChips";
 import { LinkExtension, LinkNode, $createLinkNode, $isLinkNode, registerLink, TOGGLE_LINK_COMMAND } from "@lexical/link";
 import { createEditor, $createParagraphNode, $createTextNode, $createLineBreakNode, $getRoot, $getSelection,
@@ -2009,7 +2010,7 @@ describe("MarkdownEditor", () => {
     expect(option.textContent).toContain("PAP-102");
     expect(option.textContent).toContain("@task references");
     expect(option.textContent).toContain("Task");
-    expect(option.querySelector("svg")?.getAttribute("aria-label")).toBe("Done");
+    expect(option.querySelector("svg")?.getAttribute("aria-label")).toBe(t("status.done"));
     expect(option.querySelector("svg")?.getAttribute("width")).toBe("14");
 
     await act(async () => {
@@ -2044,7 +2045,7 @@ describe("MarkdownEditor", () => {
       $getRoot().append(paragraph);
     }, { discrete: true });
 
-    await vi.waitFor(() => expect(editable.querySelector('[data-mention-display] svg[aria-label="Done"]')).toBeTruthy());
+    await vi.waitFor(() => expect(editable.querySelector(`[data-mention-display] svg[aria-label="${t("status.done")}"]`)).toBeTruthy());
     const displays = editable.querySelectorAll("[data-mention-display]");
     expect(displays[0].textContent).toBe("Iris");
     expect(displays[1].textContent).toBe("Spring");
@@ -2059,7 +2060,7 @@ describe("MarkdownEditor", () => {
     await vi.waitFor(() => {
       const preview = document.querySelector('[data-slot="popover-content"]');
       expect(preview?.textContent).toContain("Work");
-      expect(preview?.textContent).toContain("Done");
+      expect(preview?.textContent).toContain(t("status.done"));
       expect(preview?.textContent).toContain("Iris");
     });
     task.dispatchEvent(new MouseEvent("mouseleave"));
@@ -2105,7 +2106,7 @@ describe("MarkdownEditor", () => {
         const links = Array.from(editable.querySelectorAll("a"));
         expect(links.map(link => link.dataset.mentionKind)).toEqual(kinds);
         expect(links[0].querySelector("[data-mention-display]")?.textContent).toBe("Iris");
-        expect(links[1].querySelector('svg[aria-label="Todo"]')).toBeTruthy();
+        expect(links[1].querySelector(`svg[aria-label="${t("status.todo")}"]`)).toBeTruthy();
       });
     };
     await expectChips(["agent", "issue", "user"]);
@@ -2145,19 +2146,19 @@ describe("MarkdownEditor", () => {
       ));
       expect(read).not.toHaveBeenCalled();
       await act(() => visibility(true));
-      await vi.waitFor(() => expect(display.querySelector('[aria-label="Todo"]')).toBeTruthy());
+      await vi.waitFor(() => expect(display.querySelector(`[aria-label="${t("status.todo")}"]`)).toBeTruthy());
       read.mockResolvedValue([
         { id: "other", identifier: "PAP-10", title: "Another", status: "todo" },
         { id: "one", identifier: "PAP-1", title: "Updated", status: "done" },
       ] as Awaited<ReturnType<typeof issuesApi.listCompact>>);
       await client.invalidateQueries({ queryKey: queryKeys.issues.list("company") });
-      await vi.waitFor(() => expect(display.querySelector('[aria-label="Done"]')).toBeTruthy());
+      await vi.waitFor(() => expect(display.querySelector(`[aria-label="${t("status.done")}"]`)).toBeTruthy());
       link.dispatchEvent(new MouseEvent("mouseenter"));
       await vi.waitFor(() => expect(document.querySelector("[data-quicklook]")?.textContent).toContain("Updated"));
       read.mockRejectedValue({ status: 503 });
       await client.invalidateQueries({ queryKey: queryKeys.issues.list("company") });
       await vi.waitFor(() => expect(document.querySelector("[data-quicklook]")?.textContent).toContain("Couldn’t refresh"));
-      expect(display.querySelector('[aria-label="Done"]')).toBeTruthy();
+      expect(display.querySelector(`[aria-label="${t("status.done")}"]`)).toBeTruthy();
       expect(document.querySelector("[data-quicklook]")?.textContent).toContain("Updated");
     } finally {
       await act(() => root.unmount());
@@ -2188,7 +2189,7 @@ describe("MarkdownEditor", () => {
       link.dispatchEvent(new MouseEvent("mouseenter"));
       await vi.waitFor(() => expect(document.querySelector("[data-quicklook]")?.textContent).toContain("Couldn’t refresh"));
       expect(document.querySelector("[data-quicklook]")?.textContent).toContain("Recent");
-      expect(display.querySelector('[aria-label="Done"]')).toBeTruthy();
+      expect(display.querySelector(`[aria-label="${t("status.done")}"]`)).toBeTruthy();
       read.mockRejectedValue({ status: 403 });
       await client.invalidateQueries({ queryKey: queryKeys.issues.list("company") });
       await vi.waitFor(() => expect(document.querySelector("[data-quicklook]")).toBeNull());

@@ -25,12 +25,12 @@ describe("summaryAttribution", () => {
     vi.setSystemTime(new Date("2026-11-13T12:00:00Z"));
     expect(summaryAttribution({ source: "computed", generatedAt: "2026-11-13T12:00:00Z", refreshing: false }, false)).toEqual({
       source: "Summarized from the numbers",
-      when: "just now",
+      when: "たった今",
       pending: null,
     });
     expect(summaryAttribution({ source: "model", generatedAt: "2026-11-13T11:55:00Z", refreshing: false }, false)).toEqual({
       source: "Written by AI",
-      when: "5m ago",
+      when: "5分前",
       pending: null,
     });
   });

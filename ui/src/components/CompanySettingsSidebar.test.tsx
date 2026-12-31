@@ -69,7 +69,7 @@ describe("CompanySettingsSidebar", () => {
   });
 
   it.each([
-    ["Back to app", CompanySettingsSidebar],
+    ["アプリに戻る", CompanySettingsSidebar],
     ["Acme", ProductionCompanySettingsSidebar],
   ] as const)("links %s to the current company's chat", async (label, SidebarComponent) => {
     vi.spyOn(api, "get").mockResolvedValue({ joinRequests: 0 });

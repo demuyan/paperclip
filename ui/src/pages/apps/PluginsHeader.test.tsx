@@ -17,8 +17,8 @@ describe("PluginsHeader", () => {
     reviewCount.value = 0;
     const html = renderToStaticMarkup(<PluginsHeader options={options} onNavigate={() => {}} />);
     expect(html).toContain('href="/apps/review"');
-    expect(html).toContain('aria-label="Open Reviews"');
-    expect(html).toContain("Add");
+    expect(html).toContain('aria-label="レビューを開く"');
+    expect(html).toContain("追加");
     expect(html).not.toContain("data-logo");
   });
 
@@ -26,8 +26,8 @@ describe("PluginsHeader", () => {
     reviewCount.value = 3;
     reviewCount.apps = ["GitHub", "Slack"];
     const html = renderToStaticMarkup(<PluginsHeader options={options} onNavigate={() => {}} />);
-    expect(html).toContain('aria-label="3 to review, open Reviews"');
-    expect(html).toContain("3 to review");
+    expect(html).toContain('aria-label="3件の確認待ち、レビューを開く"');
+    expect(html).toContain("3件の確認待ち");
     expect(html).toContain('data-logo="GitHub"');
     expect(html).toContain('data-logo="Slack"');
   });

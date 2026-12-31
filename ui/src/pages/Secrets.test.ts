@@ -86,7 +86,7 @@ describe("Secrets page provider helpers", () => {
         null,
       ),
     ).toBe(
-      "AWS Secrets Manager is not set up on this Paperclip server. Choose a vault that is ready, or ask your administrator to set it up.",
+      "AWS Secrets Manager はこの Paperclip サーバーで設定されていません。 利用可能な保管庫を選択するか、管理者に設定を依頼してください。",
     );
   });
 
@@ -109,7 +109,7 @@ describe("Secrets page provider helpers", () => {
         health,
       ),
     ).toBe(
-      "AWS Secrets Manager is not set up on this Paperclip server. Choose a vault that is ready, or ask your administrator to set it up. AWS Secrets Manager provider is not ready: missing PAPERCLIP_SECRETS_AWS_DEPLOYMENT_ID.",
+      "AWS Secrets Manager はこの Paperclip サーバーで設定されていません。 利用可能な保管庫を選択するか、管理者に設定を依頼してください。 AWS Secrets Manager provider is not ready: missing PAPERCLIP_SECRETS_AWS_DEPLOYMENT_ID.",
     );
   });
 
@@ -142,7 +142,7 @@ describe("Secrets page provider helpers", () => {
           status: "disabled",
         }),
       ),
-    ).toBe("This vault is disabled.");
+    ).toBe("この保管庫は無効です。");
   });
 
   it("blocks provider modes the backend does not support", () => {
@@ -152,7 +152,7 @@ describe("Secrets page provider helpers", () => {
         "external",
         null,
       ),
-    ).toBe("Local encrypted (default) does not support linked external references.");
+    ).toBe("Local encrypted (default) は外部リンク参照に対応していません。");
   });
 
   it("switching to external mode prefers AWS instead of staying on local encrypted when a ready AWS vault exists", () => {
@@ -204,7 +204,7 @@ describe("Secrets page provider helpers", () => {
         provider: "vault",
         status: "coming_soon",
       } as never),
-    ).toBe("Paperclip can't store or read secrets in this vault yet.");
+    ).toBe("Paperclip はまだこの保管庫にシークレットを保存または読み取りできません。");
   });
 
   it("falls back to a plain sentence when an unhealthy vault reports no message", () => {
@@ -212,7 +212,7 @@ describe("Secrets page provider helpers", () => {
       getProviderConfigBlockReason(
         providerConfig({ id: "aws-down", provider: "aws_secrets_manager", healthStatus: "error" }),
       ),
-    ).toBe("Paperclip couldn't reach this vault.");
+    ).toBe("Paperclip からこの保管庫に接続できませんでした。");
   });
 });
 
@@ -234,7 +234,7 @@ describe("buildCreateVaultOptions", () => {
         value: "local_encrypted:",
         provider: "local_encrypted",
         providerConfigId: "",
-        label: "Paperclip (default)",
+        label: "Paperclip（デフォルト）",
         blockReason: null,
       },
     ]);
@@ -249,7 +249,7 @@ describe("buildCreateVaultOptions", () => {
     });
 
     expect(options.map((option) => option.label)).toEqual([
-      "Team vault · Paperclip-encrypted (default)",
+      "Team vault · Paperclip 暗号化（デフォルト）",
       "prod-us-east · AWS Secrets Manager",
     ]);
     expect(options.map((option) => option.value)).toEqual([
@@ -284,7 +284,7 @@ describe("buildCreateVaultOptions", () => {
 
     expect(options[0]).toMatchObject({
       value: "local_encrypted:",
-      blockReason: "Local encrypted (default) does not support linked external references.",
+      blockReason: "Local encrypted (default) は外部リンク参照に対応していません。",
     });
     expect(options[1]).toMatchObject({ value: "aws_secrets_manager:", blockReason: null });
   });

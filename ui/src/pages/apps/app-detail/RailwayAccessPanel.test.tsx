@@ -19,8 +19,8 @@ async function render(status: string, canConfigure = true, owner = "operator") {
 describe("Railway container setup", () => {
   it("allows an owner to remove a revoked key without reauthorizing", async () => {
     await render("revoked");
-    const remove = Array.from(container.querySelectorAll("button")).find((b) => b.textContent === "Remove container key")!;
-    const enable = Array.from(container.querySelectorAll("button")).find((b) => b.textContent === "Enable container access")!;
+    const remove = Array.from(container.querySelectorAll("button")).find((b) => b.textContent === "コンテナキーを削除")!;
+    const enable = Array.from(container.querySelectorAll("button")).find((b) => b.textContent === "コンテナアクセスを有効化")!;
     expect(remove.disabled).toBe(false);
     expect(enable.disabled).toBe(true);
     await act(async () => remove.click());

@@ -5,7 +5,13 @@ import { act } from "react";
 import { createRoot } from "react-dom/client";
 import { MemoryRouter } from "react-router-dom";
 import { QueryClient, QueryClientProvider, focusManager } from "@tanstack/react-query";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
+import { i18n } from "@/i18n";
+import { DEFAULT_LOCALE } from "@/i18n/locales";
+
+// These tests assert the English copy, so pin the locale for this file.
+beforeAll(async () => { await i18n.changeLanguage("en"); });
+afterAll(async () => { await i18n.changeLanguage(DEFAULT_LOCALE); });
 import type { Agent, HeartbeatRun, HeartbeatRunEvent } from "@paperclipai/shared";
 import { ConnectivityProvider, createConnectivityStore, type ConnectivityStore } from "@/lib/connectivity";
 import { ToastProvider } from "@/context/ToastContext";
@@ -331,8 +337,8 @@ describe("RunDetail and LogViewer dedup & terminal run caching", () => {
     const guidance = "If work stalls, check the Grok Bot desktop app for pending approvals, especially during file uploads.";
     expect(container.textContent?.includes(guidance)).toBe(showGuidance);
     if (driverKind === "grok_bot_mcp") {
-      expect(container.textContent).toContain("Usage not reported");
-      expect(container.textContent).toContain("remote execution may continue");
+      expect(container.textContent).toContain("使用量は報告されません");
+      expect(container.textContent).toContain("リモート実行は継続する場合があります");
     }
   });
 

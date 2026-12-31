@@ -11,6 +11,7 @@ import { PanelProvider } from "../context/PanelContext";
 import { ThemeProvider } from "../context/ThemeContext";
 import { ToastProvider } from "../context/ToastContext";
 import { TooltipProvider } from "@/components/ui/tooltip";
+import { t } from "@/i18n";
 import { DialogProvider } from "../context/DialogContext";
 import { PropertiesPanel } from "../components/PropertiesPanel";
 import { TaskDetailSurface } from "./IssueDetail";
@@ -423,7 +424,7 @@ describe("AgentChat desktop side panel toggle", () => {
   }
 
   async function clickToggle() {
-    const toggle = container.querySelector<HTMLButtonElement>('button[aria-label="Show properties"], button[aria-label="Hide properties"]');
+    const toggle = container.querySelector<HTMLButtonElement>(`button[aria-label="${t("breadcrumb.showProperties")}"], button[aria-label="${t("breadcrumb.hideProperties")}"]`);
     expect(toggle).not.toBeNull();
     await act(async () => toggle!.click());
     await flush();
@@ -448,11 +449,11 @@ describe("AgentChat desktop side panel toggle", () => {
     await vi.waitFor(() => {
       expect(container.querySelector('[data-testid="task-chat-live-transcript"]')).not.toBeNull();
     });
-    const guidance = "If work stalls, check the Grok Bot desktop app for pending approvals, especially during file uploads.";
+    const guidance = t("errorCopy.grokBotApprovalGuidance");
     if (provider === "grok_bot") {
       expect(container.textContent).toContain(guidance);
-      expect(container.textContent).toContain("Usage not reported");
-      expect(container.textContent).toContain("remote execution may continue");
+      expect(container.textContent).toContain("使用量は報告されません");
+      expect(container.textContent).toContain("リモート実行は継続する場合があります");
     } else {
       expect(container.textContent).not.toContain(guidance);
     }
@@ -475,7 +476,7 @@ describe("AgentChat desktop side panel toggle", () => {
   it("opens the drawer with the chat task list before the chat is saved", async () => {
     localStorage.setItem("paperclip:panel-visible", "false");
     await renderChat(null);
-    expect(container.querySelector('button[aria-label="Show properties"]')).not.toBeNull();
+    expect(container.querySelector(`button[aria-label="${t("breadcrumb.showProperties")}"]`)).not.toBeNull();
     await clickToggle();
     const aside = container.querySelector("aside");
     expect(aside?.getAttribute("aria-hidden")).not.toBe("true");

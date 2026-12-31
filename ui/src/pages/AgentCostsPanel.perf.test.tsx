@@ -237,7 +237,7 @@ describe("AgentCostsPanel shared cost cache and abort propagation", () => {
 
     await vi.waitFor(() => {
       expect(container.querySelector("[role='alert']")?.textContent).toContain(
-        "Atlas's costs could not be loaded",
+        "Atlas のコストを読み込めませんでした",
       );
     });
 
@@ -257,7 +257,7 @@ describe("AgentCostsPanel shared cost cache and abort propagation", () => {
 
     await vi.waitFor(() => {
       expect(container.querySelector("[role='alert']")?.textContent).toContain(
-        "Atlas's costs could not be loaded",
+        "Atlas のコストを読み込めませんでした",
       );
     });
   });

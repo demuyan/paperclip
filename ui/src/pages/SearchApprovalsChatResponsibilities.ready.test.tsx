@@ -297,7 +297,7 @@ describe("Search, Approvals, ApprovalDetail, Companies, BoardChat, Responsibilit
     root = createRoot(container);
     await renderPage(<MemoryRouter initialEntries={["/search?q=broken"]}><Search /></MemoryRouter>);
     await vi.waitFor(() => {
-      expect(container.textContent).toContain("Retry");
+      expect(container.textContent).toContain("再試行");
       expect(state.usePageContentReady.mock.calls.at(-1)?.[0]).toBe(true);
     });
   });
@@ -387,7 +387,7 @@ describe("Search, Approvals, ApprovalDetail, Companies, BoardChat, Responsibilit
       </MemoryRouter>,
     );
     await vi.waitFor(() => {
-      expect(container.textContent).toContain("Approval not found.");
+      expect(container.textContent).toContain("承認が見つかりません。");
       expect(state.usePageContentReady.mock.calls.at(-1)?.[0]).toBe(true);
     });
   });
@@ -456,7 +456,7 @@ describe("Search, Approvals, ApprovalDetail, Companies, BoardChat, Responsibilit
       await act(async () => { await Promise.resolve(); });
       expect(state.usePageContentReady.mock.calls.at(-1)?.[0]).toBe(false);
       await act(async () => { await vi.advanceTimersByTimeAsync(2000); });
-      expect(container.textContent).toContain("Welcome to");
+      expect(container.textContent).toContain("へようこそ");
       expect(state.usePageContentReady.mock.calls.at(-1)?.[0]).toBe(true);
     } finally {
       vi.useRealTimers();

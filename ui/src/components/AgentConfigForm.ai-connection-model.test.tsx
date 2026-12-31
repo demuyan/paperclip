@@ -292,7 +292,7 @@ describe("AgentConfigForm AI connection model reconciliation", () => {
     });
     await flushReact();
 
-    const modelButton = container.querySelector<HTMLElement>('[aria-label="Model"]');
+    const modelButton = container.querySelector<HTMLElement>('[aria-label="モデル"]');
     expect(modelButton?.textContent).toContain("Managed Default");
     expect(modelButton?.textContent).not.toContain("openai/gpt-5.2-codex");
   });
@@ -452,7 +452,7 @@ describe("AgentConfigForm AI connection model reconciliation", () => {
 
     expect(createSpy).toHaveBeenCalledOnce();
     expect(listSpy.mock.calls.length).toBeGreaterThanOrEqual(2);
-    const modelButton = container.querySelector<HTMLElement>('[aria-label="Model"]');
+    const modelButton = container.querySelector<HTMLElement>('[aria-label="モデル"]');
     expect(modelButton?.textContent).toContain("Claude Haiku 4.5");
 
     expect(saveAction).not.toBeNull();
@@ -576,11 +576,11 @@ describe("AgentConfigForm AI connection model reconciliation", () => {
     await flushReact();
 
     // Harness displays Paperclip AI; Connection, Model, and Thinking effort are hidden
-    const harnessTrigger = container.querySelector<HTMLElement>('[aria-label="Harness"]');
+    const harnessTrigger = container.querySelector<HTMLElement>('[aria-label="ハーネス"]');
     expect(harnessTrigger?.textContent).toContain("Paperclip AI");
     expect(container.querySelector('[aria-label="Connection"]')).toBeNull();
-    expect(container.querySelector('[aria-label="Model"]')).toBeNull();
-    expect(container.querySelector('[aria-label="Thinking effort"]')).toBeNull();
+    expect(container.querySelector('[aria-label="モデル"]')).toBeNull();
+    expect(container.querySelector('[aria-label="思考レベル"]')).toBeNull();
 
     // Switching Harness from Paperclip AI to OpenCode reveals Connection & Model and clears the hidden binding
     await act(async () => {
@@ -596,13 +596,13 @@ describe("AgentConfigForm AI connection model reconciliation", () => {
     });
     await flushReact();
 
-    expect(container.querySelector('[aria-label="Harness"]')?.textContent).toContain("OpenCode");
-    expect(container.querySelector('[aria-label="Model"]')).not.toBeNull();
+    expect(container.querySelector('[aria-label="ハーネス"]')?.textContent).toContain("OpenCode");
+    expect(container.querySelector('[aria-label="モデル"]')).not.toBeNull();
     expect(container.textContent).toContain("Choose a managed connection");
 
     // Switching Harness back to Paperclip AI hides them again and restores the managed binding
     await act(async () => {
-      container.querySelector<HTMLElement>('[aria-label="Harness"]')!.click();
+      container.querySelector<HTMLElement>('[aria-label="ハーネス"]')!.click();
     });
     await flushReact();
     const paperclipOption = [...document.querySelectorAll<HTMLElement>('[role="option"], button')].find(
@@ -615,7 +615,7 @@ describe("AgentConfigForm AI connection model reconciliation", () => {
     await flushReact();
 
     expect(container.querySelector('[aria-label="Connection"]')).toBeNull();
-    expect(container.querySelector('[aria-label="Model"]')).toBeNull();
+    expect(container.querySelector('[aria-label="モデル"]')).toBeNull();
     expect(saveAction).not.toBeNull();
     await act(async () => {
       await saveAction!();
@@ -713,7 +713,7 @@ describe("AgentConfigForm AI connection model reconciliation", () => {
     await flushReact();
 
     expect(listSpy).toHaveBeenCalledWith("company-1", editedAgentId, { signal: expect.any(AbortSignal) });
-    const harnessTrigger = container.querySelector<HTMLElement>('[aria-label="Harness"]');
+    const harnessTrigger = container.querySelector<HTMLElement>('[aria-label="ハーネス"]');
     expect(harnessTrigger?.textContent).toContain("Scoped AI");
 
     // Switch away to OpenCode
@@ -729,23 +729,23 @@ describe("AgentConfigForm AI connection model reconciliation", () => {
       openCodeOption!.click();
     });
     await flushReact();
-    expect(container.querySelector('[aria-label="Harness"]')?.textContent).toContain("OpenCode");
+    expect(container.querySelector('[aria-label="ハーネス"]')?.textContent).toContain("OpenCode");
 
     // Reopen Harness dropdown: Scoped AI must still be selectable because agentId was passed
     await act(async () => {
-      container.querySelector<HTMLElement>('[aria-label="Harness"]')!.click();
+      container.querySelector<HTMLElement>('[aria-label="ハーネス"]')!.click();
     });
     await flushReact();
     const scopedOption = [...document.querySelectorAll<HTMLElement>('[role="option"], button')].find(
-      (el) => el.getAttribute("aria-label") !== "Harness" && el.textContent?.includes("Scoped AI"),
+      (el) => el.getAttribute("aria-label") !== "ハーネス" && el.textContent?.includes("Scoped AI"),
     );
     expect(scopedOption).toBeDefined();
     await act(async () => {
       scopedOption!.click();
     });
     await flushReact();
-    expect(container.querySelector('[aria-label="Harness"]')?.textContent).toContain("Scoped AI");
+    expect(container.querySelector('[aria-label="ハーネス"]')?.textContent).toContain("Scoped AI");
     expect(container.querySelector('[aria-label="Connection"]')).toBeNull();
-    expect(container.querySelector('[aria-label="Model"]')).toBeNull();
+    expect(container.querySelector('[aria-label="モデル"]')).toBeNull();
   });
 });

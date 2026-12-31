@@ -115,7 +115,7 @@ async function renderSetup(
 describe("ManagedSlackSetup popup handling", () => {
   it("does not reserve a blank popup window when provisioning with an existing workspace grant", async () => {
     await renderSetup(makeEndpoint());
-    const button = [...container.querySelectorAll("button")].find(b => b.textContent?.includes("Continue"));
+    const button = [...container.querySelectorAll("button")].find(b => b.textContent?.includes("続行"));
     expect(button).toBeTruthy();
 
     await act(async () => { button!.click(); });
@@ -134,7 +134,7 @@ describe("ManagedSlackSetup popup handling", () => {
         managementUrl: "https://api.slack.com/apps/A0CPNB2JTA9",
       },
     }));
-    const button = [...container.querySelectorAll("button")].find(b => b.textContent?.includes("Retry connecting"));
+    const button = [...container.querySelectorAll("button")].find(b => b.textContent?.includes("接続を再試行"));
     expect(button).toBeTruthy();
 
     await act(async () => { button!.click(); });
@@ -145,7 +145,7 @@ describe("ManagedSlackSetup popup handling", () => {
 
   it("still reserves an authorization window when explicitly authorizing a new Slack workspace", async () => {
     await renderSetup(makeEndpoint());
-    const connectAnother = [...container.querySelectorAll("button")].find(b => b.textContent?.includes("Pick another workspace"));
+    const connectAnother = [...container.querySelectorAll("button")].find(b => b.textContent?.includes("別のワークスペースを選択"));
     expect(connectAnother).toBeTruthy();
 
     await act(async () => { connectAnother!.click(); });
@@ -159,9 +159,9 @@ describe("ManagedSlackSetup popup handling", () => {
 
     expect(apiMock.provisionManagedSlack).not.toHaveBeenCalled();
     expect(apiMock.authorizeSlackManager).not.toHaveBeenCalled();
-    expect(container.textContent).toContain("Add Codie to Dotta");
-    expect(container.textContent).toContain("Not what you want?");
-    expect(container.textContent).toContain("Pick another workspace");
+    expect(container.textContent).toContain("Codie を Dotta に追加");
+    expect(container.textContent).toContain("別のワークスペースにしますか？");
+    expect(container.textContent).toContain("別のワークスペースを選択");
     const maskSelector = ANALYTICS_MASK_CLASS.split(/\s+/).map(token => `.${token}`).join("");
     const avatar = container.querySelector('[data-slot="agent-avatar"]');
     expect(avatar).toBeTruthy();
@@ -206,7 +206,7 @@ describe("ManagedSlackSetup popup handling", () => {
     await renderSetup(makeEndpoint(), { autoStart: true });
     expect(apiMock.authorizeSlackManager).not.toHaveBeenCalled();
 
-    const continueButton = [...container.querySelectorAll("button")].find(b => b.textContent?.includes("Continue"));
+    const continueButton = [...container.querySelectorAll("button")].find(b => b.textContent?.includes("続行"));
     expect(continueButton).toBeTruthy();
     await act(async () => { continueButton!.click(); });
     await act(async () => { await new Promise(resolve => setTimeout(resolve, 0)); });
@@ -216,7 +216,7 @@ describe("ManagedSlackSetup popup handling", () => {
     expect(apiMock.authorizeSlackManager).not.toHaveBeenCalled();
     expect(container.querySelector('[role="alert"]')?.textContent).toContain("Reconnect your Slack workspace.");
 
-    const reconnectButton = [...container.querySelectorAll("button")].find(b => b.textContent?.includes("Reconnect Slack workspace"));
+    const reconnectButton = [...container.querySelectorAll("button")].find(b => b.textContent?.includes("Slack ワークスペースを再接続"));
     expect(reconnectButton).toBeTruthy();
     await act(async () => { reconnectButton!.click(); });
 
@@ -233,15 +233,15 @@ describe("ManagedSlackSetup popup handling", () => {
     const onBusy = vi.fn();
 
     await renderSetup(makeEndpoint(), { onSaved, onBusy });
-    const continueButton = [...container.querySelectorAll("button")].find(b => b.textContent?.includes("Continue"));
+    const continueButton = [...container.querySelectorAll("button")].find(b => b.textContent?.includes("続行"));
     expect(continueButton).toBeTruthy();
 
     await act(async () => { continueButton!.click(); });
 
     const statusCard = container.querySelector('[data-slot="card"][role="status"]');
     expect(statusCard).toBeTruthy();
-    expect(statusCard?.textContent).toContain("Connecting");
-    expect(statusCard?.textContent).toContain("Please don't close this window");
+    expect(statusCard?.textContent).toContain("接続中");
+    expect(statusCard?.textContent).toContain("このウィンドウを閉じないでください");
     const maskSelector = ANALYTICS_MASK_CLASS.split(/\s+/).map(token => `.${token}`).join("");
     const avatar = statusCard?.querySelector('[data-slot="agent-avatar"]');
     expect(avatar).toBeTruthy();
@@ -256,12 +256,12 @@ describe("ManagedSlackSetup popup handling", () => {
     await act(async () => { await new Promise(resolve => setTimeout(resolve, 0)); });
 
     expect(container.querySelector('[data-slot="card"][role="status"]')).toBeNull();
-    expect(container.textContent).not.toContain("Please don't close this window");
-    expect(container.textContent).toContain("Add Codie to Dotta");
+    expect(container.textContent).not.toContain("このウィンドウを閉じないでください");
+    expect(container.textContent).toContain("Codie を Dotta に追加");
     expect(onSaved).toHaveBeenCalledTimes(1);
     expect(onBusy).toHaveBeenNthCalledWith(1, true);
     expect(onBusy).toHaveBeenLastCalledWith(false);
-    const settledContinue = [...container.querySelectorAll("button")].find(b => b.textContent?.includes("Continue"));
+    const settledContinue = [...container.querySelectorAll("button")].find(b => b.textContent?.includes("続行"));
     expect(settledContinue?.disabled).toBe(false);
   });
 
@@ -275,8 +275,8 @@ describe("ManagedSlackSetup popup handling", () => {
 
     const statusCard = container.querySelector('[data-slot="card"][role="status"]');
     expect(statusCard).toBeTruthy();
-    expect(statusCard?.textContent).toContain("Setting up your Slack app");
-    expect(statusCard?.textContent).toContain("Please don't close this window");
+    expect(statusCard?.textContent).toContain("Slack アプリをセットアップ中");
+    expect(statusCard?.textContent).toContain("このウィンドウを閉じないでください");
     expect(statusCard?.querySelector('[data-slot="agent-avatar"]')).toBeTruthy();
   });
 });

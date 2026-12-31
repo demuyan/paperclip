@@ -91,7 +91,7 @@ describe("InstanceExperimentalSettings", () => {
     const title = container.querySelector("h1");
     const warning = container.querySelector('[role="alert"]');
     const first = container.querySelector('#experimental-legacy-ui');
-    expect(title?.textContent).toBe("Experimental");
+    expect(title?.textContent).toBe("実験的機能");
     expect(Array.from(container.querySelectorAll('h1, [role="alert"], #experimental-legacy-ui')))
       .toEqual([title, warning, first]);
 
@@ -103,7 +103,7 @@ describe("InstanceExperimentalSettings", () => {
     expect(container.querySelector('#experimental-legacy-ui')).toBe(first);
     expect(container.querySelectorAll("h1")).toHaveLength(1);
     expect(Array.from(container.querySelectorAll("h2"), (heading) => heading.textContent))
-      .not.toContain("Experimental features");
+      .not.toContain("実験的機能");
   });
 
   it("renders Code Mode off by default and persists enableCodeMode toggles", async () => {
@@ -134,7 +134,7 @@ describe("InstanceExperimentalSettings", () => {
     expect(card?.textContent).toContain("run_paperclip_script");
 
     const toggle = container.querySelector<HTMLButtonElement>(
-      'button[role="switch"][aria-label="Toggle Code Mode experimental setting"]',
+      'button[role="switch"][aria-label="Code Modeの実験的設定を切り替え"]',
     );
     expect(toggle).not.toBeNull();
     expect(toggle?.getAttribute("aria-checked")).toBe("false");
@@ -174,9 +174,9 @@ describe("InstanceExperimentalSettings", () => {
     await flushReact();
 
     const card = container.querySelector("#experimental-enableCodeMode");
-    expect(card?.textContent).toContain("Managed by Paperclip Cloud");
+    expect(card?.textContent).toContain("Paperclip Cloud により管理");
     const toggle = container.querySelector<HTMLButtonElement>(
-      'button[role="switch"][aria-label="Toggle Code Mode experimental setting"]',
+      'button[role="switch"][aria-label="Code Modeの実験的設定を切り替え"]',
     );
     expect(toggle?.disabled).toBe(true);
     expect(toggle?.getAttribute("aria-checked")).toBe("false");

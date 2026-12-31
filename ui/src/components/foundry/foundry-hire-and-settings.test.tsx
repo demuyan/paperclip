@@ -470,7 +470,7 @@ describe("Microsoft Foundry Layer 2 UI — Hire flow and honest settings surface
     expect(container.textContent).toContain("Microsoft Foundry Hosted Agent");
     expect(container.textContent).toContain("Open in Microsoft Foundry");
     // Inert Paperclip Model picker and Harness dropdown must NOT render for hired Foundry agents
-    expect(container.textContent).not.toContain("Detect model");
+    expect(container.textContent).not.toContain("モデルを検出");
     expect(container.querySelector('[data-testid="model-dropdown"]')).toBeNull();
 
     await act(async () => {
@@ -519,7 +519,7 @@ describe("Microsoft Foundry Layer 2 UI — Hire flow and honest settings surface
       );
     });
 
-    expect(container.textContent).toContain("Loading agent setup");
+    expect(container.textContent).toContain("エージェントのセットアップを読み込み中");
 
     await act(async () => {
       resolveSetupAgent({

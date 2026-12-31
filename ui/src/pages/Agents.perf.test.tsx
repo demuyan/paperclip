@@ -196,6 +196,9 @@ describe.each([
   { label: "Agents", renderPage: () => <Agents initialView="list" /> },
   { label: "Agents.production", renderPage: () => <ProductionAgents /> },
 ])("$label cache reuse and experimental gate", ({ label, renderPage }) => {
+  // Agents.production renders localized (Japanese) environment copy; Agents still renders English.
+  const loadingEnvironmentCopy = label === "Agents.production" ? "環境を読み込み中" : "Loading environment";
+  const environmentUnavailableCopy = label === "Agents.production" ? "環境を利用できません" : "Environment unavailable";
   let container: HTMLDivElement;
   let root: ReturnType<typeof createRoot> | null = null;
   let queryClient: QueryClient;
@@ -448,7 +451,7 @@ describe.each([
 
     // Environments have resolved, but instanceSettings is still pending:
     // inherited agent must stay in Loading environment (never flash Local).
-    expect(container.textContent).toContain("Loading environment");
+    expect(container.textContent).toContain(loadingEnvironmentCopy);
     expect(container.textContent).toContain("Secondary Host");
     expect(container.querySelector('[title="Local - Paperclip host"]')).toBeNull();
 
@@ -462,7 +465,7 @@ describe.each([
     await flush();
 
     expect(container.textContent).toContain("Remote Sandbox");
-    expect(container.textContent).not.toContain("Loading environment");
+    expect(container.textContent).not.toContain(loadingEnvironmentCopy);
     expect(container.querySelector('[title="Local - Paperclip host"]')).toBeNull();
   });
 
@@ -487,7 +490,7 @@ describe.each([
     });
     await flush();
 
-    expect(container.textContent).toContain("Environment unavailable");
+    expect(container.textContent).toContain(environmentUnavailableCopy);
     expect(container.querySelector('[title="Local - Paperclip host"]')).toBeNull();
   });
 
@@ -586,7 +589,7 @@ describe.each([
     await flush();
 
     expect(observedStatuses.at(-1)).toBe("loading");
-    expect(container.textContent).toContain("Loading environment");
+    expect(container.textContent).toContain(loadingEnvironmentCopy);
     expect(container.querySelector('[title="Local - Paperclip host"]')).toBeNull();
 
     await act(async () => {

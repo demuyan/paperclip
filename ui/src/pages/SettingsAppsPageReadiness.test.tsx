@@ -247,12 +247,12 @@ describe("settings and apps page content readiness", () => {
       const gallery = deferred();
       state.api.gallery.mockReturnValue(gallery.promise);
       await render(<Browse />, "/APP/apps");
-      expect(container.querySelector('[aria-label="Loading connectors"]')).not.toBeNull();
+      expect(container.querySelector('[aria-label="コネクタを読み込み中"]')).not.toBeNull();
       expect(gate()).toEqual({ ready: false, options: { enabled: true } });
 
       await act(async () => gallery.resolve({ apps: [slack()] }));
       await vi.waitFor(() => {
-        expect(container.querySelector('[aria-label="Loading connectors"]')).toBeNull();
+        expect(container.querySelector('[aria-label="コネクタを読み込み中"]')).toBeNull();
         expect(gate().ready).toBe(true);
       });
     });
@@ -274,8 +274,8 @@ describe("settings and apps page content readiness", () => {
       state.api.gallery.mockRejectedValue(new ApiError("Gallery failed", 500, null));
       await render(<Browse />, "/APP/apps");
       await vi.waitFor(() => {
-        expect(container.querySelector('[aria-label="Loading connectors"]')).toBeNull();
-        expect(container.textContent).toContain("load every connector");
+        expect(container.querySelector('[aria-label="コネクタを読み込み中"]')).toBeNull();
+        expect(container.textContent).toContain("失敗しました: すべてのコネクタを読み込む");
         expect(gate()).toEqual({ ready: true, options: { enabled: true } });
       });
     });
@@ -284,7 +284,7 @@ describe("settings and apps page content readiness", () => {
       state.api.gallery.mockRejectedValue(new ApiError("Gallery failed", 500, null));
       await render(<Browse />, "/APP/apps/plugin/gallery:slack");
       await vi.waitFor(() => {
-        expect(container.textContent).toContain("load every connector");
+        expect(container.textContent).toContain("失敗しました: すべてのコネクタを読み込む");
         expect(gate()).toEqual({ ready: true, options: { enabled: true } });
       });
     });
@@ -295,14 +295,14 @@ describe("settings and apps page content readiness", () => {
       state.api.connections.mockRejectedValue(new ApiError("Connections failed", 500, null));
       await render(<Browse />, "/APP/apps");
       await vi.waitFor(() => {
-        expect(container.querySelector('[aria-label="Loading connectors"]')).not.toBeNull();
-        expect(container.textContent).toContain("load every connector");
+        expect(container.querySelector('[aria-label="コネクタを読み込み中"]')).not.toBeNull();
+        expect(container.textContent).toContain("失敗しました: すべてのコネクタを読み込む");
         expect(gate()).toEqual({ ready: false, options: { enabled: true } });
       });
 
       await act(async () => gallery.resolve({ apps: [slack()] }));
       await vi.waitFor(() => {
-        expect(container.querySelector('[aria-label="Loading connectors"]')).toBeNull();
+        expect(container.querySelector('[aria-label="コネクタを読み込み中"]')).toBeNull();
         expect(gate()).toEqual({ ready: true, options: { enabled: true } });
       });
     });
@@ -310,7 +310,7 @@ describe("settings and apps page content readiness", () => {
     it("disables the gate without a company", async () => {
       state.companyId = null;
       await render(<Browse />, "/APP/apps");
-      expect(container.textContent).toContain("Select an organization to manage connectors.");
+      expect(container.textContent).toContain("コネクタを管理するには組織を選択してください。");
       expect(gate()).toEqual({ ready: true, options: { enabled: false } });
     });
   });
@@ -395,7 +395,7 @@ describe("settings and apps page content readiness", () => {
     it("registers no content gate without a company", async () => {
       state.companyId = null;
       await render(<CompanyConnections />);
-      expect(container.textContent).toContain("No organization selected.");
+      expect(container.textContent).toContain("組織が選択されていません。");
       expect(state.ready).not.toHaveBeenCalled();
     });
   });
@@ -405,14 +405,14 @@ describe("settings and apps page content readiness", () => {
       const members = deferred();
       state.api.members.mockReturnValue(members.promise);
       await render(<CompanyAccess />);
-      expect(container.textContent).toContain("Loading organization access");
+      expect(container.textContent).toContain("組織のアクセス情報を読み込み中");
       expect(gate()).toEqual({ ready: false, options: { enabled: true } });
 
       await act(async () =>
         members.resolve({ members: [], access: { currentUserRole: "owner", canApproveJoinRequests: true } }),
       );
       await vi.waitFor(() => {
-        expect(container.textContent).toContain("Organization Members");
+        expect(container.textContent).toContain("組織メンバー");
         expect(gate().ready).toBe(true);
       });
     });
@@ -444,7 +444,7 @@ describe("settings and apps page content readiness", () => {
       state.api.members.mockRejectedValue(new ApiError("Forbidden", 403, null));
       await render(<CompanyAccess />);
       await vi.waitFor(() => {
-        expect(container.textContent).toContain("You do not have permission to manage organization members.");
+        expect(container.textContent).toContain("組織のメンバーを管理する権限がありません。");
         expect(gate()).toEqual({ ready: true, options: { enabled: true } });
       });
     });
@@ -452,7 +452,7 @@ describe("settings and apps page content readiness", () => {
     it("disables the gate without a company", async () => {
       state.companyId = null;
       await render(<CompanyAccess />);
-      expect(container.textContent).toContain("Select an organization to manage access.");
+      expect(container.textContent).toContain("アクセスを管理するには組織を選択してください。");
       expect(gate()).toEqual({ ready: true, options: { enabled: false } });
     });
 
@@ -480,7 +480,7 @@ describe("settings and apps page content readiness", () => {
 
       await act(async () => feed.resolve({ items: [], generatedAt: "2026-08-01T10:00:00Z" }));
       await vi.waitFor(() => {
-        expect(container.textContent).toContain("This queue is empty.");
+        expect(container.textContent).toContain("このキューは空です。");
         expect(gate().ready).toBe(true);
       });
     });
@@ -489,7 +489,7 @@ describe("settings and apps page content readiness", () => {
       state.api.attention.mockRejectedValue(new ApiError("Queue failed", 500, null));
       await render(<DecisionQueuePage />);
       await vi.waitFor(() => {
-        expect(container.textContent).toContain("load this queue");
+        expect(container.textContent).toContain("失敗しました: このキューの読み込み");
         expect(gate()).toEqual({ ready: true, options: { enabled: true } });
       });
     });

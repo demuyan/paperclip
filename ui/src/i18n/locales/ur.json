@@ -1300,5 +1300,11 @@
       "withDetail": "{{line}}: {{detail}}",
       "approvalContext": "Approval · {{title}}"
     }
+  },
+  "errorCopy": {
+    "couldNot": "Couldn't {{action}}",
+    "retry": "Retry",
+    "retrying": "Retrying…",
+    "grokBotApprovalGuidance": "If work stalls, check the Grok Bot desktop app for pending approvals, especially during file uploads."
   }
 }

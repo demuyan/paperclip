@@ -127,7 +127,7 @@ describe("GoalDetail mobile properties sheet", () => {
       await new Promise((resolve) => setTimeout(resolve, 0));
     });
 
-    const trigger = container.querySelector<HTMLButtonElement>('button[aria-label="Properties"]');
+    const trigger = container.querySelector<HTMLButtonElement>('button[aria-label="プロパティ"]');
     expect(trigger).not.toBeNull();
     expect(trigger!.className).toContain("md:hidden");
 

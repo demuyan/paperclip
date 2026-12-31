@@ -355,7 +355,7 @@ describe("Costs, AuditHub, and AgentBudgetsPanel network efficiency", () => {
 
     expect(mockSubscriptionsRefresh).toHaveBeenCalledTimes(1);
     const retryBtn = Array.from(container.querySelectorAll("button")).find((btn) =>
-      btn.textContent?.includes("Retry account check"),
+      btn.textContent?.includes("アカウント確認を再試行"),
     );
     expect(retryBtn).toBeDefined();
 
@@ -489,7 +489,7 @@ describe("Costs, AuditHub, and AgentBudgetsPanel network efficiency", () => {
       expect(mockCostsByProject).toHaveBeenCalledTimes(1);
       expect(mockCostsByUser).toHaveBeenCalledTimes(1);
       expect(mockFinanceSummary).toHaveBeenCalledTimes(1);
-      expect(container.querySelector('[aria-label="Builder costs"] > div')).not.toBeNull();
+      expect(container.querySelector('[aria-label="Builder のコスト"] > div')).not.toBeNull();
     });
 
     // Overview mount must not fire Finance-tab-only queries or unexpanded per-agent model breakdown
@@ -499,7 +499,7 @@ describe("Costs, AuditHub, and AgentBudgetsPanel network efficiency", () => {
     expect(mockFinanceEvents).toHaveBeenCalledTimes(0);
 
     // Expanding the agent row loads per-agent model breakdown on demand with AbortSignal
-    const agentGroup = container.querySelector('[aria-label="Builder costs"] > div');
+    const agentGroup = container.querySelector('[aria-label="Builder のコスト"] > div');
     expect(agentGroup).not.toBeNull();
     await act(async () => {
       agentGroup!.dispatchEvent(new MouseEvent("click", { bubbles: true }));
@@ -575,16 +575,16 @@ describe("Costs, AuditHub, and AgentBudgetsPanel network efficiency", () => {
     });
 
     await vi.waitFor(() => {
-      expect(container.querySelector('[aria-label="Builder costs"] > div')).not.toBeNull();
+      expect(container.querySelector('[aria-label="Builder のコスト"] > div')).not.toBeNull();
     });
 
-    const agentGroup = container.querySelector('[aria-label="Builder costs"] > div')!;
+    const agentGroup = container.querySelector('[aria-label="Builder のコスト"] > div')!;
     await act(async () => {
       agentGroup.dispatchEvent(new MouseEvent("click", { bubbles: true }));
     });
 
     await vi.waitFor(() => {
-      expect(container.textContent).toContain("Model breakdown could not be loaded. Please try again shortly.");
+      expect(container.textContent).toContain("モデル別の内訳を読み込めませんでした。しばらくしてからもう一度お試しください。");
     });
 
     // Next refetch succeeds, then a later refresh fails while retaining loaded rows with a stale warning
@@ -622,7 +622,7 @@ describe("Costs, AuditHub, and AgentBudgetsPanel network efficiency", () => {
     });
     await vi.waitFor(() => {
       expect(container.textContent).toContain("gpt-5");
-      expect(container.textContent).toContain("Model breakdown could not be refreshed. Showing the last loaded data.");
+      expect(container.textContent).toContain("モデル別の内訳を更新できませんでした。最後に読み込んだデータを表示しています。");
     });
 
     // Collapse all rows, then let a newly active agent appear in byAgent while by-agent-model is disabled;
@@ -711,10 +711,10 @@ describe("Costs, AuditHub, and AgentBudgetsPanel network efficiency", () => {
       await queryClient.invalidateQueries({ queryKey: ["costs", "company-1"] });
     });
     await vi.waitFor(() => {
-      expect(container.querySelector('[aria-label="Reviewer costs"] > div')).not.toBeNull();
+      expect(container.querySelector('[aria-label="Reviewer のコスト"] > div')).not.toBeNull();
     });
 
-    const reviewerGroup = container.querySelector('[aria-label="Reviewer costs"] > div')!;
+    const reviewerGroup = container.querySelector('[aria-label="Reviewer のコスト"] > div')!;
     expect(reviewerGroup.className).toContain("cursor-pointer");
     await act(async () => {
       reviewerGroup.dispatchEvent(new MouseEvent("click", { bubbles: true }));
@@ -775,7 +775,7 @@ describe("Costs, AuditHub, and AgentBudgetsPanel network efficiency", () => {
     });
     await vi.waitFor(() => {
       expect(container.textContent).toContain("claude-sonnet-4");
-      expect(container.textContent).toContain("Model breakdown could not be refreshed. Showing the last loaded data.");
+      expect(container.textContent).toContain("モデル別の内訳を更新できませんでした。最後に読み込んだデータを表示しています。");
     });
 
     await act(async () => {

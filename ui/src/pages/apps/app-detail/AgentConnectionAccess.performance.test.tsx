@@ -30,7 +30,7 @@ async function renderGrant(catalogSize: number) {
     await act(() => root.render(<AgentConnectionAccess connectionId="conn-1" profiles={profiles} policies={policies}
       catalog={catalog} agents={[]} canManage onRemove={vi.fn()} />));
     expect(container.querySelectorAll("li")).toHaveLength(catalogSize);
-    expect(container.querySelectorAll("li")[catalogSize - 1]?.textContent).toContain("Ask first");
+    expect(container.querySelectorAll("li")[catalogSize - 1]?.textContent).toContain("事前確認");
     return { entryReads, policyReads };
   } finally {
     await act(() => root.unmount());

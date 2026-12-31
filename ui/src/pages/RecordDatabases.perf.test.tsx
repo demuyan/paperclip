@@ -121,7 +121,7 @@ describe("RecordDatabases page content readiness", () => {
     await flush();
 
     expect(mocks.pageContentReadyCalls.at(-1)).toEqual({ ready: true, enabled: true });
-    expect(container.textContent).toContain("No databases yet");
+    expect(container.textContent).toContain("データベースはまだありません");
   });
 
   it("stays unready while offline reconnecting without cached data", async () => {

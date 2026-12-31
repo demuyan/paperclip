@@ -319,7 +319,7 @@ describe("OnboardingWizard active login survives background refetches", () => {
     await flush(10);
 
     const claudeTile = [
-      ...document.querySelectorAll<HTMLElement>('[role="radiogroup"][aria-label="Model source"] [role="radio"]'),
+      ...document.querySelectorAll<HTMLElement>('[role="radiogroup"][aria-label="モデルソース"] [role="radio"]'),
     ].find((tile) => tile.textContent?.includes("Claude"))!;
     act(() => claudeTile.click());
     await flush(16);

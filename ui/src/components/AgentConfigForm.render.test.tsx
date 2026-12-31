@@ -392,7 +392,7 @@ describe("AgentConfigForm session replay masking", () => {
       </QueryClientProvider>,
     ));
     await vi.waitFor(
-      () => expect(container.textContent).toContain("Another sign-in attempt is active."),
+      () => expect(container.textContent).toContain("別のサインインが進行中です。"),
       { timeout: 10_000 },
     );
     expect(getActive).toHaveBeenCalledTimes(1);
@@ -430,8 +430,8 @@ describe("AgentConfigForm session replay masking", () => {
     });
     await flushReact();
 
-    await clickByText(container, "Test");
-    await clickByText(container, "Sign in");
+    await clickByText(container, "テスト");
+    await clickByText(container, "サインイン");
     await flushReact();
 
     expect(isBlockedFromReplay("WXYZ-1234", document.body)).toBe(true);
@@ -512,7 +512,7 @@ describe("AgentConfigForm session replay masking", () => {
     });
     await flushReact();
 
-    const harnessTrigger = container.querySelector<HTMLButtonElement>('button[aria-label="Harness"]');
+    const harnessTrigger = container.querySelector<HTMLButtonElement>('button[aria-label="ハーネス"]');
     expect(harnessTrigger).not.toBeNull();
     await act(async () => {
       harnessTrigger!.click();
@@ -530,13 +530,13 @@ describe("AgentConfigForm session replay masking", () => {
     await flushReact();
 
     // Top Harness trigger displays Google Antigravity with its logo, and redundant inner ACP agent dropdown is hidden.
-    expect(container.querySelector('button[aria-label="Harness"]')?.textContent).toContain("Google Antigravity");
-    expect(container.querySelector('button[aria-label="Harness"] img[src="/brands/apps/antigravity.svg"]')).not.toBeNull();
+    expect(container.querySelector('button[aria-label="ハーネス"]')?.textContent).toContain("Google Antigravity");
+    expect(container.querySelector('button[aria-label="ハーネス"] img[src="/brands/apps/antigravity.svg"]')).not.toBeNull();
     expect(container.querySelector('button[aria-label="ACP agent"]')).toBeNull();
 
     // Both Daytona sandbox/plugin and Unikraft Paperclip Computer environments are selectable.
     const envTrigger = Array.from(container.querySelectorAll<HTMLButtonElement>("button")).find(
-      (button) => button.textContent?.includes("Default: Local"),
+      (button) => button.textContent?.includes("デフォルト: ローカル"),
     );
     expect(envTrigger).toBeDefined();
     await act(async () => {
@@ -547,7 +547,7 @@ describe("AgentConfigForm session replay masking", () => {
     expect(document.body.textContent).toContain("Paperclip Sandbox (Daytona)");
     expect(document.body.textContent).toContain("Paperclip Computer");
 
-    await clickByText(container, "Save");
+    await clickByText(container, "保存");
     expect(onSave).toHaveBeenCalledTimes(1);
     expect(onSave).toHaveBeenCalledWith(expect.objectContaining({
       adapterType: "paperclip_runner",
@@ -597,11 +597,11 @@ describe("AgentConfigForm session replay masking", () => {
       </TooltipProvider></ToastProvider></QueryClientProvider>,
     ));
     await flushReact();
-    await act(() => container.querySelector<HTMLButtonElement>('button[aria-label="Model"]')!.click());
+    await act(() => container.querySelector<HTMLButtonElement>('button[aria-label="モデル"]')!.click());
     await flushReact();
-    const menu = document.querySelector<HTMLElement>('[role="listbox"][aria-label="Model"]')!;
+    const menu = document.querySelector<HTMLElement>('[role="listbox"][aria-label="モデル"]')!;
     expect(menu.textContent).toContain("Fixture model");
-    const refresh = Array.from(menu.querySelectorAll("button")).find(button => button.textContent === "Refresh models");
+    const refresh = Array.from(menu.querySelectorAll("button")).find(button => button.textContent === "モデルを更新");
     expect(Boolean(refresh)).toBe(refreshVisible);
     if (refresh) {
       mockAgentsApi.adapterModels.mockClear().mockResolvedValue([{ id: "new-model", label: "Discovered model" }]);
@@ -647,8 +647,8 @@ describe("AgentConfigForm session replay masking", () => {
     });
     await flushReact();
 
-    expect(container.querySelector('button[aria-label="Harness"]')?.textContent).toContain("Google Antigravity");
-    expect(container.querySelector('button[aria-label="Harness"] img[src="/brands/apps/antigravity.svg"]')).not.toBeNull();
+    expect(container.querySelector('button[aria-label="ハーネス"]')?.textContent).toContain("Google Antigravity");
+    expect(container.querySelector('button[aria-label="ハーネス"] img[src="/brands/apps/antigravity.svg"]')).not.toBeNull();
     expect(container.querySelector('button[aria-label="ACP agent"]')).toBeNull();
   });
 
@@ -684,7 +684,7 @@ describe("AgentConfigForm session replay masking", () => {
     });
     await flushReact();
 
-    const harnessTrigger = container.querySelector<HTMLButtonElement>('button[aria-label="Harness"]');
+    const harnessTrigger = container.querySelector<HTMLButtonElement>('button[aria-label="ハーネス"]');
     expect(harnessTrigger?.textContent).toContain("GitHub Copilot");
     expect(harnessTrigger?.querySelector('img[src="/brands/apps/github-copilot.svg"]')).not.toBeNull();
     expect(container.querySelector('button[aria-label="ACP agent"]')).toBeNull();
@@ -703,7 +703,7 @@ describe("AgentConfigForm session replay masking", () => {
 
     // Re-selecting the active Copilot harness is a no-op and preserves the saved model.
     expect(container.textContent).toContain("gpt-5.4");
-    expect(container.textContent).not.toContain("Unsaved changes");
+    expect(container.textContent).not.toContain("未保存の変更があります");
   });
 
   it.each([
@@ -738,12 +738,12 @@ describe("AgentConfigForm session replay masking", () => {
     ));
     await flushReact();
 
-    const modelPicker = container.querySelector<HTMLButtonElement>('button[aria-label="Model"]')!;
+    const modelPicker = container.querySelector<HTMLButtonElement>('button[aria-label="モデル"]')!;
     await act(() => modelPicker.click());
-    await clickByText(document.body, "Refresh models");
-    await vi.waitFor(() => expect(document.body.textContent).toContain("Refreshing..."));
+    await clickByText(document.body, "モデルを更新");
+    await vi.waitFor(() => expect(document.body.textContent).toContain("更新中..."));
 
-    const environmentPicker = container.querySelector<HTMLButtonElement>('button[aria-label="Environment override"]')!;
+    const environmentPicker = container.querySelector<HTMLButtonElement>('button[aria-label="環境の上書き"]')!;
     async function selectEnvironment(id: string) {
       await act(() => environmentPicker.click());
       await flushReact();
@@ -756,13 +756,13 @@ describe("AgentConfigForm session replay masking", () => {
 
     if (returnToLocal) {
       await selectEnvironment("");
-      await vi.waitFor(() => expect(document.body.textContent).toContain("Refreshing..."));
+      await vi.waitFor(() => expect(document.body.textContent).toContain("更新中..."));
       await act(() => rejectLocalRefresh(new Error("Local catalog refresh failed")));
       await vi.waitFor(() => expect(container.textContent).toContain("Local catalog refresh failed"));
       return;
     }
 
-    const refresh = Array.from(document.body.querySelectorAll("button")).find(button => button.textContent?.trim() === "Refresh models");
+    const refresh = Array.from(document.body.querySelectorAll("button")).find(button => button.textContent?.trim() === "モデルを更新");
     expect(refresh?.disabled).toBe(false);
     await act(() => refresh!.click());
     await vi.waitFor(() => expect(document.body.textContent).toContain("Refreshed sandbox model"));
@@ -795,7 +795,7 @@ describe("AgentConfigForm session replay masking", () => {
     });
     await flushReact();
 
-    const trigger = container.querySelector<HTMLButtonElement>('button[aria-label="Harness"]');
+    const trigger = container.querySelector<HTMLButtonElement>('button[aria-label="ハーネス"]');
     expect(trigger).not.toBeNull();
     await act(async () => {
       trigger!.click();

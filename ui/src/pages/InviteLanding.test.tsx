@@ -211,7 +211,7 @@ describe("InviteLandingPage", () => {
       }
       const select = container.querySelector("select")!;
       expect(select.value).toBe(policy[0] ?? "");
-      const submit = [...container.querySelectorAll("button")].find(button => button.textContent?.includes("Submit"))!;
+      const submit = [...container.querySelectorAll("button")].find(button => button.textContent?.includes("リクエストを送信"))!;
       expect(submit).toBeTruthy();
       expect(submit.disabled).toBe(policy.length === 0);
       await act(async () => submit.click());
@@ -243,11 +243,11 @@ describe("InviteLandingPage", () => {
     await flushReact();
     await flushReact();
 
-    expect(container.textContent).toContain("You've been invited to join Paperclip");
-    expect(container.textContent).toContain("Join Acme Robotics");
-    expect(container.textContent).toContain("Create account");
-    expect(container.textContent).toContain("I already have an account");
-    expect(container.textContent).toContain("Message from inviter");
+    expect(container.textContent).toContain("Paperclip への招待が届いています");
+    expect(container.textContent).toContain("Acme Robotics に参加");
+    expect(container.textContent).toContain("アカウント作成");
+    expect(container.textContent).toContain("すでにアカウントをお持ちの方");
+    expect(container.textContent).toContain("招待者からのメッセージ");
     expect(container.querySelector('[data-testid="invite-inline-auth"]')).not.toBeNull();
     expect(localStorage.getItem("paperclip:pending-invite-token")).toBe("pcp_invite_test");
     const inviteLogo = container.querySelector('img[alt="Acme Robotics logo"]');
@@ -291,9 +291,10 @@ describe("InviteLandingPage", () => {
       email: "jane@example.com",
       password: "supersecret",
     });
-    expect(container.textContent).toContain("An account already exists for jane@example.com. Sign in below to continue with this invite.");
+    expect(container.textContent).toContain("jane@example.com のアカウントはすでに存在します。この招待を続行するには以下からサインインしてください。");
     expect(container.querySelector('input[name="name"]')).toBeNull();
-    expect(container.textContent).toContain("Sign in to continue");
+    // The heading and the submit button share the same Japanese copy, so check the heading itself.
+    expect(Array.from(container.querySelectorAll("h2"), (heading) => heading.textContent)).toContain("サインインして続行");
     expect(localStorage.getItem("paperclip:pending-invite-token")).toBe("pcp_invite_test");
 
     await act(async () => {
@@ -365,7 +366,7 @@ describe("InviteLandingPage", () => {
     const inputValueSetter = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")?.set;
 
     const existingAccountButton = Array.from(container.querySelectorAll("button")).find(
-      (button) => button.textContent === "I already have an account",
+      (button) => button.textContent === "すでにアカウントをお持ちの方",
     );
     await act(async () => {
       existingAccountButton?.dispatchEvent(new MouseEvent("click", { bubbles: true }));
@@ -433,7 +434,7 @@ describe("InviteLandingPage", () => {
     expect(inputValueSetter).toBeTypeOf("function");
 
     const existingAccountButton = Array.from(container.querySelectorAll("button")).find(
-      (button) => button.textContent === "I already have an account",
+      (button) => button.textContent === "すでにアカウントをお持ちの方",
     );
     expect(existingAccountButton).not.toBeNull();
 
@@ -470,7 +471,7 @@ describe("InviteLandingPage", () => {
       password: "wrongpass",
     });
     expect(container.textContent).toContain(
-      "That email and password did not match an existing Paperclip account. Check both fields, or create an account first if you are new here.",
+      "メールアドレスとパスワードが既存の Paperclip アカウントと一致しませんでした。両方の入力内容を確認するか、初めての場合は先にアカウントを作成してください。",
     );
 
     await act(async () => {
@@ -592,10 +593,10 @@ describe("InviteLandingPage", () => {
     await flushReact();
 
     expect(acceptInviteMock).toHaveBeenCalledWith("pcp_invite_test", { requestType: "human" });
-    expect(container.textContent).toContain("Request to join Acme Robotics");
-    expect(container.textContent).toContain("Your request is awaiting approval.");
+    expect(container.textContent).toContain("Acme Robotics への参加リクエスト");
+    expect(container.textContent).toContain("リクエストは承認待ちです。");
     expect(container.textContent).toContain(
-      "Ask someone with permission to approve join requests to visit Settings → Members to approve your request.",
+      "参加リクエストの承認権限を持つ担当者に、設定 → メンバー からリクエストを承認するよう依頼してください。",
     );
     expect(container.querySelector('img[alt="Acme Robotics logo"]')).not.toBeNull();
     expect(container.textContent).not.toContain("http://localhost/company/settings/members");
@@ -606,11 +607,11 @@ describe("InviteLandingPage", () => {
     // permission to view, which renders a misleading "No company access"
     // panel and makes the invite flow look broken. See #6784.
     const approvalAnchors = Array.from(container.querySelectorAll("a")).filter(
-      (link) => link.textContent === "Settings → Members",
+      (link) => link.textContent === "設定 → メンバー",
     );
     expect(approvalAnchors).toHaveLength(0);
     const approvalMentions =
-      container.textContent?.match(/Settings → Members/g) ?? [];
+      container.textContent?.match(/設定 → メンバー/g) ?? [];
     expect(approvalMentions).toHaveLength(2);
 
     await act(async () => {
@@ -738,7 +739,8 @@ describe("InviteLandingPage", () => {
 
     expect(acceptInviteMock).not.toHaveBeenCalled();
     expect(container.querySelector('[data-testid="invite-inline-auth"]')).not.toBeNull();
-    expect(container.textContent).toContain("Create your account");
+    // The intro paragraph also contains this phrase in Japanese, so check the heading itself.
+    expect(Array.from(container.querySelectorAll("h2"), (heading) => heading.textContent)).toContain("アカウントを作成");
     expect(container.querySelector('[data-testid="invite-pending-approval"]')).toBeNull();
 
     await act(async () => {
@@ -774,7 +776,7 @@ describe("InviteLandingPage", () => {
     expect(inputValueSetter).toBeTypeOf("function");
 
     const existingAccountButton = Array.from(container.querySelectorAll("button")).find(
-      (button) => button.textContent === "I already have an account",
+      (button) => button.textContent === "すでにアカウントをお持ちの方",
     );
     expect(existingAccountButton).not.toBeNull();
 
@@ -877,7 +879,7 @@ describe("InviteLandingPage", () => {
 
       const inputValueSetter = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")?.set;
       const existingAccountButton = Array.from(container.querySelectorAll("button")).find(
-        (button) => button.textContent === "I already have an account",
+        (button) => button.textContent === "すでにアカウントをお持ちの方",
       );
       await act(async () => {
         existingAccountButton?.dispatchEvent(new MouseEvent("click", { bubbles: true }));
@@ -919,7 +921,7 @@ describe("InviteLandingPage", () => {
       });
       expect(setSelectedCompanyIdMock).not.toHaveBeenCalled();
       expect(acceptInviteMock).toHaveBeenCalledWith("pcp_invite_test", { requestType: "human" });
-      expect(container.textContent).toContain("Request to join Acme Robotics");
+      expect(container.textContent).toContain("Acme Robotics への参加リクエスト");
 
       await act(async () => {
         root.unmount();
@@ -956,9 +958,9 @@ describe("InviteLandingPage", () => {
       await flushReact();
 
       expect(listCompaniesMock).toHaveBeenCalled();
-      expect(container.textContent).not.toContain("Already in this organization");
+      expect(container.textContent).not.toContain("すでにこの組織に参加済みです");
       expect(acceptInviteMock).toHaveBeenCalledWith("pcp_invite_test", { requestType: "human" });
-      expect(container.textContent).toContain("Request to join Acme Robotics");
+      expect(container.textContent).toContain("Acme Robotics への参加リクエスト");
 
       await act(async () => {
         root.unmount();
@@ -1005,7 +1007,7 @@ describe("InviteLandingPage", () => {
       await flushReact();
       await flushReact();
 
-      expect(container.textContent).toContain("Already in this organization");
+      expect(container.textContent).toContain("すでにこの組織に参加済みです");
       expect(acceptInviteMock).not.toHaveBeenCalled();
 
       await act(async () => {
@@ -1037,13 +1039,13 @@ describe("InviteLandingPage", () => {
     await flushReact();
     await flushReact();
 
-    expect(container.textContent).toContain("Join Acme Robotics");
-    expect(container.textContent).toContain("Already in this organization");
-    expect(container.textContent).toContain("This account already belongs to Acme Robotics.");
+    expect(container.textContent).toContain("Acme Robotics に参加");
+    expect(container.textContent).toContain("すでにこの組織に参加済みです");
+    expect(container.textContent).toContain("このアカウントはすでに Acme Robotics に所属しています。");
     expect(acceptInviteMock).not.toHaveBeenCalled();
 
     const openButton = Array.from(container.querySelectorAll("button")).find(
-      (button) => button.textContent === "Open organization",
+      (button) => button.textContent === "組織を開く",
     );
     expect(openButton).not.toBeNull();
 
@@ -1121,7 +1123,7 @@ describe("InviteLandingPage", () => {
     await flushReact();
 
     expect(acceptInviteMock).toHaveBeenCalledWith("pcp_invite_test", { requestType: "human" });
-    expect(container.textContent).toContain("Request to join Acme Robotics");
+    expect(container.textContent).toContain("Acme Robotics への参加リクエスト");
 
     await act(async () => {
       root.unmount();
@@ -1162,8 +1164,8 @@ describe("InviteLandingPage", () => {
     });
     await flushReact();
 
-    expect(container.textContent).toContain("Checking your access...");
-    expect(container.textContent).not.toContain("Accept organization invite");
+    expect(container.textContent).toContain("アクセス権を確認中...");
+    expect(container.textContent).not.toContain("組織への招待を承諾");
     expect(acceptInviteMock).not.toHaveBeenCalled();
 
     await act(async () => {
@@ -1174,7 +1176,7 @@ describe("InviteLandingPage", () => {
     await flushReact();
 
     expect(acceptInviteMock).toHaveBeenCalledWith("pcp_invite_test", { requestType: "human" });
-    expect(container.textContent).toContain("Request to join Acme Robotics");
+    expect(container.textContent).toContain("Acme Robotics への参加リクエスト");
 
     await act(async () => {
       root.unmount();

@@ -106,7 +106,7 @@ describe("JoinRequestQueue", () => {
 
     expect(listJoinRequestsMock).toHaveBeenCalledTimes(2);
     expect(container.textContent).toContain("Board User");
-    expect(container.textContent).toContain("Join Request Queue");
+    expect(container.textContent).toContain("参加リクエストキュー");
     expect(container.querySelector('[data-query-view="error"]')).toBeNull();
     expect(container.textContent).not.toContain("Paperclip is restarting.");
     expect(container.textContent).not.toContain("tenant_app_unavailable");
@@ -119,10 +119,10 @@ describe("JoinRequestQueue", () => {
     const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
     const root = await renderPage(client);
 
-    expect(container.textContent).toContain("Couldn't load join requests");
+    expect(container.textContent).toContain("失敗しました: 参加リクエストの読み込み");
     expect(container.querySelector('[data-query-view="error"]')).not.toBeNull();
     const retryButton = Array.from(container.querySelectorAll("button")).find(
-      (button) => button.textContent === "Retry",
+      (button) => button.textContent === "再試行",
     );
     expect(retryButton).toBeTruthy();
 
@@ -144,7 +144,7 @@ describe("JoinRequestQueue", () => {
     const root = await renderPage(client);
 
     expect(container.textContent).toContain(
-      "You do not have permission to review join requests for this organization.",
+      "この組織の参加リクエストを確認する権限がありません。",
     );
     expect(container.querySelector('[data-query-view="error"]')).toBeNull();
 

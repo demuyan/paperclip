@@ -292,7 +292,7 @@ describe("ExecutionWorkspaceDetail linkedIssues cache and readiness", () => {
     });
 
     await vi.waitFor(() => {
-      expect(container.textContent).toContain("Loading workspace operations");
+      expect(container.textContent).toContain("ワークスペース操作を読み込み中");
     });
     expect(state.usePageContentReady.mock.calls.at(-1)?.[0]).toBe(false);
 

@@ -26,6 +26,7 @@
 
 import { useCallback, type ReactNode } from "react";
 import { AlertTriangle, RefreshCcw } from "lucide-react";
+import { t } from "@/i18n";
 import { classifyError, describeError, isTransientError, type ErrorKind } from "@/api/errors";
 import { PageSkeleton } from "@/components/PageSkeleton";
 import { Button } from "@/components/ui/button";
@@ -153,7 +154,7 @@ export function QueryErrorState({ error, size = "panel", action, onRetry, retryi
       disabled={retrying}
     >
       <RefreshCcw aria-hidden="true" className={cn(retrying && "animate-spin")} />
-      {retrying ? "Retrying…" : "Retry"}
+      {retrying ? t("errorCopy.retrying") : t("errorCopy.retry")}
     </Button>
   ) : null;
 

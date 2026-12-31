@@ -69,17 +69,17 @@ describe("Companies lifecycle actions", () => {
   it.each([["owner", true, true], ["admin", true, false], ["member", false, false]])(
     "%s sees unarchive=%s and delete=%s", async (role, unarchive, del) => {
       await render(role);
-      expect(Boolean(button("Rename"))).toBe(true);
-      expect(Boolean(button("Unarchive"))).toBe(unarchive);
-      expect(Boolean(button("Delete Organization"))).toBe(del);
+      expect(Boolean(button("名前を変更"))).toBe(true);
+      expect(Boolean(button("アーカイブ解除"))).toBe(unarchive);
+      expect(Boolean(button("組織を削除"))).toBe(del);
     });
 
   it("shows the server's reason when deletion is refused", async () => {
     remove.mockRejectedValue(new ApiError("Only an organization owner can delete this organization.", 403,
       { error: "Only an organization owner can delete this organization." }));
     await render("owner");
-    act(() => button("Delete Organization")!.click());
-    act(() => button("Delete")!.click());
+    act(() => button("組織を削除")!.click());
+    act(() => button("削除")!.click());
     await settle();
     expect(container.querySelector('[role="alert"]')?.textContent).toBe("Only an organization owner can delete this organization.");
   });

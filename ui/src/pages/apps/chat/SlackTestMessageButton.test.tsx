@@ -30,8 +30,8 @@ it("masks Slack account names and ids in session replay", async () => {
   mocks.sendSlackTestMessage.mockResolvedValue({ status: "connection_required", nextCursor: null,
     accounts: [{ id: "U0PELLWORTH", name: "Delphine Pellworth" }] });
   await act(async () => root.render(<QueryClientProvider client={client}><SlackTestMessageButton endpointId="endpoint" /></QueryClientProvider>));
-  await act(async () => [...container.querySelectorAll("button")].find(button => button.textContent === "Send me a test message")!.click());
+  await act(async () => [...container.querySelectorAll("button")].find(button => button.textContent === "自分にテストメッセージを送信")!.click());
   expect(replayLeaks("Delphine Pellworth", document.body)).toEqual({ rendered: true, recorded: false });
   expect(replayLeaks("U0PELLWORTH", document.body)).toEqual({ rendered: true, recorded: false });
-  expect(replayLeaks("Connect your Slack account", document.body)).toEqual({ rendered: true, recorded: false });
+  expect(replayLeaks("Slack アカウントを接続", document.body)).toEqual({ rendered: true, recorded: false });
 });

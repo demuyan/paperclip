@@ -350,9 +350,9 @@ describe("Costs readiness, period switches, and skipped subscription refresh", (
     });
 
     await vi.waitFor(() => {
-      expect(container.querySelector('[aria-label="Builder costs"]')).not.toBeNull();
+      expect(container.querySelector('[aria-label="Builder のコスト"]')).not.toBeNull();
     });
-    expect(container.textContent).not.toContain("Updating figures for the selected period");
+    expect(container.textContent).not.toContain("選択期間のデータを更新中");
 
     let resolveSummary!: (value: typeof defaultSummary) => void;
     let resolveByAgent!: (value: typeof builderRow[]) => void;
@@ -369,9 +369,9 @@ describe("Costs readiness, period switches, and skipped subscription refresh", (
       await act(async () => {
         button!.click();
       });
-      expect(container.querySelector('[aria-label="Builder costs"]')).not.toBeNull();
+      expect(container.querySelector('[aria-label="Builder のコスト"]')).not.toBeNull();
       expect(container.querySelectorAll(".animate-pulse")).toHaveLength(0);
-      expect(container.textContent).toContain("Updating figures for the selected period — showing previous period while loading…");
+      expect(container.textContent).toContain("選択期間のデータを更新中 — 読み込み中は前の期間のデータを表示しています…");
       expect(container.querySelector('[aria-busy="true"]')).not.toBeNull();
     }
 
@@ -382,7 +382,7 @@ describe("Costs readiness, period switches, and skipped subscription refresh", (
     });
 
     await vi.waitFor(() => {
-      expect(container.textContent).not.toContain("Updating figures for the selected period");
+      expect(container.textContent).not.toContain("選択期間のデータを更新中");
       expect(container.querySelector('[aria-busy="true"]')).toBeNull();
     });
 

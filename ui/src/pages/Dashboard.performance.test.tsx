@@ -409,7 +409,7 @@ describe("Dashboard and ActiveAgentsPanel waterfall elimination", () => {
 
     await vi.waitFor(() => {
       expect(container.textContent).toContain("Visible task");
-      expect(container.textContent).toContain("Task unavailable");
+      expect(container.textContent).toContain("タスクを取得できません");
     });
     expect(container.textContent).not.toContain("Revoked secret task");
     expect(container.textContent).not.toContain("ACME-SECRET");

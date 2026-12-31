@@ -242,14 +242,15 @@ describe("CompanyAccess", () => {
     expect(container.textContent).not.toContain("Members can collaborate across the company by default");
     expect(container.textContent).not.toContain("Core keeps this page focused on membership");
     expect(container.textContent).not.toContain("Manage human company memberships and status here");
-    expect(container.textContent).toContain("Pending human joins");
-    expect(container.textContent).toContain("Name");
-    expect(container.textContent).toContain("Email");
+    expect(container.textContent).toContain("承認待ちのユーザー参加リクエスト");
+    expect(container.textContent).toContain("名前");
+    expect(container.textContent).toContain("メールアドレス");
     expect(container.querySelector('[data-slot="avatar"]')).not.toBeNull();
     expect(container.textContent).not.toContain("Grants");
     expect(container.textContent).not.toContain("explicit grants");
     expect(container.textContent).not.toContain("Assign scoped tasks");
     expect(container.textContent).not.toContain("Agents");
+    expect(container.textContent).not.toContain("エージェント");
     expect(container.textContent).not.toContain("Pending agent joins");
     expect(container.textContent).not.toContain("Open join request queue");
     expect(container.textContent).not.toContain("Manage invites");
@@ -258,7 +259,7 @@ describe("CompanyAccess", () => {
     expect(container.textContent).not.toContain("Pending user joins");
 
     const editButton = Array.from(container.querySelectorAll("button")).find(
-      (button) => button.textContent === "Edit",
+      (button) => button.textContent === "編集",
     );
     expect(editButton).toBeTruthy();
 
@@ -267,7 +268,7 @@ describe("CompanyAccess", () => {
     });
     await flushReact();
 
-    expect(document.body.textContent).toContain("Update organization role and membership status");
+    expect(document.body.textContent).toContain("の組織ロールとメンバーシップステータスを更新します。");
     expect(document.body.textContent).not.toContain("Implicit grants from role");
     expect(document.body.textContent).not.toContain("permissionKey");
 
@@ -293,7 +294,7 @@ describe("CompanyAccess", () => {
     await flushReact();
 
     const editButton = Array.from(container.querySelectorAll("button")).find(
-      (button) => button.textContent === "Edit",
+      (button) => button.textContent === "編集",
     );
     expect(editButton).toBeTruthy();
 
@@ -303,7 +304,7 @@ describe("CompanyAccess", () => {
     await flushReact();
 
     const saveButton = Array.from(document.body.querySelectorAll("button")).find(
-      (button) => button.textContent === "Save member",
+      (button) => button.textContent === "メンバーを保存",
     );
     expect(saveButton).toBeTruthy();
 
@@ -339,7 +340,7 @@ describe("CompanyAccess", () => {
     await flushReact();
 
     const removeButtons = Array.from(container.querySelectorAll("button")).filter(
-      (button) => button.textContent?.includes("Remove"),
+      (button) => button.textContent?.includes("削除"),
     );
     expect(removeButtons.length).toBeGreaterThan(0);
 
@@ -348,7 +349,7 @@ describe("CompanyAccess", () => {
     });
     await flushReact();
 
-    expect(document.body.textContent).toContain("Remove member");
+    expect(document.body.textContent).toContain("メンバーを削除");
     expect(document.body.textContent).toContain("Assigned to removed user");
 
     const reassignmentSelect = document.body.querySelector("select");
@@ -359,7 +360,7 @@ describe("CompanyAccess", () => {
     });
 
     const confirmButton = Array.from(document.body.querySelectorAll("button")).find(
-      (button) => button.textContent === "Remove member",
+      (button) => button.textContent === "メンバーを削除",
     );
     expect(confirmButton).toBeTruthy();
 
@@ -427,7 +428,7 @@ describe("CompanyAccess", () => {
 
     expect(container.textContent).not.toContain("Company admins cannot be removed from company access.");
     const removeButton = Array.from(container.querySelectorAll("button")).find(
-      (button) => button.textContent?.includes("Remove"),
+      (button) => button.textContent?.includes("削除"),
     );
     expect(removeButton).toBeTruthy();
     expect(removeButton).toHaveProperty("disabled", true);
@@ -489,10 +490,10 @@ describe("CompanyAccess", () => {
     });
     await flushReact();
 
-    expect(container.textContent).toContain("Advanced Permissions");
-    expect(container.textContent).toContain("Advanced permissions unavailable");
-    expect(container.textContent).toContain("Open Members");
-    expect(container.textContent).toContain("Open Invites");
+    expect(container.textContent).toContain("高度な権限");
+    expect(container.textContent).toContain("高度な権限は利用できません");
+    expect(container.textContent).toContain("メンバーを開く");
+    expect(container.textContent).toContain("招待を開く");
 
     await act(async () => {
       root.unmount();
@@ -543,8 +544,8 @@ describe("CompanyAccess invites tab", () => {
     const root = await renderPage();
 
     const tabLabels = [...container.querySelectorAll('[role="tab"]')].map((tab) => tab.textContent);
-    expect(tabLabels).toEqual(["Members", "Invites"]);
-    expect(container.textContent).toContain("Organization Members");
+    expect(tabLabels).toEqual(["メンバー", "招待"]);
+    expect(container.textContent).toContain("組織メンバー");
     expect(container.textContent).not.toContain("Invite a person");
     expect(container.textContent).not.toContain("Invite people");
 
@@ -573,7 +574,7 @@ describe("CompanyAccess invites tab", () => {
 
     expect(container.querySelectorAll('[role="tab"]')).toHaveLength(0);
     expect(container.textContent).not.toContain("Invite a person");
-    expect(container.textContent).toContain("Organization Members");
+    expect(container.textContent).toContain("組織メンバー");
     expect(listInvitesMock).not.toHaveBeenCalled();
 
     await act(async () => {
@@ -659,10 +660,10 @@ describe("CompanyAccess read resilience", () => {
     const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
     const root = await renderPage(client);
 
-    expect(container.textContent).toContain("Couldn't load organization members");
+    expect(container.textContent).toContain("失敗しました: 組織メンバーの読み込み");
     expect(container.querySelector('[data-query-view="error"]')).not.toBeNull();
     const retryButton = Array.from(container.querySelectorAll("button")).find(
-      (button) => button.textContent === "Retry",
+      (button) => button.textContent === "再試行",
     );
     expect(retryButton).toBeTruthy();
 
@@ -683,7 +684,7 @@ describe("CompanyAccess read resilience", () => {
     const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
     const root = await renderPage(client);
 
-    expect(container.textContent).toContain("You do not have permission to manage organization members.");
+    expect(container.textContent).toContain("組織のメンバーを管理する権限がありません。");
     expect(container.querySelector('[data-query-view="error"]')).toBeNull();
 
     await act(async () => root.unmount());

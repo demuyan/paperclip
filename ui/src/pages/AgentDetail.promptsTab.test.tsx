@@ -106,11 +106,11 @@ describe("PromptsTab selection and draft preservation on bundle refresh", () => 
     });
 
     await waitForCondition(() => {
-      expect(container.querySelector('button[aria-label="Edit notes/context.txt"]')).toBeTruthy();
+      expect(container.querySelector('button[aria-label="notes/context.txt を編集"]')).toBeTruthy();
     });
 
     // Enter edit mode on notes/context.txt and type an unsaved draft.
-    const editButton = container.querySelector('button[aria-label="Edit notes/context.txt"]') as HTMLButtonElement | null;
+    const editButton = container.querySelector('button[aria-label="notes/context.txt を編集"]') as HTMLButtonElement | null;
     await act(async () => {
       editButton!.click();
     });
@@ -146,9 +146,9 @@ describe("PromptsTab selection and draft preservation on bundle refresh", () => 
       const soulRow = Array.from(
         container.querySelectorAll<HTMLElement>(".agent-instruction-file-row"),
       ).find((row) => row.textContent?.includes("SOUL.md"));
-      expect(soulRow?.textContent).toContain("ROOT");
+      expect(soulRow?.textContent).toContain("ルート");
     });
-    expect(container.querySelector('button[aria-label="Stop editing notes/context.txt"]')).toBeTruthy();
+    expect(container.querySelector('button[aria-label="notes/context.txt の編集を終了"]')).toBeTruthy();
     expect((container.querySelector("textarea") as HTMLTextAreaElement | null)?.value).toBe(
       "Unsaved supporting draft",
     );
@@ -213,10 +213,10 @@ describe("PromptsTab selection and draft preservation on bundle refresh", () => 
     });
 
     await waitForCondition(() => {
-      expect(container.querySelector('button[aria-label="Edit source for AGENTS.md"]')).toBeTruthy();
+      expect(container.querySelector('button[aria-label="AGENTS.md のソースを編集"]')).toBeTruthy();
     });
     await act(async () => {
-      container.querySelector<HTMLButtonElement>('button[aria-label="Edit source for AGENTS.md"]')!.click();
+      container.querySelector<HTMLButtonElement>('button[aria-label="AGENTS.md のソースを編集"]')!.click();
     });
     expect(container.querySelector('[data-testid="instructions-text-editor"]')).toBeTruthy();
 
@@ -229,7 +229,7 @@ describe("PromptsTab selection and draft preservation on bundle refresh", () => 
     await waitForCondition(() => {
       expect(container.textContent).toContain("SOUL.md");
       expect(container.textContent).toContain("context.txt");
-      expect(container.querySelector('button[aria-label="Edit SOUL.md"]')).toBeTruthy();
+      expect(container.querySelector('button[aria-label="SOUL.md を編集"]')).toBeTruthy();
       expect(container.querySelector('[data-testid="instructions-markdown-preview"]')?.textContent).toContain("Content for SOUL.md");
       expect(container.querySelector('[data-testid="instructions-text-editor"]')).toBeNull();
     });
@@ -340,10 +340,10 @@ describe("PromptsTab selection and draft preservation on bundle refresh", () => 
     });
 
     await waitForCondition(() => {
-      expect(container.querySelector('button[aria-label="Edit notes/context.txt"]')).toBeTruthy();
+      expect(container.querySelector('button[aria-label="notes/context.txt を編集"]')).toBeTruthy();
     });
 
-    const editButton = container.querySelector('button[aria-label="Edit notes/context.txt"]') as HTMLButtonElement;
+    const editButton = container.querySelector('button[aria-label="notes/context.txt を編集"]') as HTMLButtonElement;
     await act(async () => {
       editButton.click();
     });
@@ -372,9 +372,9 @@ describe("PromptsTab selection and draft preservation on bundle refresh", () => 
     await waitForCondition(() => {
       expect(container.textContent).toContain("SOUL.md");
       expect(container.textContent).toContain("context.txt");
-      expect(container.querySelector('[role="alert"]')?.textContent).toContain("notes/context.txt was deleted");
+      expect(container.querySelector('[role="alert"]')?.textContent).toContain("notes/context.txt はこのエディター外で削除されました");
     });
-    expect(container.querySelector('button[aria-label="Stop editing notes/context.txt"]')).toBeTruthy();
+    expect(container.querySelector('button[aria-label="notes/context.txt の編集を終了"]')).toBeTruthy();
     expect((container.querySelector("textarea") as HTMLTextAreaElement | null)?.value).toBe(
       "Draft after external removal",
     );
@@ -411,7 +411,7 @@ describe("PromptsTab selection and draft preservation on bundle refresh", () => 
 
     // Explicit user recovery: click "Recreate file" to save with baseHash: null.
     const recreateButton = Array.from(container.querySelectorAll("button")).find(
-      (button) => button.textContent === "Recreate file",
+      (button) => button.textContent === "ファイルを再作成",
     );
     expect(recreateButton).toBeTruthy();
     await act(async () => {
@@ -516,11 +516,11 @@ describe("PromptsTab selection and draft preservation on bundle refresh", () => 
     });
 
     await waitForCondition(() => {
-      expect(container.querySelector('button[aria-label="Edit notes/context.txt"]')).toBeTruthy();
+      expect(container.querySelector('button[aria-label="notes/context.txt を編集"]')).toBeTruthy();
     });
 
     await act(async () => {
-      (container.querySelector('button[aria-label="Edit notes/context.txt"]') as HTMLButtonElement).click();
+      (container.querySelector('button[aria-label="notes/context.txt を編集"]') as HTMLButtonElement).click();
     });
 
     await waitForCondition(() => {
@@ -547,12 +547,12 @@ describe("PromptsTab selection and draft preservation on bundle refresh", () => 
 
     await waitForCondition(() => {
       expect(saveInstructionsFileMock).toHaveBeenCalledTimes(1);
-      expect(container.querySelector('[role="alert"]')?.textContent).toContain("notes/context.txt was deleted");
+      expect(container.querySelector('[role="alert"]')?.textContent).toContain("notes/context.txt はこのエディター外で削除されました");
     });
     expect((container.querySelector("textarea") as HTMLTextAreaElement | null)?.value).toBe("Draft to discard");
 
     const discardButton = Array.from(container.querySelectorAll("button")).find(
-      (button) => button.textContent === "Discard draft",
+      (button) => button.textContent === "下書きを破棄",
     );
     expect(discardButton).toBeTruthy();
     await act(async () => {
@@ -561,7 +561,7 @@ describe("PromptsTab selection and draft preservation on bundle refresh", () => 
 
     await waitForCondition(() => {
       expect(latestDirty).toBe(false);
-      expect(container.querySelector('button[aria-label="Edit AGENTS.md"]')).toBeTruthy();
+      expect(container.querySelector('button[aria-label="AGENTS.md を編集"]')).toBeTruthy();
     });
     expect(saveInstructionsFileMock).toHaveBeenCalledTimes(1);
     expect(container.querySelector('[role="alert"]')).toBeNull();
@@ -628,11 +628,11 @@ describe("PromptsTab selection and draft preservation on bundle refresh", () => 
     });
 
     await waitForCondition(() => {
-      expect(container.querySelector('button[aria-label="Edit AGENTS.md"]')).toBeTruthy();
+      expect(container.querySelector('button[aria-label="AGENTS.md を編集"]')).toBeTruthy();
     });
 
     await act(async () => {
-      (container.querySelector('button[aria-label="Edit AGENTS.md"]') as HTMLButtonElement).click();
+      (container.querySelector('button[aria-label="AGENTS.md を編集"]') as HTMLButtonElement).click();
     });
 
     await waitForCondition(() => {
@@ -676,10 +676,10 @@ describe("PromptsTab selection and draft preservation on bundle refresh", () => 
     );
 
     await act(async () => {
-      (container.querySelector('button[aria-label="Stop editing AGENTS.md"]') as HTMLButtonElement).click();
+      (container.querySelector('button[aria-label="AGENTS.md の編集を終了"]') as HTMLButtonElement).click();
     });
     await waitForCondition(() => {
-      expect(container.querySelector('button[aria-label="Edit AGENTS.md"]')).toBeTruthy();
+      expect(container.querySelector('button[aria-label="AGENTS.md を編集"]')).toBeTruthy();
       expect(container.querySelector("img")?.getAttribute("src")).toBe(imagePath);
     });
 
@@ -770,32 +770,32 @@ describe("PromptsTab selection and draft preservation on bundle refresh", () => 
     // load error instead of an empty editable document.
     await waitForCondition(() => {
       expect(instructionsFileMock).toHaveBeenCalled();
-      expect(container.querySelector('[role="alert"]')?.textContent).toContain("Couldn't load instruction files");
+      expect(container.querySelector('[role="alert"]')?.textContent).toContain("失敗しました: 指示ファイルの読み込み");
     });
     expect(container.querySelector("textarea")).toBeNull();
-    expect(container.querySelector('button[aria-label="Edit AGENTS.md"]')).toBeNull();
-    expect(container.querySelector('button[aria-label="Edit source for AGENTS.md"]')).toBeNull();
+    expect(container.querySelector('button[aria-label="AGENTS.md を編集"]')).toBeNull();
+    expect(container.querySelector('button[aria-label="AGENTS.md のソースを編集"]')).toBeNull();
     expect(latestDirty).toBe(false);
     expect(latestSaveAction).toBeNull();
     expect(saveInstructionsFileMock).not.toHaveBeenCalled();
 
     // Once the bundle loads, editing starts from the saved content, not a blank base.
     bundleFails = false;
-    const retryButton = Array.from(container.querySelectorAll("button")).find((button) => button.textContent === "Retry");
+    const retryButton = Array.from(container.querySelectorAll("button")).find((button) => button.textContent === "再試行");
     expect(retryButton).toBeTruthy();
     await act(async () => {
       retryButton!.click();
     });
     await waitForCondition(() => {
-      expect(container.querySelector('button[aria-label="Edit AGENTS.md"]')).toBeTruthy();
+      expect(container.querySelector('button[aria-label="AGENTS.md を編集"]')).toBeTruthy();
     });
     await act(async () => {
-      (container.querySelector('button[aria-label="Edit AGENTS.md"]') as HTMLButtonElement).click();
+      (container.querySelector('button[aria-label="AGENTS.md を編集"]') as HTMLButtonElement).click();
     });
     await waitForCondition(() => {
       expect((container.querySelector("textarea") as HTMLTextAreaElement | null)?.value).toBe(editorInstructions);
     });
-    const sourceButton = container.querySelector<HTMLButtonElement>('button[aria-label="Edit source for AGENTS.md"]');
+    const sourceButton = container.querySelector<HTMLButtonElement>('button[aria-label="AGENTS.md のソースを編集"]');
     expect(sourceButton).toBeTruthy();
     await act(async () => sourceButton!.click());
     const sourceEditor = container.querySelector<HTMLTextAreaElement>('[data-testid="instructions-text-editor"]');

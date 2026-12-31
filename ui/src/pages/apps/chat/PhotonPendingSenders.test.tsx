@@ -2,7 +2,13 @@
 import { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
+import { i18n } from "@/i18n";
+import { DEFAULT_LOCALE } from "@/i18n/locales";
+
+// These tests assert the English copy, so pin the locale for this file.
+beforeAll(async () => { await i18n.changeLanguage("en"); });
+afterAll(async () => { await i18n.changeLanguage(DEFAULT_LOCALE); });
 import {
   MAX_VISIBLE_PENDING_SENDERS,
   PhotonPendingSenders,
@@ -123,11 +129,11 @@ describe("PhotonPendingSenders", () => {
     });
     await flush();
 
-    expect(container.textContent).toContain("1 sender waiting to link");
+    expect(container.textContent).toContain("1 件の送信者がリンク待ち");
     expect(container.textContent).toContain("+15550002222");
 
     const createBtn = [...container.querySelectorAll("button")].find(
-      (btn) => btn.textContent?.includes("Create confirmation link"),
+      (btn) => btn.textContent?.includes("確認リンクを作成"),
     );
     expect(createBtn).toBeTruthy();
 
@@ -137,9 +143,9 @@ describe("PhotonPendingSenders", () => {
     await flush();
 
     expect(chatEndpointsApi.createLinkIntent).toHaveBeenCalledWith("ep-1", "p-2");
-    expect(container.textContent).toContain("Confirm +15550002222");
+    expect(container.textContent).toContain("+15550002222 を確認");
     const openLink = [...container.querySelectorAll("a")].find(
-      (a) => a.textContent?.includes("Open confirmation"),
+      (a) => a.textContent?.includes("確認ページを開く"),
     );
     expect(openLink?.getAttribute("href")).toContain("/chat-identity/confirm?token=abc123");
   });
@@ -165,15 +171,15 @@ describe("PhotonPendingSenders", () => {
     });
     await flush();
 
-    expect(container.textContent).toContain("150 senders waiting to link");
+    expect(container.textContent).toContain("150 件の送信者がリンク待ち");
     const rows = container.querySelectorAll('[role="listitem"]');
     expect(rows.length).toBe(MAX_VISIBLE_PENDING_SENDERS);
     const actionButtons = [...container.querySelectorAll("button")].filter(
-      (btn) => btn.textContent?.includes("Create confirmation link"),
+      (btn) => btn.textContent?.includes("確認リンクを作成"),
     );
     expect(actionButtons.length).toBe(MAX_VISIBLE_PENDING_SENDERS);
     expect(container.textContent).toContain(
-      `Showing first ${MAX_VISIBLE_PENDING_SENDERS} of 150 pending senders.`,
+      `保留中の送信者 150 件のうち最初の ${MAX_VISIBLE_PENDING_SENDERS} 件を表示しています。`,
     );
   });
 });

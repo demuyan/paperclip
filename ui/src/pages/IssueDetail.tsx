@@ -23,7 +23,7 @@ import {
   useStopStartingRun,
 } from "../hooks/useStopStartingRun";
 import { grokBotApi } from "@/api/grokBot";
-import { GROK_BOT_APPROVAL_GUIDANCE } from "@/components/GrokBotWorkSummary";
+import { grokBotApprovalGuidance } from "@/components/GrokBotWorkSummary";
 import { WorkspaceBaseRefRecoveryProvider } from "../components/WorkspaceBaseRefRecovery";
 import { WorkspaceRetryControl } from "../components/WorkspaceRetryButton";
 import { isLockedIssueStub, LockedIssueChip } from "@/components/LockedIssueChip";
@@ -3122,7 +3122,7 @@ const IssueDetailChatTab = memo(function IssueDetailChatTab({
               tryAgainNoLiveExecutionPathPending
             }
             footer={grokWork || stopGrokWork.error || classicQueuedDeliveryError ? <>
-              {grokWork && <p className="text-xs text-muted-foreground">Grok Bot で実行中 · 使用量は報告されません。「Paperclip 作業を停止」はこのセッションの権限を取り消しますが、リモート実行は継続する場合があります。{interruptibleIssueRun?.status === "running" ? GROK_BOT_APPROVAL_GUIDANCE : "確認するには Grok Bot デスクトップアプリを開いてください。"}</p>}
+              {grokWork && <p className="text-xs text-muted-foreground">Grok Bot で実行中 · 使用量は報告されません。「Paperclip 作業を停止」はこのセッションの権限を取り消しますが、リモート実行は継続する場合があります。{interruptibleIssueRun?.status === "running" ? grokBotApprovalGuidance() : "確認するには Grok Bot デスクトップアプリを開いてください。"}</p>}
               {stopGrokWork.error && <p role="alert" className="text-sm text-destructive">{describeError(stopGrokWork.error).body}</p>}
               {classicQueuedDeliveryError && <p role="status" className="text-sm text-destructive">{classicQueuedDeliveryError}</p>}
               {footer}

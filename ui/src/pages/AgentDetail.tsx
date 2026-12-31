@@ -3,7 +3,7 @@ import { companyProjectsQuery } from "@/lib/company-projects-query";
 import { describeError } from "../api/errors";
 import { useSelectedHeartbeatRun } from "../hooks/useSelectedHeartbeatRun";
 import { grokBotApi } from "@/api/grokBot";
-import { GROK_BOT_APPROVAL_GUIDANCE } from "@/components/GrokBotWorkSummary";
+import { grokBotApprovalGuidance } from "@/components/GrokBotWorkSummary";
 import { PrimaryAgentCrownButton } from "@/components/primary-agent/PrimaryAgentPresentation";
 import { AiConnectionPoolRunDetails } from "@/components/ai-connections/AiConnectionPoolRunDetails";
 import { findManagedAiHarnessForAgent } from "@/components/ai-connections/managed-harness";
@@ -3806,7 +3806,7 @@ export function RunDetail({ run: initialRun, agentRouteId, adapterType, adapterC
           break-glass handlers as the task detail page. */}
       <RunWorkspaceRecoverySurface run={run} />
       <AiConnectionPoolRunDetails context={run.contextSnapshot} />
-      {grokWork && <p className="text-sm text-muted-foreground">Grok Bot で実行されます。使用量は報告されません。このセッションを停止すると Paperclip の権限が取り消されますが、リモート実行は継続する場合があります。このビューには Paperclip が報告したアクティビティが表示されます。{isRunning ? GROK_BOT_APPROVAL_GUIDANCE : "確認するには Grok Bot デスクトップアプリを開いてください。"}</p>}
+      {grokWork && <p className="text-sm text-muted-foreground">Grok Bot で実行されます。使用量は報告されません。このセッションを停止すると Paperclip の権限が取り消されますが、リモート実行は継続する場合があります。このビューには Paperclip が報告したアクティビティが表示されます。{isRunning ? grokBotApprovalGuidance() : "確認するには Grok Bot デスクトップアプリを開いてください。"}</p>}
       {/* Run summary card */}
       <div className="border border-border rounded-lg overflow-hidden">
         <div className="flex flex-col sm:flex-row">

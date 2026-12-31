@@ -236,43 +236,43 @@ describe("Search page scope tab dedup and preserved counts", () => {
     expect(searchCalls).toHaveLength(1);
     expect(searchCalls[0]!.path).toBe("/companies/company-1/search?q=performance&scope=all&limit=20");
     expect(searchCalls[0]!.signal).toBeInstanceOf(AbortSignal);
-    expect(readTabBadge("All")).toBe("All23");
-    expect(readTabBadge("Tasks")).toBe("Tasks12");
-    expect(readTabBadge("Projects")).toBe("Projects0");
+    expect(readTabBadge("すべて")).toBe("すべて23");
+    expect(readTabBadge("タスク")).toBe("タスク12");
+    expect(readTabBadge("プロジェクト")).toBe("プロジェクト0");
 
     // Click Projects (0 hits): must fire exactly 1x request AND preserve sibling tab counts!
     await act(async () => {
-      clickTab("Projects");
+      clickTab("プロジェクト");
     });
     await flushReact();
 
     expect(searchCalls).toHaveLength(2);
     expect(searchCalls[1]!.path).toBe("/companies/company-1/search?q=performance&scope=projects&limit=20");
     expect(searchCalls[1]!.signal?.aborted).toBe(false);
-    expect(readTabBadge("All")).toBe("All23");
-    expect(readTabBadge("Tasks")).toBe("Tasks12");
-    expect(readTabBadge("Comments")).toBe("Comments5");
-    expect(readTabBadge("Documents")).toBe("Documents3");
-    expect(readTabBadge("Artifacts")).toBe("Artifacts2");
-    expect(readTabBadge("Agents")).toBe("Agents1");
-    expect(readTabBadge("Projects")).toBe("Projects0");
+    expect(readTabBadge("すべて")).toBe("すべて23");
+    expect(readTabBadge("タスク")).toBe("タスク12");
+    expect(readTabBadge("コメント")).toBe("コメント5");
+    expect(readTabBadge("ドキュメント")).toBe("ドキュメント3");
+    expect(readTabBadge("成果物")).toBe("成果物2");
+    expect(readTabBadge("エージェント")).toBe("エージェント1");
+    expect(readTabBadge("プロジェクト")).toBe("プロジェクト0");
 
     // Click Agents -> Tasks: 1x GET each, zero duplicates.
     await act(async () => {
-      clickTab("Agents");
+      clickTab("エージェント");
     });
     await flushReact();
     expect(searchCalls).toHaveLength(3);
     expect(searchCalls[2]!.path).toBe("/companies/company-1/search?q=performance&scope=agents&limit=20");
 
     await act(async () => {
-      clickTab("Tasks");
+      clickTab("タスク");
     });
     await flushReact();
     expect(searchCalls).toHaveLength(4);
     expect(searchCalls[3]!.path).toBe("/companies/company-1/search?q=performance&scope=issues&limit=20");
-    expect(readTabBadge("All")).toBe("All23");
-    expect(readTabBadge("Tasks")).toBe("Tasks12");
+    expect(readTabBadge("すべて")).toBe("すべて23");
+    expect(readTabBadge("タスク")).toBe("タスク12");
   });
 
   it("aborts superseded in-flight search request on scope switch and skips focus/remount refetches within staleTime", async () => {
@@ -297,7 +297,7 @@ describe("Search page scope tab dedup and preserved counts", () => {
     expect(searchCalls[0]!.signal?.aborted).toBe(false);
 
     await act(async () => {
-      clickTab("Tasks");
+      clickTab("タスク");
     });
     await flushReact();
 
@@ -337,7 +337,7 @@ describe("Search page scope tab dedup and preserved counts", () => {
 
     // Switch to Tasks (pushes history entry ?q=alpha&scope=issues).
     await act(async () => {
-      clickTab("Tasks");
+      clickTab("タスク");
     });
     await flushReact();
     expect(searchCalls).toEqual([
@@ -346,7 +346,7 @@ describe("Search page scope tab dedup and preserved counts", () => {
     ]);
 
     // Simulate typing "beta" (updates committedQuery + replaces URL to ?q=beta&scope=issues).
-    const input = container.querySelector('input[aria-label="Search query"]') as HTMLInputElement;
+    const input = container.querySelector('input[aria-label="検索クエリ"]') as HTMLInputElement;
     expect(input).toBeTruthy();
     const nativeSetter = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")?.set;
     await act(async () => {

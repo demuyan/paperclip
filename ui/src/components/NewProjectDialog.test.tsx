@@ -25,13 +25,13 @@ it.each([true, false])("asks for private repository access only when the provide
   try {
     await act(async () => root.render(<QueryClientProvider client={client}><NewProjectForm companyId="company" onClose={close} /></QueryClientProvider>));
     await act(async () => { await new Promise(resolve => setTimeout(resolve, 0)); });
-    const name = document.querySelector<HTMLInputElement>('input[aria-label="Project name"]')!;
+    const name = document.querySelector<HTMLInputElement>('input[aria-label="プロジェクト名"]')!;
     await act(async () => { Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")!.set!.call(name, "Source project"); name.dispatchEvent(new Event("input", { bubbles: true })); });
     const button = (text: string) => [...document.querySelectorAll("button")].find(button => button.textContent === text)!;
     await act(async () => button("Choose private repo").click());
     await act(async () => { await new Promise(resolve => setTimeout(resolve, 0)); });
     if (requiresGitAuthorization) {
-      expect(button("Create project").disabled).toBe(true);
+      expect(button("プロジェクトを作成").disabled).toBe(true);
       expect(document.body.textContent).toContain("until you revoke access");
       await vi.waitFor(async () => {
         await act(async () => { await new Promise(resolve => setTimeout(resolve, 0)); });
@@ -43,8 +43,8 @@ it.each([true, false])("asks for private repository access only when the provide
       expect(projectsApi.gitAuthorizationOptions).not.toHaveBeenCalled();
       expect(document.querySelector('select[aria-label="GitHub account for project"]')).toBeNull();
     }
-    expect(button("Create project").disabled).toBe(false);
-    await act(async () => button("Create project").click());
+    expect(button("プロジェクトを作成").disabled).toBe(false);
+    await act(async () => button("プロジェクトを作成").click());
     expect(projectsApi.create).toHaveBeenCalledWith("company", expect.objectContaining({ name: "Source project", repositoryIds: ["1"],
       ...(requiresGitAuthorization ? { gitAuthorizationGrantId: "grant" } : {}) }));
     if (!requiresGitAuthorization) expect(vi.mocked(projectsApi.create).mock.calls[0]?.[1]).not.toHaveProperty("gitAuthorizationGrantId");

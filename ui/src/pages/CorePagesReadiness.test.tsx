@@ -504,7 +504,7 @@ describe("Core pages content readiness gates", () => {
       await req.promise;
     });
     await vi.waitFor(() => {
-      expect(container.textContent).toContain("No artifact stacks yet.");
+      expect(container.textContent).toContain("成果物スタックはまだありません。");
       expect(readPageContentGates()).toMatchObject({ contentCount: 1, pendingContentCount: 0 });
     });
 

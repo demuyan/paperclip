@@ -75,10 +75,10 @@ async function openSourceEditor() {
   });
 
   await waitForCondition(() => {
-    expect(container!.querySelector('button[aria-label="Edit source for AGENTS.md"]')).toBeTruthy();
+    expect(container!.querySelector('button[aria-label="AGENTS.md のソースを編集"]')).toBeTruthy();
   });
   await act(async () => {
-    container!.querySelector<HTMLButtonElement>('button[aria-label="Edit source for AGENTS.md"]')!.click();
+    container!.querySelector<HTMLButtonElement>('button[aria-label="AGENTS.md のソースを編集"]')!.click();
   });
   await waitForCondition(() => {
     expect(container!.querySelector('[data-testid="instructions-text-editor"]')).toBeTruthy();

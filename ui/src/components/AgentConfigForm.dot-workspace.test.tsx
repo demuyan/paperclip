@@ -311,14 +311,14 @@ describe("AgentConfigForm Dot workspace access draft environment", () => {
     await flushReact();
     expect(container.textContent).not.toContain("Workspace files and commands");
 
-    const envPicker = container.querySelector<HTMLButtonElement>('[aria-label="Environment override"]');
+    const envPicker = container.querySelector<HTMLButtonElement>('[aria-label="環境の上書き"]');
     expect(envPicker).not.toBeNull();
     await act(async () => {
       envPicker!.click();
     });
     await flushReact();
     const localOption = [...document.querySelectorAll<HTMLElement>('[role="option"]')].find(
-      (option) => option.textContent?.includes("Local"),
+      (option) => option.textContent?.includes("ローカル"),
     );
     expect(localOption).toBeDefined();
     await act(async () => {

@@ -35,8 +35,8 @@ describe("pluginTileState", () => {
 describe("chatEndpointAttention", () => {
   it("says why a chat connection needs the user, and nothing when it is fine", () => {
     expect(chatEndpointAttention({ status: "active", setup: null } as never)).toBeNull();
-    expect(chatEndpointAttention({ status: "draft", setup: null } as never)).toBe("Setup not finished");
-    expect(chatEndpointAttention({ status: "attention", setup: null } as never)).toBe("Needs attention");
-    expect(chatEndpointAttention({ status: "revoked", setup: null } as never)).toBe("Access revoked");
+    expect(chatEndpointAttention({ status: "draft", setup: null } as never)).toBe("設定未完了");
+    expect(chatEndpointAttention({ status: "attention", setup: null } as never)).toBe("要対応");
+    expect(chatEndpointAttention({ status: "revoked", setup: null } as never)).toBe("アクセスが取り消されました");
   });
 });

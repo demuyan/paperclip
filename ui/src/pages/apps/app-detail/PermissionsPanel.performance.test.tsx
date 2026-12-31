@@ -52,7 +52,7 @@ async function setup(focus = "", review = false) {
 }
 
 function setSearch(value: string) {
-  const input = container.querySelector<HTMLInputElement>('[aria-label="Find an action"]')!;
+  const input = container.querySelector<HTMLInputElement>('[aria-label="アクションを検索"]')!;
   Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")!.set!.call(input, value);
   input.dispatchEvent(new Event("input", { bubbles: true }));
 }
@@ -61,7 +61,7 @@ describe("permission form work with a large catalog", () => {
   it("mounts a test dialog only when its Test button is used", async () => {
     await setup();
     expect(dialog).not.toHaveBeenCalled();
-    const test = Array.from(container.querySelectorAll("button")).find(button => button.textContent === "Test")!;
+    const test = Array.from(container.querySelectorAll("button")).find(button => button.textContent === "テスト")!;
     await act(() => test.click());
     expect(dialog).toHaveBeenCalledTimes(1);
     await act(() => Array.from(container.querySelectorAll("button")).find(button => button.textContent === "Close test")!.click());
@@ -71,10 +71,10 @@ describe("permission form work with a large catalog", () => {
   it("bounds rendered rows while bulk permissions still include hidden actions", async () => {
     const { props } = await setup();
     expect(container.querySelectorAll("[data-action-id]").length).toBeLessThanOrEqual(100);
-    const select = container.querySelector<HTMLSelectElement>('select[aria-label="Set every action in Write (250)"]')!;
+    const select = container.querySelector<HTMLSelectElement>('select[aria-label="書き込み (250) のすべてのアクションを設定"]')!;
     await act(() => { select.value = "ask"; select.dispatchEvent(new Event("change", { bubbles: true })); });
     expect(props.onSetActionPermission).toHaveBeenCalledWith(props.canChange.map(entry => entry.id), "ask");
-    const more = Array.from(container.querySelectorAll("button")).find(button => button.textContent === "Show more read actions")!;
+    const more = Array.from(container.querySelectorAll("button")).find(button => button.textContent === "さらに読み取りアクションを表示")!;
     await act(() => more.click());
     expect(container.querySelectorAll("[data-action-id]")).toHaveLength(150);
     await act(() => setSearch("Action 499"));
@@ -94,11 +94,11 @@ describe("permission form work with a large catalog", () => {
     const { props } = await setup("", true);
     expect(container.querySelectorAll('[role="switch"]').length).toBeLessThanOrEqual(50);
     const button = (label: string) => Array.from(container.querySelectorAll("button")).find(button => button.textContent === label)!;
-    await act(() => button("Turn all on").click());
-    expect(container.textContent).toContain("500 of 500 will be on");
-    await act(() => button("Show more new actions").click());
+    await act(() => button("すべてオンにする").click());
+    expect(container.textContent).toContain("500 件中 500 件をオンにします");
+    await act(() => button("さらに新しいアクションを表示").click());
     expect(container.querySelectorAll('[role="switch"]')).toHaveLength(100);
-    await act(() => button("Save choices").click());
+    await act(() => button("選択を保存").click());
     expect(props.onReviewQuarantined).toHaveBeenCalledWith(entries().map(entry => entry.id));
   });
 

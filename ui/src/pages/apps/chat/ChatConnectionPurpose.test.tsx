@@ -65,7 +65,7 @@ describe("ChatEndpointSetup Slackbot entry", () => {
     "provider=slack&purpose=chat",
   ])("opens agent selection directly without a Slack vs Slackbot menu (%s)", async (search) => {
     const view = await renderSetup(search);
-    expect(view.textContent).toContain("Which agent do you want to chat with?");
+    expect(view.textContent).toContain("どのエージェントとチャットしますか？");
     expect(view.textContent).not.toContain("Choose how to connect");
     expect(view.textContent).not.toContain("Use this connection as an agent tool");
   });

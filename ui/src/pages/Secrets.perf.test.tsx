@@ -383,8 +383,8 @@ describe("Company Settings & Secrets UI query cache hygiene", () => {
     });
 
     await vi.waitFor(() => {
-      expect(container.textContent).toContain("2 of 3 added");
-      expect(container.textContent).toContain("1 of 3 added");
+      expect(container.textContent).toContain("3 人中 2 人が追加済み");
+      expect(container.textContent).toContain("3 人中 1 人が追加済み");
     });
 
     expect(mocks.listUserSecretDefinitions).toHaveBeenCalledWith("company-1", { includeCoverage: true });
@@ -552,7 +552,7 @@ describe("Company Settings & Secrets UI query cache hygiene", () => {
     });
 
     await vi.waitFor(() => {
-      expect(container.textContent).toContain("2 of 3 added");
+      expect(container.textContent).toContain("3 人中 2 人が追加済み");
     });
 
     expect(mocks.listUserSecretDefinitions).toHaveBeenCalledTimes(1);

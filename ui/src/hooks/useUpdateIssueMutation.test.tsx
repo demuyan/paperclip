@@ -4,8 +4,15 @@ import { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { onlineManager, QueryClientProvider, type QueryClient } from "@tanstack/react-query";
 import type { Issue } from "@paperclipai/shared";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
+import { i18n } from "@/i18n";
+import { DEFAULT_LOCALE } from "@/i18n/locales";
+
+// These tests assert the English copy, so pin the locale for this file.
+beforeAll(async () => { await i18n.changeLanguage("en"); });
+afterAll(async () => { await i18n.changeLanguage(DEFAULT_LOCALE); });
 import { ApiError } from "@/api/client";
+import { t } from "@/i18n";
 import { createConnectivityStore, ConnectivityProvider, type ConnectivityStore } from "@/lib/connectivity";
 import { createAppQueryClient } from "@/lib/query-client";
 import { queryKeys } from "@/lib/queryKeys";
@@ -345,7 +352,7 @@ describe("useUpdateIssueMutation", () => {
     expect(dialog.querySelectorAll("li")).toHaveLength(5);
     expect(dialog.querySelectorAll("a")).toHaveLength(0);
     expect(Array.from(dialog.querySelectorAll('li [role="img"]'), icon => icon.getAttribute("aria-label")))
-      .toEqual(["Backlog", "Todo", "In Progress", "In Review", "Blocked"]);
+      .toEqual([t("status.backlog"), t("status.todo"), t("status.in_progress"), t("status.in_review"), t("status.blocked")]);
     for (const task of children) {
       expect(dialog.textContent).toContain(task.title);
       expect(dialog.textContent).not.toContain(task.identifier);
@@ -372,7 +379,7 @@ describe("useUpdateIssueMutation", () => {
     await act(async () => current.mutate({ id: "PAP-1", data: { status: "cancelled" } }));
     const dialog = document.querySelector('[role="dialog"]')!;
     expect(Array.from(dialog.querySelectorAll('li [role="img"]'), icon => icon.getAttribute("aria-label")))
-      .toEqual(["Idle", "Monitoring", "Blocked · waiting on 1 active sub-task"]);
+      .toEqual([t("status.idle"), t("status.monitoring"), "ブロック中 · 進行中のサブタスク 1 件を待機中"]);
     expect(dialog.querySelector('li:last-child svg')?.getAttribute("style")).toContain("--status-task-icon-in_queue");
     expect(dialog.querySelectorAll("li button, li a")).toHaveLength(0);
     expect(dialog.textContent).not.toContain("TEST-");
@@ -391,13 +398,13 @@ describe("useUpdateIssueMutation", () => {
 
   it.each([
     { name: "active child", reason: "active_child", state: "covered", stalledIdentifier: null,
-      label: "Blocked · waiting on 1 active sub-task", glyph: "in_queue" },
+      label: "ブロック中 · 進行中のサブタスク 1 件を待機中", glyph: "in_queue" },
     { name: "active dependency", reason: "active_dependency", state: "covered", stalledIdentifier: null,
-      label: "Blocked · covered by 1 active dependency", glyph: "in_queue" },
+      label: "ブロック中 · 進行中の依存タスク 1 件でカバー済み", glyph: "in_queue" },
     { name: "stalled review", reason: "stalled_review", state: "stalled", stalledIdentifier: "TEST-998",
-      label: "Blocked · review stalled with no clear next step", glyph: "blocked" },
+      label: "ブロック中 · 次のステップが不明でレビューが停滞中", glyph: "blocked" },
     { name: "stalled review with fallback", reason: "stalled_review", state: "stalled", stalledIdentifier: null,
-      label: "Blocked · review stalled with no clear next step", glyph: "blocked" },
+      label: "ブロック中 · 次のステップが不明でレビューが停滞中", glyph: "blocked" },
   ] as const)("omits blocker task IDs from $name icon labels and hover titles", async ({ reason, state, stalledIdentifier, label, glyph }) => {
     const blockerAttention = Object.freeze({
       reason, state, unresolvedBlockerCount: 1, coveredBlockerCount: state === "covered" ? 1 : 0,

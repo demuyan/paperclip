@@ -3,7 +3,13 @@ import { act, forwardRef, useImperativeHandle, type ReactNode } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { MemoryRouter, Route, Routes } from "react-router-dom";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
+import { i18n } from "@/i18n";
+import { DEFAULT_LOCALE } from "@/i18n/locales";
+
+// These tests assert the English copy, so pin the locale for this file.
+beforeAll(async () => { await i18n.changeLanguage("en"); });
+afterAll(async () => { await i18n.changeLanguage(DEFAULT_LOCALE); });
 import type { ActivityEvent, Agent, Issue } from "@paperclipai/shared";
 import { BreadcrumbProvider } from "../context/BreadcrumbContext";
 import { PanelProvider } from "../context/PanelContext";
@@ -490,7 +496,7 @@ describe("IssueDetail activity deduplication and sub-issue caching", () => {
     await flushUi(12);
 
     const activityTabButton = Array.from(container.querySelectorAll<HTMLButtonElement>('button[role="tab"]')).find(
-      (btn) => btn.textContent?.trim() === "Activity",
+      (btn) => btn.textContent?.trim() === "アクティビティ",
     );
     expect(activityTabButton).toBeTruthy();
     await act(async () => {

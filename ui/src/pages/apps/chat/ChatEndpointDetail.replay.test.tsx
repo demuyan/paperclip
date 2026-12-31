@@ -67,7 +67,7 @@ it.each([
   await act(async () => root.render(<QueryClientProvider client={client}><TooltipProvider><ChatEndpointDetail /></TooltipProvider></QueryClientProvider>));
 
   await vi.waitFor(() => expect(mocks.breadcrumbs).toHaveBeenLastCalledWith([
-    { label: "Plugins", href: "/apps" },
+    { label: "プラグイン", href: "/apps" },
     { label: name, href: `/apps/plugin/gallery%3A${slug}` },
     { label: leaf },
   ]));
@@ -83,10 +83,10 @@ it("keeps the review list linked from an individual GitHub review", async () => 
   await act(async () => root.render(<QueryClientProvider client={client}><TooltipProvider><ChatEndpointDetail /></TooltipProvider></QueryClientProvider>));
 
   await vi.waitFor(() => expect(mocks.breadcrumbs).toHaveBeenLastCalledWith([
-    { label: "Plugins", href: "/apps" },
+    { label: "プラグイン", href: "/apps" },
     { label: "GitHub Code Review Bot", href: "/apps/plugin/gallery%3Agithub-code-review-bot" },
     { label: "Review Bot Reviews", href: "/apps/chat/slack-bot/reviews" },
-    { label: "Review" },
+    { label: "レビュー" },
   ]));
 });
 
@@ -97,9 +97,9 @@ it("masks linked people and blocks the identity confirmation link in session rep
   expect(replayLeaks("Jane Doe", container)).toEqual({ rendered: true, recorded: false });
   expect(replayLeaks("jane.doe (Globex)", container)).toEqual({ rendered: true, recorded: false });
   expect(replayLeaks("sam@globex.com", container)).toEqual({ rendered: true, recorded: false });
-  const create = [...container.querySelectorAll("button")].find((button) => button.textContent?.includes("Create confirmation link"));
+  const create = [...container.querySelectorAll("button")].find((button) => button.textContent?.includes("確認リンクを作成"));
   await act(async () => create!.click());
   await vi.waitFor(() => expect(container.textContent).toContain("ctok_live_9f2a"), { timeout: 3000 });
   expect(isBlockedFromReplay("ctok_live_9f2a", container)).toBe(true);
-  expect(replayLeaks("Confirm sam@globex.com", container)).toEqual({ rendered: true, recorded: false });
+  expect(replayLeaks("sam@globex.com を確認", container)).toEqual({ rendered: true, recorded: false });
 });

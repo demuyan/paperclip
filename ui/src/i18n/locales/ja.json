@@ -1300,5 +1300,11 @@
       "withDetail": "{{line}}: {{detail}}",
       "approvalContext": "承認 · {{title}}"
     }
+  },
+  "errorCopy": {
+    "couldNot": "失敗しました: {{action}}",
+    "retry": "再試行",
+    "retrying": "再試行中…",
+    "grokBotApprovalGuidance": "作業が止まった場合は、Grok Bot デスクトップアプリで保留中の承認がないか確認してください。ファイルのアップロード中は特に注意が必要です。"
   }
 }

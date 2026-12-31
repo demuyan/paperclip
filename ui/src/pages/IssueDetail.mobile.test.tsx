@@ -4,6 +4,7 @@ import { createRoot, type Root } from "react-dom/client";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { MemoryRouter, Route, Routes, useNavigate } from "react-router-dom";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { t } from "@/i18n";
 import type { Agent, Issue } from "@paperclipai/shared";
 import { BreadcrumbBar } from "../components/BreadcrumbBar";
 import { BreadcrumbProvider } from "../context/BreadcrumbContext";
@@ -436,7 +437,7 @@ describe("IssueDetail & AgentChat mobile parity", () => {
     });
     await flush();
 
-    const moreButton = container.querySelector<HTMLButtonElement>('button[aria-label="More task actions"]');
+    const moreButton = container.querySelector<HTMLButtonElement>('button[aria-label="その他のタスク操作"]');
     expect(moreButton).not.toBeNull();
     expect(moreButton!.closest(".hidden")).toBeNull();
 
@@ -444,11 +445,11 @@ describe("IssueDetail & AgentChat mobile parity", () => {
       moreButton!.click();
     });
     await flush();
-    expect(document.body.textContent).toContain("Add subtask");
-    expect(document.body.textContent).toContain("Copy as markdown");
-    expect(document.body.textContent).toContain("Hide this task");
+    expect(document.body.textContent).toContain("サブタスクを追加");
+    expect(document.body.textContent).toContain("Markdown としてコピー");
+    expect(document.body.textContent).toContain("このタスクを非表示にする");
 
-    const mobilePropsBtn = container.querySelector<HTMLButtonElement>('button[aria-label="Properties"]');
+    const mobilePropsBtn = container.querySelector<HTMLButtonElement>('button[aria-label="プロパティ"]');
     expect(mobilePropsBtn).not.toBeNull();
     expect(document.querySelector('[data-testid="mobile-task-side-panel"]')).toBeNull();
 
@@ -459,7 +460,7 @@ describe("IssueDetail & AgentChat mobile parity", () => {
     expect(document.querySelector('[data-testid="mobile-task-side-panel"]')).not.toBeNull();
     expect(document.querySelector('[data-testid="task-side-panel-sentinel"]')?.textContent).toContain("PAP-6794");
 
-    const hideToggle = container.querySelector<HTMLButtonElement>('button[aria-label="Hide properties"]');
+    const hideToggle = container.querySelector<HTMLButtonElement>(`button[aria-label="${t("breadcrumb.hideProperties")}"]`);
     expect(hideToggle).not.toBeNull();
     await act(async () => {
       hideToggle!.click();
@@ -467,7 +468,7 @@ describe("IssueDetail & AgentChat mobile parity", () => {
     await flush();
     expect(document.querySelector('[data-testid="mobile-task-side-panel"]')).toBeNull();
 
-    const showToggle = container.querySelector<HTMLButtonElement>('button[aria-label="Show properties"]');
+    const showToggle = container.querySelector<HTMLButtonElement>(`button[aria-label="${t("breadcrumb.showProperties")}"]`);
     expect(showToggle).not.toBeNull();
     await act(async () => {
       showToggle!.click();
@@ -500,7 +501,7 @@ describe("IssueDetail & AgentChat mobile parity", () => {
     });
     await flush();
     const doneOption = Array.from(document.querySelectorAll<HTMLButtonElement>("button"))
-      .find((button) => button.textContent?.trim().endsWith("Done") && button.closest("[data-radix-popper-content-wrapper]"));
+      .find((button) => button.textContent?.trim().endsWith(t("status.done")) && button.closest("[data-radix-popper-content-wrapper]"));
     expect(doneOption).toBeDefined();
 
     await act(async () => {
@@ -535,13 +536,13 @@ describe("IssueDetail & AgentChat mobile parity", () => {
     });
     await flush();
 
-    const moreButton = container.querySelector<HTMLButtonElement>('button[aria-label="More task actions"]');
+    const moreButton = container.querySelector<HTMLButtonElement>('button[aria-label="その他のタスク操作"]');
     expect(moreButton).not.toBeNull();
     await act(async () => {
       moreButton!.click();
     });
     const archiveButton = Array.from(document.querySelectorAll<HTMLButtonElement>("button"))
-      .find((button) => button.textContent?.trim() === "Archive from inbox");
+      .find((button) => button.textContent?.trim() === "受信トレイからアーカイブ");
     expect(archiveButton).toBeDefined();
     await act(async () => {
       archiveButton!.click();
@@ -570,7 +571,7 @@ describe("IssueDetail & AgentChat mobile parity", () => {
     });
     await flush();
 
-    const showToggle = container.querySelector<HTMLButtonElement>('button[aria-label="Show properties"]');
+    const showToggle = container.querySelector<HTMLButtonElement>(`button[aria-label="${t("breadcrumb.showProperties")}"]`);
     expect(showToggle).not.toBeNull();
     expect(document.querySelector('[data-testid="mobile-task-side-panel"]')).toBeNull();
 
@@ -581,7 +582,7 @@ describe("IssueDetail & AgentChat mobile parity", () => {
 
     expect(document.querySelector('[data-testid="mobile-task-side-panel"]')).not.toBeNull();
     expect(document.querySelector('[data-testid="task-side-panel-sentinel"]')?.textContent).toContain("PAP-9001");
-    expect(container.querySelector<HTMLButtonElement>('button[aria-label="Hide properties"]')).not.toBeNull();
+    expect(container.querySelector<HTMLButtonElement>(`button[aria-label="${t("breadcrumb.hideProperties")}"]`)).not.toBeNull();
   });
 
   it("does not move an existing Recents task to the top when opened passively", async () => {
@@ -879,7 +880,7 @@ describe("IssueDetail & AgentChat mobile parity", () => {
     });
     await flush();
     const doneOption = Array.from(document.querySelectorAll<HTMLButtonElement>("button")).find(
-      (btn) => btn.textContent?.trim().endsWith("Done") && btn.closest("[data-radix-popper-content-wrapper]"),
+      (btn) => btn.textContent?.trim().endsWith(t("status.done")) && btn.closest("[data-radix-popper-content-wrapper]"),
     );
     expect(doneOption).toBeDefined();
     await act(async () => {
@@ -896,7 +897,7 @@ describe("IssueDetail & AgentChat mobile parity", () => {
     });
     await flush();
     const inProgressOption = Array.from(document.querySelectorAll<HTMLButtonElement>("button")).find(
-      (btn) => btn.textContent?.trim().endsWith("In Progress") && btn.closest("[data-radix-popper-content-wrapper]"),
+      (btn) => btn.textContent?.trim().endsWith(t("status.in_progress")) && btn.closest("[data-radix-popper-content-wrapper]"),
     );
     expect(inProgressOption).toBeDefined();
     await act(async () => {
@@ -908,7 +909,7 @@ describe("IssueDetail & AgentChat mobile parity", () => {
 
     // Opening Properties and triggering the wired jump action focuses the decision note.
     note.blur();
-    const mobilePropsBtn = container.querySelector<HTMLButtonElement>('button[aria-label="Properties"]')!;
+    const mobilePropsBtn = container.querySelector<HTMLButtonElement>('button[aria-label="プロパティ"]')!;
     await act(async () => {
       mobilePropsBtn.click();
     });

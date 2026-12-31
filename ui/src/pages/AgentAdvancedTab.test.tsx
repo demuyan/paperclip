@@ -79,8 +79,8 @@ describe("AgentAdvancedTab", () => {
       expect(classes).toContain("md:bottom-0");
       expect(classes).toContain("z-20");
       expect(classes).toContain("flex-wrap");
-      expect(footer!.textContent).toContain("Reload saved");
-      expect(footer!.textContent).toContain("Save changes");
+      expect(footer!.textContent).toContain("保存済みを再読み込み");
+      expect(footer!.textContent).toContain("変更を保存");
     } finally {
       act(() => root.unmount());
       queryClient.clear();

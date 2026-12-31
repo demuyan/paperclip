@@ -379,7 +379,7 @@ describe("Issues page index query cache reuse", () => {
         </QueryClientProvider>,
       );
     });
-    expect(container.textContent).toContain("Loading archived tasks");
+    expect(container.textContent).toContain("アーカイブ済みのタスクを読み込み中");
     expect(issuesListCompactMock).not.toHaveBeenCalled();
     expect(pageContentReadyMock.mock.calls.at(-1)?.[0]).toBe(false);
 
@@ -391,7 +391,7 @@ describe("Issues page index query cache reuse", () => {
         </QueryClientProvider>,
       );
     });
-    expect(container.textContent).toContain("Sign in to view archived tasks.");
+    expect(container.textContent).toContain("アーカイブ済みのタスクを表示するにはサインインしてください。");
     expect(issuesListCompactMock).not.toHaveBeenCalled();
     expect(pageContentReadyMock.mock.calls.at(-1)?.[0]).toBe(true);
 

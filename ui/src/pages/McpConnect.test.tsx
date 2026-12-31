@@ -43,7 +43,7 @@ function setup(device = false, agentPairingOnly = false) {
   render();
   return {
     client, container, render,
-    connect: () => Array.from(container.querySelectorAll("button")).find(item => item.textContent === "Connect organization")!,
+    connect: () => Array.from(container.querySelectorAll("button")).find(item => item.textContent === "組織を接続")!,
     checkbox: () => container.querySelector('[role="checkbox"]') as HTMLButtonElement,
     cleanup: () => { flushSync(() => root.unmount()); container.remove(); client.clear(); },
   };
@@ -52,7 +52,7 @@ function setup(device = false, agentPairingOnly = false) {
 it("blocks the device code being confirmed from session replay", async () => {
   const page = setup(true);
   try {
-    await vi.waitFor(() => expect(page.container.textContent).toContain("Confirm this matches the code shown by your assistant"));
+    await vi.waitFor(() => expect(page.container.textContent).toContain("アシスタントに表示されたコードと一致することを確認してください"));
     expect(isBlockedFromReplay("MIST-YPED", page.container)).toBe(true);
   } finally { page.cleanup(); }
 });
@@ -62,7 +62,7 @@ it("lets a person correct an invalid device code without reloading", async () =>
   const page = setup(true);
   try {
     await vi.waitFor(() => expect(page.container.textContent).toContain("Invalid code"));
-    const edit = Array.from(page.container.querySelectorAll("button")).find(item => item.textContent === "Enter a different code")!;
+    const edit = Array.from(page.container.querySelectorAll("button")).find(item => item.textContent === "別のコードを入力")!;
     flushSync(() => edit.click());
     expect(page.container.querySelector<HTMLInputElement>("#device-code")?.value).toBe("MIST-YPED");
     expect(page.container.querySelector("form")).not.toBeNull();
@@ -78,7 +78,7 @@ it.each([false, true])("lets Dot use the operator pairing capability without sig
     await vi.waitFor(() => expect(page.container.querySelector("#dot-pairing-code")).not.toBeNull());
     const input = page.container.querySelector<HTMLInputElement>("#dot-pairing-code")!;
     expect(input.type).toBe("password");
-    const connect = Array.from(page.container.querySelectorAll("button")).find(button => button.textContent === "Allow agent connection")!;
+    const connect = Array.from(page.container.querySelectorAll("button")).find(button => button.textContent === "エージェント接続を許可")!;
     expect(connect.disabled).toBe(true);
     flushSync(() => {
       Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")!.set!.call(input, "x".repeat(32));
@@ -103,7 +103,7 @@ it("keeps approval disabled while replacing a code and ignores an older preview 
   try {
     await vi.waitFor(() => expect(page.container.querySelector("#dot-pairing-code")).not.toBeNull());
     const input = page.container.querySelector<HTMLInputElement>("#dot-pairing-code")!;
-    const connect = Array.from(page.container.querySelectorAll("button")).find(button => button.textContent === "Allow agent connection")!;
+    const connect = Array.from(page.container.querySelectorAll("button")).find(button => button.textContent === "エージェント接続を許可")!;
     const enter = (value: string) => flushSync(() => {
       Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")!.set!.call(input, value);
       input.dispatchEvent(new Event("input", { bubbles: true }));
@@ -139,7 +139,7 @@ it("identifies the receiving app and registered callback origin before approval"
   route.clientOrigin = "https://claude.ai";
   const page = setup();
   try {
-    await vi.waitFor(() => expect(page.container.querySelector("h1")?.textContent).toBe("Connect Claude to Paperclip"));
+    await vi.waitFor(() => expect(page.container.querySelector("h1")?.textContent).toBe("Claude を Paperclip に接続"));
     expect(page.container.textContent).toContain("https://claude.ai");
     expect(page.container.textContent).toContain("https://assistant.example.test");
     expect(page.container.querySelector('img[src^="https://assistant.example.test"]')).toBeNull();
@@ -160,7 +160,7 @@ it("defaults eligible writes on and preserves opt-out across organization change
     expect((page.container.querySelector('input[value="company-one"]') as HTMLInputElement).checked).toBe(true);
     expect(page.checkbox().getAttribute("aria-checked")).toBe("true");
     expect(api.post).not.toHaveBeenCalled();
-    expect(page.container.querySelector("h1")?.textContent).toBe("Connect your assistant to Paperclip");
+    expect(page.container.querySelector("h1")?.textContent).toBe("アシスタント を Paperclip に接続");
     flushSync(() => page.checkbox().click());
     flushSync(() => (page.container.querySelector('input[value="company-two"]') as HTMLInputElement).click());
     expect(page.checkbox().getAttribute("aria-checked")).toBe("false");
@@ -201,10 +201,10 @@ it("keeps hosted organization identity fixed and defaults each new request to el
     // Losing membership never turns a fixed hosted organization into a picker.
     route.unavailable = true;
     await page.client.invalidateQueries({ queryKey: ["mcp-request", route.id] });
-    await vi.waitFor(() => expect(page.container.textContent).toContain("selected organization is no longer available"));
+    await vi.waitFor(() => expect(page.container.textContent).toContain("選択された組織はこのアカウントでは利用できなくなっています"));
     expect(page.container.querySelector('input[type="radio"]')).toBeNull();
     expect(page.connect().disabled).toBe(true);
-    expect(Array.from(page.container.querySelectorAll("button")).find(item => item.textContent === "Cancel")!.disabled).toBe(false);
+    expect(Array.from(page.container.querySelectorAll("button")).find(item => item.textContent === "キャンセル")!.disabled).toBe(false);
   } finally { page.cleanup(); }
 });
 
@@ -249,7 +249,7 @@ it("denies without granting default work or configuration access", async () => {
   const page = setup();
   try {
     await vi.waitFor(() => expect(page.checkbox()?.getAttribute("aria-checked")).toBe("true"));
-    flushSync(() => Array.from(page.container.querySelectorAll("button")).find(button => button.textContent === "Cancel")!.click());
+    flushSync(() => Array.from(page.container.querySelectorAll("button")).find(button => button.textContent === "キャンセル")!.click());
     await vi.waitFor(() => expect(api.post).toHaveBeenCalledWith("/mcp/requests/request-one/consent", { decision: "deny", companyId: "company-one", allowWrites: false, allowConfiguration: false }));
   } finally { page.cleanup(); }
 });
@@ -257,10 +257,10 @@ it("denies without granting default work or configuration access", async () => {
 it.each([false, true])("explains Dot agent consent and requires an operator in both browser and device flows (device=%s)", async device => {
   Object.assign(route, { companyId: "company-one", agentConnection: true, canWrite: false });
   const page = setup(device);
-  const connect = () => Array.from(page.container.querySelectorAll("button")).find(button => button.textContent === "Connect Dot agent")!;
+  const connect = () => Array.from(page.container.querySelectorAll("button")).find(button => button.textContent === "Dot エージェントを接続")!;
   try {
-    await vi.waitFor(() => expect(page.container.textContent).toContain("Connect Dot as a Paperclip agent"));
-    expect(page.container.textContent).not.toContain("Read all of your Paperclip data");
+    await vi.waitFor(() => expect(page.container.textContent).toContain("Dot を Paperclip エージェントとして接続します"));
+    expect(page.container.textContent).not.toContain("Paperclip のすべてのデータを読み取る");
     expect(page.checkbox()).toBeNull();
     expect(connect().disabled).toBe(true);
     route.canWrite = true;
@@ -299,7 +299,7 @@ it.each([
   try {
     await vi.waitFor(() => expect(page.checkbox()?.getAttribute("aria-checked")).toBe("true"));
     expect(page.container.querySelectorAll('[role="checkbox"]')).toHaveLength(1);
-    expect(page.container.textContent).toContain("Write all of your Paperclip data");
+    expect(page.container.textContent).toContain("Paperclip のすべてのデータを書き込む");
     expect(page.container.textContent).not.toContain("Allow configuring");
     if (optOut) flushSync(() => page.checkbox().click());
     flushSync(() => page.connect().click());
@@ -355,13 +355,13 @@ it.each([
     });
     await vi.waitFor(() => expect(page.container.textContent).toContain(accessDuration));
     const needsOngoingAccess = providerKind === "grok_bot" && !offlineAccess;
-    expect(button("Allow agent connection")?.disabled).toBe(needsOngoingAccess);
+    expect(button("エージェント接続を許可")?.disabled).toBe(needsOngoingAccess);
     if (providerKind === "grok_bot") {
-      expect(button("Connect Dot agent")).toBeUndefined();
-      expect(button("Connect organization")).toBeUndefined();
-      expect(button("Cancel")?.disabled).toBe(false);
+      expect(button("Dot エージェントを接続")).toBeUndefined();
+      expect(button("組織を接続")).toBeUndefined();
+      expect(button("キャンセル")?.disabled).toBe(false);
     } else {
-      expect(button("Connect Dot agent")?.disabled).toBe(false);
+      expect(button("Dot エージェントを接続")?.disabled).toBe(false);
     }
     if (needsOngoingAccess) {
       expect(page.container.querySelector('[role="alert"]')?.textContent).toContain("offline_access");
@@ -386,17 +386,18 @@ it("shows the fixed Grok agent and authorizing person before granting a Cursor c
   try {
     await vi.waitFor(() => expect(page.container.querySelector("#dot-pairing-code")).not.toBeNull());
     const input = page.container.querySelector<HTMLInputElement>("#dot-pairing-code")!;
-    const connect = [...page.container.querySelectorAll("button")].find(button => button.textContent === "Allow agent connection")!;
+    const connect = [...page.container.querySelectorAll("button")].find(button => button.textContent === "エージェント接続を許可")!;
     expect(connect.disabled).toBe(true);
-    expect(page.container.textContent).not.toContain("Connect Dot");
+    expect(page.container.textContent).not.toContain("Dot を Paperclip エージェントとして接続");
+    expect(page.container.textContent).not.toContain("Dot エージェントを接続");
     flushSync(() => {
       Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")!.set!.call(input, "g".repeat(32));
       input.dispatchEvent(new Event("input", { bubbles: true }));
     });
-    await vi.waitFor(() => expect(page.container.textContent).toContain("Allow this connection to work as Night Shift in Acme Research."));
+    await vi.waitFor(() => expect(page.container.textContent).toContain("この接続が Acme Research の Night Shift として動作することを許可します。"));
     expect(page.container.textContent).toContain("Test Operator");
     expect(page.container.textContent).toContain("current task-bound session");
-    expect(page.container.querySelector("h1")?.textContent).toBe("Connect Cursor to Paperclip");
+    expect(page.container.querySelector("h1")?.textContent).toBe("Cursor を Paperclip に接続");
     expect(api.post).toHaveBeenCalledTimes(1);
     expect(api.post).toHaveBeenCalledWith("/dot-mcp/requests/request-one/dot-pairing/preview", { pairingCode: "g".repeat(32) }, expect.objectContaining({ signal: expect.any(AbortSignal) }));
     flushSync(() => connect.click());
@@ -419,8 +420,8 @@ it("shows readable copy without Retry when the request is gone, and keeps the de
     expect(alert.textContent).toContain("Connection request not found");
     expect(alert.textContent).not.toContain("tenant_app_unavailable");
     expect(alert.querySelector("button")).toBeNull();
-    expect(page.container.textContent).toContain("Start a new connection from your assistant.");
-    expect(Array.from(page.container.querySelectorAll("button")).some(item => item.textContent === "Enter a different code")).toBe(true);
+    expect(page.container.textContent).toContain("アシスタントから新しい接続を開始してください。");
+    expect(Array.from(page.container.querySelectorAll("button")).some(item => item.textContent === "別のコードを入力")).toBe(true);
   } finally { page.cleanup(); }
 });
 
@@ -446,7 +447,7 @@ it("explains a rejected pairing code in readable copy and clears it when the cod
   try {
     await vi.waitFor(() => expect(page.container.querySelector("#dot-pairing-code")).not.toBeNull());
     const input = page.container.querySelector<HTMLInputElement>("#dot-pairing-code")!;
-    const connect = Array.from(page.container.querySelectorAll("button")).find(button => button.textContent === "Allow agent connection")!;
+    const connect = Array.from(page.container.querySelectorAll("button")).find(button => button.textContent === "エージェント接続を許可")!;
     const enter = (value: string) => flushSync(() => {
       Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")!.set!.call(input, value);
       input.dispatchEvent(new Event("input", { bubbles: true }));

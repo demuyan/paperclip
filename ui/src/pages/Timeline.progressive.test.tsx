@@ -198,10 +198,10 @@ describe("Timeline progressive loading and abort handling", () => {
     expect(chart.getAttribute("data-event-count")).toBe("1");
 
     const loadOlderButton = [...container.querySelectorAll("button")].find((btn) =>
-      /Load older/i.test(btn.textContent ?? ""),
+      /過去のデータを読み込む/.test(btn.textContent ?? ""),
     );
     expect(loadOlderButton).toBeDefined();
-    expect(loadOlderButton!.textContent).toContain("200 of 450 tasks");
+    expect(loadOlderButton!.textContent).toContain("450件中 200件");
 
     await act(async () => {
       loadOlderButton!.click();
@@ -229,7 +229,7 @@ describe("Timeline progressive loading and abort handling", () => {
       container.querySelector('[data-testid="timeline-chart"]')?.getAttribute("data-event-count"),
     ).toBe("2");
     const buttonAfter = [...container.querySelectorAll("button")].find((btn) =>
-      /Load older/i.test(btn.textContent ?? ""),
+      /過去のデータを読み込む/.test(btn.textContent ?? ""),
     );
     expect(buttonAfter).toBeUndefined();
   });
@@ -269,7 +269,7 @@ describe("Timeline progressive loading and abort handling", () => {
     });
 
     const loadOlderButton = [...container.querySelectorAll("button")].find((btn) =>
-      /Load older/i.test(btn.textContent ?? ""),
+      /過去のデータを読み込む/.test(btn.textContent ?? ""),
     );
     expect(loadOlderButton).toBeDefined();
 
@@ -283,7 +283,7 @@ describe("Timeline progressive loading and abort handling", () => {
 
     // Page 1 remains visible while page 2 is in flight, so range controls stay mounted.
     const thirtyDayBtn = [...container.querySelectorAll("button")].find(
-      (btn) => btn.textContent?.trim() === "30 days",
+      (btn) => btn.textContent?.trim() === "30日間",
     );
     expect(thirtyDayBtn).toBeDefined();
 
@@ -604,7 +604,7 @@ describe("Timeline progressive loading and abort handling", () => {
     });
 
     const loadOlderButton = [...container.querySelectorAll("button")].find((btn) =>
-      /Load older/i.test(btn.textContent ?? ""),
+      /過去のデータを読み込む/.test(btn.textContent ?? ""),
     );
     await act(async () => {
       loadOlderButton!.click();
@@ -614,7 +614,7 @@ describe("Timeline progressive loading and abort handling", () => {
     });
     expect(page2Signal!.aborted).toBe(false);
 
-    const startInput = container.querySelector<HTMLInputElement>('input[aria-label="Timeline start date"]');
+    const startInput = container.querySelector<HTMLInputElement>('input[aria-label="タイムライン開始日"]');
     expect(startInput).not.toBeNull();
     const nativeInputValueSetter = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")!.set!;
     await act(async () => {
@@ -657,7 +657,7 @@ describe("Timeline progressive loading and abort handling", () => {
     });
 
     const loadOlderButton = [...container.querySelectorAll("button")].find((btn) =>
-      /Load older/i.test(btn.textContent ?? ""),
+      /過去のデータを読み込む/.test(btn.textContent ?? ""),
     );
     await act(async () => {
       loadOlderButton!.click();
@@ -671,7 +671,7 @@ describe("Timeline progressive loading and abort handling", () => {
     expect(signalsByOffset.get(200)!.aborted).toBe(false);
 
     const thirtyDayBtn = [...container.querySelectorAll("button")].find(
-      (btn) => btn.textContent?.trim() === "30 days",
+      (btn) => btn.textContent?.trim() === "30日間",
     );
     await act(async () => {
       thirtyDayBtn!.click();

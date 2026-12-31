@@ -339,7 +339,7 @@ describe("ProjectDetail waterfall elimination and content readiness", () => {
     });
 
     // Primary workspace already proves the Workspaces tab belongs in the tab bar without extra Wave-2 fetches.
-    expect(container.textContent).toContain("Workspaces");
+    expect(container.textContent).toContain("ワークスペース");
     expect(api.listAllIssues).toHaveBeenCalledTimes(1);
     expect(api.listIssues).not.toHaveBeenCalled();
     expect(api.listExecutionWorkspaces).not.toHaveBeenCalled();
@@ -387,7 +387,7 @@ describe("ProjectDetail waterfall elimination and content readiness", () => {
     });
 
     await vi.waitFor(() => {
-      expect(container.textContent).toContain("Workspaces");
+      expect(container.textContent).toContain("ワークスペース");
     });
     expect(api.listExecutionWorkspaceSummaries).toHaveBeenCalledTimes(1);
     expect(api.listExecutionWorkspaces).not.toHaveBeenCalled();
@@ -453,7 +453,7 @@ describe("ProjectDetail waterfall elimination and content readiness", () => {
     });
 
     await vi.waitFor(() => {
-      expect(container.textContent).toContain("Workspaces");
+      expect(container.textContent).toContain("ワークスペース");
     });
     expect(api.listExecutionWorkspaceSummaries).toHaveBeenCalledWith(
       COMPANY_ID,
@@ -559,7 +559,7 @@ describe("ProjectDetail waterfall elimination and content readiness", () => {
     });
 
     await vi.waitFor(() => {
-      expect(container.textContent).toContain("Workspaces");
+      expect(container.textContent).toContain("ワークスペース");
     });
     expect(api.listAllIssues).toHaveBeenCalledTimes(1);
     expect(api.listAllIssues).toHaveBeenCalledWith(
@@ -606,7 +606,7 @@ describe("ProjectDetail waterfall elimination and content readiness", () => {
       expect(api.listExecutionWorkspaceSummaries).toHaveBeenCalledTimes(1);
     });
     expect(api.listExecutionWorkspaces).not.toHaveBeenCalled();
-    expect(container.textContent).not.toContain("Workspaces");
+    expect(container.textContent).not.toContain("ワークスペース");
     expect(api.listIssues).not.toHaveBeenCalled();
   });
 
@@ -675,7 +675,7 @@ describe("ProjectDetail waterfall elimination and content readiness", () => {
     });
 
     await vi.waitFor(() => {
-      expect(container.textContent).toContain("Workspaces");
+      expect(container.textContent).toContain("ワークスペース");
     });
     const readsAfterInitial = matchLast.getStatusReads();
     expect(readsAfterInitial).toBeGreaterThanOrEqual(COUNT);
@@ -702,7 +702,7 @@ describe("ProjectDetail waterfall elimination and content readiness", () => {
     });
 
     await vi.waitFor(() => {
-      expect(container.textContent).not.toContain("Workspaces");
+      expect(container.textContent).not.toContain("ワークスペース");
     });
     expect(noMatch.getStatusReads()).toBe(COUNT);
     expect(api.listIssues).not.toHaveBeenCalled();
@@ -734,7 +734,7 @@ describe("ProjectDetail waterfall elimination and content readiness", () => {
     expect(api.listExecutionWorkspaces).not.toHaveBeenCalled();
     expect(api.listAllIssues).toHaveBeenCalledTimes(1);
     expect(api.listIssues).not.toHaveBeenCalled();
-    expect(container.textContent).not.toContain("Workspaces");
+    expect(container.textContent).not.toContain("ワークスペース");
   });
 
   it("marks content gate ready once the active tab content loads while background queries remain pending", async () => {
@@ -836,7 +836,7 @@ describe("ProjectDetail waterfall elimination and content readiness", () => {
       );
     });
     await vi.waitFor(() => {
-      expect(container.textContent).toContain("Workspaces");
+      expect(container.textContent).toContain("ワークスペース");
     });
     expect(api.listExecutionWorkspaceSummaries).toHaveBeenCalledTimes(1);
     expect(api.listExecutionWorkspaceSummaries).toHaveBeenCalledWith(
@@ -887,7 +887,7 @@ describe("ProjectDetail waterfall elimination and content readiness", () => {
     });
     await vi.waitFor(() => {
       expect(api.listExecutionWorkspaceSummaries).toHaveBeenCalledTimes(2);
-      expect(container.textContent).not.toContain("Workspaces");
+      expect(container.textContent).not.toContain("ワークスペース");
     });
 
     await act(async () => {

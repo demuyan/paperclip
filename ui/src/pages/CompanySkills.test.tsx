@@ -3,7 +3,13 @@ import { act, Profiler, type ComponentType } from "react";
 import { createRoot } from "react-dom/client";
 import { QueryClient, QueryClientProvider, useQuery } from "@tanstack/react-query";
 import { MemoryRouter, Route, Routes, useNavigate } from "react-router-dom";
-import { afterEach, expect, it, vi } from "vitest";
+import { afterAll, afterEach, beforeAll, expect, it, vi } from "vitest";
+import { i18n } from "@/i18n";
+import { DEFAULT_LOCALE } from "@/i18n/locales";
+
+// These tests assert the English copy, so pin the locale for this file.
+beforeAll(async () => { await i18n.changeLanguage("en"); });
+afterAll(async () => { await i18n.changeLanguage(DEFAULT_LOCALE); });
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { agentCompanySkillsListQueryOptions } from "./agent-detail/overview-queries";
 import { CompanySkills } from "./CompanySkills";
@@ -346,7 +352,7 @@ it("unblocks skill detail from skillsQuery, renders SKILL.md without /files?path
   await vi.waitFor(
     async () => {
       await act(async () => {});
-      expect(host.textContent).toContain("2 versions");
+      expect(host.textContent).toContain("2件のバージョン");
     },
     { timeout: 5000 },
   );

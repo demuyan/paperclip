@@ -181,7 +181,7 @@ describe("ApprovalDetail and RoutineDetail cache behavior", () => {
     await flushMicrotasks();
     expectCounts(2);
 
-    const approveButton = Array.from(container.querySelectorAll("button")).find((b) => b.textContent === "Approve");
+    const approveButton = Array.from(container.querySelectorAll("button")).find((b) => b.textContent === "承認");
     expect(approveButton).toBeDefined();
     await act(async () => { approveButton!.click(); });
     await flushMicrotasks();

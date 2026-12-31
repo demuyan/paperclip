@@ -493,7 +493,7 @@ describe("Record Databases Web UI", () => {
     expect(tableText).not.toContain("Candidates");
 
     // Search input filters within active folder
-    const searchInput = container.querySelector('input[aria-label="Search databases"]') as HTMLInputElement;
+    const searchInput = container.querySelector('input[aria-label="データベースを検索"]') as HTMLInputElement;
     await act(async () => {
       setNativeInputValue(searchInput, "competitor");
     });
@@ -956,8 +956,8 @@ describe("Record Databases Web UI", () => {
 
     await renderWithProviders(<RecordDatabases />);
 
-    expect(container.textContent).toContain("No databases yet");
-    expect(container.textContent).toContain("Databases appear here when agents create them.");
+    expect(container.textContent).toContain("データベースはまだありません");
+    expect(container.textContent).toContain("エージェントが作成するとここにデータベースが表示されます。");
     expect(container.textContent).not.toContain("New database");
 
     // Table view omits human Add property and New record controls

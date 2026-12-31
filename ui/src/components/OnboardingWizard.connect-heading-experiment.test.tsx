@@ -208,16 +208,16 @@ describe("OnboardingWizard step 2 heading experiment", () => {
     mountWizard();
     await flushQueries();
 
-    expect(document.body.querySelector("h1")?.textContent).toBe("Connect a model");
-    expect(document.body.querySelector('button[aria-label="Connect a model"]')).not.toBeNull();
+    expect(document.body.querySelector("h1")?.textContent).toBe("モデルを接続");
+    expect(document.body.querySelector('button[aria-label="モデルを接続"]')).not.toBeNull();
 
     act(() => {
       registerExternalProductAnalyticsClient({ client: fake.client });
       fake.emitFlags({ [ONBOARDING_CONNECT_MODEL_HEADING_FLAG]: "test" });
     });
 
-    expect(document.body.querySelector("h1")?.textContent).toBe("Give your Agent a Brain");
-    expect(document.body.querySelector('button[aria-label="Give your Agent a Brain"]')).not.toBeNull();
+    expect(document.body.querySelector("h1")?.textContent).toBe("エージェントに頭脳を接続");
+    expect(document.body.querySelector('button[aria-label="エージェントに頭脳を接続"]')).not.toBeNull();
     expect(exposureCalls(fake.getFeatureFlag, ONBOARDING_CONNECT_MODEL_HEADING_FLAG)).toHaveLength(1);
   });
 
@@ -233,7 +233,7 @@ describe("OnboardingWizard step 2 heading experiment", () => {
     await flushQueries();
 
     // Still on step 1 ("Create your first agent"): must NOT record exposure for step 2's heading test.
-    expect(document.body.querySelector("h1")?.textContent).toBe("Create your first agent");
+    expect(document.body.querySelector("h1")?.textContent).toBe("最初のエージェントを作成");
     expect(exposureCalls(fake.getFeatureFlag, ONBOARDING_CONNECT_MODEL_HEADING_FLAG)).toHaveLength(0);
 
     // Enter agent name and continue to step 2.
@@ -245,7 +245,7 @@ describe("OnboardingWizard step 2 heading experiment", () => {
       input!.dispatchEvent(new Event("input", { bubbles: true }));
     });
     const nextButton = Array.from(document.body.querySelectorAll("button")).find(
-      (btn) => btn.textContent?.trim() === "Next" || btn.textContent?.trim() === "Continue",
+      (btn) => btn.textContent?.trim() === "次へ" || btn.textContent?.trim() === "続行",
     );
     expect(nextButton).not.toBeUndefined();
     act(() => {
@@ -253,7 +253,7 @@ describe("OnboardingWizard step 2 heading experiment", () => {
     });
     await flushQueries();
 
-    expect(document.body.querySelector("h1")?.textContent).toBe("Give your Agent a Brain");
+    expect(document.body.querySelector("h1")?.textContent).toBe("エージェントに頭脳を接続");
     expect(exposureCalls(fake.getFeatureFlag, ONBOARDING_CONNECT_MODEL_HEADING_FLAG)).toHaveLength(1);
   });
 });

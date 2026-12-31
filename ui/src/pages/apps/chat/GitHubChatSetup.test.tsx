@@ -161,7 +161,7 @@ describe("GitHubChatSetup verify UX", () => {
     });
 
     // Must NOT show misleading "Checking GitHub access…" when idle with a failed check.
-    expect(container.textContent).not.toContain("Checking GitHub access…");
+    expect(container.textContent).not.toContain("GitHub アクセスを確認中…");
     expect(container.querySelector('[role="alert"]')).not.toBeNull();
 
     // Must link directly to the GitHub App installation URL.
@@ -202,7 +202,7 @@ describe("GitHubChatSetup verify UX", () => {
     await vi.waitFor(() => {
       expect(container.textContent).toContain("GitHub granted access to 1 repository, but none are enabled in Paperclip");
     });
-    expect(container.textContent).not.toContain("Checking GitHub access…");
+    expect(container.textContent).not.toContain("GitHub アクセスを確認中…");
     const accessLink = [...container.querySelectorAll("a")].find(
       (link) => link.getAttribute("href") === "/apps/chat/endpoint-1/access",
     );
@@ -243,7 +243,7 @@ describe("GitHubChatSetup verify UX", () => {
     });
 
     const retryButton = [...container.querySelectorAll("button")].find(
-      (button) => button.textContent?.includes("Try again"),
+      (button) => button.textContent?.includes("再試行"),
     );
     expect(retryButton).toBeDefined();
     await act(async () => {
@@ -251,7 +251,7 @@ describe("GitHubChatSetup verify UX", () => {
     });
 
     await vi.waitFor(() => {
-      expect(container.textContent).toContain("Checking");
+      expect(container.textContent).toContain("確認中");
     });
     expect(retryButton!.disabled).toBe(true);
 
@@ -334,7 +334,7 @@ describe("GitHubChatSetup verify UX", () => {
 
     await renderWizard();
     await vi.waitFor(() => {
-      expect(container.textContent).toContain("Install App on GitHub");
+      expect(container.textContent).toContain("GitHub に App をインストール");
     });
     const links = [...container.querySelectorAll("a")].map((link) => link.getAttribute("href"));
     expect(links).toContain("https://github.com/apps/maya-reviews/installations/new");
@@ -368,7 +368,7 @@ describe("GitHubChatSetup verify UX", () => {
     });
 
     const retryButton = [...container.querySelectorAll("button")].find(
-      (button) => button.textContent?.includes("Try again"),
+      (button) => button.textContent?.includes("再試行"),
     );
     await act(async () => {
       retryButton!.click();
@@ -377,7 +377,7 @@ describe("GitHubChatSetup verify UX", () => {
     await vi.waitFor(() => {
       expect(container.textContent).toContain("GitHub API temporarily unavailable");
     });
-    expect(container.textContent).not.toContain("Checking GitHub access…");
+    expect(container.textContent).not.toContain("GitHub アクセスを確認中…");
     expect(retryButton!.disabled).toBe(false);
   });
 
@@ -412,7 +412,7 @@ describe("GitHubChatSetup verify UX", () => {
     await renderWizard();
 
     await vi.waitFor(() => {
-      expect(container.textContent).toContain("Checking your GitHub connection…");
+      expect(container.textContent).toContain("GitHub 接続を確認中…");
     });
 
     await act(async () => {
@@ -420,10 +420,10 @@ describe("GitHubChatSetup verify UX", () => {
     });
 
     await vi.waitFor(() => {
-      expect(container.textContent).toContain("No repositories granted on GitHub");
+      expect(container.textContent).toContain("GitHub でリポジトリが許可されていません");
     });
-    expect(container.textContent).not.toContain("Checking GitHub access…");
-    expect(container.textContent).not.toContain("Checking your GitHub connection…");
+    expect(container.textContent).not.toContain("GitHub アクセスを確認中…");
+    expect(container.textContent).not.toContain("GitHub 接続を確認中…");
 
     // Simulate returning to the tab and triggering a background query refetch.
     await act(async () => {
@@ -431,7 +431,7 @@ describe("GitHubChatSetup verify UX", () => {
     });
 
     await vi.waitFor(() => {
-      expect(container.textContent).toContain("Checking GitHub access…");
+      expect(container.textContent).toContain("GitHub アクセスを確認中…");
     });
 
     await act(async () => {
@@ -439,9 +439,9 @@ describe("GitHubChatSetup verify UX", () => {
     });
 
     await vi.waitFor(() => {
-      expect(container.textContent).toContain("No repositories granted on GitHub");
+      expect(container.textContent).toContain("GitHub でリポジトリが許可されていません");
     });
-    expect(container.textContent).not.toContain("Checking GitHub access…");
+    expect(container.textContent).not.toContain("GitHub アクセスを確認中…");
   });
 
   it("uses the management label when installation_missing falls back to managementUrl without a safe installationUrl", async () => {
@@ -477,7 +477,7 @@ describe("GitHubChatSetup verify UX", () => {
 
     await renderWizard();
     await vi.waitFor(() => {
-      expect(container.textContent).toContain("GitHub App installation is missing");
+      expect(container.textContent).toContain("GitHub App のインストールが見つかりません");
     });
 
     const githubLink = [...container.querySelectorAll("a")].find(
@@ -486,8 +486,8 @@ describe("GitHubChatSetup verify UX", () => {
         "https://github.com/organizations/acme/settings/installations/12345",
     );
     expect(githubLink).toBeDefined();
-    expect(githubLink?.textContent).toContain("Manage GitHub App installation");
-    expect(container.textContent).not.toContain("Install App on GitHub");
+    expect(githubLink?.textContent).toContain("GitHub App のインストールを管理");
+    expect(container.textContent).not.toContain("GitHub に App をインストール");
   });
 
   it("shows a retryable repository sync error instead of empty-installation guidance when GitHub inventory sync fails", async () => {
@@ -511,11 +511,11 @@ describe("GitHubChatSetup verify UX", () => {
 
     await renderWizard();
     await vi.waitFor(() => {
-      expect(container.textContent).toContain("Could not load repositories from GitHub");
+      expect(container.textContent).toContain("GitHub からリポジトリを読み込めませんでした");
     });
     expect(container.textContent).toContain("Could not refresh repositories from GitHub right now");
-    expect(container.textContent).not.toContain("No repositories granted on GitHub");
-    expect(container.textContent).not.toContain("Checking GitHub access…");
+    expect(container.textContent).not.toContain("GitHub でリポジトリが許可されていません");
+    expect(container.textContent).not.toContain("GitHub アクセスを確認中…");
     expect(container.querySelector('[role="alert"]')).not.toBeNull();
   });
 });

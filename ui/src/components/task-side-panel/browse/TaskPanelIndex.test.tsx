@@ -5,6 +5,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import type { Issue } from "@paperclipai/shared";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { api } from "@/api/client";
+import { t } from "@/i18n";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { TaskPanelPeekContext, type TaskPanelPeek } from "@/context/TaskPanelPeekContext";
 import { resetTaskPanelBrowseForTests } from "@/lib/task-panel-browse";
@@ -101,7 +102,7 @@ afterEach(async () => {
 
 it("leads with the subtasks, the next one first, and says how far along they are", async () => {
   await render();
-  expect(rowTitles("Subtasks")).toEqual(["In Progress: Build the page", "Todo: Price the hats", "Done: Write the copy"]);
+  expect(rowTitles("Subtasks")).toEqual([`${t("status.in_progress")}: Build the page`, `${t("status.todo")}: Price the hats`, `${t("status.done")}: Write the copy`]);
   const meter = container.querySelector('[role="progressbar"]')!;
   expect(meter.getAttribute("aria-valuetext")).toBe("1 of 3 complete. 1 in progress, 1 to do.");
   expect([...meter.children].map((segment) => segment.getAttribute("data-state"))).toEqual(["active", "idle", "done"]);
@@ -119,8 +120,8 @@ it("keeps every task behind one header that reads the same collapsed and expande
   await act(async () => header().click());
   expect(header().textContent).toBe("All tasks(6)");
   expect(header().getAttribute("aria-expanded")).toBe("true");
-  expect(rowTitles("Tasks updated last hour")[0]).toBe("Blocked: Fix the checkout");
-  expect(rowTitles("Tasks updated earlier")).toEqual(["Done: Old cleanup"]);
+  expect(rowTitles("Tasks updated last hour")[0]).toBe(`${t("status.blocked")}: Fix the checkout`);
+  expect(rowTitles("Tasks updated earlier")).toEqual([`${t("status.done")}: Old cleanup`]);
   const viewing = [...container.querySelectorAll('li[aria-current="page"]')].map((row) => row.textContent);
   expect(viewing).toHaveLength(1);
   expect(viewing[0]).toContain("Viewing");
@@ -131,8 +132,8 @@ it("filters by text and status, and clears both at once", async () => {
   await act(async () => button((element) => element.textContent?.startsWith("All tasks") === true).click());
   await type("the");
   expect(button((element) => element.textContent?.startsWith("All tasks") === true).textContent).toBe("All tasks(5 of 6)");
-  await act(async () => button((element) => element.getAttribute("aria-label") === "Done, 1 task").click());
-  expect(rowTitles("Tasks updated last hour")).toEqual(["Done: Write the copy"]);
+  await act(async () => button((element) => element.getAttribute("aria-label") === `${t("status.done")}, 1 task`).click());
+  expect(rowTitles("Tasks updated last hour")).toEqual([`${t("status.done")}: Write the copy`]);
   await type("nothing matches this");
   expect(container.textContent).toContain("No tasks match this filter.");
   await act(async () => button((element) => element.textContent === "Clear filter").click());
@@ -177,7 +178,7 @@ it("keeps a row's side panel button in place through hover and press, so the cli
 it("keeps a status chip in place through hover and press, so the filter toggles", async () => {
   await render();
   await act(async () => button((element) => element.textContent?.startsWith("All tasks") === true).click());
-  const find = () => button((element) => element.getAttribute("aria-label") === "Done, 2 tasks");
+  const find = () => button((element) => element.getAttribute("aria-label") === `${t("status.done")}, 2 tasks`);
   pointer(find(), "pointerover");
   const hovered = find();
   pointer(hovered, "pointerdown");
@@ -193,9 +194,9 @@ it("shows the status a person sees, not the stored one", async () => {
   ];
   await render();
   await act(async () => button((element) => element.textContent?.startsWith("All tasks") === true).click());
-  expect(button((element) => element.getAttribute("aria-label") === "Monitoring, 1 task")).toBeTruthy();
-  await act(async () => button((element) => element.getAttribute("aria-label") === "In Progress, 1 task").click());
-  expect(rowTitles("Tasks updated last hour")).toEqual(["In Progress: Write the notes"]);
+  expect(button((element) => element.getAttribute("aria-label") === `${t("status.monitoring")}, 1 task`)).toBeTruthy();
+  await act(async () => button((element) => element.getAttribute("aria-label") === `${t("status.in_progress")}, 1 task`).click());
+  expect(rowTitles("Tasks updated last hour")).toEqual([`${t("status.in_progress")}: Write the notes`]);
 });
 
 it("indexes a full list only when its data arrives, however often the filter changes", async () => {
@@ -215,8 +216,8 @@ it("indexes a full list only when its data arrives, however often the filter cha
   expect(button((element) => element.textContent?.startsWith("All tasks") === true).textContent).toBe("All tasks(200+)");
   expect(container.querySelectorAll('[data-slot="task-browse-row"]').length).toBe(200 + subtasks.length);
   for (const query of ["t", "ta", "task number 1", "even ada", "even"]) await type(query);
-  await act(async () => button((element) => element.getAttribute("aria-label")?.startsWith("Done, ") === true).click());
-  await act(async () => button((element) => element.getAttribute("aria-label")?.startsWith("Blocked, ") === true).click());
+  await act(async () => button((element) => element.getAttribute("aria-label")?.startsWith(`${t("status.done")}, `) === true).click());
+  await act(async () => button((element) => element.getAttribute("aria-label")?.startsWith(`${t("status.blocked")}, `) === true).click());
   const shownRows = container.querySelectorAll('section[aria-label="All tasks"] [data-slot="task-browse-row"]').length;
   expect(shownRows).toBe(listedTasks.filter((item, position) => position % 2 === 0 && (item.status === "done" || item.status === "blocked")).length);
   await act(async () => button((element) => element.textContent === "Clear").click());

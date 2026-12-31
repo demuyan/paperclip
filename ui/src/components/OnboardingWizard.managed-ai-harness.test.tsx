@@ -272,7 +272,7 @@ async function advanceToStep4() {
     input!.dispatchEvent(new Event("change", { bubbles: true }));
   });
   await flushQueries(2);
-  const nextBtn = findButton("Next");
+  const nextBtn = findButton("次へ");
   expect(nextBtn).toBeDefined();
   act(() => {
     nextBtn!.click();
@@ -341,7 +341,7 @@ describe("OnboardingWizard managed AI harness", () => {
         }),
       }),
     );
-    expect(findButton("Get started")).toBeDefined();
+    expect(findButton("始める")).toBeDefined();
   });
 
   it("hides unavailable or restricted managed AI providers from Step 4", async () => {
@@ -396,7 +396,7 @@ describe("OnboardingWizard managed AI harness", () => {
       findButton("Continue")!.click();
     });
     await flushQueries();
-    expect(findButton("Get started")).toBeDefined();
+    expect(findButton("始める")).toBeDefined();
 
     // Walk back from Step 5 to Step 4 and reconnect the existing agent
     act(() => {
@@ -542,7 +542,7 @@ describe("OnboardingWizard managed AI harness", () => {
     });
     await flushQueries();
 
-    const nextBtn = findButton("Next");
+    const nextBtn = findButton("次へ");
     expect(nextBtn).toBeDefined();
     act(() => {
       nextBtn!.click();
@@ -568,7 +568,7 @@ describe("OnboardingWizard managed AI harness", () => {
       }),
     );
     // Landed on Step 5 ("Get started" ready screen), skipping provider tiles completely
-    expect(findButton("Get started")).toBeDefined();
+    expect(findButton("始める")).toBeDefined();
     expect(document.body.textContent).not.toContain("Sign in to Claude");
   });
 
@@ -672,7 +672,7 @@ describe("OnboardingWizard managed AI harness", () => {
     await flushQueries();
 
     // Click Next BEFORE provider discovery resolves.
-    const nextBtn = findButton("Next");
+    const nextBtn = findButton("次へ");
     expect(nextBtn).toBeDefined();
     act(() => {
       nextBtn!.click();
@@ -743,6 +743,6 @@ describe("OnboardingWizard managed AI harness", () => {
     // Must never race with early setup draft creation or pass an uncreated setupAgentId.
     expect(mockAgentsCreate).not.toHaveBeenCalled();
     expect(mockAgentsHire.mock.calls[0]?.[1]).not.toHaveProperty("setupAgentId");
-    expect(findButton("Get started")).toBeDefined();
+    expect(findButton("始める")).toBeDefined();
   });
 });

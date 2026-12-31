@@ -53,13 +53,13 @@ describe("resolveActorLabel", () => {
   });
 
   it("falls back to 'Local user' for the local board principal", () => {
-    expect(resolveActorLabel("local-board", new Map())).toBe("Local user");
-    expect(resolveActorLabel("local-board", undefined)).toBe("Local user");
+    expect(resolveActorLabel("local-board", new Map())).toBe("ローカルユーザー");
+    expect(resolveActorLabel("local-board", undefined)).toBe("ローカルユーザー");
   });
 
   it("falls back to 'Someone' for an unknown actor", () => {
-    expect(resolveActorLabel("user-x", new Map())).toBe("Someone");
-    expect(resolveActorLabel(null, new Map())).toBe("Someone");
+    expect(resolveActorLabel("user-x", new Map())).toBe("誰か");
+    expect(resolveActorLabel(null, new Map())).toBe("誰か");
   });
 });
 
@@ -71,12 +71,12 @@ describe("humanizeEvent test-tab attribution", () => {
       undefined,
       "Dotta",
     );
-    expect(primary).toBe("Dotta tested as BenchmarkForensics used Read Values");
+    expect(primary).toBe("Dotta（BenchmarkForensicsとしてテスト） が Read Values を実行しました");
   });
 
   it("renders a real heartbeat call without the tested-as prefix", () => {
     const { primary } = humanizeEvent(event({}), "BenchmarkForensics");
-    expect(primary).toBe("BenchmarkForensics used Read Values");
+    expect(primary).toBe("BenchmarkForensics が Read Values を実行しました");
   });
 
   it("attributes a denied test call to the runner instead of an anonymous block", () => {
@@ -86,7 +86,7 @@ describe("humanizeEvent test-tab attribution", () => {
       undefined,
       "Board",
     );
-    expect(primary).toBe("Board tested as BenchmarkForensics - Read Values is turned off");
+    expect(primary).toBe("Board（BenchmarkForensicsとしてテスト） - Read Values はオフになっています");
   });
 
   it("keeps the anonymous block wording for non-test denied calls", () => {
@@ -94,6 +94,6 @@ describe("humanizeEvent test-tab attribution", () => {
       event({ eventType: "call_denied", outcome: "denied" }),
       "BenchmarkForensics",
     );
-    expect(primary).toBe("Blocked Read Values - it isn't turned on");
+    expect(primary).toBe("Read Values をブロックしました - 有効になっていません");
   });
 });

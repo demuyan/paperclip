@@ -224,11 +224,11 @@ describe("Browse aggregator connect dialog navigation", () => {
 
     await vi.waitFor(() => {
       const accountButtons = [...host.querySelectorAll("button")].filter(
-        (button) => button.textContent?.endsWith(" · Code review bot"),
+        (button) => button.textContent?.endsWith(" · コードレビューボット"),
       );
       expect(accountButtons).toHaveLength(119);
-      expect(accountButtons[0]?.textContent).toBe("Connector agent 2 · Code review bot");
-      expect(findButton("Connector agent 1 · Chat", host)).toBeUndefined();
+      expect(accountButtons[0]?.textContent).toBe("Connector agent 2 · コードレビューボット");
+      expect(findButton("Connector agent 1 · チャット", host)).toBeUndefined();
     });
     await act(async () => {
       resolveAgents([{
@@ -237,7 +237,7 @@ describe("Browse aggregator connect dialog navigation", () => {
       } as ListedAgent]);
     });
     await vi.waitFor(() => {
-      expect(host.querySelector('[aria-label="Connector agent 2 avatar"] img')?.getAttribute("src")).toContain("/deep-tide/");
+      expect(host.querySelector('[aria-label="Connector agent 2 のアバター"] img')?.getAttribute("src")).toContain("/deep-tide/");
     });
     expect(lookups).toBe(activeCount);
   });
@@ -257,7 +257,7 @@ describe("Browse aggregator connect dialog navigation", () => {
 
     await renderBrowseAt("/PAP/apps/plugin/gallery%3Anew-provider");
 
-    await vi.waitFor(() => expect(findButton("Saved agent · Chat", host)).toBeDefined());
+    await vi.waitFor(() => expect(findButton("Saved agent · チャット", host)).toBeDefined());
   });
 
   it.each([
@@ -270,7 +270,7 @@ describe("Browse aggregator connect dialog navigation", () => {
 
     await vi.waitFor(() => {
       expect(host.querySelector("header")?.textContent).toContain(name);
-      expect(host.querySelector("header")?.textContent).toContain("Connector ·");
+      expect(host.querySelector("header")?.textContent).toContain("コネクタ ·");
     });
     expect(window.location.pathname).toBe(href);
   });
@@ -280,9 +280,9 @@ describe("Browse aggregator connect dialog navigation", () => {
     await renderBrowseAt("/PAP/apps");
 
     await vi.waitFor(() => {
-      expect(host.querySelector('input[type="search"][aria-label="Search plugins"]')).not.toBeNull();
+      expect(host.querySelector('input[type="search"][aria-label="プラグインを検索"]')).not.toBeNull();
     });
-    const search = host.querySelector<HTMLInputElement>('input[type="search"][aria-label="Search plugins"]')!;
+    const search = host.querySelector<HTMLInputElement>('input[type="search"][aria-label="プラグインを検索"]')!;
     const setNativeValue = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")!.set!;
     await act(async () => {
       setNativeValue.call(search, "slack");
@@ -295,7 +295,7 @@ describe("Browse aggregator connect dialog navigation", () => {
       );
       expect(slugs).toEqual(["slack", "slackbot"]);
     });
-    const list = host.querySelector('[role="list"][aria-label="Connector list"]')!;
+    const list = host.querySelector('[role="list"][aria-label="コネクタ一覧"]')!;
     expect(list.textContent).not.toContain("Composio");
     expect(list.textContent).not.toContain("Arcade");
 
@@ -340,12 +340,12 @@ describe("Browse aggregator connect dialog navigation", () => {
 
     await vi.waitFor(() => {
       expect(host.querySelector("header")?.textContent).toContain("Slackbot");
-      expect(findButton("Maya · Chat", host)).toBeDefined();
-      expect(findButton("Add connection Slackbot", host)).toBeDefined();
+      expect(findButton("Maya · チャット", host)).toBeDefined();
+      expect(findButton("接続を追加 Slackbot", host)).toBeDefined();
     });
 
     await act(async () => {
-      findButton("Add connection Slackbot", host)!.click();
+      findButton("接続を追加 Slackbot", host)!.click();
     });
     expect(`${window.location.pathname}${window.location.search}`).toBe(
       "/PAP/apps/chat/connect?provider=slack&purpose=chat",
@@ -357,9 +357,9 @@ describe("Browse aggregator connect dialog navigation", () => {
     await renderBrowseAt("/PAP/apps");
 
     await vi.waitFor(() => {
-      expect(host.querySelector('input[type="search"][aria-label="Search plugins"]')).not.toBeNull();
+      expect(host.querySelector('input[type="search"][aria-label="プラグインを検索"]')).not.toBeNull();
     });
-    const search = host.querySelector<HTMLInputElement>('input[type="search"][aria-label="Search plugins"]')!;
+    const search = host.querySelector<HTMLInputElement>('input[type="search"][aria-label="プラグインを検索"]')!;
     const setNativeValue = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")!.set!;
     await act(async () => {
       setNativeValue.call(search, "slack");
@@ -372,7 +372,7 @@ describe("Browse aggregator connect dialog navigation", () => {
       );
       expect(slugs).toEqual(["slack"]);
     });
-    const list = host.querySelector('[role="list"][aria-label="Connector list"]')!;
+    const list = host.querySelector('[role="list"][aria-label="コネクタ一覧"]')!;
     expect(list.textContent).not.toContain("Composio");
     expect(list.textContent).not.toContain("Slackbot");
   });

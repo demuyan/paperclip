@@ -31,11 +31,11 @@ describe("chat connector UI contract", () => {
     expect(issue).toMatch(
       /agentsApi\.retryFailedRun\(\s*failedRun\.agentId,\s*failedRun\.runId,\s*companyId/,
     );
-    expect(issue).toContain("Retry queued");
+    expect(issue).toContain("再試行をキューに追加しました");
     for (const file of ["Inbox.tsx", "LegacyInbox.tsx"]) {
       const page = source(`../../${file}`);
       expect(page).toMatch(
-        /const retryRunMutation = useMutation\(\{[\s\S]*?onError: \(error\) => \{\s*pushToast\(\{\s*title: "Run retry failed"/,
+        /const retryRunMutation = useMutation\(\{[\s\S]*?onError: \(error\) => \{\s*pushToast\(\{\s*title: "実行の再試行に失敗しました"/,
       );
     }
   });
@@ -58,25 +58,25 @@ describe("chat connector UI contract", () => {
 
   it("shows independent Slack callback surfaces and public URL drift", () => {
     const detail = source("./ChatEndpointDetail.tsx");
-    expect(detail).toContain("Slack callback health");
+    expect(detail).toContain("Slack コールバックヘルス");
     expect(detail).toContain("Events API");
     expect(detail).toContain("Interactivity");
     expect(detail).toContain("Slash command");
     expect(detail).toContain("callbacksNeedUpdate");
-    expect(detail).toContain("Slack callback URLs need an update");
-    expect(detail).toContain("Not observed");
+    expect(detail).toContain("Slack コールバック URL の更新が必要です");
+    expect(detail).toContain("未観測");
   });
 
   it("keeps provider capabilities automatic and settings focused on plausible reach", () => {
     const detail = source("./ChatEndpointDetail.tsx");
     const setup = source("./ChatEndpointSetup.tsx");
-    expect(detail).toContain("Allow direct messages");
-    expect(detail).toContain("Allow group chats");
-    expect(detail).toContain("People without linked accounts can start isolated tasks");
-    expect(detail).toContain("Requests are refused when isolation is unavailable");
-    expect(setup).toContain("Link the account you’re testing");
-    expect(setup).toContain("Paperclip does not replay the refused request");
-    expect(setup).toContain("Review identity access");
+    expect(detail).toContain("ダイレクトメッセージを許可");
+    expect(detail).toContain("グループチャットを許可");
+    expect(detail).toContain("アカウントがリンクされていないユーザーも分離されたタスクを開始できます");
+    expect(detail).toContain("分離環境が利用できない場合、リクエストは拒否されます");
+    expect(setup).toContain("テスト中のアカウントをリンク");
+    expect(setup).toContain("拒否されたリクエストは Paperclip によって再実行されません");
+    expect(setup).toContain("ID アクセスを確認");
     expect(setup).toContain("instanceSettingsApi.getExperimental()");
     expect(setup).toContain("chatEndpointsApi.listPrincipals(endpointId)");
     expect(setup).toContain("queryKeys.chatEndpoints.detail(next.id)");
@@ -89,7 +89,7 @@ describe("chat connector UI contract", () => {
     const detail = source("./ChatEndpointDetail.tsx");
     expect(detail).toContain('endpoint.provider === "discord"');
     expect(detail).toContain(
-      "People must also enable Direct Messages in their shared Discord server’s Privacy Settings.",
+      "共有 Discord サーバーのプライバシー設定でもダイレクトメッセージを有効にする必要があります。",
     );
   });
 
@@ -101,15 +101,15 @@ describe("chat connector UI contract", () => {
     );
     const activity = detail.slice(detail.indexOf("function Activity"));
     expect(detail).toContain('"pause" | "resume" | "remove"');
-    expect(detail).toContain("Remove this connection?");
+    expect(detail).toContain("この接続を削除しますか？");
     expect(detail).toContain("purpose=chat&resume=${endpoint.id}");
     expect(detail).toContain('? "" : "&reconnect=1"');
-    expect(detail).toContain("Finish setup");
-    expect(detail).toContain("Continue setup");
+    expect(detail).toContain("セットアップを完了");
+    expect(detail).toContain("セットアップを続行");
     expect(detail).toContain('endpoint.setup?.step !== "complete"');
-    expect(detail).toContain("Reconnect");
+    expect(detail).toContain("再接続");
     expect(detail).not.toContain("Change agent");
-    for (const label of ["Pause", "Resume", "Reconnect", "Remove connection"]) {
+    for (const label of ["一時停止", "再開", "再接続", "接続を削除"]) {
       expect(activity).toContain(label);
       // Guidance may name an action that lives on Activity; only controls
       // must stay out of the Settings surface.
@@ -122,23 +122,23 @@ describe("chat connector UI contract", () => {
     const detail = source("./ChatEndpointDetail.tsx");
     const setup = source("./ChatEndpointSetup.tsx");
     for (const reconnectCopy of [
-      "does not reinstall the app or change its workspace or channel membership",
-      "does not reinstall the App or change repository access",
-      "does not add or remove the bot from the server",
-      "does not upload or reinstall the Teams app",
-      "automatically refreshes its Paperclip webhook and command menu",
+      "アプリの再インストールや、ワークスペース・チャンネルへの参加状況は変更されません",
+      "の再インストールやリポジトリのアクセス権は変更されません",
+      "サーバーへのボットの追加や削除は行いません",
+      "Teams アプリのアップロードや再インストールは行いません",
+      "Paperclip の Webhook とコマンドメニューを自動的に更新します",
     ]) {
       expect(detail).toContain(reconnectCopy);
       expect(setup).toContain(reconnectCopy);
     }
     for (const removalCopy of [
-      "It does not uninstall the Slack app",
-      "It does not uninstall the GitHub App",
-      "It does not uninstall the bot",
-      "It does not uninstall the Teams app",
-      "queues durable removal of its Telegram webhook and command menu",
-      "After Telegram confirms that cleanup, Paperclip retires the saved token",
-      "BotFather bot and its chat memberships remain",
+      "Slack アプリ自体はアンインストールされません",
+      "GitHub App 自体はアンインストールされません",
+      "ボット自体はアンインストールされません",
+      "Teams アプリ自体はアンインストールされません",
+      "Telegram の Webhook とコマンドメニューの削除をキューに登録します",
+      "Telegram がクリーンアップを確認した後、Paperclip は保存されているトークンを破棄します",
+      "BotFather ボットとチャットへの参加状況は残ります",
     ]) {
       expect(detail).toContain(removalCopy);
     }
@@ -159,56 +159,56 @@ describe("chat connector UI contract", () => {
     }
     expect(setup).toContain("credentials.privateKey");
     expect(setup).toContain("credentials.signingSecret");
-    expect(setup).toContain("Create Slack app");
-    expect(setup).toContain("Create or connect a GitHub App");
-    expect(setup).toContain("create a single-tenant app registration");
-    expect(setup).toContain("Create a bot with BotFather");
-    expect(setup).toContain("Create one dedicated Discord application");
-    expect(setup).toContain("enable Message Content Intent");
-    expect(setup).toMatch(/Create\s+Public Threads/);
+    expect(setup).toContain("Slack アプリを作成");
+    expect(setup).toContain("GitHub App を作成または接続");
+    expect(setup).toContain("シングルテナントのアプリ登録を作成");
+    expect(setup).toContain("BotFather でボットを作成");
+    expect(setup).toContain("専用の Discord アプリケーションとボットを 1 つ作成");
+    expect(setup).toContain("Message Content Intent を有効に");
+    expect(setup).toContain("公開スレッドの作成");
     expect(setup).toContain("permissions=309237763136&scope=bot");
     expect(setup).not.toContain("applications.commands");
-    expect(setup).toContain("Generate webhook secret");
-    expect(setup).toContain("will not show it again");
+    expect(setup).toContain("Webhook シークレットを生成");
+    expect(setup).toContain("Paperclip では再表示されません");
     expect(setup).toContain('params.get("reconnect") === "1"');
     expect(setup).toContain(
-      "Leave the token blank to reuse the saved credential",
+      "保存済みの認証情報を再利用する場合はトークンを空欄のままにしてください",
     );
     expect(setup).toContain(
-      "Leave credentials blank to reuse the saved values",
+      "保存済みの値を再利用する場合は認証情報を空欄のままにしてください",
     );
     expect(setup).toContain(
-      "immediately invalidates GitHub webhook signatures",
+      "GitHub Webhook 署名は直ちに無効になります",
     );
     expect(setup).toContain("generatingSetupSecret ||\n            pending");
     expect(setup).not.toContain("/setprivacy");
     expect(setup).toContain("/task@bot_username");
-    expect(setup).toContain("registers its command menu automatically");
+    expect(setup).toContain("コマンドメニューを自動的に登録します");
     expect(setup).toContain(
-      "ordinary\n          mentions are not delivered to bots",
+      "通常のメンションはボットに配信されない",
     );
-    expect(setup).toContain("Create Azure Bot");
-    expect(setup).toContain("Microsoft 365 work or school organization");
+    expect(setup).toContain("Azure Bot を作成");
+    expect(setup).toContain("Microsoft 365 の職場または学校組織");
     expect(setup).toContain("teams.live.com");
-    expect(setup).toContain("commercial cloud tenants only");
+    expect(setup).toContain("商用クラウドテナントのみ");
     expect(setup).toContain("GCC High");
-    expect(setup).toContain("operated by 21Vianet");
-    expect(setup).toContain("Client secret value");
-    expect(setup).toContain("Microsoft portal field map");
+    expect(setup).toContain("21Vianet 運営");
+    expect(setup).toContain("クライアントシークレットの値");
+    expect(setup).toContain("Microsoft ポータル設定項目マップ");
     expect(setup).toContain(
-      "Accounts in this organizational directory only (Single tenant)",
+      "この組織ディレクトリのみのアカウント (シングル テナント)",
     );
-    expect(setup).toContain("Use existing app registration");
-    expect(setup).toContain("Settings · Configuration");
+    expect(setup).toContain("既存のアプリ登録を使用");
+    expect(setup).toContain("設定 · 構成");
     expect(setup).toContain("Configure · App features · Bot");
     expect(setup).toContain("Configure · Permissions");
-    expect(setup).toContain("Upload an app · Upload a custom app");
-    expect(setup).toContain("Copy manifest settings");
+    expect(setup).toContain("アプリをアップロード · カスタム アプリをアップロード");
+    expect(setup).toContain("マニフェスト設定をコピー");
     expect(setup).toContain("disabled={!credentials.clientId?.trim()}");
     expect(setup).toContain(
-      "Enter the Application / Client ID above before copying",
+      "コピーする前に上で Application / Client ID を入力してください",
     );
-    expect(setup).toContain("not a complete app package");
+    expect(setup).toContain("これは完全なアプリパッケージではありません");
     expect(setup).toContain('scopes: ["personal", "team", "groupChat"]');
     expect(setup).toContain('scopes: ["personal", "groupChat"]');
     expect(setup).toContain('title: "/status"');
@@ -218,21 +218,21 @@ describe("chat connector UI contract", () => {
     expect(setup).toContain("resourceSpecific");
     expect(setup).toContain("ChannelMessage.Read.Group");
     expect(setup).toContain("ChatMessage.Read.Chat");
-    expect(setup).toContain("not Microsoft Graph permissions in Entra");
-    expect(setup).toContain("does not use Teams single sign-on");
+    expect(setup).toContain("Entra の Microsoft Graph 権限ではありません");
+    expect(setup).toContain("Teams のシングルサインオンを使用しません");
     expect(setup).toContain("webApplicationInfo");
     expect(setup).toContain('resource: "https://paperclip.ing"');
-    expect(setup).toContain("only associates the RSC");
-    expect(setup).toContain("you do not need to register an Entra");
-    expect(setup).toContain("receive every message");
-    expect(setup).toContain("One team install covers its standard");
-    expect(setup).toContain("Private and shared channels require");
+    expect(setup).toContain("RSC 権限を同じ Entra Application ID に紐付けるためだけ");
+    expect(setup).toContain("Entra Application ID URI の登録や委任された Microsoft Graph 権限の追加は不要です");
+    expect(setup).toContain("すべてのメッセージを受信");
+    expect(setup).toContain("1 つのチームへのインストールでその標準チャンネルがカバーされます");
+    expect(setup).toContain("プライベートチャンネルと共有チャンネルには別途アプリインストールが必要");
     expect(setup).not.toContain(
       "does not require a <code>webApplicationInfo</code>",
     );
     expect(setup).not.toContain("api://paperclip-chat/");
-    expect(setup).toContain("not private channels");
-    expect(setup).toContain("native file receipt and consent-based sending");
+    expect(setup).toContain("プライベートチャンネルは非対応です");
+    expect(setup).toContain("ネイティブファイル受信および同意ベースの送信");
     expect(setup).toContain("issue_comment");
     expect(setup).toContain("pull_request");
     expect(setup).toContain("pull_request_review_comment");
@@ -240,7 +240,7 @@ describe("chat connector UI contract", () => {
     expect(setup).toContain("Only on this account");
     expect(setup).toContain('type="password"');
     expect(setup).not.toContain("WebkitTextSecurity");
-    expect(setup).toContain("Verify Slack connection");
+    expect(setup).toContain("Slack 接続を検証");
     expect(setup).toContain("buildSlackAppManifest");
     expect(setup).toContain("defaultSlackAppConfiguration");
     expect(setup).not.toContain("No credentials");
@@ -264,15 +264,15 @@ describe("chat connector UI contract", () => {
 
   it("keeps GitHub setup on the shipped customer-owned App path", () => {
     const setup = source("./ChatEndpointSetup.tsx");
-    expect(setup).toContain("Generate webhook secret");
+    expect(setup).toContain("Webhook シークレットを生成");
     expect(setup).toContain("GitHub App ID");
-    expect(setup).toContain("Private key (PEM)");
-    expect(setup).toContain("Choose .pem file");
-    expect(setup).toContain("Choose GitHub App private key file");
+    expect(setup).toContain("秘密鍵 (PEM)");
+    expect(setup).toContain(".pem ファイルを選択");
+    expect(setup).toContain("GitHub App 秘密鍵ファイルを選択");
     expect(setup).toContain("readGitHubPrivateKeyFile");
     expect(setup).toContain("privateKeyReadGuard.invalidate()");
     expect(setup).toContain("privateKeyFileLoading ||");
-    expect(setup).toContain("Show private key");
+    expect(setup).toContain("秘密鍵を表示");
     expect(setup).toContain('type="password"');
     expect(setup).toContain('event.clipboardData.getData("text")');
     expect(setup).not.toContain("WebkitTextSecurity");

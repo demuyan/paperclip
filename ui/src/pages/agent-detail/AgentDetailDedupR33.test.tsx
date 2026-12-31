@@ -3,7 +3,13 @@
 import { act } from "react";
 import { createRoot } from "react-dom/client";
 import { focusManager, QueryClient, QueryClientProvider, useQuery } from "@tanstack/react-query";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from "vitest";
+import { i18n } from "@/i18n";
+import { DEFAULT_LOCALE } from "@/i18n/locales";
+
+// These tests assert the English copy, so pin the locale for this file.
+beforeAll(async () => { await i18n.changeLanguage("en"); });
+afterAll(async () => { await i18n.changeLanguage(DEFAULT_LOCALE); });
 import { MemoryRouter, Route, Routes } from "react-router-dom";
 import type { Agent } from "@paperclipai/shared";
 import { queryKeys } from "@/lib/queryKeys";

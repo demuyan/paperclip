@@ -84,7 +84,7 @@ describe("InstanceAccess company directory", () => {
   it("lets admins grant access outside their navigation list and refreshes their own navigation", async () => {
     await renderPage();
     await eventually(() => {
-      expect(button("Save organization access")).toBeDefined();
+      expect(button("組織アクセスを保存")).toBeDefined();
       expect(container.querySelector("nav")?.textContent).toBe("Company A");
     });
     const otherCompany = [...container.querySelectorAll("label")].find((label) => label.textContent?.includes("Company B"));
@@ -98,7 +98,7 @@ describe("InstanceAccess company directory", () => {
       return {};
     });
     await act(async () => checkbox!.click());
-    await act(async () => button("Save organization access")!.click());
+    await act(async () => button("組織アクセスを保存")!.click());
     await eventually(() => {
       expect(mocks.setUserCompanyAccess).toHaveBeenCalledWith(user.id, [companyA.id, companyB.id]);
       expect(container.querySelector("nav")?.textContent).toBe("Company A, Company B");
@@ -109,20 +109,20 @@ describe("InstanceAccess company directory", () => {
     mocks.directory.mockRejectedValue(new Error("Unavailable"));
     await renderPage();
     await eventually(() => {
-      expect(container.textContent).toContain("Couldn't load organizations");
+      expect(container.textContent).toContain("失敗しました: 組織の読み込み");
       expect(container.querySelector("nav")?.textContent).toBe("Company A");
     });
-    expect(button("Save organization access")).toBeUndefined();
+    expect(button("組織アクセスを保存")).toBeUndefined();
     expect(mocks.setUserCompanyAccess).not.toHaveBeenCalled();
     mocks.directory.mockResolvedValue([companyA, companyB]);
-    await act(async () => button("Retry")!.click());
-    await eventually(() => expect(button("Save organization access")).toBeDefined());
+    await act(async () => button("再試行")!.click());
+    await eventually(() => expect(button("組織アクセスを保存")).toBeDefined());
   });
 
   it("does not request the directory when instance administration is forbidden", async () => {
     mocks.searchAdminUsers.mockRejectedValue(new ApiError("Forbidden", 403, {}));
     await renderPage();
-    await eventually(() => expect(container.textContent).toContain("Instance admin access is required"));
+    await eventually(() => expect(container.textContent).toContain("インスタンス管理者権限が必要です"));
     expect(container.querySelector('[data-query-view="error"]')).toBeNull();
     expect(mocks.directory).not.toHaveBeenCalled();
   });
@@ -131,7 +131,7 @@ describe("InstanceAccess company directory", () => {
 describe("InstanceAccess read resilience", () => {
   it("keeps the loaded user list when a refetch fails transiently", async () => {
     await renderPage();
-    await eventually(() => expect(button("Save organization access")).toBeDefined());
+    await eventually(() => expect(button("組織アクセスを保存")).toBeDefined());
     expect(container.textContent).toContain("admin@example.com");
 
     mocks.searchAdminUsers.mockRejectedValue(
@@ -143,7 +143,7 @@ describe("InstanceAccess read resilience", () => {
     await eventually(() => expect(mocks.searchAdminUsers).toHaveBeenCalledTimes(2));
 
     expect(container.textContent).toContain("admin@example.com");
-    expect(button("Save organization access")).toBeDefined();
+    expect(button("組織アクセスを保存")).toBeDefined();
     expect(container.querySelector('[data-query-view="error"]')).toBeNull();
     expect(container.textContent).not.toContain("Paperclip is restarting.");
     expect(container.textContent).not.toContain("tenant_app_unavailable");
@@ -152,12 +152,12 @@ describe("InstanceAccess read resilience", () => {
   it("shows readable copy and a Retry button when users fail to load", async () => {
     mocks.searchAdminUsers.mockRejectedValueOnce(new ApiError("Boom", 500, { error: "Boom" }));
     await renderPage();
-    await eventually(() => expect(container.textContent).toContain("Couldn't load users"));
+    await eventually(() => expect(container.textContent).toContain("失敗しました: ユーザーの読み込み"));
     expect(container.querySelector('[data-query-view="error"]')).not.toBeNull();
-    expect(container.textContent).not.toContain("Instance admin access is required");
+    expect(container.textContent).not.toContain("インスタンス管理者権限が必要です");
 
-    await act(async () => button("Retry")!.click());
-    await eventually(() => expect(button("Save organization access")).toBeDefined());
+    await act(async () => button("再試行")!.click());
+    await eventually(() => expect(button("組織アクセスを保存")).toBeDefined());
     expect(container.querySelector('[data-query-view="error"]')).toBeNull();
   });
 });

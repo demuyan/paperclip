@@ -171,10 +171,10 @@ describe("TokensPanel", () => {
   it("masks existing tokens and never renders the full secret at rest", async () => {
     await render(<TokensPanel companyId="company-1" gateway={gateway({ tokens: [token()] })} />);
     expect(container.textContent).not.toContain("pcgw_live_8x4Pa•••");
-    expect(container.textContent).toContain("fresh one-hour runtime token");
-    expect(container.textContent).toContain("one run may leave two revoked rows");
+    expect(container.textContent).toContain("1 時間有効なランタイムトークンを新規発行");
+    expect(container.textContent).toContain("1 回の実行で取り消し済みの行が 2 つ残ることがあります");
 
-    await clickButtonContaining("Token history");
+    await clickButtonContaining("トークン履歴");
     expect(container.textContent).toContain("pcgw_live_8x4Pa•••");
     expect(container.textContent).toContain("Active");
   });
@@ -187,7 +187,7 @@ describe("TokensPanel", () => {
 
     await render(<TokensPanel companyId="company-1" gateway={gateway()} />);
 
-    await clickButton("Issue token");
+    await clickButton("トークンを発行");
     const form = container.querySelector("form");
     if (!form) throw new Error("token form not found");
     const nameInput = form.querySelector<HTMLInputElement>('input:not([type="date"])');
@@ -208,12 +208,12 @@ describe("TokensPanel", () => {
         ownerNote: "",
       }),
     );
-    expect(container.textContent).toContain("New token — copy now");
+    expect(container.textContent).toContain("新しいトークン — 今すぐコピーしてください");
     // Reveal-once banner shows the full value immediately after creation.
     expect(container.textContent).toContain("pcgw_live_FULLSECRETVALUE");
     expect(isBlockedFromReplay("pcgw_live_FULLSECRETVALUE", document.body)).toBe(true);
 
-    await clickButton("Copy");
+    await clickButton("コピー");
     expect(writeText).toHaveBeenCalledWith("pcgw_live_FULLSECRETVALUE");
   });
 
@@ -222,14 +222,14 @@ describe("TokensPanel", () => {
     revealGatewayTokenMock.mockResolvedValue({ ...pending, pendingReveal: false, token: "pcgw_live_REVEALEDVALUE" });
     await render(<TokensPanel companyId="company-1" gateway={gateway({ tokens: [pending] })} />);
 
-    expect(container.textContent).toContain("Waiting for you to reveal");
+    expect(container.textContent).toContain("表示待ちのトークン");
     expect(container.textContent).toContain("Replacement client");
     expect(container.textContent).not.toContain("pcgw_live_REVEALEDVALUE");
 
-    await clickButton("Reveal token");
+    await clickButton("トークンを表示");
     await flushReact();
     expect(revealGatewayTokenMock).toHaveBeenCalledWith("company-1", "agent-token");
-    expect(container.textContent).toContain("New token — copy now");
+    expect(container.textContent).toContain("新しいトークン — 今すぐコピーしてください");
     expect(container.textContent).toContain("pcgw_live_REVEALEDVALUE");
     expect(isBlockedFromReplay("pcgw_live_REVEALEDVALUE", document.body)).toBe(true);
   });
@@ -237,31 +237,31 @@ describe("TokensPanel", () => {
   it("does not offer to reveal a token that expired before its reveal", async () => {
     const pending = token({ id: "agent-token", name: "Expired client", createdByAgentId: "agent-1", createdByUserId: null, responsibleUserId: "user-1", pendingReveal: true, expiresAt: "2026-06-01T00:00:00.000Z" });
     await render(<TokensPanel companyId="company-1" gateway={gateway({ tokens: [pending] })} />);
-    expect(container.textContent).not.toContain("Waiting for you to reveal");
+    expect(container.textContent).not.toContain("表示待ちのトークン");
   });
 
   it("does not offer to reveal a token that acts for another person", async () => {
     const pending = token({ id: "agent-token", name: "Someone else's client", createdByAgentId: "agent-1", createdByUserId: null, responsibleUserId: "user-2", pendingReveal: true });
     await render(<TokensPanel companyId="company-1" gateway={gateway({ tokens: [pending] })} />);
-    expect(container.textContent).not.toContain("Waiting for you to reveal");
-    expect([...container.querySelectorAll("button")].some((el) => el.textContent?.trim() === "Reveal token")).toBe(false);
+    expect(container.textContent).not.toContain("表示待ちのトークン");
+    expect([...container.querySelectorAll("button")].some((el) => el.textContent?.trim() === "トークンを表示")).toBe(false);
   });
 
   it("gates revoke behind a typed confirmation matching the token name", async () => {
     revokeGatewayTokenMock.mockResolvedValue(token({ revokedAt: "2026-06-16T12:00:00.000Z" }));
     await render(<TokensPanel companyId="company-1" gateway={gateway({ tokens: [token()] })} />);
 
-    await clickButtonContaining("Token history");
-    await clickButton("Revoke");
+    await clickButtonContaining("トークン履歴");
+    await clickButton("取り消す");
     const confirmButton = [...container.querySelectorAll("button")].find(
-      (el) => el.textContent?.trim() === "Revoke token",
+      (el) => el.textContent?.trim() === "トークンを取り消す",
     ) as HTMLButtonElement;
     expect(confirmButton.disabled).toBe(true);
 
-    await setInput('input[aria-label="Type the token name to confirm"]', "cto-cursor");
+    await setInput('input[aria-label="確認のためトークン名を入力"]', "cto-cursor");
     expect(confirmButton.disabled).toBe(false);
 
-    await clickButton("Revoke token");
+    await clickButton("トークンを取り消す");
     await flushReact();
     expect(revokeGatewayTokenMock).toHaveBeenCalledWith("company-1", "token-1");
   });
@@ -278,18 +278,18 @@ describe("TokensPanel", () => {
     await render(<TokensPanel companyId="company-1" gateway={gateway({ tokens })} />);
 
     expect(container.textContent).not.toContain("client-10");
-    await clickButtonContaining("Token history");
-    expect(container.textContent).toContain("Page 1 of 2");
+    await clickButtonContaining("トークン履歴");
+    expect(container.textContent).toContain("1 / 2 ページ");
     expect(container.textContent).toContain("client-10");
     expect(container.textContent).not.toContain("client-0");
 
-    const next = container.querySelector<HTMLButtonElement>('button[aria-label="Next token page"]');
+    const next = container.querySelector<HTMLButtonElement>('button[aria-label="次のトークンページ"]');
     if (!next) throw new Error("next token page button not found");
     await act(async () => next.click());
 
-    expect(container.textContent).toContain("Page 2 of 2");
+    expect(container.textContent).toContain("2 / 2 ページ");
     expect(container.textContent).toContain("client-0");
-    expect(container.textContent).toContain("Expired");
-    expect(container.textContent).not.toContain("Expires 2 months ago");
+    expect(container.textContent).toContain("期限切れ");
+    expect(container.textContent).not.toMatch(/有効期限: \d+[mhd] ago/);
   });
 });

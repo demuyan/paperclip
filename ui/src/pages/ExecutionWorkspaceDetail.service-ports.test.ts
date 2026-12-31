@@ -40,7 +40,7 @@ describe("execution workspace service port configuration", () => {
       { collection: "commands", index: 0, name: "Web", port: 3100, invalidPort: false },
       { collection: "commands", index: 1, name: "Admin", port: 3100, invalidPort: false },
       { collection: "services", index: 0, name: "Worker", port: 3200, invalidPort: false },
-    ])).toEqual(["Port 3100 is assigned to multiple services: Web, Admin."]);
+    ])).toEqual(["ポート 3100 は複数のサービスに割り当てられています: Web, Admin。"]);
   });
 
   it("preserves auto-port metadata when switching between automatic and fixed ports", () => {
