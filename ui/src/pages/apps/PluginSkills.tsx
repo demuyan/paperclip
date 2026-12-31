@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { t } from "@/i18n";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Check, Loader2, Package } from "lucide-react";
 import { companySkillsApi } from "@/api/companySkills";
@@ -11,10 +12,10 @@ import { queryKeys } from "@/lib/queryKeys";
 
 /** Skills Paperclip applies on its own while an agent is assigned the connector (server/src/services/connector-runtime.ts). */
 const BUILT_IN_SKILLS: Record<string, { name: string; description: string }> = {
-  slackbot: { name: "slack", description: "How to read and post in Slack through the governed Slack tools." },
-  agentmail: { name: "agentmail", description: "How to send, read and reply to email from an assigned inbox." },
-  "browser-use-cloud": { name: "browser-use-cloud", description: "How to drive a cloud browser session for web tasks." },
-  speko: { name: "speko", description: "How to place and handle phone calls with Speko." },
+  slackbot: { name: "slack", get description() { return t("loc.g67.builtInSlackDescription"); } },
+  agentmail: { name: "agentmail", get description() { return t("loc.g67.builtInAgentmailDescription"); } },
+  "browser-use-cloud": { name: "browser-use-cloud", get description() { return t("loc.g67.builtInBrowserDescription"); } },
+  speko: { name: "speko", get description() { return t("loc.g67.builtInSpekoDescription"); } },
 };
 
 /** Catalog skills that pair with a connector. The pairing lives here until the catalog can declare it. */
@@ -95,20 +96,20 @@ export function PluginSkills({
   return (
     <section aria-labelledby="plugin-skills-title" className="flex flex-col gap-2">
       <h2 id="plugin-skills-title" className="flex items-baseline gap-2 px-4 text-sm text-muted-foreground">
-        Skills {count > 0 ? <span className="count-badge tabular-nums">{count}</span> : null}
+        {t("loc.g67.skills")} {count > 0 ? <span className="count-badge tabular-nums">{count}</span> : null}
       </h2>
       {failed.length > 0 ? (
         <QueryErrorState
           error={failed[0].error}
-          action={`load the skills that come with ${name}`}
+          action={t("loc.g67.loadSkillsAction", { name })}
           onRetry={() => failed.forEach((query) => void query.refetch())}
           retrying={failed.some((query) => query.isFetching)}
         />
       ) : null}
-      {count > 0 ? <ul aria-label={`Skills that come with ${name}`} className="divide-y divide-border rounded-2xl bg-muted/50">
+      {count > 0 ? <ul aria-label={t("loc.g67.skillsWithAria", { name })} className="divide-y divide-border rounded-2xl bg-muted/50">
         {builtIn ? (
           <SkillRow name={builtIn.name} detail={builtIn.description}>
-            <span className="shrink-0 text-xs text-muted-foreground">Added for agents assigned {name}</span>
+            <span className="shrink-0 text-xs text-muted-foreground">{t("loc.g67.addedForAgents", { name })}</span>
           </SkillRow>
         ) : null}
         {published.map((skill) => (
@@ -116,11 +117,11 @@ export function PluginSkills({
             {skill.status === "approved" ? (
               <span className="flex shrink-0 items-center gap-1.5 text-xs text-muted-foreground">
                 <Check className="size-3.5" aria-hidden />
-                Approved
+                {t("loc.g67.approved")}
               </span>
             ) : (
               <Button type="button" variant="outline" size="sm" className="shrink-0" onClick={() => onNavigate("/skills")}>
-                {skill.status === "pending_review" ? "Review" : "Open in Skills"}
+                {skill.status === "pending_review" ? t("loc.g67.review") : t("loc.g67.openInSkills")}
               </Button>
             )}
           </SkillRow>
@@ -133,12 +134,12 @@ export function PluginSkills({
               {!installedKnown ? null : installed ? (
                 <Button type="button" variant="ghost" size="sm" className="shrink-0" onClick={() => onNavigate("/skills")}>
                   <Check aria-hidden />
-                  Added · choose agents
+                  {t("loc.g67.addedChooseAgents")}
                 </Button>
               ) : (
-                <Button type="button" variant="outline" size="sm" className="shrink-0" disabled={pending} aria-label={`Add ${skill.name}`} onClick={() => install.mutate(skill.id)}>
+                <Button type="button" variant="outline" size="sm" className="shrink-0" disabled={pending} aria-label={t("loc.g67.addSkillAria", { name: skill.name })} onClick={() => install.mutate(skill.id)}>
                   {pending ? <Loader2 className="animate-spin" aria-hidden /> : null}
-                  Add skill
+                  {t("loc.g67.addSkill")}
                 </Button>
               )}
             </SkillRow>
@@ -150,7 +151,7 @@ export function PluginSkills({
           {describeError(install.error).body}
         </p>
       ) : null}
-      <p className="px-4 text-xs text-muted-foreground">Skills stay editable in Skills, where you choose which agents use them.</p>
+      <p className="px-4 text-xs text-muted-foreground">{t("loc.g67.skillsEditableNote")}</p>
     </section>
   );
 }

@@ -19,6 +19,7 @@ import {
 } from "@/components/ui/dialog";
 import { ANALYTICS_MASK_CLASS } from "@/lib/analytics/privacy";
 import { cn } from "@/lib/utils";
+import { t } from "@/i18n";
 import type { McpAppDisplayMode } from "../mcp-app/mcp-app-host";
 import { DecisionViewFrame } from "./DecisionViewFrame";
 import {
@@ -26,8 +27,7 @@ import {
   type DecisionViewDraft,
 } from "./decision-view-host";
 
-const UNSUPPORTED_BROWSER_MESSAGE =
-  "This browser cannot safely render interactive decision views. Please use a Chromium-based browser that supports the Navigation API.";
+const UNSUPPORTED_BROWSER_MESSAGE = t("loc.g13.unsupportedBrowserMessage");
 
 export interface DecisionViewCardProps {
   interaction: RequestDecisionViewInteraction;
@@ -49,16 +49,16 @@ export interface DecisionViewCardProps {
 
 function settledOutcomeLabel(interaction: RequestDecisionViewInteraction): string {
   const outcome = interaction.result?.outcome;
-  if (outcome === "submitted" || interaction.status === "answered") return "Decision submitted";
-  if (outcome === "stale_target") return "Expired (target updated)";
-  if (outcome === "superseded_by_comment") return "Superseded by comment";
-  if (outcome === "superseded_by_newer_request") return "Superseded by newer request";
-  if (outcome === "skipped") return "Skipped";
-  if (outcome === "withdrawn") return "Withdrawn";
-  if (outcome === "issue_closed") return "Closed with task";
-  if (interaction.status === "cancelled") return "Cancelled";
-  if (interaction.status === "expired") return "Expired";
-  return "Settled";
+  if (outcome === "submitted" || interaction.status === "answered") return t("loc.g13.outcomeSubmitted");
+  if (outcome === "stale_target") return t("loc.g13.outcomeExpiredTargetUpdated");
+  if (outcome === "superseded_by_comment") return t("loc.g13.outcomeSupersededByComment");
+  if (outcome === "superseded_by_newer_request") return t("loc.g13.outcomeSupersededByNewerRequest");
+  if (outcome === "skipped") return t("loc.g13.outcomeSkipped");
+  if (outcome === "withdrawn") return t("loc.g13.outcomeWithdrawn");
+  if (outcome === "issue_closed") return t("loc.g13.outcomeClosedWithTask");
+  if (interaction.status === "cancelled") return t("loc.g13.outcomeCancelled");
+  if (interaction.status === "expired") return t("loc.g13.outcomeExpired");
+  return t("loc.g13.outcomeSettled");
 }
 
 /**
@@ -89,11 +89,11 @@ export function DecisionViewCard({
   const [localError, setLocalError] = useState<string | null>(null);
   const [resolvedExpanded, setResolvedExpanded] = useState(defaultExpandedResolved);
 
-  const title = interaction.title?.trim() || "Interactive review";
+  const title = interaction.title?.trim() || t("loc.g13.interactiveReview");
   const prompt = interaction.payload.prompt.trim();
   const showPromptSubtitle = Boolean(prompt && prompt !== title);
-  const submitLabel = interaction.payload.submitLabel?.trim() || "Submit decision";
-  const cancelLabel = interaction.payload.cancelLabel?.trim() || "Cancel";
+  const submitLabel = interaction.payload.submitLabel?.trim() || t("loc.g13.submitDecision");
+  const cancelLabel = interaction.payload.cancelLabel?.trim() || t("common.cancel");
   const requireDraft = interaction.payload.requireDraft !== false;
 
   const canSubmit =
@@ -126,7 +126,7 @@ export function DecisionViewCard({
     const value = draft ? draft.value : null;
     const summary = draft?.summary.trim() || interaction.payload.prompt.trim();
     if (!summary) {
-      setLocalError("Make a selection in the review above before submitting.");
+      setLocalError(t("loc.g13.selectBeforeSubmitting"));
       return;
     }
     setSubmitting(true);
@@ -135,7 +135,7 @@ export function DecisionViewCard({
       await onSubmitDecision(interaction, { value, summary });
       setDisplayMode("inline");
     } catch (err) {
-      setLocalError(err instanceof Error ? err.message : "Could not submit decision.");
+      setLocalError(err instanceof Error ? err.message : t("loc.g13.couldNotSubmitDecision"));
     } finally {
       setSubmitting(false);
     }
@@ -149,7 +149,7 @@ export function DecisionViewCard({
       await onCancelDecision(interaction);
       setDisplayMode("inline");
     } catch (err) {
-      setLocalError(err instanceof Error ? err.message : "Could not cancel review.");
+      setLocalError(err instanceof Error ? err.message : t("loc.g13.couldNotCancelReview"));
     } finally {
       setCancelling(false);
     }
@@ -193,7 +193,7 @@ export function DecisionViewCard({
             data-testid="decision-view-summary-placeholder"
             className="text-xs text-muted-foreground"
           >
-            Make your selections or edits above to preview your decision.
+            {t("loc.g13.previewDecisionHint")}
           </p>
         )}
       </div>
@@ -210,7 +210,7 @@ export function DecisionViewCard({
             {cancelling ? (
               <>
                 <Loader2 className="mr-1.5 h-3.5 w-3.5 animate-spin" />
-                Cancelling…
+                {t("loc.g13.cancelling")}
               </>
             ) : (
               cancelLabel
@@ -227,7 +227,7 @@ export function DecisionViewCard({
           {submitting ? (
             <>
               <Loader2 className="mr-1.5 h-3.5 w-3.5 animate-spin" />
-              Submitting…
+              {t("loc.g13.submittingDecision")}
             </>
           ) : (
             submitLabel
@@ -280,12 +280,12 @@ export function DecisionViewCard({
                 {resolvedExpanded ? (
                   <>
                     <ChevronDown className="mr-1 h-3.5 w-3.5" />
-                    Hide review
+                    {t("loc.g13.hideReview")}
                   </>
                 ) : (
                   <>
                     <ChevronRight className="mr-1 h-3.5 w-3.5" />
-                    Inspect review
+                    {t("loc.g13.inspectReview")}
                   </>
                 )}
               </Button>
@@ -299,14 +299,14 @@ export function DecisionViewCard({
           <div className="border-t border-border/60">
             {fullscreen ? (
               <div className="flex items-center justify-between gap-2 py-2 text-xs text-muted-foreground">
-                <span>Inspecting read-only review in full screen</span>
+                <span>{t("loc.g13.inspectingReadOnlyFullScreen")}</span>
                 <Button
                   type="button"
                   variant="ghost"
                   size="sm"
                   onClick={() => setDisplayMode("inline")}
                 >
-                  Exit full screen
+                  {t("loc.g13.exitFullScreen")}
                 </Button>
               </div>
             ) : (
@@ -337,7 +337,7 @@ export function DecisionViewCard({
                   </Badge>
                 </div>
                 <DialogDescription className="sr-only">
-                  Read-only historical interactive decision review
+                  {t("loc.g13.readOnlyHistoricalReview")}
                 </DialogDescription>
                 <Button
                   type="button"
@@ -346,7 +346,7 @@ export function DecisionViewCard({
                   onClick={() => setDisplayMode("inline")}
                 >
                   <Minimize2 className="mr-1.5 h-3.5 w-3.5" />
-                  Exit full screen
+                  {t("loc.g13.exitFullScreen")}
                 </Button>
               </div>
               <div className="flex min-h-0 flex-1 flex-col p-3">{renderFrame("fullscreen")}</div>
@@ -387,8 +387,8 @@ export function DecisionViewCard({
             className="-mr-1.5 -mt-0.5 h-7 w-7 shrink-0 text-muted-foreground/75 hover:text-foreground"
             onClick={() => setDisplayMode(fullscreen ? "inline" : "fullscreen")}
             data-testid="decision-view-expand"
-            title="Expand to full screen"
-            aria-label="Expand to full screen"
+            title={t("loc.g13.expandToFullScreen")}
+            aria-label={t("loc.g13.expandToFullScreen")}
           >
             <Maximize2 className="h-3.5 w-3.5" />
           </Button>
@@ -409,14 +409,14 @@ export function DecisionViewCard({
           data-testid="decision-view-fullscreen-placeholder"
           className="flex items-center justify-between gap-2 px-5 py-4 text-xs text-muted-foreground"
         >
-          <span>Showing review in full screen</span>
+          <span>{t("loc.g13.showingReviewFullScreen")}</span>
           <Button
             type="button"
             variant="ghost"
             size="sm"
             onClick={() => setDisplayMode("inline")}
           >
-            Back to thread
+            {t("loc.g13.backToThread")}
           </Button>
         </div>
       ) : (
@@ -456,7 +456,7 @@ export function DecisionViewCard({
                   {title}
                 </DialogTitle>
                 <DialogDescription className="truncate text-xs">
-                  {showPromptSubtitle ? prompt : "Review, tweak, and submit your decision below."}
+                  {showPromptSubtitle ? prompt : t("loc.g13.reviewAndSubmitDescription")}
                 </DialogDescription>
               </div>
               <Button
@@ -468,7 +468,7 @@ export function DecisionViewCard({
                 data-testid="decision-view-exit-fullscreen"
               >
                 <Minimize2 className="mr-1.5 h-3.5 w-3.5" />
-                Exit full screen
+                {t("loc.g13.exitFullScreen")}
               </Button>
             </div>
             <div className="flex min-h-0 flex-1 flex-col">{renderFrame("fullscreen")}</div>

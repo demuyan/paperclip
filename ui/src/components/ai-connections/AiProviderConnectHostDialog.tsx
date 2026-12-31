@@ -15,6 +15,7 @@ import { queryKeys } from "@/lib/queryKeys";
 import { ANALYTICS_MASK_CLASS } from "@/lib/analytics/privacy";
 import { cn } from "@/lib/utils";
 import { AiProviderSetup } from "./AiProviderSetup";
+import { t } from "@/i18n";
 
 export const AI_PROVIDER_CONNECT_EVENT = "paperclip:connect-ai-provider" as const;
 
@@ -144,7 +145,7 @@ export function AiProviderConnectHostDialog() {
     }
   };
 
-  const title = request.title?.trim() || "Connect a model provider";
+  const title = request.title?.trim() || t("loc.g06.providerSetup.connectProvider");
   const description = request.description?.trim();
 
   return (
@@ -205,9 +206,9 @@ export function AiProviderConnectHostDialog() {
           <div className="flex flex-col items-center justify-center gap-3 py-10 text-center">
             <Loader2 className="size-7 animate-spin text-muted-foreground" aria-hidden="true" />
             <div className="space-y-1">
-              <p className="text-base font-medium text-foreground">Updating your agents…</p>
+              <p className="text-base font-medium text-foreground">{t("loc.g06.connectDialog.updatingAgents")}</p>
               <p className="text-sm text-muted-foreground">
-                Switching your agents onto the newly connected model provider.
+                {t("loc.g06.connectDialog.switchingAgents")}
               </p>
             </div>
           </div>
@@ -221,7 +222,7 @@ export function AiProviderConnectHostDialog() {
               </div>
               <div className="space-y-1">
                 <h2 className="text-base font-semibold text-foreground">
-                  {completion?.title || "Model provider connected"}
+                  {completion?.title || t("loc.g06.connectDialog.providerConnected")}
                 </h2>
                 {completion?.description && (
                   <p className="text-sm text-muted-foreground">{completion.description}</p>
@@ -230,7 +231,7 @@ export function AiProviderConnectHostDialog() {
             </div>
             <div className="flex justify-end">
               <Button type="button" onClick={closeDialog}>
-                Done
+                {t("loc.g06.pool.done")}
               </Button>
             </div>
           </div>
@@ -240,15 +241,15 @@ export function AiProviderConnectHostDialog() {
           <div className="space-y-5 py-2">
             <div className="space-y-1">
               <h2 className="text-base font-semibold text-foreground">
-                Could not finish updating agents
+                {t("loc.g06.connectDialog.updateFailedTitle")}
               </h2>
               <p className="text-sm text-muted-foreground">
-                {errorMessage || "Something went wrong while applying your new model provider."}
+                {errorMessage || t("loc.g06.connectDialog.updateFailedFallback")}
               </p>
             </div>
             <div className="flex justify-end gap-2">
               <Button type="button" variant="ghost" onClick={closeDialog}>
-                Close
+                {t("loc.g06.connectDialog.close")}
               </Button>
               {lastBinding && (
                 <Button
@@ -258,7 +259,7 @@ export function AiProviderConnectHostDialog() {
                   }}
                 >
                   <RotateCcw className="mr-1.5 size-3.5" aria-hidden="true" />
-                  Try again
+                  {t("loc.g06.connectDialog.tryAgain")}
                 </Button>
               )}
             </div>

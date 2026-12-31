@@ -10,6 +10,7 @@ import {
   type ReactNode,
 } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { t } from "@/i18n";
 import type { Company } from "@paperclipai/shared";
 import { companiesApi } from "../api/companies";
 import {
@@ -326,7 +327,7 @@ export function CompanyProvider({ children }: { children: ReactNode }) {
 export function useCompany() {
   const ctx = useContext(CompanyContext);
   if (!ctx) {
-    throw new Error("useCompany must be used within CompanyProvider");
+    throw new Error(t("loc.g52.companyProviderError"));
   }
   return ctx;
 }

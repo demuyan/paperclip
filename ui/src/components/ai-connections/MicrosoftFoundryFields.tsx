@@ -18,6 +18,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { ANALYTICS_MASK_CLASS } from "@/lib/analytics/privacy";
+import { t } from "@/i18n";
 import { cn } from "@/lib/utils";
 
 export interface MicrosoftFoundryFormState {
@@ -123,21 +124,21 @@ export function MicrosoftFoundryFields({
   return (
     <div className="space-y-4">
       <label className="block space-y-2 text-xs text-muted-foreground">
-        Project Endpoint
+        {t("loc.g07.projectEndpoint")}
         <Input
-          aria-label="Project Endpoint"
+          aria-label={t("loc.g07.projectEndpoint")}
           placeholder="https://<account>.services.ai.azure.com/api/projects/<project>"
           value={state.projectEndpoint}
           onChange={(e) => update("projectEndpoint", e.target.value)}
           disabled={reconnect || disabled}
         />
         <span className="block">
-          One unified Foundry project connection powers Foundry model inference, hosted agent sandboxes, and agent discovery.
+          {t("loc.g07.foundryUnifiedDescription")}
         </span>
       </label>
 
       <label className="block space-y-2 text-xs text-muted-foreground">
-        Authentication
+        {t("loc.g07.authentication")}
         <Select
           value={state.authMode}
           onValueChange={(value) =>
@@ -146,16 +147,16 @@ export function MicrosoftFoundryFields({
           disabled={reconnect || disabled}
         >
           <SelectTrigger
-            aria-label="Foundry authentication"
+            aria-label={t("loc.g07.foundryAuthentication")}
             className={cn("w-full", ANALYTICS_MASK_CLASS)}
           >
             <SelectValue />
           </SelectTrigger>
           <SelectContent className={ANALYTICS_MASK_CLASS}>
             <SelectItem value="entra_service_principal">
-              Entra Service Principal (recommended)
+              {t("loc.g07.entraServicePrincipalRecommended")}
             </SelectItem>
-            <SelectItem value="api_key">API Key</SelectItem>
+            <SelectItem value="api_key">{t("loc.g07.apiKeyOption")}</SelectItem>
           </SelectContent>
         </Select>
       </label>
@@ -163,9 +164,9 @@ export function MicrosoftFoundryFields({
       {state.authMode === "entra_service_principal" ? (
         <>
           <label className="block space-y-2 text-xs text-muted-foreground">
-            Tenant ID
+            {t("loc.g07.tenantId")}
             <Input
-              aria-label="Tenant ID"
+              aria-label={t("loc.g07.tenantId")}
               placeholder="00000000-0000-0000-0000-000000000000"
               value={state.tenantId}
               onChange={(e) => update("tenantId", e.target.value)}
@@ -173,9 +174,9 @@ export function MicrosoftFoundryFields({
             />
           </label>
           <label className="block space-y-2 text-xs text-muted-foreground">
-            Client ID
+            {t("loc.g07.clientId")}
             <Input
-              aria-label="Client ID"
+              aria-label={t("loc.g07.clientId")}
               placeholder="00000000-0000-0000-0000-000000000000"
               value={state.clientId}
               onChange={(e) => update("clientId", e.target.value)}
@@ -183,9 +184,9 @@ export function MicrosoftFoundryFields({
             />
           </label>
           <label className="block space-y-2 text-xs text-muted-foreground">
-            Client Secret
+            {t("loc.g07.clientSecret")}
             <Input
-              aria-label="Client Secret"
+              aria-label={t("loc.g07.clientSecret")}
               type="password"
               autoComplete="new-password"
               value={credential}
@@ -199,9 +200,9 @@ export function MicrosoftFoundryFields({
         </>
       ) : (
         <label className="block space-y-2 text-xs text-muted-foreground">
-          API key
+          {t("loc.g07.apiKey")}
           <Input
-            aria-label="API key"
+            aria-label={t("loc.g07.apiKey")}
             type="password"
             autoComplete="new-password"
             value={credential}
@@ -215,28 +216,28 @@ export function MicrosoftFoundryFields({
       )}
 
       <label className="block space-y-2 text-xs text-muted-foreground">
-        Default Model Deployment (optional)
+        {t("loc.g07.defaultModelDeploymentOptional")}
         <Input
-          aria-label="Default Model Deployment"
+          aria-label={t("loc.g07.defaultModelDeployment")}
           placeholder="gpt-4.1-mini"
           value={state.defaultModel}
           onChange={(e) => update("defaultModel", e.target.value)}
           disabled={disabled}
         />
         <span className="block">
-          Azure Foundry deployment name used for agent inference (discovered automatically via Test connection).
+          {t("loc.g07.defaultModelDeploymentDescription")}
         </span>
       </label>
 
       <details className="rounded-lg border border-border bg-muted/30 p-3">
         <summary className="cursor-pointer text-xs font-medium text-foreground">
-          Compute &amp; Storage (Optional — for Hosted Agent Sandboxes &amp; BYO AKS)
+          {t("loc.g07.computeStorageOptional")}
         </summary>
         <div className="mt-3 space-y-3">
           <label className="block space-y-1.5 text-xs text-muted-foreground">
-            ACR Login Server
+            {t("loc.g07.acrLoginServer")}
             <Input
-              aria-label="ACR Login Server"
+              aria-label={t("loc.g07.acrLoginServer")}
               placeholder="myregistry.azurecr.io"
               value={state.acrLoginServer}
               onChange={(e) => update("acrLoginServer", e.target.value)}
@@ -244,9 +245,9 @@ export function MicrosoftFoundryFields({
             />
           </label>
           <label className="block space-y-1.5 text-xs text-muted-foreground">
-            Blob Storage Account URL
+            {t("loc.g07.blobStorageAccountUrl")}
             <Input
-              aria-label="Blob Storage Account URL"
+              aria-label={t("loc.g07.blobStorageAccountUrl")}
               placeholder="https://mystorage.blob.core.windows.net"
               value={state.blobAccountUrl}
               onChange={(e) => update("blobAccountUrl", e.target.value)}
@@ -254,9 +255,9 @@ export function MicrosoftFoundryFields({
             />
           </label>
           <label className="block space-y-1.5 text-xs text-muted-foreground">
-            Blob Container
+            {t("loc.g07.blobContainer")}
             <Input
-              aria-label="Blob Container"
+              aria-label={t("loc.g07.blobContainer")}
               placeholder="paperclip-sandboxes"
               value={state.blobContainer}
               onChange={(e) => update("blobContainer", e.target.value)}
@@ -264,9 +265,9 @@ export function MicrosoftFoundryFields({
             />
           </label>
           <label className="block space-y-1.5 text-xs text-muted-foreground">
-            BYO AKS Resource ID
+            {t("loc.g07.byoAksResourceId")}
             <Input
-              aria-label="BYO AKS Resource ID"
+              aria-label={t("loc.g07.byoAksResourceId")}
               placeholder="/subscriptions/.../resourceGroups/.../providers/Microsoft.ContainerService/managedClusters/..."
               value={state.aksResourceId}
               onChange={(e) => update("aksResourceId", e.target.value)}
@@ -284,14 +285,17 @@ export function MicrosoftFoundryFields({
           disabled={!canTest || preflight.isPending || disabled}
           onClick={() => preflight.mutate()}
         >
-          {preflight.isPending ? "Testing connection…" : "Test connection"}
+          {preflight.isPending ? t("loc.g07.testingConnection") : t("loc.g07.testConnection")}
         </Button>
         {preflight.isSuccess && (
           <p role="status" className="text-xs text-foreground">
-            Connected to {preflight.data.projectName} ({preflight.data.models.length}{" "}
-            {preflight.data.models.length === 1 ? "model" : "models"},{" "}
-            {preflight.data.agents.length}{" "}
-            {preflight.data.agents.length === 1 ? "agent" : "agents"} discovered)
+            {t("loc.g07.connectedTo", {
+              projectName: preflight.data.projectName,
+              modelCount: preflight.data.models.length,
+              modelLabel: preflight.data.models.length === 1 ? t("loc.g07.modelSingular") : t("loc.g07.modelPlural"),
+              agentCount: preflight.data.agents.length,
+              agentLabel: preflight.data.agents.length === 1 ? t("loc.g07.agentSingular") : t("loc.g07.agentPlural"),
+            })}
           </p>
         )}
       </div>
@@ -307,7 +311,7 @@ export function MicrosoftFoundryFields({
       {preflight.error && (
         <p role="alert" className="text-xs text-destructive">
           {preflight.error.name === "ZodError"
-            ? "Check the Foundry Project Endpoint, Entra IDs, and optional compute fields."
+            ? t("loc.g07.foundryValidationError")
             : describeError(preflight.error).body}
         </p>
       )}

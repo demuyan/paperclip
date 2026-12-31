@@ -7,6 +7,7 @@ import { Input } from "@/components/ui/input";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Skeleton } from "@/components/ui/skeleton";
 import { cn } from "@/lib/utils";
+import { t } from "@/i18n";
 
 export interface AgentMultiSelectOption extends AvatarAgent {
   id: string;
@@ -19,8 +20,8 @@ export function AgentSelect({
   agents,
   value,
   onChange,
-  placeholder = "Select agent…",
-  emptyMessage = "No agents yet.",
+  placeholder = t("loc.g04.selectAgentEllipsis"),
+  emptyMessage = t("loc.g04.noAgentsYet"),
   disabled = false,
   triggerClassName,
   addChip = false,
@@ -63,8 +64,8 @@ export function AgentSelect({
           variant="outline"
           size="sm"
           className={cn("w-full justify-between", triggerClassName)}
-          aria-label={addChip ? "Add agent" : undefined}
-          title={addChip ? "Add agent" : undefined}
+          aria-label={addChip ? t("loc.g04.addAgent") : undefined}
+          title={addChip ? t("loc.g04.addAgent") : undefined}
           disabled={disabled}
         >
           {addChip ? <Plus className="size-3.5" aria-hidden /> : <>
@@ -81,7 +82,7 @@ export function AgentSelect({
           <Input
             value={filter}
             onChange={(event) => setFilter(event.target.value)}
-            placeholder="Filter agents"
+            placeholder={t("loc.g04.filterAgents")}
             className="h-8"
             autoFocus
           />
@@ -95,7 +96,7 @@ export function AgentSelect({
                 key={agent.id}
                 type="button"
                 className="flex w-full items-start gap-2 px-3 py-2 text-left hover:bg-accent/30"
-                aria-label={`Select ${agent.name}`}
+                aria-label={t("loc.g04.selectAgentName", { name: agent.name })}
                 onClick={() => {
                   onChange(agent.id);
                   setFilter("");
@@ -110,7 +111,7 @@ export function AgentSelect({
               </button>
             ))}
             {filteredAgents.length === 0 ? (
-              <div className="px-3 py-4 text-sm text-muted-foreground">No matches.</div>
+              <div className="px-3 py-4 text-sm text-muted-foreground">{t("loc.g04.noMatches")}</div>
             ) : null}
           </div>
         )}
@@ -138,7 +139,7 @@ export function AgentMultiSelect({
   triggerClassName,
   contentAlign = "start",
   headerContent,
-  emptyMessage = "No agents yet.",
+  emptyMessage = t("loc.g04.noAgentsYet"),
   showSelectionPreview = true,
   onOpenChange,
 }: {
@@ -220,8 +221,10 @@ export function AgentMultiSelect({
               {triggerIcon}
               <span className="truncate">
                 {triggerLabel ?? (selectedCount === 0
-                  ? "Select agents"
-                  : `${selectedCount} ${selectedCount === 1 ? "agent" : "agents"} selected`)}
+                  ? t("loc.g04.selectAgents")
+                  : selectedCount === 1
+                    ? t("loc.g04.oneAgentSelected", { count: selectedCount })
+                    : t("loc.g04.agentsSelected", { count: selectedCount }))}
               </span>
             </span>
             <ChevronRight className="h-4 w-4 shrink-0 text-muted-foreground" />
@@ -232,7 +235,7 @@ export function AgentMultiSelect({
           <Input
             value={filter}
             onChange={(event) => setFilter(event.target.value)}
-            placeholder="Filter agents"
+            placeholder={t("loc.g04.filterAgents")}
             className="h-8"
             autoFocus
           />
@@ -261,7 +264,7 @@ export function AgentMultiSelect({
                   <Checkbox
                     checked={workingAgentIds.has(agent.id)}
                     disabled={optionDisabled}
-                    aria-label={`Allow ${agent.name}`}
+                    aria-label={t("loc.g04.allowAgentName", { name: agent.name })}
                     onCheckedChange={(checked) => {
                       const next = new Set(workingAgentIds);
                       if (checked) next.add(agent.id);
@@ -281,18 +284,18 @@ export function AgentMultiSelect({
               );
             })}
             {filteredAgents.length === 0 ? (
-              <div className="px-3 py-4 text-sm text-muted-foreground">No matches.</div>
+              <div className="px-3 py-4 text-sm text-muted-foreground">{t("loc.g04.noMatches")}</div>
             ) : null}
           </div>
         )}
           <div className="flex items-center justify-between border-t border-border px-3 py-2">
             <span className="text-xs text-muted-foreground">
-              {workingAgentIds.size === 0 ? "No agents selected" : `${workingAgentIds.size} selected`}
+              {workingAgentIds.size === 0 ? t("loc.g04.noAgentsSelected") : t("loc.g04.nSelected", { count: workingAgentIds.size })}
             </span>
             <div className="flex items-center gap-2">
               {staged ? (
                 <Button type="button" variant="ghost" size="sm" onClick={() => setOpen(false)} disabled={pending}>
-                  Cancel
+                  {t("loc.g04.cancel")}
                 </Button>
               ) : null}
               <Button
@@ -304,7 +307,7 @@ export function AgentMultiSelect({
                 }}
                 disabled={pending}
               >
-                {staged ? (pending ? "Saving…" : "Save") : "Done"}
+                {staged ? (pending ? t("loc.g04.saving") : t("loc.g04.save")) : t("loc.g04.done")}
               </Button>
             </div>
           </div>
@@ -319,7 +322,7 @@ export function AgentMultiSelect({
             </div>
           ))}
           {selectedAgents.length > 3 ? (
-            <p className="px-1.5 pt-0.5 text-xs text-muted-foreground">and {selectedAgents.length - 3} more</p>
+            <p className="px-1.5 pt-0.5 text-xs text-muted-foreground">{t("loc.g04.andNMore", { count: selectedAgents.length - 3 })}</p>
           ) : null}
         </div>
       ) : null}

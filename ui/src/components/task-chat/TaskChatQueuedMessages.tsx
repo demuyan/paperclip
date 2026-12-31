@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import { useTranslation } from "@/i18n";
+import { t, useTranslation } from "@/i18n";
 import {
   DndContext,
   KeyboardSensor,
@@ -92,7 +92,7 @@ export function reorderQueuedMessageEntries(
 export function queuedMessageLabel(entry: IssueQueuedCommentEntry): string {
   if (entry.source?.kind !== "interaction") return entry.comment.body;
   const summary = entry.source.summary?.trim();
-  return summary || entry.comment.body.split("\n")[0] || "Saved response";
+  return summary || entry.comment.body.split("\n")[0] || t("loc.g78.savedResponse");
 }
 
 type VisibleQueueError = {
@@ -121,18 +121,18 @@ function queueRowActionErrorMessage(
   if (code === "queued_comment_not_pending") return null;
   if (action === "discard") {
     if (code === "queued_comment_already_dispatching") {
-      return "Too late to discard: this message is already being sent.";
+      return t("loc.g78.discardTooLate");
     }
     if (code === "queued_comment_revision_conflict") {
-      return "The queue changed in another session. Review it and try again.";
+      return t("loc.g78.queueChangedReview");
     }
-    return "Couldn’t discard. Message is still queued.";
+    return t("loc.g78.couldNotDiscard");
   }
   if (code === "queued_comment_already_dispatching") return null;
-  if (action === "steer") return "Couldn’t steer. Message is still queued.";
+  if (action === "steer") return t("loc.g78.couldNotSteer");
   return hasTargetRun
-    ? "Couldn’t interrupt. Message is still queued."
-    : "Couldn’t send. Message is still queued.";
+    ? t("loc.g78.couldNotInterrupt")
+    : t("loc.g78.couldNotSend");
 }
 
 export type QueuedMessageSender =
@@ -172,7 +172,7 @@ export function resolveQueuedMessageSender(params: {
   const agentId = comment.authorAgentId ?? comment.derivedAuthorAgentId ?? null;
   if (agentId) {
     const agent = agentMap?.get(agentId);
-    const name = agent?.name?.trim() || "Agent";
+    const name = agent?.name?.trim() || t("loc.g78.agentFallback");
     return {
       kind: "agent",
       name,
@@ -182,8 +182,8 @@ export function resolveQueuedMessageSender(params: {
   if (comment.authorType === "agent" && entry.source?.kind !== "interaction") {
     return {
       kind: "agent",
-      name: "Agent",
-      agent: { name: "Agent" },
+      get name() { return t("loc.g78.agentFallback"); },
+      agent: { get name() { return t("loc.g78.agentFallback"); } },
     };
   }
 
@@ -196,7 +196,7 @@ export function resolveQueuedMessageSender(params: {
       userProfileMap,
     });
     const name = attribution?.viaUserLabel
-      ? `${attribution.profile} via ${attribution.viaUserLabel}`
+      ? t("loc.g78.viaUserLabel", { profile: attribution.profile, user: attribution.viaUserLabel })
       : actorProfile;
     return {
       kind: "human",
@@ -323,7 +323,7 @@ function SortableQueuedMessage({
           item={messageItem}
           attachments={attachments}
           animateEntry={false}
-          queuedLabel={entry.comment.id.startsWith("optimistic-") ? "Sending…" : "Waiting for agent…"}
+          queuedLabel={entry.comment.id.startsWith("optimistic-") ? t("loc.g78.sendingQueued") : t("loc.g78.waitingForAgent")}
         />
       ) : null}
       <div className={messageItem ? cn("flex flex-wrap items-center gap-1", messageItem.isCurrentUser && "justify-end") : "contents"}>
@@ -333,7 +333,7 @@ function SortableQueuedMessage({
         {...sortable.attributes}
         {...sortable.listeners}
         disabled={queueMutationDisabled || immutableResponse}
-        aria-label={`Reorder queued message: ${label || "Images"}`}
+        aria-label={t("loc.g78.reorderQueuedMessage", { label: label || t("loc.g78.imagesLabel") })}
         className="flex h-7 w-7 shrink-0 cursor-grab items-center justify-center rounded-md text-muted-foreground/70 transition-colors hover:bg-accent hover:text-foreground active:cursor-grabbing disabled:cursor-default disabled:opacity-40"
       >
         <GripVertical className="h-3.5 w-3.5" aria-hidden />
@@ -553,7 +553,7 @@ export function TaskChatQueuedMessages({
     setDeferredStatus(current => {
       if (!current) return null;
       if (queue.state !== "deferred" || queue.queueId !== current.queueId || !queue.entries.length) return null;
-      const message = queue.executionWait?.message ?? "Messages are still queued. They will send when the task is ready.";
+      const message = queue.executionWait?.message ?? t("loc.g78.messagesStillQueuedLong");
       return current.message === message ? current : { ...current, message };
     });
   }, [queue.state, queue.queueId, queue.entries.length, queue.executionWait?.message]);
@@ -603,7 +603,7 @@ export function TaskChatQueuedMessages({
   useEffect(() => {
     const fresh = [...autoSteerDeadlines.keys()].filter(id => !announcedCountdowns.current.has(id));
     for (const id of fresh) announcedCountdowns.current.add(id);
-    if (fresh.length) setAnnouncement("Queued message will be sent into the active turn in a few seconds. Edit or Cancel to keep it.");
+    if (fresh.length) setAnnouncement(t("loc.g78.autoSteerAnnouncement"));
   }, [autoSteerDeadlines]);
 
   // Tick only while a countdown is visible.
@@ -653,7 +653,7 @@ export function TaskChatQueuedMessages({
     setReordering(true);
     setVisibleError(null);
     setAnnouncement(
-      `Moved queued message to position ${to + 1} of ${next.length}.`,
+      t("loc.g78.movedQueuedMessage", { position: to + 1, total: next.length }),
     );
     try {
       await onReorder(orderedIds, queue.revision);
@@ -681,8 +681,8 @@ export function TaskChatQueuedMessages({
           seenInQueue: true,
           message:
             code === "queued_comment_revision_conflict"
-              ? "The queue changed in another session. Its latest order has been restored."
-              : "Couldn’t reorder. Previous order restored.",
+              ? t("loc.g78.queueChangedOrderRestored")
+              : t("loc.g78.couldNotReorder"),
         });
       }
     } finally {
@@ -714,10 +714,10 @@ export function TaskChatQueuedMessages({
     setVisibleError(null); setDeferredStatus(null);
     setAnnouncement(
       action === "steer"
-        ? "Steering queued message."
+        ? t("loc.g78.steeringQueuedMessage")
         : action === "interrupt"
-          ? "Sending queued messages."
-          : "Discarding queued message.",
+          ? t("loc.g78.sendingQueuedMessages")
+          : t("loc.g78.discardingQueuedMessage"),
     );
     try {
       if (action === "steer") await onSteer(commentId, queue.revision);
@@ -727,8 +727,8 @@ export function TaskChatQueuedMessages({
         if (updatedQueue?.state === "deferred" && !isQueuedInterruptHandoff(updatedQueue)) {
           for (const entry of updatedQueue.entries) optimisticDeliveryIds.current.delete(entry.comment.id);
           setEntries(updatedQueue.entries.filter(entry => !optimisticDeliveryIds.current.has(entry.comment.id)));
-          setDeferredStatus({ queueId: updatedQueue.queueId, message: updatedQueue.executionWait?.message ?? "Messages are still queued. They will send when the task is ready." });
-          setAnnouncement("Messages are still queued.");
+          setDeferredStatus({ queueId: updatedQueue.queueId, message: updatedQueue.executionWait?.message ?? t("loc.g78.messagesStillQueuedLong") });
+          setAnnouncement(t("loc.g78.messagesStillQueued"));
           return;
         }
       }
@@ -740,12 +740,12 @@ export function TaskChatQueuedMessages({
       }
       setAnnouncement(
         action === "steer"
-          ? "Message steered into the active turn."
+          ? t("loc.g78.messageSteered")
           : action === "interrupt"
             ? queue.targetRunId
-              ? "Queued messages will be sent when the previous run has stopped."
-              : "Queued messages submitted. Waiting for the agent."
-            : "Queued message discarded.",
+              ? t("loc.g78.queuedMessagesAfterRunStops")
+              : t("loc.g78.queuedMessagesSubmitted")
+            : t("loc.g78.queuedMessageDiscarded"),
       );
     } catch (error) {
       for (const id of deliveredIds) optimisticDeliveryIds.current.delete(id);

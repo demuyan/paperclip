@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 
+import { t } from "@/i18n";
 import { copyTextToClipboard } from "./clipboard";
 import { useOptionalToastActions } from "../context/ToastContext";
 
@@ -78,7 +79,7 @@ export function useCopyToast() {
   const pushToast = toastActions?.pushToast;
 
   return useCallback(
-    async (text: string, copiedTitle = "Copied") => {
+    async (text: string, copiedTitle = t("common.copied")) => {
       try {
         await copyTextToClipboard(text);
         pushToast?.({
@@ -89,8 +90,8 @@ export function useCopyToast() {
         return true;
       } catch {
         pushToast?.({
-          title: "Couldn’t copy to clipboard",
-          body: "Select and copy the value manually.",
+          get title() { return t("loc.g62.copy.failedTitle"); },
+          body: t("loc.g62.copy.failedBody"),
           tone: "error",
           dedupeKey: "copy-failed",
         });

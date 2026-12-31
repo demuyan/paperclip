@@ -7,6 +7,7 @@ import { CompanyProvider } from "./context/CompanyContext";
 import { DialogProvider, useDialog } from "./context/DialogContext";
 import { OnboardingWizard } from "./components/OnboardingWizard";
 import { onboardingDraftStorage } from "./lib/onboarding-state";
+import { t } from "@/i18n";
 import "./index.css";
 
 /**
@@ -223,12 +224,12 @@ onboardingDraftStorage.clear = () => { previewDraft = null; };
 
 const root = createRoot(document.getElementById("root")!);
 if (location.hash === "#preview-claude") {
-  root.render(<main className="p-8">Return to the preview and enter the sample code <code>preview-code</code>.</main>);
+  root.render(<main className="p-8">{t("loc.g73.wizardPreview.returnToPreview")} <code>preview-code</code>.</main>);
 } else if (location.hash === "#preview-openai") {
   root.render(<main className="p-8"><button onClick={() => {
     localStorage.setItem(DEVICE_APPROVAL_KEY, String(Date.now()));
     window.close();
-  }}>Approve preview code Q2RJ-E1YIF</button></main>);
+  }}>{t("loc.g73.wizardPreview.approvePreviewCode")}</button></main>);
 } else root.render(
   <StrictMode>
     <MemoryRouter>

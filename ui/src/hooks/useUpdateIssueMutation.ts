@@ -11,6 +11,7 @@ import type { Issue } from "@paperclipai/shared";
 import { describeError, isTransientError } from "@/api/errors";
 import { issuesApi, type IssueUpdateResponse } from "@/api/issues";
 import { useToastActions } from "@/context/ToastContext";
+import { t } from "@/i18n";
 import { useConnectivityStore } from "@/lib/connectivity";
 import { applyOptimisticIssueFieldUpdate, matchesIssueRef } from "@/lib/optimistic-issue-comments";
 import { queryKeys } from "@/lib/queryKeys";
@@ -225,7 +226,7 @@ export function useUpdateIssueMutation(options: UseUpdateIssueMutationOptions): 
   const { pushToast } = useToastActions();
   const connectivity = useConnectivityStore();
   const cancelTask = useTaskCancellation();
-  const { companyId, invalidateKeys, onSuccess, onSettled, action = "update the task" } = options;
+  const { companyId, invalidateKeys, onSuccess, onSettled, action = t("loc.g57.updateTheTask") } = options;
 
   const mutationOptions = {
     waitForTurn: (variables: UpdateIssueVariables) => issueWriteTurns.get(variables)?.ready,
@@ -260,7 +261,7 @@ export function useUpdateIssueMutation(options: UseUpdateIssueMutationOptions): 
       if (context) rollbackOptimisticIssueUpdate(queryClient, context.refs, context.rollback);
       if (error instanceof TaskCancellationDismissedError) return;
       if (error instanceof SubtaskCancellationError) {
-        pushToast({ title: "Some subtasks could not be canceled", body: error.message, tone: "error" });
+        pushToast({ get title() { return t("loc.g57.someSubtasksNotCanceled"); }, body: error.message, tone: "error" });
         return;
       }
       // While the connection banner is up it already explains an outage.

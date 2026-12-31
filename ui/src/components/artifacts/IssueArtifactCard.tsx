@@ -29,6 +29,7 @@ import {
   loadArtifactCsv,
 } from "@/lib/artifact-card-data";
 import { QueryErrorState, useQueryView } from "@/components/QueryView";
+import { t } from "@/i18n";
 import {
   CommitCard,
   DataCard,
@@ -65,10 +66,10 @@ export function IssueArtifactFile(props: IssueArtifactFileProps) {
     <Button
       variant="outline"
       size="sm"
-      aria-label={`Open in tab: ${props.title}`}
+      aria-label={t("loc.g08.issueArtifactCard.openInTabLabel", { title: props.title })}
       onClick={() => openTextAttachment(attachmentId, props.filename)}
     >
-      Open in tab
+      {t("loc.g08.issueArtifactCard.openInTab")}
     </Button>
   ) : null;
   const [galleryOpen, setGalleryOpen] = useState(false);
@@ -153,7 +154,7 @@ export function IssueArtifactFile(props: IssueArtifactFileProps) {
   if (patchEligible && patchData.data !== undefined) {
     return <DocumentCard {...props} patch body={patchData.data} actions={<>
       {openTextAction}
-      {downloadPath ? <Button asChild size="sm" variant="outline"><a href={downloadPath} download={props.filename}>Download file</a></Button> : null}
+      {downloadPath ? <Button asChild size="sm" variant="outline"><a href={downloadPath} download={props.filename}>{t("loc.g08.issueArtifactCard.downloadFile")}</a></Button> : null}
     </>} />;
   }
   if (localCsv && !tooLarge && data.data) {
@@ -168,7 +169,7 @@ export function IssueArtifactFile(props: IssueArtifactFileProps) {
             {downloadPath ? (
               <Button asChild size="sm" variant="outline">
                 <a href={downloadPath} download={props.filename}>
-                  Download file
+                  {t("loc.g08.issueArtifactCard.downloadFile")}
                 </a>
               </Button>
             ) : null}
@@ -190,7 +191,7 @@ export function IssueArtifactFile(props: IssueArtifactFileProps) {
             {openTextAction}
             {patchEligible && patchView.kind !== "error" ? (
               <Button variant="outline" size="sm" disabled={patchData.isFetching} onClick={() => setPatchRequested(true)}>
-                {patchData.isFetching ? "Loading preview…" : "Preview patch"}
+                {patchData.isFetching ? t("loc.g08.issueArtifactCard.loadingPreview") : t("loc.g08.issueArtifactCard.previewPatch")}
               </Button>
             ) : null}
             {localCsv && !tooLarge && dataView.kind !== "error" ? (
@@ -200,22 +201,22 @@ export function IssueArtifactFile(props: IssueArtifactFileProps) {
                 disabled={data.isFetching}
                 onClick={() => setCsvRequested(true)}
               >
-                {data.isFetching ? "Loading preview…" : "Preview data"}
+                {data.isFetching ? t("loc.g08.issueArtifactCard.loadingPreview") : t("loc.g08.issueArtifactCard.previewData")}
               </Button>
             ) : null}
           </>
         }
       />
       {patchEligible && patchView.kind === "error" ? (
-        <QueryErrorState size="inline" error={patchView.error} action="load the patch preview" onRetry={patchView.retry} retrying={patchView.isFetching} />
-      ) : patchEligible && patchData.isFetching ? <p role="status" className="text-xs text-muted-foreground">Loading patch preview…</p> : null}
+        <QueryErrorState size="inline" error={patchView.error} action={t("loc.g08.issueArtifactCard.loadPatchPreview")} onRetry={patchView.retry} retrying={patchView.isFetching} />
+      ) : patchEligible && patchData.isFetching ? <p role="status" className="text-xs text-muted-foreground">{t("loc.g08.issueArtifactCard.loadingPatchPreview")}</p> : null}
       {csv && (tooLarge || dataView.kind === "error" || !localCsv) && (
         <div className="px-2 text-xs text-muted-foreground" role="status">
           {tooLarge
-            ? "CSV is too large to preview. Download the file to view it."
+            ? t("loc.g08.issueArtifactCard.csvTooLarge")
             : dataView.kind === "error"
-              ? <QueryErrorState size="inline" error={dataView.error} action="load the CSV preview" onRetry={dataView.retry} retrying={dataView.isFetching} />
-              : "CSV preview is unavailable. Download the file to view it."}
+              ? <QueryErrorState size="inline" error={dataView.error} action={t("loc.g08.issueArtifactCard.loadCsvPreview")} onRetry={dataView.retry} retrying={dataView.isFetching} />
+              : t("loc.g08.issueArtifactCard.csvUnavailable")}
         </div>
       )}
     </div>
@@ -239,7 +240,7 @@ export function IssueWorkProductArtifactCard({
     updatedAt: formatDateTime(wp.updatedAt),
     statusBadge:
       wp.healthStatus === "unhealthy" ? (
-        <Badge variant="destructive">Unhealthy</Badge>
+        <Badge variant="destructive">{t("loc.g08.issueArtifactCard.unhealthy")}</Badge>
       ) : chip ? (
         <Badge variant="outline">{chip.label}</Badge>
       ) : undefined,

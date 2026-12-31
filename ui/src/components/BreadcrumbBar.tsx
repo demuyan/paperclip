@@ -133,7 +133,7 @@ export function BreadcrumbBar({ taskDetailLayout = false, showPropertiesToggle =
       size="icon-sm"
       className="mr-2 shrink-0"
       onClick={toggleSidebar}
-      aria-label="Open sidebar"
+      aria-label={t("loc.g10.openSidebar")}
     >
       <Menu className="h-5 w-5" />
     </Button>

@@ -12,6 +12,7 @@ import type {
 } from "@paperclipai/shared";
 import { RESPONSIBILITY_DETAIL_TASK_LIMIT } from "@paperclipai/shared";
 import { ChevronDown, FolderOpen, MoreHorizontal, Repeat, SquarePen, X } from "lucide-react";
+import { t } from "@/i18n";
 import { EntityRow } from "@/components/EntityRow";
 import { InlineEditor } from "@/components/InlineEditor";
 import { StatusBadge } from "@/components/StatusBadge";
@@ -113,8 +114,8 @@ function RemoveLinkButton({ label, pending, onRemove }: { label: string; pending
     <Button
       size="icon-xs"
       variant="ghost"
-      aria-label={`Remove ${label} from this responsibility`}
-      title="Remove from this responsibility. It stays wherever else it is filed."
+      aria-label={t("loc.g36.removeFromResponsibilityAria", { name: label })}
+      title={t("loc.g36.removeFromResponsibilityTitle")}
       disabled={pending}
       onClick={onRemove}
     >
@@ -186,10 +187,10 @@ export function ResponsibilityPageLayout({
         variant="ghost"
         className="shrink-0 text-muted-foreground"
         onClick={() => actions.newTask({ defaultTitle: signal.text })}
-        aria-label={`New task for an agent: ${signal.text}`}
+        aria-label={t("loc.g36.newTaskForAgentAria", { text: signal.text })}
       >
         <SquarePen aria-hidden="true" />
-        New task for an agent
+        {t("loc.g36.newTaskForAgent")}
       </Button>
     );
   };
@@ -212,11 +213,11 @@ export function ResponsibilityPageLayout({
           identifier={task.identifier ?? undefined}
           title={task.title}
           to={issueUrl(task)}
-          trailing={task.status === "blocked" ? <span className="text-xs text-(--status-task-icon-blocked)">Blocked</span> : null}
+          trailing={task.status === "blocked" ? <span className="text-xs text-(--status-task-icon-blocked)">{t("loc.g36.blocked")}</span> : null}
         />
         {viaProject ? (
           <p className="pb-2 pl-12 text-xs text-muted-foreground">
-            Here through{" "}
+            {t("loc.g36.hereThrough")}{" "}
             <Link to={projectUrl(viaProject)} className="underline-offset-4 hover:underline">
               {viaProject.name}
             </Link>
@@ -233,8 +234,8 @@ export function ResponsibilityPageLayout({
           companyId={companyId}
           proposed={[responsibility]}
           areas={responsibility.area ? [responsibility.area] : []}
-          heading="Proposed for you"
-          description="Confirm it to start giving its work to agents, or adjust the bar and numbers first."
+          heading={t("loc.g36.proposedForYou")}
+          description={t("loc.g36.proposedForYouDescription")}
           onReviewed={actions.onProposalReviewed}
         />
       ) : null}
@@ -256,7 +257,7 @@ export function ResponsibilityPageLayout({
               onSave={(description) => actions.saveDescription(description.trim() || null)}
               as="p"
               className="text-sm text-muted-foreground"
-              placeholder="What this covers (optional)"
+              placeholder={t("loc.g36.whatThisCoversOptional")}
               multiline
               nullable
             />
@@ -265,24 +266,24 @@ export function ResponsibilityPageLayout({
             {isActive ? (
               <Button variant="outline" onClick={() => actions.newTask({ defaultTitle: "" })}>
                 <SquarePen aria-hidden="true" />
-                New task for an agent
+                {t("loc.g36.newTaskForAgent")}
               </Button>
             ) : null}
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
-                <Button size="icon" variant="ghost" aria-label="More actions for this responsibility">
+                <Button size="icon" variant="ghost" aria-label={t("loc.g36.moreActionsForResponsibility")}>
                   <MoreHorizontal aria-hidden="true" />
                 </Button>
               </DropdownMenuTrigger>
               <DropdownMenuContent align="end">
                 {isActive ? (
-                  <DropdownMenuItem onSelect={() => actions.setStatus("let_go")}>Let go</DropdownMenuItem>
+                  <DropdownMenuItem onSelect={() => actions.setStatus("let_go")}>{t("loc.g36.letGo")}</DropdownMenuItem>
                 ) : responsibility.status === "let_go" || responsibility.status === "dismissed" ? (
-                  <DropdownMenuItem onSelect={() => actions.setStatus("active")}>Take it back on</DropdownMenuItem>
+                  <DropdownMenuItem onSelect={() => actions.setStatus("active")}>{t("loc.g36.takeItBackOn")}</DropdownMenuItem>
                 ) : null}
                 <DropdownMenuSeparator />
                 <DropdownMenuItem variant="destructive" onSelect={actions.requestDelete}>
-                  Delete…
+                  {t("loc.g36.deleteEllipsis")}
                 </DropdownMenuItem>
               </DropdownMenuContent>
             </DropdownMenu>
@@ -290,22 +291,22 @@ export function ResponsibilityPageLayout({
         </div>
         <dl className="flex flex-col gap-2 text-sm">
           <div className="flex flex-wrap items-center gap-1">
-            <dt className="text-xs text-muted-foreground">Area</dt>
+            <dt className="text-xs text-muted-foreground">{t("loc.g36.area")}</dt>
             <dd>
               <AreaControl responsibilityId={responsibility.id} area={responsibility.area} areas={areas} />
             </dd>
           </div>
           <div className="flex flex-wrap items-center gap-2">
-            <dt className="text-xs text-muted-foreground">Agents on this</dt>
+            <dt className="text-xs text-muted-foreground">{t("loc.g36.agentsOnThis")}</dt>
             <dd>
               <AgentsAtWorkList agents={working} agentsById={agentsById} />
             </dd>
           </div>
         </dl>
         {responsibility.status === "let_go" ? (
-          <p className="text-sm text-muted-foreground">You let go of this. Take it back on from the menu to own it again.</p>
+          <p className="text-sm text-muted-foreground">{t("loc.g36.letGoFullNotice")}</p>
         ) : responsibility.status === "dismissed" ? (
-          <p className="text-sm text-muted-foreground">You dismissed this when it was proposed. Take it back on from the menu if you do own it.</p>
+          <p className="text-sm text-muted-foreground">{t("loc.g36.dismissedFullNotice")}</p>
         ) : null}
       </header>
 
@@ -314,8 +315,8 @@ export function ResponsibilityPageLayout({
       <section aria-labelledby="responsibility-work-summary-heading" className="flex flex-col gap-3">
         <SectionHeading
           id="responsibility-work-summary-heading"
-          title="Across the work"
-          question="What its projects, tasks and routines need, and what they are getting done."
+          title={t("loc.g36.acrossTheWork")}
+          question={t("loc.g36.acrossTheWorkQuestion")}
         />
         {responsibility.rollup.workSummary.length > 0 ? (
           <WorkSignalList
@@ -325,7 +326,7 @@ export function ResponsibilityPageLayout({
           />
         ) : (
           <p className="text-sm text-muted-foreground">
-            Nothing to report yet. Once projects, tasks or routines are filed here, what they need shows up here.
+            {t("loc.g36.nothingToReportYet")}
           </p>
         )}
       </section>
@@ -335,9 +336,9 @@ export function ResponsibilityPageLayout({
       <section aria-labelledby="responsibility-routines-heading" className="flex flex-col gap-2">
         <SectionHeading
           id="responsibility-routines-heading"
-          title="Routines"
+          title={t("loc.g36.routines")}
           count={responsibility.routines.length}
-          question="Tasks that repeat."
+          question={t("loc.g36.tasksThatRepeat")}
           action={editable ? picker("routine") : null}
         />
         {responsibility.routines.length > 0 ? (
@@ -364,7 +365,7 @@ export function ResponsibilityPageLayout({
           </ul>
         ) : (
           <p className="text-sm text-muted-foreground">
-            No routines yet. A routine is work that repeats, like a weekly review. Add one you already have.
+            {t("loc.g36.noRoutinesYetDescription")}
           </p>
         )}
       </section>
@@ -379,9 +380,9 @@ export function ResponsibilityPageLayout({
       <section aria-labelledby="responsibility-projects-heading" className="flex flex-col gap-2">
         <SectionHeading
           id="responsibility-projects-heading"
-          title="Projects"
+          title={t("loc.g36.projects")}
           count={responsibility.projects.length}
-          question="What groups of work move the number?"
+          question={t("loc.g36.projectsQuestion")}
           action={editable ? picker("project") : null}
         />
         {responsibility.projects.length > 0 ? (
@@ -406,7 +407,7 @@ export function ResponsibilityPageLayout({
                     meta={
                       projectDue ? (
                         <span className={cn("text-xs tabular-nums", projectDue.late ? "text-(--status-task-icon-blocked)" : "text-muted-foreground")}>
-                          {projectDue.late ? `Late · ${projectDue.label}` : `Due ${projectDue.label}`}
+                          {projectDue.late ? t("loc.g36.dueLate", { label: projectDue.label }) : t("loc.g36.due", { label: projectDue.label })}
                         </span>
                       ) : null
                     }
@@ -418,7 +419,7 @@ export function ResponsibilityPageLayout({
           </ul>
         ) : (
           <p className="text-sm text-muted-foreground">
-            No projects yet. A project groups the tasks that move this number, with a due date if it has one.
+            {t("loc.g36.noProjectsYetDescription")}
           </p>
         )}
       </section>
@@ -426,35 +427,35 @@ export function ResponsibilityPageLayout({
       <section aria-labelledby="responsibility-tasks-heading" className="flex flex-col gap-2">
         <SectionHeading
           id="responsibility-tasks-heading"
-          title="Tasks"
+          title={t("loc.g36.tasks")}
           count={responsibility.rollup.openTasks}
-          question="Open work, done or not done."
+          question={t("loc.g36.tasksQuestion")}
           action={editable ? picker("task") : null}
         />
         {tasks.blocked > 0 ? (
           <p className="text-sm text-(--status-task-icon-blocked)">
-            {tasks.blocked === 1 ? "1 task is blocked." : `${tasks.blocked} tasks are blocked.`}
+            {tasks.blocked === 1 ? t("loc.g36.tasksBlockedOne") : t("loc.g36.tasksBlockedMany", { count: tasks.blocked })}
           </p>
         ) : null}
         {tasks.open.length > 0 ? (
           <ul className="flex flex-col">{tasks.open.map(renderTask)}</ul>
         ) : (
           <p className="text-sm text-muted-foreground">
-            No open tasks. {isActive ? "Create one for an agent, or add a task you already have." : "Add a task you already have."}
+            {t("loc.g36.noOpenTasks")} {isActive ? t("loc.g36.createOneForAgentOrAdd") : t("loc.g36.addTaskYouAlreadyHave")}
           </p>
         )}
         {tasks.done.length > 0 ? (
           <div className="flex flex-col gap-1">
             <Button size="sm" variant="ghost" className="w-fit" aria-expanded={showDone} onClick={() => setShowDone((value) => !value)}>
               <ChevronDown aria-hidden="true" className={cn("transition-transform", !showDone && "-rotate-90")} />
-              {showDone ? "Hide" : "Show"} {tasks.done.length} done
+              {showDone ? t("loc.g36.hideDoneCount", { count: tasks.done.length }) : t("loc.g36.showDoneCount", { count: tasks.done.length })}
             </Button>
             {showDone ? <ul className="flex flex-col">{tasks.done.map(renderTask)}</ul> : null}
           </div>
         ) : null}
         {responsibility.tasksTruncated ? (
           <p className="text-xs text-muted-foreground">
-            Showing the first {RESPONSIBILITY_DETAIL_TASK_LIMIT} tasks. The counts include all of them.
+            {t("loc.g36.showingFirstTasks", { count: RESPONSIBILITY_DETAIL_TASK_LIMIT })}
           </p>
         ) : null}
       </section>

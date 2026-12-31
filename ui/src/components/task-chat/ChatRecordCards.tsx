@@ -61,7 +61,7 @@ export {
 
 export function SingleRecordCard({
   record,
-  actionLabel = "Open record",
+  actionLabel = t("loc.g44.openRecord"),
 }: {
   record: ChatRecordSummary;
   actionLabel?: string;
@@ -70,7 +70,7 @@ export function SingleRecordCard({
   return (
     <ChatRecordCardShell
       testId="chat-record-single"
-      ariaLabel={`Record: ${record.title}`}
+      ariaLabel={t("loc.g44.recordAriaLabel", { title: record.title })}
     >
       <div className="flex flex-col gap-2 border-b border-border/70 px-3 py-2.5 sm:flex-row sm:items-start sm:justify-between sm:px-4 sm:py-3">
         <div className="min-w-0 flex-1 space-y-1">
@@ -229,8 +229,8 @@ export function CreatedRecordsTableCard({
   const visibleRows = expanded ? rows : rows.slice(0, initialVisible);
   const hiddenCount = Math.max(0, rows.length - visibleRows.length);
   const resolvedHeadline =
-    headline ?? `Created ${totalCreated} ${database.name.toLowerCase()}`;
-  const resolvedChip = chipLabel ?? `+${totalCreated} created`;
+    headline ?? t("loc.g44.createdCountName", { count: totalCreated, name: database.name.toLowerCase() });
+  const resolvedChip = chipLabel ?? t("loc.g44.chipCreated", { count: totalCreated });
   const rowUuidIds = rows
     .filter((row) => row.mutation !== "archived")
     .map((row) => row.id)
@@ -270,7 +270,7 @@ export function CreatedRecordsTableCard({
           asChild
         >
           <Link to={resolvedTableHref}>
-            Open table
+            {t("loc.g44.openTable")}
             <ArrowUpRight className="size-3.5" aria-hidden="true" />
           </Link>
         </Button>
@@ -284,8 +284,8 @@ export function CreatedRecordsTableCard({
 
       <footer className="flex flex-wrap items-center justify-between gap-2 border-t border-border/70 px-3 py-2 text-xs text-muted-foreground sm:px-4">
         <span className="font-mono">
-          Showing {visibleRows.length} of {totalCreated}
-          {totalCreated > rows.length ? ` · Limited preview (latest ${rows.length})` : ""}
+          {t("loc.g44.showingOf", { visible: visibleRows.length, total: totalCreated })}
+          {totalCreated > rows.length ? t("loc.g44.limitedPreviewLatest", { count: rows.length }) : ""}
         </span>
         {rows.length > initialVisible ? (
           <Button
@@ -297,12 +297,12 @@ export function CreatedRecordsTableCard({
           >
             {expanded ? (
               <>
-                Show fewer
+                {t("loc.g44.showFewer")}
                 <ChevronUp className="size-3.5" aria-hidden="true" />
               </>
             ) : (
               <>
-                Show {hiddenCount} more
+                {t("loc.g44.showMore", { count: hiddenCount })}
                 <ChevronDown className="size-3.5" aria-hidden="true" />
               </>
             )}
@@ -330,13 +330,13 @@ export function UpdatedRecordDiffCard({
   return (
     <ChatRecordCardShell
       testId="chat-record-updated-diff"
-      ariaLabel={`Updated record: ${record.title}`}
+      ariaLabel={t("loc.g44.updatedRecordAriaLabel", { title: record.title })}
     >
       <div className="flex flex-col gap-2 border-b border-border/70 px-3 py-2.5 sm:flex-row sm:items-start sm:justify-between sm:px-4 sm:py-3">
         <div className="min-w-0 flex-1 space-y-1">
           <div className="flex flex-wrap items-center gap-2">
             <ChatRecordSemanticChip
-              label={`Updated · v${record.generation ?? 2}`}
+              label={t("loc.g44.updatedVersion", { version: record.generation ?? 2 })}
               cssVar="--status-task-in_progress"
               icon={<Pencil className="size-3" aria-hidden="true" />}
             />
@@ -364,7 +364,7 @@ export function UpdatedRecordDiffCard({
               takeTaskRecordPanelClick(event, openRecordInPanel, record.id, record.title)
             }
           >
-            Inspect record
+            {t("loc.g44.inspectRecord")}
             <ArrowUpRight className="size-3.5" aria-hidden="true" />
           </Link>
         </Button>
@@ -401,7 +401,7 @@ export function UpdatedRecordDiffCard({
                             diff.before.mono && "font-mono",
                           )}
                         >
-                          {diff.before.text ?? "Empty"}
+                          {diff.before.text ?? t("loc.g44.empty")}
                         </span>
                       )}
                     </span>
@@ -419,7 +419,7 @@ export function UpdatedRecordDiffCard({
                             diff.after?.mono && "font-mono",
                           )}
                         >
-                          {diff.after?.text ?? "Empty"}
+                          {diff.after?.text ?? t("loc.g44.empty")}
                         </span>
                       )}
                     </span>
@@ -435,7 +435,7 @@ export function UpdatedRecordDiffCard({
                           diff.after?.mono && "font-mono",
                         )}
                       >
-                        {diff.after?.text ?? "Updated"}
+                        {diff.after?.text ?? t("loc.g44.updated")}
                       </span>
                     )}
                   </span>
@@ -506,7 +506,7 @@ export function BulkMutationSummaryCard({
             <div className="min-w-0 space-y-1">
               <div className="flex flex-wrap items-center gap-1.5 text-xs text-muted-foreground">
                 <Layers className="size-3.5 shrink-0" aria-hidden="true" />
-                <span>{groups.length} databases updated</span>
+                <span>{t("loc.g44.databasesUpdated", { count: groups.length })}</span>
               </div>
               <h3 className="break-words text-sm font-semibold text-foreground">
                 {headline}
@@ -515,19 +515,19 @@ export function BulkMutationSummaryCard({
             <div className="flex flex-wrap items-center gap-1.5">
               {totalCreated > 0 ? (
                 <ChatRecordSemanticChip
-                  label={`+${totalCreated} created`}
+                  label={t("loc.g44.chipCreated", { count: totalCreated })}
                   cssVar="--status-task-done"
                 />
               ) : null}
               {totalUpdated > 0 ? (
                 <ChatRecordSemanticChip
-                  label={`${totalUpdated} updated`}
+                  label={t("loc.g44.chipUpdated", { count: totalUpdated })}
                   cssVar="--status-task-in_progress"
                 />
               ) : null}
               {totalArchived > 0 ? (
                 <ChatRecordSemanticChip
-                  label={`${totalArchived} archived`}
+                  label={t("loc.g44.chipArchived", { count: totalArchived })}
                   cssVar="--status-task-cancelled"
                 />
               ) : null}
@@ -553,9 +553,7 @@ export function BulkMutationSummaryCard({
               />
             ) : (
               <p className="px-3 py-3 text-xs text-muted-foreground sm:px-4">
-                Limited preview: {group.totalCount}{" "}
-                {group.totalCount === 1 ? "record" : "records"} updated in this
-                database (outside the latest 40-record preview).
+                {t("loc.g44.limitedPreviewRecordUpdated", { count: group.totalCount })}
               </p>
             )}
             <footer className="flex flex-wrap items-center justify-between gap-2 border-t border-border/70 px-3 py-2 text-xs text-muted-foreground sm:px-4">
@@ -563,11 +561,11 @@ export function BulkMutationSummaryCard({
                 <ChatRecordDatabaseBreadcrumb database={group.database} />
                 {group.totalCount > group.rows.length ? (
                   <span className="font-mono">
-                    · Limited preview (
-                    {group.rows.length > 0
-                      ? `latest ${group.rows.length} of ${group.totalCount}`
-                      : `0 of ${group.totalCount} loaded`}
-                    )
+                    {t("loc.g44.limitedPreviewFooter", {
+                      preview: group.rows.length > 0
+                        ? t("loc.g44.latestOf", { shown: group.rows.length, total: group.totalCount })
+                        : t("loc.g44.loadedOf", { total: group.totalCount }),
+                    })}
                   </span>
                 ) : null}
               </div>
@@ -576,10 +574,10 @@ export function BulkMutationSummaryCard({
                 className="inline-flex shrink-0 items-center gap-1 font-medium text-foreground hover:underline underline-offset-4"
               >
                 {(group.visibleCount ?? group.totalCount) === 0
-                  ? "Open table"
+                  ? t("loc.g44.openTable")
                   : (group.visibleCount ?? group.totalCount) < group.totalCount
-                    ? `View ${group.visibleCount} active`
-                    : `View all ${group.totalCount}`}
+                    ? t("loc.g44.viewActive", { count: group.visibleCount })
+                    : t("loc.g44.viewAll", { count: group.totalCount })}
                 <ArrowUpRight className="size-3.5" aria-hidden="true" />
               </Link>
             </footer>
@@ -598,7 +596,7 @@ export function CleanupArchiveCard({
   items,
   totalCount,
   label,
-  subtitle = "Archived records",
+  subtitle = t("loc.g44.archivedRecords"),
   onToggleRestore,
   pendingIds,
   errorsById,
@@ -654,7 +652,7 @@ export function CleanupArchiveCard({
         setLocalErrors((prev) => ({
           ...prev,
           [id]: describeError(err, {
-            action: nextRestore ? "restore record" : "re-archive record",
+            action: nextRestore ? t("loc.g44.restoreRecordAction") : t("loc.g44.rearchiveRecordAction"),
           }).body,
         }));
         return;
@@ -667,7 +665,7 @@ export function CleanupArchiveCard({
   const resolvedTotal = totalCount ?? items.length;
   const chipLabel =
     label ??
-    `${resolvedTotal} ${resolvedTotal === 1 ? "record" : "records"} archived`;
+    t(resolvedTotal === 1 ? "loc.g44.archivedRecordCountSingular" : "loc.g44.archivedRecordCountPlural", { count: resolvedTotal });
   const isLimitedPreview = resolvedTotal > items.length;
 
   return (
@@ -710,7 +708,7 @@ export function CleanupArchiveCard({
                   </span>
                 </div>
                 <p className="break-words text-muted-foreground">
-                  {restored ? "Restored to active database." : item.reason}
+                  {restored ? t("loc.g44.restoredToActiveDatabase") : item.reason}
                   {!restored && item.replacedBy ? (
                     <>
                       {" · "}
@@ -726,7 +724,7 @@ export function CleanupArchiveCard({
                         }
                         className="font-medium text-foreground underline decoration-border underline-offset-4 hover:decoration-foreground"
                       >
-                        Replaced by {item.replacedBy.title}
+                        {t("loc.g44.replacedBy", { title: item.replacedBy.title })}
                       </Link>
                     </>
                   ) : null}
@@ -746,7 +744,7 @@ export function CleanupArchiveCard({
                 onClick={() => void handleToggle(item)}
               >
                 <RotateCcw className="size-3" aria-hidden="true" />
-                {restored ? "Re-archive" : "Restore"}
+                {restored ? t("loc.g44.rearchive") : t("loc.g44.restore")}
               </Button>
             </li>
           );
@@ -755,7 +753,7 @@ export function CleanupArchiveCard({
       {isLimitedPreview ? (
         <footer className="border-t border-border/70 px-3 py-2 text-xs text-muted-foreground sm:px-4">
           <span className="font-mono">
-            Limited preview (latest {items.length} of {resolvedTotal} archived)
+            {t("loc.g44.limitedPreviewArchived", { shown: items.length, total: resolvedTotal })}
           </span>
         </footer>
       ) : null}
@@ -833,7 +831,7 @@ export function RecordEdgeNoticeCard({
             asChild
           >
             <Link to={notice.recordHref}>
-              View latest
+              {t("loc.g44.viewLatest")}
               <ArrowUpRight className="size-3.5" aria-hidden="true" />
             </Link>
           </Button>
@@ -846,7 +844,7 @@ export function RecordEdgeNoticeCard({
             disabled={retrying}
             onClick={onRetry}
           >
-            {retrying ? "Retrying…" : "Retry"}
+            {retrying ? t("loc.g44.retryingWithEllipsis") : t("loc.g44.retry")}
           </Button>
         ) : null}
       </div>

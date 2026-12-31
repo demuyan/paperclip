@@ -103,7 +103,7 @@ export function TaskChatDiffView({
                       line.kind === "context" ? "text-muted-foreground" : "text-foreground",
                     )}
                   >
-                    <span className="sr-only">{line.kind === "add" ? "Added: " : line.kind === "remove" ? "Removed: " : ""}</span>
+                    <span className="sr-only">{line.kind === "add" ? t("loc.g78.diffAdded") : line.kind === "remove" ? t("loc.g78.diffRemoved") : ""}</span>
                     {line.text || " "}
                   </td>
                 </tr>

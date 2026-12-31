@@ -1,5 +1,6 @@
 import { uiStyle } from "@/lib/ui-refresh";
 import { Link } from "@/lib/router";
+import { t } from "@/i18n";
 
 export function LiveRunIndicator({
   agentRef,
@@ -21,7 +22,7 @@ export function LiveRunIndicator({
         <span className={uiStyle("relative inline-flex rounded-full h-2 w-2 bg-blue-500", "relative inline-flex rounded-full h-2 w-2 bg-interactive")} />
       </span>
       <span className={`whitespace-nowrap text-(length:--text-micro) font-medium ${uiStyle("text-blue-600 dark:text-blue-400", "text-info")}`}>
-        Live{liveCount > 1 ? ` (${liveCount})` : ""}
+        {t("loc.g27.live")}{liveCount > 1 ? ` (${liveCount})` : ""}
       </span>
     </Link>
   );

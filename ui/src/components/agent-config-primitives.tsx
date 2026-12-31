@@ -1,4 +1,5 @@
 import { uiRefresh, uiStyle } from "@/lib/ui-refresh";
+import { t } from "@/i18n";
 import { useState, useRef, useEffect, useCallback } from "react";
 import {
   Tooltip,
@@ -21,48 +22,47 @@ import { AGENT_ROLE_LABELS } from "@paperclipai/shared";
 
 /* ---- Help text for (?) tooltips ---- */
 export const help: Record<string, string> = {
-  name: "Display name for this agent.",
-  title: "Job title shown in the org chart.",
-  role: "Organizational role. Determines position and capabilities.",
-  reportsTo: "The agent this one reports to in the org hierarchy.",
-  capabilities: "Describes what this agent can do. Shown in the org chart and used for task routing.",
-  adapterType: "How this agent runs: local CLI (Claude/Codex/OpenCode), OpenClaw Gateway, spawned process, or generic HTTP webhook.",
-  cwd: "Deprecated legacy working directory fallback for local adapters. Existing agents may still carry this value, but new configurations should use project workspaces instead.",
-  promptTemplate: "Sent on every heartbeat. Keep this small and dynamic. Use it for current-task framing, not large static instructions. Supports {{ agent.id }}, {{ agent.name }}, {{ agent.role }} and other template variables.",
-  model: "Override the default model used by the adapter.",
-  thinkingEffort: "Control model reasoning depth. Supported values vary by adapter/model.",
-  chrome: "Enable Claude's Chrome integration by passing --chrome.",
-  dangerouslySkipPermissions: "Run unattended by auto-approving adapter permission prompts when supported.",
-  dangerouslyBypassSandbox: "Run Codex without sandbox restrictions. Required for filesystem/network access.",
-  search: "Enable Codex web search capability during runs.",
-  fastMode: "Enable Codex Fast mode. This burns credits/tokens much faster and is supported on GPT-6, GPT-5.6, GPT-5.5, GPT-5.4, and manual Codex model IDs.",
-  workspaceStrategy: "How Paperclip should realize an execution workspace for this agent. Keep project_primary for normal cwd execution, or use git_worktree for issue-scoped isolated checkouts.",
-  workspaceBaseRef: "Base git ref used when creating a worktree branch. Leave blank to use the resolved workspace ref or HEAD.",
-  workspaceBranchTemplate: "Template for naming derived branches. Supports {{issue.identifier}}, {{issue.title}}, {{agent.name}}, {{project.id}}, {{workspace.repoRef}}, and {{slug}}.",
-  worktreeParentDir: "Directory where derived worktrees should be created. Absolute, ~-prefixed, and repo-relative paths are supported.",
-  runtimeServicesJson: "Optional workspace runtime service definitions. Use this for shared app servers, workers, or other long-lived companion processes attached to the workspace.",
-  maxTurnsPerRun: "Maximum number of agentic turns (tool calls) per heartbeat run.",
-  command: "The command to execute (e.g. node, python).",
-  localCommand: "Override the path to the CLI command you want the adapter to call (e.g. /usr/local/bin/claude, codex, opencode).",
-  args: "Command-line arguments, comma-separated.",
-  extraArgs: "Extra CLI arguments for local adapters, comma-separated.",
-  envVars: "Environment variables injected into the adapter process. Use plain values or secret references.",
-  secretAccess:
-    "Secrets this agent can reach. Env-var bindings are injected at run start; API-access bindings are fetched on demand via the run-bound agent API and never written to the environment.",
-  bootstrapPrompt: "Only sent when Paperclip starts a fresh session. Use this for stable setup guidance that should not be repeated on every heartbeat.",
-  payloadTemplateJson: "Optional JSON merged into remote adapter request payloads before Paperclip adds its standard wake and workspace fields.",
-  webhookUrl: "The URL that receives POST requests when the agent is invoked.",
-  heartbeatInterval: "Run this agent automatically on a timer. Useful for periodic tasks like checking for new work.",
-  intervalSec: "Seconds between automatic heartbeat invocations.",
-  timeoutSec: "Maximum seconds a run can take before being terminated. 0 means no timeout.",
-  graceSec: "Seconds to wait after sending interrupt before force-killing the process.",
-  wakeOnDemand: "Allow this agent to be woken by assignments, API calls, UI actions, or automated systems.",
-  cooldownSec: "Minimum seconds between consecutive heartbeat runs.",
-  maxConcurrentRuns: "Maximum number of heartbeat runs that can execute simultaneously for this agent.",
-  maxTurnContinuationEnabled: "Automatically queue bounded continuation runs when an adapter stops because its per-run turn cap was exhausted.",
-  maxTurnContinuationMaxAttempts: "Maximum automatic continuations after one max-turn stop. This is separate from max turns per run.",
-  maxTurnContinuationDelaySec: "Seconds to wait before starting each max-turn continuation.",
-  budgetMonthlyCents: "Monthly spending limit in cents. 0 means no limit.",
+  get name() { return t("loc.g03.agentConfigPrimitives.help.name"); },
+  title: t("loc.g03.agentConfigPrimitives.help.title"),
+  get role() { return t("loc.g03.agentConfigPrimitives.help.role"); },
+  reportsTo: t("loc.g03.agentConfigPrimitives.help.reportsTo"),
+  get capabilities() { return t("loc.g03.agentConfigPrimitives.help.capabilities"); },
+  adapterType: t("loc.g03.agentConfigPrimitives.help.adapterType"),
+  get cwd() { return t("loc.g03.agentConfigPrimitives.help.cwd"); },
+  promptTemplate: t("loc.g03.agentConfigPrimitives.help.promptTemplate"),
+  get model() { return t("loc.g03.agentConfigPrimitives.help.model"); },
+  thinkingEffort: t("loc.g03.agentConfigPrimitives.help.thinkingEffort"),
+  get chrome() { return t("loc.g03.agentConfigPrimitives.help.chrome"); },
+  dangerouslySkipPermissions: t("loc.g03.agentConfigPrimitives.help.dangerouslySkipPermissions"),
+  get dangerouslyBypassSandbox() { return t("loc.g03.agentConfigPrimitives.help.dangerouslyBypassSandbox"); },
+  search: t("loc.g03.agentConfigPrimitives.help.search"),
+  get fastMode() { return t("loc.g03.agentConfigPrimitives.help.fastMode"); },
+  workspaceStrategy: t("loc.g03.agentConfigPrimitives.help.workspaceStrategy"),
+  get workspaceBaseRef() { return t("loc.g03.agentConfigPrimitives.help.workspaceBaseRef"); },
+  workspaceBranchTemplate: t("loc.g03.agentConfigPrimitives.help.workspaceBranchTemplate"),
+  get worktreeParentDir() { return t("loc.g03.agentConfigPrimitives.help.worktreeParentDir"); },
+  runtimeServicesJson: t("loc.g03.agentConfigPrimitives.help.runtimeServicesJson"),
+  get maxTurnsPerRun() { return t("loc.g03.agentConfigPrimitives.help.maxTurnsPerRun"); },
+  command: t("loc.g03.agentConfigPrimitives.help.command"),
+  get localCommand() { return t("loc.g03.agentConfigPrimitives.help.localCommand"); },
+  args: t("loc.g03.agentConfigPrimitives.help.args"),
+  get extraArgs() { return t("loc.g03.agentConfigPrimitives.help.extraArgs"); },
+  envVars: t("loc.g03.agentConfigPrimitives.help.envVars"),
+  get secretAccess() { return t("loc.g03.agentConfigPrimitives.help.secretAccess"); },
+  bootstrapPrompt: t("loc.g03.agentConfigPrimitives.help.bootstrapPrompt"),
+  get payloadTemplateJson() { return t("loc.g03.agentConfigPrimitives.help.payloadTemplateJson"); },
+  webhookUrl: t("loc.g03.agentConfigPrimitives.help.webhookUrl"),
+  get heartbeatInterval() { return t("loc.g03.agentConfigPrimitives.help.heartbeatInterval"); },
+  intervalSec: t("loc.g03.agentConfigPrimitives.help.intervalSec"),
+  get timeoutSec() { return t("loc.g03.agentConfigPrimitives.help.timeoutSec"); },
+  graceSec: t("loc.g03.agentConfigPrimitives.help.graceSec"),
+  get wakeOnDemand() { return t("loc.g03.agentConfigPrimitives.help.wakeOnDemand"); },
+  cooldownSec: t("loc.g03.agentConfigPrimitives.help.cooldownSec"),
+  get maxConcurrentRuns() { return t("loc.g03.agentConfigPrimitives.help.maxConcurrentRuns"); },
+  maxTurnContinuationEnabled: t("loc.g03.agentConfigPrimitives.help.maxTurnContinuationEnabled"),
+  get maxTurnContinuationMaxAttempts() { return t("loc.g03.agentConfigPrimitives.help.maxTurnContinuationMaxAttempts"); },
+  maxTurnContinuationDelaySec: t("loc.g03.agentConfigPrimitives.help.maxTurnContinuationDelaySec"),
+  get budgetMonthlyCents() { return t("loc.g03.agentConfigPrimitives.help.budgetMonthlyCents"); },
 };
 
 import { getAdapterLabels } from "../adapters/adapter-display-registry";
@@ -391,25 +391,24 @@ export function ChoosePathButton() {
         className="inline-flex items-center rounded-md border border-border px-2 py-0.5 text-xs text-muted-foreground hover:bg-accent/50 transition-colors shrink-0"
         onClick={() => setOpen(true)}
       >
-        Choose
+        {t("loc.g03.agentConfigPrimitives.choose")}
       </button>
       <Dialog open={open} onOpenChange={setOpen}>
         <DialogContent>
           <DialogHeader>
-            <DialogTitle>Specify path manually</DialogTitle>
+            <DialogTitle>{t("loc.g03.agentConfigPrimitives.specifyPathTitle")}</DialogTitle>
             <DialogDescription>
-              Browser security blocks apps from reading full local paths via a file picker.
-              Copy the absolute path and paste it into the input.
+              {t("loc.g03.agentConfigPrimitives.specifyPathDescription")}
             </DialogDescription>
           </DialogHeader>
           <div className="space-y-4 text-sm">
             <section className="space-y-1.5">
               <p className="font-medium">macOS (Finder)</p>
               <ol className="list-decimal space-y-1 pl-5 text-muted-foreground">
-                <li>Find the folder in Finder.</li>
-                <li>Hold <kbd>Option</kbd> and right-click the folder.</li>
-                <li>Click "Copy &lt;folder name&gt; as Pathname".</li>
-                <li>Paste the result into the path input.</li>
+                <li>{t("loc.g03.agentConfigPrimitives.findFolderFinder")}</li>
+                <li>{t("loc.g03.agentConfigPrimitives.holdKeyRightClick", { key: "Option" })}</li>
+                <li>{t("loc.g03.agentConfigPrimitives.copyAsPathname")}</li>
+                <li>{t("loc.g03.agentConfigPrimitives.pastePathInput")}</li>
               </ol>
               <p className="rounded-md bg-muted px-2 py-1 font-mono text-xs">
                 /Users/yourname/Documents/project
@@ -418,27 +417,27 @@ export function ChoosePathButton() {
             <section className="space-y-1.5">
               <p className="font-medium">Windows (File Explorer)</p>
               <ol className="list-decimal space-y-1 pl-5 text-muted-foreground">
-                <li>Find the folder in File Explorer.</li>
-                <li>Hold <kbd>Shift</kbd> and right-click the folder.</li>
-                <li>Click "Copy as path".</li>
-                <li>Paste the result into the path input.</li>
+                <li>{t("loc.g03.agentConfigPrimitives.findFolderExplorer")}</li>
+                <li>{t("loc.g03.agentConfigPrimitives.holdKeyRightClick", { key: "Shift" })}</li>
+                <li>{t("loc.g03.agentConfigPrimitives.copyAsPath")}</li>
+                <li>{t("loc.g03.agentConfigPrimitives.pastePathInput")}</li>
               </ol>
               <p className="rounded-md bg-muted px-2 py-1 font-mono text-xs">
                 C:\Users\yourname\Documents\project
               </p>
             </section>
             <section className="space-y-1.5">
-              <p className="font-medium">Terminal fallback (macOS/Linux)</p>
+              <p className="font-medium">{t("loc.g03.agentConfigPrimitives.terminalFallback")}</p>
               <ol className="list-decimal space-y-1 pl-5 text-muted-foreground">
-                <li>Run <code>cd /path/to/folder</code>.</li>
-                <li>Run <code>pwd</code>.</li>
-                <li>Copy the output and paste it into the path input.</li>
+                <li>{t("loc.g03.agentConfigPrimitives.runCommand", { command: "cd /path/to/folder" })}</li>
+                <li>{t("loc.g03.agentConfigPrimitives.runCommand", { command: "pwd" })}</li>
+                <li>{t("loc.g03.agentConfigPrimitives.copyOutputPaste")}</li>
               </ol>
             </section>
           </div>
           <DialogFooter>
             <Button variant="outline" onClick={() => setOpen(false)}>
-              OK
+              {t("loc.g03.agentConfigPrimitives.ok")}
             </Button>
           </DialogFooter>
         </DialogContent>

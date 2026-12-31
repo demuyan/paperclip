@@ -17,6 +17,7 @@ import { EMPTY_ATTENTION_VIEW_COUNTS, attentionEveryoneViewAllowed } from "@/lib
 import { invalidateAttentionRecordViews } from "@/lib/attention-record-views";
 import { coordinatorAttentionQueryKey, coordinatorAttentionSummaryQueryKey } from "@/lib/coordinator-attention";
 import { queryKeys } from "@/lib/queryKeys";
+import { t } from "@/i18n";
 import {
   ATTENTION_VIEW_FEED_STALE_TIME_MS,
   attentionSummaryQueryOptions,
@@ -88,14 +89,14 @@ export function useClaimAttentionItem(companyId: string | null | undefined) {
     mutationFn: (item: AttentionItem) => attentionApi.claim(companyId!, item.sourceKind, item.subject.id),
     onSuccess: (_result, item) => {
       toasts?.pushToast({
-        title: "Claimed",
-        body: item.subject.title ? `${item.subject.title} is now in For you.` : "The card is now in For you.",
+        get title() { return t("loc.g56.claimed"); },
+        body: item.subject.title ? t("loc.g56.claimedBodyWithTitle", { title: item.subject.title }) : t("loc.g56.claimedBody"),
         tone: "success",
       });
     },
     onError: (error) => {
       toasts?.pushToast({
-        title: "Could not claim this card",
+        get title() { return t("loc.g56.couldNotClaimCard"); },
         body: error instanceof Error ? error.message : undefined,
         tone: "error",
       });
@@ -117,7 +118,7 @@ export function useDismissAttentionReceipt(companyId: string | null | undefined)
     mutationFn: (receipt: AttentionReceipt) => inboxDismissalsApi.dismiss(companyId!, receipt.dismissalKey),
     onError: (error) => {
       toasts?.pushToast({
-        title: "Could not dismiss this receipt",
+        get title() { return t("loc.g56.couldNotDismissReceipt"); },
         body: error instanceof Error ? error.message : undefined,
         tone: "error",
       });
@@ -146,9 +147,9 @@ export interface AttentionWithdrawAllResult {
 }
 
 const CLOSE_TOAST_TITLE: Record<AttentionCloseMode, string> = {
-  withdraw: "Request withdrawn",
-  archive: "Archived for you",
-  snooze: "Snoozed for you",
+  get withdraw() { return t("loc.g56.requestWithdrawn"); },
+  archive: t("loc.g56.archivedForYou"),
+  get snooze() { return t("loc.g56.snoozedForYou"); },
 };
 
 /**
@@ -276,7 +277,7 @@ export function useAttentionCloseActions(
             }
             toastsRef.current?.pushToast({
               id: `attention-restore-${item.id}`,
-              title: "Restored",
+              get title() { return t("loc.g56.restored"); },
               body: item.subject.title ?? undefined,
               tone: "info",
             });
@@ -289,7 +290,7 @@ export function useAttentionCloseActions(
               callbacksRef.current.onRestoreFailed?.(item);
             }
             toastsRef.current?.pushToast({
-              title: "Could not restore this card",
+              get title() { return t("loc.g56.couldNotRestoreCard"); },
               body: errorBodyRef.current(error),
               tone: "error",
             });
@@ -335,7 +336,7 @@ export function useAttentionCloseActions(
         body: item.subject.title ?? undefined,
         tone: "info",
         ttlMs: 8000,
-        action: { label: "Undo", onClick: () => void restoreForCompany(targetCompanyId, item) },
+        action: { get label() { return t("loc.g56.undo"); }, onClick: () => void restoreForCompany(targetCompanyId, item) },
       });
     }
     const payload: {
@@ -370,12 +371,12 @@ export function useAttentionCloseActions(
               dedupeKey: `attention-close-${item.dismissalKey}`,
               title: CLOSE_TOAST_TITLE[mode],
               body: mode === "snooze" && result.until
-                ? `Back ${new Date(result.until).toLocaleString()}.`
+                ? t("loc.g56.backAt", { when: new Date(result.until).toLocaleString() })
                 : item.subject.title ?? undefined,
               tone: mode === "withdraw" ? "success" : "info",
               ...(mode === "withdraw"
                 ? {}
-                : { ttlMs: 8000, action: { label: "Undo", onClick: () => void restoreForCompany(targetCompanyId, item) } }),
+                : { ttlMs: 8000, action: { get label() { return t("loc.g56.undo"); }, onClick: () => void restoreForCompany(targetCompanyId, item) } }),
             });
           }
           if (closeOptions.invalidateOnFinish) {
@@ -393,7 +394,7 @@ export function useAttentionCloseActions(
           if (closeOptions.notify) {
             toastsRef.current?.pushToast({
               id: `attention-close-${item.id}`,
-              title: mode === "withdraw" ? "Could not withdraw this request" : "Could not hide this card",
+              title: mode === "withdraw" ? t("loc.g56.couldNotWithdrawRequest") : t("loc.g56.couldNotHideCard"),
               body: errorBodyRef.current(error),
               tone: "error",
             });
@@ -424,13 +425,13 @@ export function useAttentionCloseActions(
       attentionApi.transfer(companyId!, item.sourceKind, item.subject.id, { userId, reason: reason?.trim() || undefined }),
     onSuccess: (_result, { item, userId }) => {
       toasts?.pushToast({
-        title: `Transferred to @${attentionUserLabel(userId, userLabelMap)}`,
+        get title() { return t("loc.g56.transferredTo", { user: attentionUserLabel(userId, userLabelMap) }); },
         body: item.subject.title ?? undefined,
         tone: "success",
       });
     },
     onError: (error) => {
-      toasts?.pushToast({ title: "Could not transfer this card", body: errorBody(error), tone: "error" });
+      toasts?.pushToast({ get title() { return t("loc.g56.couldNotTransferCard"); }, body: errorBody(error), tone: "error" });
     },
     onSettled: (_result, _error, { item }) => {
       invalidate();
@@ -477,11 +478,11 @@ export function useAttentionCloseActions(
       invalidateCompany(targetCompanyId);
     }
     const notes = [
-      result.alreadyClosed.length ? `${result.alreadyClosed.length} already answered by someone else.` : null,
-      result.failed.length ? `${result.failed.length} could not be withdrawn.` : null,
+      result.alreadyClosed.length ? t("loc.g56.alreadyAnsweredByOthers", { count: result.alreadyClosed.length }) : null,
+      result.failed.length ? t("loc.g56.couldNotBeWithdrawn", { count: result.failed.length }) : null,
     ].filter(Boolean).join(" ");
     toastsRef.current?.pushToast({
-      title: result.withdrawn.length === 1 ? "Withdrew 1 stale request" : `Withdrew ${result.withdrawn.length} stale requests`,
+      title: result.withdrawn.length === 1 ? t("loc.g56.withdrewOneStaleRequest") : t("loc.g56.withdrewStaleRequests", { count: result.withdrawn.length }),
       body: notes || undefined,
       tone: result.failed.length ? "error" : "success",
     });

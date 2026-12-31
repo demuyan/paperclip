@@ -1,4 +1,5 @@
 import type { Agent, AiConnectionList } from "@paperclipai/shared";
+import { t } from "@/i18n";
 import { getAdapterLabel } from "@/adapters/adapter-display-registry";
 import { findManagedAiHarnessForAgent } from "@/components/ai-connections/managed-harness";
 import type { CompanyUserDirectoryEntry } from "@/api/access";
@@ -89,17 +90,17 @@ export function buildAgentRosterIndex(
         })
       : null;
     let connection: AgentRosterOption;
-    if (pending) connection = { value: "unconfigured", label: "Not configured" };
-    else if (managedHarness) connection = { value: `managed:${managedHarness.pluginKey}`, label: "Managed" };
-    else if (["http", "process"].includes(agent.adapterType)) connection = { value: "external", label: "Managed externally" };
-    else if (!binding) connection = { value: "local", label: "Local credentials" };
-    else if (binding.mode === "responsible_user") connection = { value: "responsible_user", label: "Responsible user's default" };
-    else if (binding.mode === "router") connection = { value: `pool:${binding.connectionId}`, label: poolNames.get(binding.connectionId) ?? "Connection pool" };
-    else connection = { value: `connection:${binding.connectionId}`, label: connectionNames.get(JSON.stringify([binding.connectionId, binding.grantId])) ?? "Assigned connection" };
+    if (pending) connection = { value: "unconfigured", get label() { return t("loc.g58.notConfigured"); } };
+    else if (managedHarness) connection = { value: `managed:${managedHarness.pluginKey}`, get label() { return t("loc.g58.managed"); } };
+    else if (["http", "process"].includes(agent.adapterType)) connection = { value: "external", get label() { return t("loc.g58.managedExternally"); } };
+    else if (!binding) connection = { value: "local", get label() { return t("loc.g58.localCredentials"); } };
+    else if (binding.mode === "responsible_user") connection = { value: "responsible_user", get label() { return t("loc.g58.responsibleUserDefault"); } };
+    else if (binding.mode === "router") connection = { value: `pool:${binding.connectionId}`, label: poolNames.get(binding.connectionId) ?? t("loc.g58.connectionPool") };
+    else connection = { value: `connection:${binding.connectionId}`, label: connectionNames.get(JSON.stringify([binding.connectionId, binding.grantId])) ?? t("loc.g58.assignedConnection") };
 
     let createdBy: AgentRosterOption;
     if (!agent.createdByUserId) {
-      createdBy = { value: "unknown", label: "Unknown", avatarUrl: null };
+      createdBy = { value: "unknown", get label() { return t("loc.g58.unknown"); }, avatarUrl: null };
     } else {
       const creatorProfile = resolveAgentCreatorProfile(agent.createdByUserId, userProfiles, directoryLoaded);
       if (creatorProfile?.isFormerMember) {
@@ -125,10 +126,10 @@ export function buildAgentRosterIndex(
       harness: managedHarness
         ? { value: managedHarness.choiceId, label: managedHarness.label }
         : { value: harness, label: getAdapterLabel(harness) },
-      model: pending ? { value: "unconfigured", label: "Not available yet" }
-        : managedHarness?.hideModelSelector ? { value: "managed", label: "Managed" }
-        : model ? { value: `model:${model}`, label: model } : { value: "default", label: "Harness default" },
-      status: { value: agent.status, label: agent.status.charAt(0).toUpperCase() + agent.status.slice(1) },
+      model: pending ? { value: "unconfigured", get label() { return t("loc.g58.notAvailableYet"); } }
+        : managedHarness?.hideModelSelector ? { value: "managed", get label() { return t("loc.g58.managed"); } }
+        : model ? { value: `model:${model}`, label: model } : { value: "default", get label() { return t("loc.g58.harnessDefault"); } },
+      status: { value: agent.status, label: t(`status.${agent.status}`, { defaultValue: agent.status.charAt(0).toUpperCase() + agent.status.slice(1) }) },
       connection,
       createdBy,
     };

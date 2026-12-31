@@ -3,6 +3,7 @@ import { Download } from "lucide-react";
 import { MarkdownBody } from "@/components/MarkdownBody";
 import { ANALYTICS_MASK_CLASS } from "@/lib/analytics/privacy";
 import { cn } from "@/lib/utils";
+import { t } from "@/i18n";
 
 const loadMarkdownEditor = () =>
   import("@/components/MarkdownEditor").then((module) => ({ default: module.MarkdownEditor }));
@@ -158,7 +159,7 @@ export function AgentInstructionFileView({
       <div className="space-y-4 px-(--agent-identity-panel-gap) py-5" data-testid="instructions-image-preview">
         {imageError ? (
           <p className="text-sm text-muted-foreground">
-            Unable to preview this image in the browser. Download it to inspect its contents.
+            {t("loc.g64.imagePreviewError")}
           </p>
         ) : (
           <div className="flex min-h-60 items-center justify-center rounded-md border border-border bg-background/60 p-4">
@@ -178,7 +179,7 @@ export function AgentInstructionFileView({
             download
           >
             <Download className="size-3.5" aria-hidden />
-            Download {filePath}
+            {t("loc.g64.downloadFile", { filePath })}
           </a>
         </div>
       </div>
@@ -199,7 +200,7 @@ export function AgentInstructionFileView({
             download
           >
             <Download className="size-3.5" aria-hidden />
-            Download {filePath}
+            {t("loc.g64.downloadFile", { filePath })}
           </a>
         </div>
       </div>
@@ -218,7 +219,7 @@ export function AgentInstructionFileView({
             download
           >
             <Download className="size-3.5" aria-hidden />
-            Download {filePath}
+            {t("loc.g64.downloadFile", { filePath })}
           </a>
         </div>
       </div>
@@ -241,7 +242,7 @@ export function AgentInstructionFileView({
             download
           >
             <Download className="size-3.5" aria-hidden />
-            Download {filePath}
+            {t("loc.g64.downloadFile", { filePath })}
           </a>
         </div>
       </div>
@@ -252,10 +253,10 @@ export function AgentInstructionFileView({
     return (
       <div className="space-y-3 px-(--agent-identity-panel-gap) py-5">
         <p className="text-sm text-muted-foreground">
-          This file is preserved with the agent directory. Download it to view its contents.
+          {t("loc.g64.binaryFileNotice")}
         </p>
         <a className="text-sm text-primary underline" href={downloadUrl} download>
-          Download {filePath}
+          {t("loc.g64.downloadFile", { filePath })}
         </a>
       </div>
     );
@@ -278,8 +279,8 @@ export function AgentInstructionFileView({
               key={filePath}
               value={value}
               onChange={onMarkdownChange}
-              ariaLabel="Instruction file editor"
-              placeholder="Write instructions in Markdown… Type / to insert a skill"
+              ariaLabel={t("loc.g64.instructionFileEditor")}
+              placeholder={t("loc.g64.instructionEditorPlaceholder")}
               bordered={false}
               formattingToolbar
               imageUploadHandler={onUploadImage}
@@ -296,7 +297,7 @@ export function AgentInstructionFileView({
       <div
         role="button"
         tabIndex={0}
-        aria-label={`Edit ${filePath} contents`}
+        aria-label={t("loc.g64.editFileContents", { filePath })}
         data-testid="instructions-markdown-preview"
         className="cursor-text outline-none focus-visible:ring-2 focus-visible:ring-ring"
         onMouseEnter={preloadMarkdownEditor}
@@ -320,7 +321,7 @@ export function AgentInstructionFileView({
           </div>
         ) : (
           <p className="min-h-(--sz-420px) p-(--agent-identity-panel-gap) text-sm text-muted-foreground">
-            This instruction file is empty.
+            {t("loc.g64.instructionFileEmpty")}
           </p>
         )}
       </div>
@@ -330,14 +331,14 @@ export function AgentInstructionFileView({
   if (mode !== "raw") {
     return (
       <textarea
-        aria-label="Instruction file editor"
+        aria-label={t("loc.g64.instructionFileEditor")}
         data-testid="instructions-text-editor"
         autoFocus={autoFocus}
         value={value}
         spellCheck={false}
         onChange={(event) => onTextChange(event.target.value)}
         className="block min-h-(--sz-420px) w-full field-sizing-content resize-none bg-transparent p-(--agent-identity-panel-gap) font-mono text-xs leading-5 whitespace-pre-wrap text-foreground outline-none"
-        placeholder="File contents"
+        placeholder={t("loc.g64.fileContents")}
       />
     );
   }
@@ -368,7 +369,7 @@ export function AgentInstructionFileView({
         </pre>
       ) : (
         <p className="min-h-(--sz-420px) p-(--agent-identity-panel-gap) text-sm text-muted-foreground">
-          This instruction file is empty.
+          {t("loc.g64.instructionFileEmpty")}
         </p>
       )}
     </div>

@@ -274,7 +274,7 @@ describe("AgentConfigForm AI connection model reconciliation", () => {
     await flushReact();
 
     const connectionTrigger = container.querySelector<HTMLElement>(
-      '[role="combobox"][aria-label="Connection"]',
+      '[role="combobox"][aria-label="接続"]',
     );
     expect(connectionTrigger).not.toBeNull();
     await act(async () => {
@@ -390,7 +390,7 @@ describe("AgentConfigForm AI connection model reconciliation", () => {
 
     // Open connection dropdown and choose "Connect an account…"
     const connectionTrigger = container.querySelector<HTMLElement>(
-      '[role="combobox"][aria-label="Connection"]',
+      '[role="combobox"][aria-label="接続"]',
     );
     await act(async () => {
       connectionTrigger!.dispatchEvent(
@@ -399,7 +399,7 @@ describe("AgentConfigForm AI connection model reconciliation", () => {
     });
     await flushReact();
     const connectOption = [...document.querySelectorAll<HTMLElement>('[role="option"]')].find(
-      (option) => option.textContent?.includes("Connect an account"),
+      (option) => option.textContent?.includes("アカウントを接続"),
     );
     expect(connectOption).toBeDefined();
     await act(async () => {
@@ -418,7 +418,7 @@ describe("AgentConfigForm AI connection model reconciliation", () => {
     await flushReact();
 
     const gatewayButton = [...document.querySelectorAll<HTMLButtonElement>("button")].find(
-      (button) => button.textContent?.includes("Custom gateway"),
+      (button) => button.textContent?.includes("カスタムゲートウェイ"),
     );
     expect(gatewayButton).toBeDefined();
     await act(async () => {
@@ -426,8 +426,8 @@ describe("AgentConfigForm AI connection model reconciliation", () => {
     });
     await flushReact();
 
-    const urlInput = document.querySelector<HTMLInputElement>('input[aria-label="Provider URL"]');
-    const apiKeyInput = document.querySelector<HTMLInputElement>('input[aria-label="API key"]');
+    const urlInput = document.querySelector<HTMLInputElement>('input[aria-label="プロバイダー URL"]');
+    const apiKeyInput = document.querySelector<HTMLInputElement>('input[aria-label="API キー"]');
     expect(urlInput).not.toBeNull();
     expect(apiKeyInput).not.toBeNull();
     const setNativeValue = (input: HTMLInputElement, value: string) => {
@@ -442,7 +442,7 @@ describe("AgentConfigForm AI connection model reconciliation", () => {
     await flushReact();
 
     const submitButton = [...document.querySelectorAll<HTMLButtonElement>('button[type="submit"]')].find(
-      (button) => button.textContent?.includes("Connect"),
+      (button) => button.textContent?.includes("接続"),
     );
     expect(submitButton).toBeDefined();
     expect(submitButton!.disabled).toBe(false);
@@ -579,7 +579,7 @@ describe("AgentConfigForm AI connection model reconciliation", () => {
     // Harness displays Paperclip AI; Connection, Model, and Thinking effort are hidden
     const harnessTrigger = container.querySelector<HTMLElement>('[aria-label="ハーネス"]');
     expect(harnessTrigger?.textContent).toContain("Paperclip AI");
-    expect(container.querySelector('[aria-label="Connection"]')).toBeNull();
+    expect(container.querySelector('[aria-label="接続"]')).toBeNull();
     expect(container.querySelector('[aria-label="モデル"]')).toBeNull();
     expect(container.querySelector('[aria-label="思考レベル"]')).toBeNull();
 
@@ -599,7 +599,7 @@ describe("AgentConfigForm AI connection model reconciliation", () => {
 
     expect(container.querySelector('[aria-label="ハーネス"]')?.textContent).toContain("OpenCode");
     expect(container.querySelector('[aria-label="モデル"]')).not.toBeNull();
-    expect(container.textContent).toContain("Choose a managed connection");
+    expect(container.textContent).toContain("管理対象の接続を選択");
 
     // Switching Harness back to Paperclip AI hides them again and restores the managed binding
     await act(async () => {
@@ -615,7 +615,7 @@ describe("AgentConfigForm AI connection model reconciliation", () => {
     });
     await flushReact();
 
-    expect(container.querySelector('[aria-label="Connection"]')).toBeNull();
+    expect(container.querySelector('[aria-label="接続"]')).toBeNull();
     expect(container.querySelector('[aria-label="モデル"]')).toBeNull();
     expect(saveAction).not.toBeNull();
     await act(async () => {
@@ -746,7 +746,7 @@ describe("AgentConfigForm AI connection model reconciliation", () => {
     });
     await flushReact();
     expect(container.querySelector('[aria-label="ハーネス"]')?.textContent).toContain("Scoped AI");
-    expect(container.querySelector('[aria-label="Connection"]')).toBeNull();
+    expect(container.querySelector('[aria-label="接続"]')).toBeNull();
     expect(container.querySelector('[aria-label="モデル"]')).toBeNull();
   });
 });

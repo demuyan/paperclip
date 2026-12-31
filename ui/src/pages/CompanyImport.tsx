@@ -1,4 +1,5 @@
 import { uiRefresh, uiStyle } from "@/lib/ui-refresh";
+import { t } from "@/i18n";
 import { useEffect, useMemo, useRef, useState, type ChangeEvent } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import type {
@@ -2099,7 +2100,7 @@ export function CompanyImport() {
           </div>
         ) : (
           <Field
-            label="GitHub URL"
+            label={t("loc.g69.githubUrl")}
             hint="COMPANY.md へのリポジトリツリーパスまたは blob URL（例: github.com/owner/repo/tree/main/company）。"
           >
             <input

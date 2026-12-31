@@ -1,4 +1,5 @@
 import { useEffect, useId, useMemo, useRef, useState } from "react";
+import { useTranslation } from "@/i18n";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { ArrowLeft, ArrowRight, Check, ChevronRight } from "lucide-react";
 import { PAPERCLIP_RUNNER_ACPX_PROFILES } from "@paperclipai/adapter-utils";
@@ -116,6 +117,7 @@ export function AgentBasicsDialog({
   onInvite?: () => void;
   onHireFoundry?: () => void;
 }) {
+  const { t } = useTranslation();
   const id = useId();
   const { selectedCompanyId: companyId } = useCompany();
   const cache = useQueryClient();
@@ -285,7 +287,7 @@ export function AgentBasicsDialog({
         environmentId: forcedEnvironmentId,
         environmentError: forcedEnvironmentId
           ? null
-          : "No Kubernetes execution environment is available.",
+          : t("loc.g28.noKubernetesEnvironment"),
       };
     }
     try {
@@ -304,7 +306,7 @@ export function AgentBasicsDialog({
       return {
         environmentId: null,
         environmentError:
-          cause instanceof Error ? cause.message : "Could not resolve the execution environment.",
+          cause instanceof Error ? cause.message : t("loc.g28.couldNotResolveEnvironment"),
       };
     }
   }, [
@@ -371,7 +373,7 @@ export function AgentBasicsDialog({
     !loginOnComputer || loginComputer.ready
       ? null
       : loginComputerReadFailed
-        ? "Could not check your agent's computer."
+        ? t("loc.g28.couldNotCheckAgentComputer")
         : activeAgent?.lifecycleError ?? null;
 
   const connectHostReady = Boolean(
@@ -400,7 +402,7 @@ export function AgentBasicsDialog({
       setSaveError(
         cause instanceof Error
           ? cause.message
-          : "Could not retry preparing your agent's computer.",
+          : t("loc.g28.couldNotRetryPreparingComputer"),
       );
     } finally {
       setRetryingLoginComputer(false);
@@ -408,10 +410,10 @@ export function AgentBasicsDialog({
   }
 
   async function persistAdapterSelection(targetAdapter: string): Promise<Agent> {
-    if (!companyId) throw new Error("Select an organization to create an agent.");
+    if (!companyId) throw new Error(t("loc.g28.selectOrganizationToCreateAgent"));
     let agent = saved.current;
     if (!agent && setupAgentId) agent = await agentsApi.get(setupId.current, companyId);
-    if (!agent) throw new Error("Agent draft could not be found.");
+    if (!agent) throw new Error(t("loc.g28.agentDraftNotFound"));
 
     const { nextAdapter, nextProvider, nextRunner, adapterConfig } = resolveWireAdapterSelection(
       targetAdapter,
@@ -458,7 +460,7 @@ export function AgentBasicsDialog({
       await persistAdapterSelection(target);
     } catch (cause) {
       if (active.current) {
-        setSaveError(cause instanceof Error ? cause.message : "Could not switch provider.");
+        setSaveError(cause instanceof Error ? cause.message : t("loc.g28.couldNotSwitchProvider"));
       }
     }
   }
@@ -469,7 +471,7 @@ export function AgentBasicsDialog({
     setSaving(true);
     setSaveError(null);
     try {
-      if (!companyId) throw new Error("Select an organization to create an agent.");
+      if (!companyId) throw new Error(t("loc.g28.selectOrganizationToCreateAgent"));
       let agent = saved.current;
       if (!agent && setupAgentId) agent = await agentsApi.get(setupId.current, companyId);
       const creatingRecord = !agent;
@@ -483,7 +485,7 @@ export function AgentBasicsDialog({
         )
           ? choices[0]?.type
           : "process";
-        if (!provisionalAdapter) throw new Error("No agent adapters are available on this instance.");
+        if (!provisionalAdapter) throw new Error(t("loc.g28.noAgentAdaptersAvailable"));
         // This adapter is provisional; the setup hold prevents execution.
         agent = await agentsApi.create(companyId, {
           setupId: setupId.current,
@@ -584,7 +586,7 @@ export function AgentBasicsDialog({
       }
     } catch (cause) {
       if (active.current) {
-        setSaveError(cause instanceof Error ? cause.message : "Could not save agent setup.");
+        setSaveError(cause instanceof Error ? cause.message : t("loc.g28.couldNotSaveAgentSetup"));
       }
     } finally {
       busy.current = false;
@@ -601,7 +603,7 @@ export function AgentBasicsDialog({
       const created =
         activeAgent ??
         (activeDraftId ? await agentsApi.get(activeDraftId, companyId) : null);
-      if (!created) throw new Error("Agent draft could not be found.");
+      if (!created) throw new Error(t("loc.g28.agentDraftNotFound"));
 
       const sameHarness = isSameHarnessSetupDraft(created, connectionAdapter);
       const existingAdapterConfig =
@@ -709,7 +711,7 @@ export function AgentBasicsDialog({
       }
     } catch (cause) {
       if (active.current) {
-        setSaveError(cause instanceof Error ? cause.message : "Could not create agent.");
+        setSaveError(cause instanceof Error ? cause.message : t("loc.g28.couldNotCreateAgent"));
       }
     } finally {
       hiringRef.current = false;
@@ -734,20 +736,20 @@ export function AgentBasicsDialog({
       >
         <div
           className="flex items-center gap-2 px-6 py-5 text-xs text-muted-foreground"
-          aria-label="New agent progress"
+          aria-label={t("newAgent.basics.progress")}
         >
           <span className={cn(step === "name" && "font-medium text-foreground")}>
-            1. Name
+            {t("newAgent.basics.stepName")}
           </span>
           <ChevronRight className="size-3" />
           <span className={cn(step === "adapter" && "font-medium text-foreground")}>
-            2. Adapter
+            {t("newAgent.basics.stepAdapter")}
           </span>
           {showConnectInProgress && (
             <>
               <ChevronRight className="size-3" />
               <span className={cn(step === "connect" && "font-medium text-foreground")}>
-                3. Connect
+                {t("newAgent.basics.stepConnect")}
               </span>
             </>
           )}
@@ -759,10 +761,12 @@ export function AgentBasicsDialog({
               {open && <AgentBasicsCharacter />}
               <div className="space-y-1.5">
                 <DialogTitle className="text-3xl font-semibold tracking-tight">
-                  Connect {CONNECT_SOURCE_NAMES[connectionAdapter] ?? getAdapterDisplay(connectionAdapter).label}
+                  {t("newAgent.basics.connectTitle", {
+                    provider: CONNECT_SOURCE_NAMES[connectionAdapter] ?? getAdapterDisplay(connectionAdapter).label,
+                  })}
                 </DialogTitle>
                 <DialogDescription className="text-base">
-                  Paperclip works with your subscription or API keys.
+                  {t("newAgent.basics.connectDesc")}
                 </DialogDescription>
               </div>
             </div>
@@ -794,12 +798,12 @@ export function AgentBasicsDialog({
               onSwitchProvider={(target) => void switchConnectProvider(target)}
               disabled={hiring || !connectHostReady}
               externalBusy={hiring}
-              externalProgressLabel={hiring ? "Creating agent…" : null}
+              externalProgressLabel={hiring ? t("newAgent.basics.creatingAgent") : null}
               externalError={saveError}
               advancedSlot={
                 <details className="mt-2 space-y-3">
                   <summary className="cursor-pointer text-sm text-muted-foreground">
-                    Advanced
+                    {t("newAgent.basics.advanced")}
                   </summary>
                   <div className="space-y-3 pt-2">
                     <AiConnectionField
@@ -820,7 +824,7 @@ export function AgentBasicsDialog({
                         disabled={hiring}
                         onClick={() => void hireAndComplete({ env: {}, aiConnection: advancedBinding })}
                       >
-                        Use connection
+                        {t("newAgent.basics.useConnection")}
                       </Button>
                     )}
                   </div>
@@ -847,26 +851,26 @@ export function AgentBasicsDialog({
                 {open && <AgentBasicsCharacter />}
                 <div className="space-y-2">
                   <DialogTitle className="text-3xl font-semibold tracking-tight">
-                    {step === "name" ? "Meet your next agent" : "Choose an adapter"}
+                    {step === "name" ? t("newAgent.basics.meetTitle") : t("newAgent.basics.adapterTitle")}
                   </DialogTitle>
                   <DialogDescription className="text-base">
                     {step === "name"
-                      ? "Start with a name. Make them your own."
-                      : `How should ${name.trim()} work?`}
+                      ? t("newAgent.basics.meetDesc")
+                      : t("newAgent.basics.adapterDesc", { name: name.trim() })}
                   </DialogDescription>
                 </div>
               </div>
               {step === "name" ? (
                 <div className="space-y-2">
                   <label htmlFor={id} className="text-sm font-medium">
-                    Agent name
+                    {t("newAgent.basics.agentNameLabel")}
                   </label>
                   <Input
                     id={id}
                     autoFocus
                     disabled={saving}
                     maxLength={100}
-                    placeholder="e.g. Darnold"
+                    placeholder={t("newAgent.basics.agentNamePlaceholder")}
                     value={name}
                     onChange={(event) => setName(event.target.value)}
                     className="h-12 text-base"
@@ -875,12 +879,12 @@ export function AgentBasicsDialog({
                     <div className="flex flex-wrap items-center gap-4 pt-1">
                       {onHireFoundry && experimental.data?.enableAzureFoundry === true && (
                         <Button type="button" variant="link" className="px-0 text-foreground" onClick={onHireFoundry}>
-                          Hire from Microsoft Foundry
+                          {t("newAgent.basics.hireFoundry")}
                         </Button>
                       )}
                       {onInvite && (
                         <Button type="button" variant="link" className="px-0 text-muted-foreground" onClick={onInvite}>
-                          Invite an external agent
+                          {t("newAgent.basics.inviteExternal")}
                         </Button>
                       )}
                     </div>
@@ -888,10 +892,10 @@ export function AgentBasicsDialog({
                 </div>
               ) : (
                 <fieldset className="space-y-4">
-                  <legend className="sr-only">Adapter</legend>
+                  <legend className="sr-only">{t("newAgent.basics.adapterLegend")}</legend>
                   {adaptersView.kind === "loading" || adaptersView.kind === "reconnecting" ? (
                     <p role="status" className="text-sm text-muted-foreground">
-                      Loading adapters…
+                      {t("newAgent.basics.loadingAdapters")}
                     </p>
                   ) : null}
                   {adaptersView.kind === "error" ? (
@@ -940,7 +944,7 @@ export function AgentBasicsDialog({
                             <span className="text-sm font-medium">{display.label}</span>
                             {adapter.type === "antigravity_runtime" && !antigravityQualified && (
                               <span className="text-xs text-muted-foreground">
-                                {antigravityCandidate ? "Candidate" : "Not available yet"}
+                                {antigravityCandidate ? t("newAgent.basics.candidate") : t("newAgent.basics.notAvailableYet")}
                               </span>
                             )}
                             {adapterType === adapter.type && (
@@ -967,11 +971,11 @@ export function AgentBasicsDialog({
                 onClick={() => (step === "name" ? onClose() : setStep("name"))}
               >
                 {step === "name" ? (
-                  "Cancel"
+                  t("common.cancel")
                 ) : (
                   <>
                     <ArrowLeft className="size-4" />
-                    Back
+                    {t("newAgent.basics.back")}
                   </>
                 )}
               </Button>
@@ -980,14 +984,14 @@ export function AgentBasicsDialog({
                 disabled={saving || !name.trim() || (step === "adapter" && !validAdapter)}
               >
                 {saving
-                  ? "Saving…"
+                  ? t("newAgent.basics.saving")
                   : step === "name"
-                    ? "Choose adapter"
+                    ? t("newAgent.basics.chooseAdapter")
                     : selectedManagedHarness
-                      ? "Create agent"
+                      ? t("newAgent.basics.createAgent")
                       : isCoreProviderAdapter(adapterType)
-                        ? "Next"
-                        : "Configure agent"}
+                        ? t("common.next")
+                        : t("newAgent.basics.configureAgent")}
                 <ArrowRight className="size-4" />
               </Button>
             </div>

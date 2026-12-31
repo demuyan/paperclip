@@ -8,6 +8,7 @@ import {
   type IssueDisplayStatus,
 } from "@paperclipai/shared";
 import type { CompanySearchParams } from "@/api/search";
+import { t } from "@/i18n";
 
 const SEARCH_FILTER_PARAM_KEYS = [
   "status",
@@ -40,13 +41,13 @@ export interface SearchOperatorSuggestion {
 export const SEARCH_OPERATOR_QUICK_FILTERS = ["assignee:me", "is:open", "updated:>7d"] as const;
 
 export const SEARCH_OPERATOR_SUGGESTIONS: SearchOperatorSuggestion[] = [
-  { token: "status:todo", label: "Open todo tasks", description: "Filter by task status" },
-  { token: "status:blocked", label: "Blocked tasks", description: "Find blocked work" },
-  { token: "assignee:me", label: "Assigned to me", description: "Use your account" },
-  { token: "project:\"Paperclip App\"", label: "Project name", description: "Quote multi-word project names" },
-  { token: "label:bug", label: "Label", description: "Filter by issue label" },
-  { token: "priority:high", label: "High priority", description: "Filter by priority" },
-  { token: "updated:>7d", label: "Recently updated", description: "Updated in the last 7 days" },
+  { token: "status:todo", get label() { return t("loc.g61.searchOpenTodoTasks"); }, description: t("loc.g61.searchOpenTodoTasksDescription") },
+  { token: "status:blocked", get label() { return t("loc.g61.searchBlockedTasks"); }, description: t("loc.g61.searchBlockedTasksDescription") },
+  { token: "assignee:me", get label() { return t("loc.g61.searchAssignedToMe"); }, description: t("loc.g61.searchAssignedToMeDescription") },
+  { token: "project:\"Paperclip App\"", get label() { return t("loc.g61.searchProjectName"); }, description: t("loc.g61.searchProjectNameDescription") },
+  { token: "label:bug", get label() { return t("loc.g61.searchLabel"); }, description: t("loc.g61.searchLabelDescription") },
+  { token: "priority:high", get label() { return t("loc.g61.searchHighPriority"); }, description: t("loc.g61.searchHighPriorityDescription") },
+  { token: "updated:>7d", get label() { return t("loc.g61.searchRecentlyUpdated"); }, description: t("loc.g61.searchRecentlyUpdatedDescription") },
 ];
 
 export interface SearchQueryParserContext {

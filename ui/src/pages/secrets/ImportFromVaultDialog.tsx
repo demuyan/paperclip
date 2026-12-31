@@ -37,6 +37,7 @@ import {
 } from "@/components/ui/select";
 import { cn } from "../../lib/utils";
 import { describeError } from "@/api/errors";
+import { t } from "@/i18n";
 
 type Step = "select" | "review" | "result";
 
@@ -93,13 +94,13 @@ function formatRelativeShort(value: string | null | undefined): string {
   const diff = Date.now() - date.getTime();
   if (diff < 0) return date.toLocaleDateString();
   const seconds = Math.floor(diff / 1000);
-  if (seconds < 60) return `${seconds}s ago`;
+  if (seconds < 60) return t("loc.g71.secondsAgo", { count: seconds });
   const minutes = Math.floor(seconds / 60);
-  if (minutes < 60) return `${minutes}m ago`;
+  if (minutes < 60) return t("loc.g71.minutesAgo", { count: minutes });
   const hours = Math.floor(minutes / 60);
-  if (hours < 48) return `${hours}h ago`;
+  if (hours < 48) return t("loc.g71.hoursAgo", { count: hours });
   const days = Math.floor(hours / 24);
-  if (days < 30) return `${days}d ago`;
+  if (days < 30) return t("loc.g71.daysAgo", { count: days });
   return date.toLocaleDateString();
 }
 
@@ -174,24 +175,24 @@ function validateDraftRow(
   existing: CompanySecret[],
   otherDrafts: DraftSelection[],
 ): DraftError | null {
-  if (!draft.name.trim()) return { field: "name", message: "Give it a name." };
+  if (!draft.name.trim()) return { field: "name", get message() { return t("loc.g71.giveName"); } };
   if (draft.name.length > 160) {
-    return { field: "name", message: "Use 160 characters or fewer for the name." };
+    return { field: "name", get message() { return t("loc.g71.nameTooLong"); } };
   }
-  if (!draft.key.trim()) return { field: "key", message: "Give it a key." };
+  if (!draft.key.trim()) return { field: "key", get message() { return t("loc.g71.giveKey"); } };
   if (!KEY_PATTERN.test(draft.key)) {
     return {
       field: "key",
-      message: "Keys use lowercase letters, numbers, dots, underscores and hyphens.",
+      get message() { return t("loc.g71.keyFormat"); },
     };
   }
   if (draft.key.length > 120) {
-    return { field: "key", message: "Use 120 characters or fewer for the key." };
+    return { field: "key", get message() { return t("loc.g71.keyTooLong"); } };
   }
   if (draft.description.length > 500) {
     return {
       field: "description",
-      message: "Use 500 characters or fewer for the description.",
+      get message() { return t("loc.g71.descriptionTooLong"); },
     };
   }
 
@@ -200,31 +201,27 @@ function validateDraftRow(
 
   for (const existingSecret of existing) {
     if (existingSecret.name.trim().toLowerCase() === lowerName) {
-      return { field: "name", message: "A Paperclip secret already uses this name." };
+      return { field: "name", get message() { return t("loc.g71.duplicateNameExisting"); } };
     }
     if (existingSecret.key.trim().toLowerCase() === lowerKey) {
-      return { field: "key", message: "A Paperclip secret already uses this key." };
+      return { field: "key", get message() { return t("loc.g71.duplicateKeyExisting"); } };
     }
   }
 
   for (const other of otherDrafts) {
     if (other === draft) continue;
     if (other.name.trim().toLowerCase() === lowerName) {
-      return { field: "name", message: "Another secret in this import has the same name." };
+      return { field: "name", get message() { return t("loc.g71.duplicateNameImport"); } };
     }
     if (other.key.trim().toLowerCase() === lowerKey) {
-      return { field: "key", message: "Another secret in this import has the same key." };
+      return { field: "key", get message() { return t("loc.g71.duplicateKeyImport"); } };
     }
   }
 
   return null;
 }
 
-function secretNoun(count: number) {
-  return count === 1 ? "secret" : "secrets";
-}
-
-const DEFAULT_FAILURE_REASON = "Paperclip could not link this secret.";
+const DEFAULT_FAILURE_REASON = t("loc.g71.defaultFailureReason");
 
 function normalizeDraftKey(input: string): string {
   return input
@@ -396,7 +393,7 @@ export function ImportFromVaultDialog({
 
   const blockedReviewCount = reviewErrors.size;
   const vaultName =
-    awsVaults.find((vault) => vault.id === vaultId)?.displayName ?? "your vault";
+    awsVaults.find((vault) => vault.id === vaultId)?.displayName ?? t("loc.g71.yourVault");
 
   const importMutation = useMutation({
     mutationFn: (input: RemoteImportInput) => secretsApi.remoteImport(companyId, input),
@@ -425,21 +422,25 @@ export function ImportFromVaultDialog({
       onImportComplete?.(result);
       if (result.errorCount === draftList.length && result.errorCount > 0) {
         toast.pushToast({
-          title: "Import failed",
-          body: `No secrets were imported from ${vaultName}.`,
+          get title() { return t("loc.g71.importFailed"); },
+          body: t("loc.g71.noneImportedFromVault", { vault: vaultName }),
           tone: "error",
         });
       } else {
         toast.pushToast({
-          title: result.errorCount > 0 ? "Some secrets were not imported" : "Import complete",
-          body: `${result.importedCount} imported · ${result.skippedCount} already in Paperclip · ${result.errorCount} failed`,
+          title: result.errorCount > 0 ? t("loc.g71.someNotImported") : t("loc.g71.importComplete"),
+          get body() { return t("loc.g71.importSummary", {
+            imported: result.importedCount,
+            skipped: result.skippedCount,
+            failed: result.errorCount,
+          }); },
           tone: result.errorCount > 0 ? "warn" : "success",
         });
       }
     },
     onError: (error) => {
       toast.pushToast({
-        title: "Import failed",
+        get title() { return t("loc.g71.importFailed"); },
         body: readableErrorMessage(error),
         tone: "error",
       });
@@ -499,7 +500,7 @@ export function ImportFromVaultDialog({
       })
       .catch((error) => {
         toast.pushToast({
-          title: "Could not load more secrets",
+          get title() { return t("loc.g71.couldNotLoadMore"); },
           body: readableErrorMessage(error),
           tone: "error",
         });
@@ -561,7 +562,9 @@ export function ImportFromVaultDialog({
     if (importMutation.isPending) return;
     if (!force && step !== "result" && selection.size > 0 && !importResult) {
       const ok = window.confirm(
-        `Discard ${selection.size} pending import${selection.size === 1 ? "" : "s"}?`,
+        selection.size === 1
+          ? t("loc.g71.discardOnePendingImport")
+          : t("loc.g71.discardPendingImports", { count: selection.size }),
       );
       if (!ok) return;
     }
@@ -603,28 +606,34 @@ export function ImportFromVaultDialog({
 
   const title =
     step === "select"
-      ? "Import secrets from a vault"
+      ? t("loc.g71.importTitle")
       : step === "review"
-        ? `Name ${draftList.length} ${secretNoun(draftList.length)}`
+        ? draftList.length === 1
+          ? t("loc.g71.nameOneSecretTitle")
+          : t("loc.g71.nameSecretsTitle", { count: draftList.length })
         : importedTotal > 0
-          ? `${importedTotal} ${secretNoun(importedTotal)} imported`
-          : "Nothing new was imported";
+          ? importedTotal === 1
+            ? t("loc.g71.oneSecretImportedTitle")
+            : t("loc.g71.secretsImportedTitle", { count: importedTotal })
+          : t("loc.g71.nothingNewImported");
   const description =
     step === "select"
-      ? "Paperclip links to the secrets you pick. Their values stay in your vault."
+      ? t("loc.g71.importDescription")
       : step === "review"
-        ? "These are the names your team and agents will see in Paperclip."
+        ? t("loc.g71.reviewDescription")
         : importedTotal > 0
-          ? "They are linked to your vault and ready to use."
-          : "These secrets were already in Paperclip.";
+          ? t("loc.g71.resultReadyDescription")
+          : t("loc.g71.resultAlreadyDescription");
 
   const blockedMessage =
     !attempted || importing
       ? null
       : step === "select" && totalSelected === 0 && !noEligibleVaults
-        ? "Select at least one secret to import."
+        ? t("loc.g71.selectAtLeastOne")
         : step === "review" && blockedReviewCount > 0
-          ? `Fix the ${blockedReviewCount} ${secretNoun(blockedReviewCount)} marked above, then import.`
+          ? blockedReviewCount === 1
+            ? t("loc.g71.fixOneMarked")
+            : t("loc.g71.fixMarked", { count: blockedReviewCount })
           : null;
 
   const showContinue =
@@ -710,7 +719,7 @@ export function ImportFromVaultDialog({
         >
           {step === "select" && (
             <Button type="button" variant="ghost" onClick={() => handleClose()}>
-              Cancel
+              {t("common.cancel")}
             </Button>
           )}
           {step === "review" &&
@@ -721,7 +730,7 @@ export function ImportFromVaultDialog({
                 onClick={() => handleClose(true)}
                 disabled={importing}
               >
-                Close
+                {t("common.close")}
               </Button>
             ) : (
               <Button
@@ -733,27 +742,29 @@ export function ImportFromVaultDialog({
                 }}
                 disabled={importing}
               >
-                Back
+                {t("common.back")}
               </Button>
             ))}
           {showContinue && (
             <Button type="button" onClick={handleContinue}>
-              {totalSelected > 0 ? `Continue with ${totalSelected}` : "Continue"}
+              {totalSelected > 0 ? t("loc.g71.continueWith", { count: totalSelected }) : t("loc.g71.continue")}
             </Button>
           )}
           {step === "review" && draftList.length > 0 && (
             <Button type="button" onClick={handleSubmitImport} disabled={importing}>
               {importing && <Loader2 className="animate-spin" aria-hidden />}
               {importing
-                ? "Importing…"
+                ? t("loc.g71.importing")
                 : retrying
-                  ? "Try again"
-                  : `Import ${draftList.length} ${secretNoun(draftList.length)}`}
+                  ? t("common.retry")
+                  : draftList.length === 1
+                    ? t("loc.g71.importOneSecret")
+                    : t("loc.g71.importSecrets", { count: draftList.length })}
             </Button>
           )}
           {step === "result" && (
             <Button type="button" onClick={() => handleClose(true)}>
-              Done
+              {t("common.done")}
             </Button>
           )}
         </footer>
@@ -827,11 +838,11 @@ function SelectStep(props: SelectStepProps) {
     return (
       <p className="text-sm text-muted-foreground" data-testid="select-empty-vaults">
         {hasOtherVaults
-          ? "None of your vaults is ready to import from yet."
-          : "No vault is connected yet."}{" "}
+          ? t("loc.g71.noVaultReady")
+          : t("loc.g71.noVaultConnected")}{" "}
         {onManageVaults && (
           <button type="button" className={linkClass} onClick={onManageVaults}>
-            {hasOtherVaults ? "Check them in Vaults" : "Connect one in Vaults"}
+            {hasOtherVaults ? t("loc.g71.checkVaults") : t("loc.g71.connectVault")}
           </button>
         )}
       </p>
@@ -850,14 +861,14 @@ function SelectStep(props: SelectStepProps) {
         )}
         {eligible.length > 1 && (
           <Select value={vaultId ?? undefined} onValueChange={onVaultChange}>
-            <SelectTrigger aria-label="Vault">
-              <SelectValue placeholder="Choose a vault" />
+            <SelectTrigger aria-label={t("loc.g71.vaultLabel")}>
+              <SelectValue placeholder={t("loc.g71.chooseVault")} />
             </SelectTrigger>
             <SelectContent>
               {eligible.map((vault) => (
                 <SelectItem key={vault.id} value={vault.id}>
                   {vault.displayName}
-                  {vault.isDefault ? " · default" : ""}
+                  {vault.isDefault ? t("loc.g71.defaultSuffix") : ""}
                 </SelectItem>
               ))}
             </SelectContent>
@@ -871,9 +882,9 @@ function SelectStep(props: SelectStepProps) {
           <Input
             value={searchInput}
             onChange={(event) => onSearchInput(event.target.value)}
-            placeholder="Search by name"
+            placeholder={t("loc.g71.searchByName")}
             className="pl-9 pr-9"
-            aria-label="Search the vault"
+            aria-label={t("loc.g71.searchVault")}
             data-testid="vault-search"
           />
           {showSearchSpinner && (
@@ -890,7 +901,7 @@ function SelectStep(props: SelectStepProps) {
           className="text-muted-foreground"
           onClick={onRefresh}
           disabled={previewLoading || !vaultId}
-          aria-label="Refresh the list"
+          aria-label={t("loc.g71.refreshList")}
         >
           <RefreshCw className={cn(previewLoading && "animate-spin")} aria-hidden />
         </Button>
@@ -898,14 +909,15 @@ function SelectStep(props: SelectStepProps) {
 
       {selectedNotVisible > 0 && (
         <p className="text-xs text-muted-foreground">
-          {selection.size} selected. {selectedNotVisible} {selectedNotVisible === 1 ? "is" : "are"}{" "}
-          hidden by this search.{" "}
+          {selectedNotVisible === 1
+            ? t("loc.g71.selectedHiddenOne", { selected: selection.size })
+            : t("loc.g71.selectedHiddenMany", { selected: selection.size, hidden: selectedNotVisible })}{" "}
           <button
             type="button"
             className={linkClass}
             onClick={() => onShowOnlySelectedChange(!showOnlySelected)}
           >
-            {showOnlySelected ? "Show all" : "Show selected"}
+            {showOnlySelected ? t("loc.g71.showAll") : t("loc.g71.showSelected")}
           </button>
         </p>
       )}
@@ -917,8 +929,8 @@ function SelectStep(props: SelectStepProps) {
       ) : candidates.length === 0 ? (
         <p className="py-6 text-center text-sm text-muted-foreground">
           {debouncedQuery
-            ? `Nothing in ${vaultName} matches “${debouncedQuery}”.`
-            : `Paperclip can't see any secrets in ${vaultName}.`}
+            ? t("loc.g71.nothingMatches", { vault: vaultName, query: debouncedQuery })
+            : t("loc.g71.noSecretsInVault", { vault: vaultName })}
         </p>
       ) : (
         <div
@@ -929,12 +941,12 @@ function SelectStep(props: SelectStepProps) {
             <Checkbox
               checked={headerCheckboxState}
               onCheckedChange={() => toggleAllLoaded()}
-              aria-label={hasNextPage ? "Select all loaded so far" : "Select all"}
+              aria-label={hasNextPage ? t("loc.g71.selectAllLoaded") : t("loc.g71.selectAll")}
               disabled={selectableInLoaded.length === 0}
               data-testid="vault-select-all"
             />
-            <span className="min-w-0 flex-1 truncate">Secret in {vaultName}</span>
-            <span className="w-24">Last changed</span>
+            <span className="min-w-0 flex-1 truncate">{t("loc.g71.secretInVault", { vault: vaultName })}</span>
+            <span className="w-24">{t("loc.g71.lastChanged")}</span>
           </div>
           <ul className="divide-y divide-border" data-testid="vault-list">
             {visibleCandidates.map((candidate) => {
@@ -976,7 +988,7 @@ function SelectStep(props: SelectStepProps) {
                     )}
                   </span>
                   {!candidate.importable && (
-                    <span className="shrink-0 text-xs">Already in Paperclip</span>
+                    <span className="shrink-0 text-xs">{t("loc.g71.alreadyInPaperclip")}</span>
                   )}
                   <span className="w-24 shrink-0 text-sm tabular-nums text-muted-foreground">
                     {formatRelativeShort(lastChanged)}
@@ -988,7 +1000,7 @@ function SelectStep(props: SelectStepProps) {
           {pageLoading && <SkeletonRows rows={4} />}
           {hasNextPage && (
             <div className="flex items-center justify-between gap-3 border-t border-border px-2 py-2 text-xs text-muted-foreground">
-              <span>{candidates.length} shown so far</span>
+              <span>{t("loc.g71.shownSoFar", { count: candidates.length })}</span>
               <Button
                 type="button"
                 variant="ghost"
@@ -998,7 +1010,7 @@ function SelectStep(props: SelectStepProps) {
                 data-testid="vault-load-more"
               >
                 {pageLoading && <Loader2 className="animate-spin" aria-hidden />}
-                {pageLoading ? "Loading…" : `Load ${PAGE_SIZE} more`}
+                {pageLoading ? t("loc.g71.loading") : t("loc.g71.loadMore", { count: PAGE_SIZE })}
               </Button>
             </div>
           )}
@@ -1025,13 +1037,13 @@ function PreviewError({
         <TriangleAlert className="mt-0.5 size-4 shrink-0" aria-hidden />
         <span>
           {isPermission
-            ? "AWS denied access. Paperclip's role can't list the secrets in this vault."
+            ? t("loc.g71.awsAccessDenied")
             : isThrottling
-              ? "AWS is limiting requests right now. Wait a moment, then try again."
-              : "Paperclip couldn't load the secrets in this vault."}{" "}
+              ? t("loc.g71.awsThrottled")
+              : t("loc.g71.vaultLoadFailed")}{" "}
           {isPermission && onManageVaults && (
             <button type="button" className="underline underline-offset-4" onClick={onManageVaults}>
-              Fix it in Vaults
+              {t("loc.g71.fixInVaults")}
             </button>
           )}
         </span>
@@ -1039,15 +1051,15 @@ function PreviewError({
       <p className="text-xs text-muted-foreground">
         {isPermission ? (
           <>
-            The role needs the <code className="font-mono">secretsmanager:ListSecrets</code>{" "}
-            permission.{" "}
+            {t("loc.g71.roleNeeds")} <code className="font-mono">secretsmanager:ListSecrets</code>{" "}
+            {t("loc.g71.permission")}{" "}
             <a
               href="https://docs.aws.amazon.com/service-authorization/latest/reference/list_awssecretsmanager.html"
               target="_blank"
               rel="noreferrer"
               className={linkClass}
             >
-              AWS permission reference
+              {t("loc.g71.awsPermissionReference")}
             </a>
           </>
         ) : (
@@ -1055,7 +1067,7 @@ function PreviewError({
         )}
       </p>
       <Button type="button" variant="outline" size="sm" className="self-start" onClick={onRetry}>
-        Try again
+        {t("common.retry")}
       </Button>
     </div>
   );
@@ -1109,10 +1121,12 @@ function ReviewStep({
         >
           <TriangleAlert className="mt-0.5 size-4 shrink-0" aria-hidden />
           <span>
-            {importedCount} imported.{" "}
-            {skippedCount > 0 && `${skippedCount} already in Paperclip. `}
+            {t("loc.g71.importedCount", { count: importedCount })}{" "}
+            {skippedCount > 0 && `${t("loc.g71.skippedAlreadyInPaperclip", { count: skippedCount })} `}
             {failedCount > 0 &&
-              `${failedCount} could not be linked and ${failedCount === 1 ? "is" : "are"} listed below.`}
+              (failedCount === 1
+                ? t("loc.g71.oneFailedListed")
+                : t("loc.g71.failedListed", { count: failedCount }))}
           </span>
         </p>
       )}
@@ -1120,8 +1134,8 @@ function ReviewStep({
       {drafts.length === 0 ? (
         <p className="text-sm text-muted-foreground">
           {retrying
-            ? "Nothing left to import."
-            : "Nothing left to import. Go back to choose secrets."}
+            ? t("loc.g71.nothingLeftToImport")
+            : t("loc.g71.nothingLeftToImportGoBack")}
         </p>
       ) : (
         <>
@@ -1139,7 +1153,7 @@ function ReviewStep({
               )}
               aria-hidden
             />
-            Keys and descriptions
+            {t("loc.g71.keysAndDescriptions")}
           </button>
           <ul
             className="flex min-h-0 flex-col divide-y divide-border overflow-y-auto border-y border-border"
@@ -1170,7 +1184,7 @@ function ReviewStep({
                         className="sm:w-64"
                         spellCheck={false}
                         autoComplete="off"
-                        aria-label={`Name for ${remoteName}`}
+                        aria-label={t("loc.g71.nameFor", { name: remoteName })}
                         aria-invalid={rowProblem?.field === "name"}
                         disabled={importing}
                         data-testid={`review-name-${ref}`}
@@ -1182,7 +1196,7 @@ function ReviewStep({
                       size="icon-sm"
                       className="shrink-0 text-muted-foreground"
                       onClick={() => removeDraft(ref)}
-                      aria-label={`Leave out ${remoteName}`}
+                      aria-label={t("loc.g71.leaveOut", { name: remoteName })}
                       disabled={importing}
                     >
                       <X aria-hidden />
@@ -1191,7 +1205,7 @@ function ReviewStep({
                   {showDetails && (
                     <div className="grid gap-2 sm:grid-cols-2">
                       <label className="flex flex-col gap-1 text-xs text-muted-foreground">
-                        Key
+                        {t("loc.g71.key")}
                         <Input
                           value={draft.key}
                           onChange={(e) => updateDraft(ref, { key: e.target.value })}
@@ -1207,7 +1221,7 @@ function ReviewStep({
                         />
                       </label>
                       <label className="flex flex-col gap-1 text-xs text-muted-foreground">
-                        Description (optional)
+                        {t("loc.g71.descriptionOptional")}
                         <Input
                           value={draft.description}
                           onChange={(e) => updateDraft(ref, { description: e.target.value })}
@@ -1257,7 +1271,9 @@ function ReviewStep({
               )}
               aria-hidden
             />
-            {completedRows.length === 1 ? "The 1 that is done" : `The ${completedRows.length} that are done`}
+            {completedRows.length === 1
+              ? t("loc.g71.oneDone")
+              : t("loc.g71.doneCount", { count: completedRows.length })}
           </button>
           {doneOpen && <ResultList rows={completedRows} />}
         </>
@@ -1285,7 +1301,7 @@ function ResultList({ rows }: { rows: RemoteSecretImportRowResult[] }) {
             {row.key}
           </span>
           <span className="text-xs text-muted-foreground">
-            {row.status === "imported" ? "Imported" : (row.reason ?? "Already in Paperclip")}
+            {row.status === "imported" ? t("loc.g71.imported") : (row.reason ?? t("loc.g71.alreadyInPaperclip"))}
           </span>
         </li>
       ))}

@@ -1,4 +1,9 @@
 // @vitest-environment jsdom
+import { afterAll as __i18nAfterAll, beforeAll as __i18nBeforeAll } from "vitest";
+import { i18n as __i18n } from "@/i18n";
+import { DEFAULT_LOCALE as __DEFAULT_LOCALE } from "@/i18n/locales";
+__i18nBeforeAll(async () => { await __i18n.changeLanguage("en"); });
+__i18nAfterAll(async () => { await __i18n.changeLanguage(__DEFAULT_LOCALE); });
 
 import { readdirSync, readFileSync, statSync } from "node:fs";
 import { join } from "node:path";
@@ -110,9 +115,9 @@ const MASKED_SURFACES: Array<{ file: string; content: string }> = [
   { file: "components/AppConnectionSidebar.tsx", content: "{appName}</span>" },
   { file: "features/connections/ConnectionChoiceList.tsx", content: ">{choice.name}</span>" },
   { file: "features/connections/ConnectionIntentInteractionBody.tsx", content: "${accessRequest.connectionName}" },
-  { file: "features/connections/ConnectionIntentInteractionBody.tsx", content: "“{accessRequest.connectionName}”" },
-  { file: "features/connections/ConnectionIntentInteractionBody.tsx", content: "{repair.connection.name} is ready." },
-  { file: "features/connections/ConnectionIntentInteractionBody.tsx", content: "must reconnect ${repair.connection.name}" },
+  { file: "features/connections/ConnectionIntentInteractionBody.tsx", content: "loc.g53.grantAccessQuestion" },
+  { file: "features/connections/ConnectionIntentInteractionBody.tsx", content: "loc.g53.connectionIsReady" },
+  { file: "features/connections/ConnectionIntentInteractionBody.tsx", content: "loc.g53.personalOwnerMustReconnect" },
   { file: "pages/apps/app-detail/IdentitiesSection.tsx", content: "<span className={ANALYTICS_MASK_CLASS}>@{github.login}</span>" },
   { file: "pages/apps/app-detail/IdentitiesSection.tsx", content: "@{github.login}\n" },
   { file: "pages/apps/app-detail/IdentitiesSection.tsx", content: "<Identity name={connectedName}" },
@@ -147,9 +152,9 @@ const MASKED_SURFACES: Array<{ file: string; content: string }> = [
   { file: "components/decision-models/DecisionHistory.tsx", content: "{row.connectionName ??" },
   { file: "components/IssueThreadInteractionCard.tsx", content: "<span className={ANALYTICS_MASK_CLASS}>{connectionName}</span>" },
   { file: "components/ai-connections/AiConnectionField.tsx", content: "{compatiblePools.map(" },
-  { file: "components/ai-connections/AiConnectionPoolConnector.tsx", content: "{account?.name ?? \"Connection unavailable\"}" },
+  { file: "components/ai-connections/AiConnectionPoolConnector.tsx", content: "loc.g06.pool.connectionUnavailable" },
   { file: "components/ai-connections/AiConnectionPoolConnector.tsx", content: "{account.name}</span>" },
-  { file: "components/ai-connections/AiConnectionPoolConnector.tsx", content: "Remove {draft.name}?" },
+  { file: "components/ai-connections/AiConnectionPoolConnector.tsx", content: "loc.g06.pool.removePoolTitle" },
   { file: "components/TailscaleSshMachine.tsx", content: "{connected.map(connection => <option" },
   { file: "features/connections/ConnectionInstructions.tsx", content: "{value.text}</p>" },
   { file: "features/connections/ConnectionInstructions.tsx", content: "{connection.agentInstructions!.text}</p>" },
@@ -161,7 +166,7 @@ const MASKED_SURFACES: Array<{ file: string; content: string }> = [
   { file: "pages/apps/chat/GitHubConnectionComplete.tsx", content: "{endpoint.providerAccountLabel}\n" },
   { file: "components/chat/AgentChannelsPanel.tsx", content: "{endpoint.botLabel ??" },
   { file: "pages/apps/Connections.tsx", content: "<table className=\"w-full text-sm\">" },
-  { file: "components/skill-studio/SkillSourceConnectionRepair.tsx", content: "<RadioCardGroup ariaLabel=\"GitHub connection\"" },
+  { file: "components/skill-studio/SkillSourceConnectionRepair.tsx", content: "<RadioCardGroup ariaLabel={t(\"loc.g43.gitHubConnection\")}" },
   { file: "pages/apps/app-detail/IdentitiesSection.tsx", content: "{grantAccountLabel(grant)}" },
   { file: "pages/apps/chat/slack/ManagedSlackSetup.tsx", content: "{workspaces[0]!.workspaceName}" },
   { file: "pages/apps/chat/slack/ManagedSlackSetup.tsx", content: "<SelectValue" },
@@ -173,12 +178,12 @@ const MASKED_SURFACES: Array<{ file: string; content: string }> = [
   { file: "pages/apps/chat/ChatIdentityConfirm.tsx", content: "今後 {identity.externalLabel} からのメッセージ" },
   { file: "pages/apps/chat/ChatIdentityConfirm.tsx", content: "{identity.externalDetail ?" },
   { file: "pages/apps/chat/SlackIdentityStep.tsx", content: "{identity.externalLabel}</p>" },
-  { file: "components/AccountQuotaPanels.tsx", content: "{account.accountLabel ?? \"Subscription account\"}" },
-  { file: "components/ai-connections/AiConnectionAccountDetails.tsx", content: "{accountLabel ?? \"Not available\"}" },
+  { file: "components/AccountQuotaPanels.tsx", content: "loc.g03.accountQuota.subscriptionAccount" },
+  { file: "components/ai-connections/AiConnectionAccountDetails.tsx", content: "loc.g05.aiAccount.notAvailable" },
   { file: "components/ai-connections/AiConnectionAccountDetails.tsx", content: "{identity.data?.organizationLabel ??" },
   { file: "components/ai-connections/AiConnectionAccountControls.tsx", content: "` · ${account.accountLabel}`" },
   { file: "components/ai-connections/AiConnectionIdentity.tsx", content: "` · ${connection.accountLabel}`" },
-  { file: "components/ai-connections/AiConnectionPoolRunDetails.tsx", content: "Task-pinned pool account · {account?.accountName" },
+  { file: "components/ai-connections/AiConnectionPoolRunDetails.tsx", content: "loc.g06.poolRun.taskPinned" },
   { file: "components/AdapterLoginChrome.tsx", content: "{t(\"setupFlow.login.signedIn\", { account: login?.accountLabel ?? provider })}" },
   { file: "components/chat/ExternallyConnectedTaskBanner.tsx", content: "{binding.externalLabel} ·" },
   { file: "pages/apps/chat/ChatEndpointDetail.tsx", content: "{confirmationFor ?? \"このアカウント\"} を確認" },
@@ -197,8 +202,8 @@ const MASKED_SURFACES: Array<{ file: string; content: string }> = [
   { file: "components/TaskDecisionRecord.tsx", content: "{decision.inputValues![input.id]}" },
   { file: "components/IssueThreadInteractionCard.tsx", content: "<SuggestTasksCard" },
   { file: "components/SuggestedTaskDetailDialog.tsx", content: "{subtitleParts.join(\" · \")}" },
-  { file: "components/SuggestedTaskDetailDialog.tsx", content: "Responsible: {assigneeLabel}" },
-  { file: "components/SuggestedTaskDetailDialog.tsx", content: "Billing: {task.billingCode}" },
+  { file: "components/SuggestedTaskDetailDialog.tsx", content: "loc.g44.responsibleLabel" },
+  { file: "components/SuggestedTaskDetailDialog.tsx", content: "loc.g44.billingLabel" },
   { file: "components/IssueThreadInteractionCard.tsx", content: "<ConnectionIntentInteractionBody" },
   { file: "components/IssueThreadInteractionCard.tsx", content: "<CompactDecisionAsk><PromptText>{compactTitle}" },
   { file: "components/IssueRecoveryActionCard.tsx", content: "{headline}" },

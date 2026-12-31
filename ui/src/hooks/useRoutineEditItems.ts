@@ -2,6 +2,7 @@ import { useMemo } from "react";
 import { useQueries, useQueryClient } from "@tanstack/react-query";
 import type { ActivityEvent, RoutineRevisionDiffResponse } from "@paperclipai/shared";
 import { ApiError } from "@/api/client";
+import { t } from "@/i18n";
 import { routinesApi } from "@/api/routines";
 import { queryKeys } from "@/lib/queryKeys";
 import {
@@ -104,8 +105,8 @@ export function useRoutineEditItems(
               routineTitle: group.routineTitle,
               revisionNumber: group.toRevisionNumber,
               message: isForbidden
-                ? "You don't have access to view this routine's revision diff."
-                : "This routine or revision is no longer available.",
+                ? t("loc.g57.routineDiffRestricted")
+                : t("loc.g57.routineRevisionUnavailable"),
             },
           },
         });
@@ -138,7 +139,7 @@ export function useRoutineEditItems(
               kind: "error",
               routineTitle: group.routineTitle,
               revisionNumber: group.toRevisionNumber,
-              message: "Couldn't load this routine edit diff.",
+              get message() { return t("loc.g57.routineDiffLoadFailed"); },
               onRetry: () => {
                 void query.refetch();
               },

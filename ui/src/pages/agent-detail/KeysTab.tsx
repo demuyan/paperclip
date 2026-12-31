@@ -13,6 +13,7 @@ import { cn, formatDate } from "../../lib/utils";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import type { KeyCreationBlockReason } from "../../components/AgentLifecycleStatus";
+import { t } from "@/i18n";
 
 export type { KeyCreationBlockReason };
 
@@ -24,9 +25,9 @@ export interface KeysTabProps {
 }
 
 const KEY_CREATION_BLOCK_COPY: Record<KeyCreationBlockReason, string> = {
-  setup: "Finish agent setup before creating keys. Configure the agent's harness settings and finish setup first.",
-  pending_approval: "This agent is awaiting approval. Approve the agent before creating API keys.",
-  terminated: "API keys cannot be created for a terminated agent.",
+  get setup() { return t("loc.g64.blockReasonSetup"); },
+  get pending_approval() { return t("loc.g64.blockReasonPendingApproval"); },
+  get terminated() { return t("loc.g64.blockReasonTerminated"); },
 };
 
 function KeyActionErrorAlert({
@@ -92,7 +93,7 @@ function KeysTabBody({
   });
 
   const createKey = useMutation({
-    mutationFn: () => agentsApi.createKey(agentId, newKeyName.trim() || "Default", companyId),
+    mutationFn: () => agentsApi.createKey(agentId, newKeyName.trim() || t("loc.g64.defaultKeyName"), companyId),
     onSuccess: (data) => {
       queryClient.invalidateQueries({ queryKey: queryKeys.agents.keys(agentId) });
       if (!mountedRef.current) return;
@@ -102,7 +103,7 @@ function KeysTabBody({
     },
     onError: (err) => {
       if (!mountedRef.current) return;
-      const { title, body } = describeError(err, { action: "create an API key" });
+      const { title, body } = describeError(err, { get action() { return t("loc.g64.actionCreateApiKey"); } });
       pushToast({ title, body, tone: "error" });
     },
   });
@@ -114,7 +115,7 @@ function KeysTabBody({
     },
     onError: (err) => {
       if (!mountedRef.current) return;
-      const { title, body } = describeError(err, { action: "revoke the API key" });
+      const { title, body } = describeError(err, { get action() { return t("loc.g64.actionRevokeApiKey"); } });
       pushToast({ title, body, tone: "error" });
     },
   });
@@ -127,7 +128,7 @@ function KeysTabBody({
         setTimeout(() => setCopied(false), 2000);
       })
       .catch(() => {
-        pushToast({ title: "Copy failed", body: "Clipboard access is unavailable.", tone: "error" });
+        pushToast({ get title() { return t("loc.g64.copyFailed"); }, get body() { return t("loc.g64.clipboardUnavailable"); }, tone: "error" });
       });
   }
 
@@ -140,7 +141,7 @@ function KeysTabBody({
       {newToken && (
         <div className={`border ${uiStyle("border-yellow-300 dark:border-yellow-600/40 bg-yellow-50 dark:bg-yellow-500/5", "border-warning/30 bg-warning-surface")} rounded-lg p-4 space-y-2`}>
           <p className={uiStyle("text-sm font-medium text-yellow-700 dark:text-yellow-400", "text-sm font-medium text-warning")}>
-            API key created — copy it now, it will not be shown again.
+            {t("loc.g64.apiKeyCreatedNotice")}
           </p>
           <div className="flex items-center gap-2">
             <code className={cn(uiStyle("flex-1 bg-neutral-100 dark:bg-neutral-950 rounded px-3 py-1.5 text-xs font-mono text-green-700 dark:text-green-300 truncate", "flex-1 bg-muted rounded px-3 py-1.5 text-xs font-mono text-success truncate"), ANALYTICS_NO_CAPTURE_CLASS)}>
@@ -150,7 +151,7 @@ function KeysTabBody({
               variant="ghost"
               size="icon-sm"
               onClick={() => setTokenVisible((v) => !v)}
-              title={tokenVisible ? "Hide" : "Show"}
+              title={tokenVisible ? t("loc.g64.hide") : t("loc.g64.show")}
             >
               {tokenVisible ? <EyeOff className="h-3.5 w-3.5" /> : <Eye className="h-3.5 w-3.5" />}
             </Button>
@@ -158,11 +159,11 @@ function KeysTabBody({
               variant="ghost"
               size="icon-sm"
               onClick={copyToken}
-              title="Copy"
+              title={t("common.copy")}
             >
               <Copy className="h-3.5 w-3.5" />
             </Button>
-            {copied && <span className={uiStyle("text-xs text-green-400", "text-xs text-success")}>Copied!</span>}
+            {copied && <span className={uiStyle("text-xs text-green-400", "text-xs text-success")}>{t("loc.g64.copiedExclamation")}</span>}
           </div>
           <Button
             variant="ghost"
@@ -170,7 +171,7 @@ function KeysTabBody({
             className="text-muted-foreground text-xs"
             onClick={() => setNewToken(null)}
           >
-            Dismiss
+            {t("loc.g64.dismiss")}
           </Button>
         </div>
       )}
@@ -179,24 +180,24 @@ function KeysTabBody({
       <div className="border border-border rounded-lg p-4 space-y-3">
         <h3 className="text-xs font-medium text-muted-foreground flex items-center gap-2">
           <Key className="h-3.5 w-3.5" />
-          Create API Key
+          {t("loc.g64.createApiKeyHeading")}
         </h3>
         <p className="text-xs text-muted-foreground">
-          API keys allow this agent to authenticate calls to the Paperclip server.
+          {t("loc.g64.apiKeysDescription")}
         </p>
         {keyCreationBlockedMessage && (
           <div className={`flex flex-wrap items-center justify-between gap-2 rounded-md border px-3 py-2 text-xs ${uiStyle("border-amber-300/60 bg-amber-50 text-amber-900 dark:border-amber-400/40 dark:bg-amber-950/30 dark:text-amber-200", "border-warning/30 bg-warning-surface text-warning")}`}>
             <span>{keyCreationBlockedMessage}</span>
             {keyCreationBlockReason === "setup" && setupHref && (
               <Button variant="outline" size="sm" asChild>
-                <Link to={setupHref}>Configure harness</Link>
+                <Link to={setupHref}>{t("loc.g64.configureHarness")}</Link>
               </Button>
             )}
           </div>
         )}
         <div className="flex items-center gap-2">
           <Input
-            placeholder="Key name (e.g. production)"
+            placeholder={t("loc.g64.keyNamePlaceholder")}
             value={newKeyName}
             onChange={(e) => setNewKeyName(e.target.value)}
             className="h-8 text-sm"
@@ -217,32 +218,32 @@ function KeysTabBody({
             disabled={keyCreationBlocked || createKey.isPending}
           >
             <Plus className="h-3.5 w-3.5 mr-1" />
-            Create
+            {t("common.create")}
           </Button>
         </div>
-        <KeyActionErrorAlert error={createKey.error} action="create an API key" />
+        <KeyActionErrorAlert error={createKey.error} action={t("loc.g64.actionCreateApiKey")} />
       </div>
 
       {/* Active keys */}
-      {isLoading && <p className="text-sm text-muted-foreground">Loading keys...</p>}
+      {isLoading && <p className="text-sm text-muted-foreground">{t("loc.g64.loadingKeys")}</p>}
 
       {!isLoading && activeKeys.length === 0 && !newToken && (
-        <p className="text-sm text-muted-foreground">No active API keys.</p>
+        <p className="text-sm text-muted-foreground">{t("loc.g64.noActiveApiKeys")}</p>
       )}
 
       {activeKeys.length > 0 && (
         <div>
           <h3 className="text-xs font-medium text-muted-foreground mb-2">
-            Active Keys
+            {t("loc.g64.activeKeys")}
           </h3>
-          <KeyActionErrorAlert error={revokeKey.error} action="revoke the API key" className="mb-2" />
+          <KeyActionErrorAlert error={revokeKey.error} action={t("loc.g64.actionRevokeApiKey")} className="mb-2" />
           <div className="border border-border rounded-lg divide-y divide-border">
             {activeKeys.map((key: AgentKey) => (
               <div key={key.id} className="flex items-center justify-between px-4 py-2.5">
                 <div>
                   <span className="text-sm font-medium">{key.name}</span>
                   <span className="text-xs text-muted-foreground ml-3">
-                    Created {formatDate(key.createdAt)}
+                    {t("loc.g64.keyCreated", { date: formatDate(key.createdAt) })}
                   </span>
                 </div>
                 <Button
@@ -252,7 +253,7 @@ function KeysTabBody({
                   onClick={() => revokeKey.mutate(key.id)}
                   disabled={revokeKey.isPending}
                 >
-                  Revoke
+                  {t("loc.g64.revoke")}
                 </Button>
               </div>
             ))}
@@ -264,7 +265,7 @@ function KeysTabBody({
       {revokedKeys.length > 0 && (
         <div>
           <h3 className="text-xs font-medium text-muted-foreground mb-2">
-            Revoked Keys
+            {t("loc.g64.revokedKeys")}
           </h3>
           <div className="border border-border rounded-lg divide-y divide-border opacity-50">
             {revokedKeys.map((key: AgentKey) => (
@@ -272,7 +273,7 @@ function KeysTabBody({
                 <div>
                   <span className="text-sm line-through">{key.name}</span>
                   <span className="text-xs text-muted-foreground ml-3">
-                    Revoked {key.revokedAt ? formatDate(key.revokedAt) : ""}
+                    {t("loc.g64.keyRevoked", { date: key.revokedAt ? formatDate(key.revokedAt) : "" })}
                   </span>
                 </div>
               </div>

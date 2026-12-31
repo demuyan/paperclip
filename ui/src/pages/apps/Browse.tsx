@@ -1,6 +1,6 @@
 import { t } from "@/i18n";
 import { uiStyle } from "@/lib/ui-refresh";
-import { connectionRemovalToast, GOOGLE_CONTENT_DELETION_NOTICE } from "@/features/connections/googleAccessRemoval";
+import { connectionRemovalToast, googleContentDeletionNotice } from "@/features/connections/googleAccessRemoval";
 import { AGGREGATOR_NAMES, aggregatorManagementUrl, isAppAggregator, type AggregatorAppSnapshot, type AggregatorAppsResponse } from "@paperclipai/shared/aggregator-apps";
 import type { CatalogSource } from "./CatalogSourceFilters";
 import { ConnectorsToolbar } from "./ConnectorsToolbar";
@@ -1392,7 +1392,7 @@ export function Browse({ renderAccountDetails = (connection) => connection.conne
             </AlertDialogDescription>
           </AlertDialogHeader>
           {connectionToRemove?.googleWorkspace ? (
-            <p className="text-sm text-muted-foreground">{GOOGLE_CONTENT_DELETION_NOTICE}</p>
+            <p className="text-sm text-muted-foreground">{googleContentDeletionNotice()}</p>
           ) : connectionToRemove && !connectionToRemove.pool && connectionToRemove.kind !== "chat" ? (
             <label className="flex items-start gap-2 text-sm text-foreground">
               <Checkbox

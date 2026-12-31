@@ -1,6 +1,7 @@
 import { ExternalLink, Loader2, Play, ScrollText, Wrench } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { t } from "@/i18n";
 import { cn } from "../lib/utils";
 import type { WorkspaceAccessState } from "../lib/workspace-access-state";
 
@@ -31,12 +32,12 @@ const STATE_BADGE_CLASSES: Record<ActiveWorkspaceAccessState, string> = {
 };
 
 const STATE_LABELS: Record<ActiveWorkspaceAccessState, string> = {
-  provisioning: "Provisioning",
-  validating: "Validating clone",
-  ready: "Ready",
-  degraded: "Degraded",
-  repairing: "Repairing",
-  failed: "Failed",
+  get provisioning() { return t("loc.g51.accessProvisioning"); },
+  validating: t("loc.g51.accessValidatingClone"),
+  get ready() { return t("loc.g51.accessReady"); },
+  degraded: t("loc.g51.accessDegraded"),
+  get repairing() { return t("loc.g51.accessRepairing"); },
+  failed: t("loc.g51.accessFailed"),
 };
 
 const ACTION_ICONS = {
@@ -116,12 +117,12 @@ export function WorkspaceAccessCard({
           </Button>
           {access.state === "ready" && !access.handoffAvailable ? (
             <span className="text-xs text-muted-foreground">
-              Signs in with the snapshot-local credentials captured when this clone was made.
+              {t("loc.g51.accessSnapshotCredentials")}
             </span>
           ) : null}
           {access.state === "ready" && access.handoffAvailable ? (
             <span className="text-xs text-muted-foreground">
-              Uses a single-use login handoff — no password needed.
+              {t("loc.g51.accessLoginHandoff")}
             </span>
           ) : null}
         </div>

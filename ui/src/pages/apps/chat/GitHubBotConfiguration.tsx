@@ -1,4 +1,5 @@
 import { copyTextToClipboard } from "@/lib/clipboard";
+import { t } from "@/i18n";
 import { useEffect, useId, useRef, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { QueryErrorState, useQueryView } from "@/components/QueryView";
@@ -564,9 +565,9 @@ export function GitHubPolicyEditor({
                   )
                 }
               >
-                <option value="info">Info</option>
-                <option value="warning">Warning</option>
-                <option value="error">Error</option>
+                <option value="info">{t("loc.g65.severityInfo")}</option>
+                <option value="warning">{t("loc.g65.severityWarning")}</option>
+                <option value="error">{t("loc.g65.severityError")}</option>
               </select>
               <p className="text-xs text-muted-foreground">
                 非表示の指摘も評価には含まれます。

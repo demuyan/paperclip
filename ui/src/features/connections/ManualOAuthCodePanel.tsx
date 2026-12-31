@@ -6,6 +6,7 @@ import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/component
 import { Input } from "@/components/ui/input";
 import { ANALYTICS_NO_CAPTURE_CLASS } from "@/lib/analytics/privacy";
 import { cn } from "@/lib/utils";
+import { t } from "@/i18n";
 
 export interface ManualOAuthCodeCompletionProps {
   /** Active OAuth state bound to the current authorization attempt. */
@@ -51,13 +52,13 @@ export function ManualOAuthCodePanel({
             className={cn("h-3.5 w-3.5 transition-transform", open && "rotate-90")}
             aria-hidden="true"
           />
-          Have an authorization code or callback URL?
+          {t("loc.g55.haveAuthCodeOrCallback")}
         </button>
       </CollapsibleTrigger>
       <CollapsibleContent className="mt-3">
         <form onSubmit={handleSubmit} className="space-y-3">
           <p className="text-xs text-muted-foreground">
-            If sign-in finished in another browser or didn’t redirect back, paste the authorization code or full callback URL here.
+            {t("loc.g55.manualOAuthHelp")}
           </p>
           <div className="flex flex-col gap-2 sm:flex-row">
             <Input
@@ -65,14 +66,14 @@ export function ManualOAuthCodePanel({
               type="text"
               autoComplete="off"
               spellCheck={false}
-              aria-label="Authorization code or callback URL"
+              aria-label={t("loc.g55.authCodeOrCallbackUrl")}
               value={value}
               onChange={(event) => {
                 setValue(event.target.value);
                 if (localError) setLocalError(null);
                 if (error) onClearError?.();
               }}
-              placeholder="Paste authorization code or callback URL"
+              placeholder={t("loc.g55.pasteAuthCodeOrCallbackUrl")}
               disabled={submitting}
               className={cn("h-10 font-mono text-base md:text-sm", ANALYTICS_NO_CAPTURE_CLASS)}
             />
@@ -85,10 +86,10 @@ export function ManualOAuthCodePanel({
               {submitting ? (
                 <>
                   <Loader2 className="mr-1.5 h-4 w-4 animate-spin" aria-hidden="true" />
-                  Completing…
+                  {t("loc.g55.completing")}
                 </>
               ) : (
-                "Complete sign-in"
+                t("loc.g55.completeSignIn")
               )}
             </Button>
           </div>

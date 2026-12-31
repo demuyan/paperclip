@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
-import { useTranslation } from "@/i18n";
+import { t, useTranslation } from "@/i18n";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Flag, Loader2, Pause, Play, Pencil, Trash2 } from "lucide-react";
 import type {
@@ -20,13 +20,13 @@ import { Textarea } from "@/components/ui/textarea";
 import type { RunnerGoalComposerCommand } from "./TaskChatComposer";
 
 const PENDING_LABELS: Record<string, string> = {
-  starting: "Starting",
-  editing: "Saving",
-  replacing: "Replacing",
-  pausing: "Pausing after current turn",
-  resuming: "Resuming",
-  clearing: "Clearing",
-  continuing: "Continuing in a new run",
+  get starting() { return t("loc.g45.goalStarting"); },
+  editing: t("loc.g45.goalSaving"),
+  get replacing() { return t("loc.g45.goalReplacing"); },
+  pausing: t("loc.g45.goalPausing"),
+  get resuming() { return t("loc.g45.goalResuming"); },
+  clearing: t("loc.g45.goalClearing"),
+  get continuing() { return t("loc.g45.goalContinuing"); },
 };
 
 function requestId() {
@@ -83,7 +83,7 @@ function passiveUnsupportedGoalCapability(
       tokenBudgetControl: false,
       usageReporting: false,
       reasonCode: "no_agent_selected",
-      reason: "Select an agent to use session goals.",
+      get reason() { return t("loc.g45.selectAgentForSessionGoals"); },
     };
   }
   // Only native Paperclip Runner agents can expose session goals; provider-specific
@@ -99,7 +99,7 @@ function passiveUnsupportedGoalCapability(
       tokenBudgetControl: false,
       usageReporting: false,
       reasonCode: "persistent_session_goal_extension_required",
-      reason: "This runner does not expose a durable session goal lifecycle.",
+      get reason() { return t("loc.g45.runnerNoDurableGoal"); },
     };
   }
   return null;
@@ -170,9 +170,9 @@ export function useRunnerGoalControl(
     setActionError(null);
     try {
       const current = query.data ?? (await query.refetch()).data;
-      if (!current?.agentId) throw new Error(current?.capability.reason ?? "Select an agent to use /goal.");
+      if (!current?.agentId) throw new Error(current?.capability.reason ?? t("loc.g45.selectAgentForGoal"));
       if (current.capability.availability !== "available") {
-        throw new Error(current.capability.reason ?? "Session goals are unsupported by this agent.");
+        throw new Error(current.capability.reason ?? t("loc.g45.sessionGoalsUnsupported"));
       }
       await mutation.mutateAsync({
         requestId: requestId(),
@@ -183,14 +183,14 @@ export function useRunnerGoalControl(
         ...(action === "replace" ? { confirmReplace } : {}),
       });
     } catch (error) {
-      setActionError(error instanceof Error ? error.message : "The goal action could not be applied.");
+      setActionError(error instanceof Error ? error.message : t("loc.g45.goalActionFailed"));
       throw error;
     }
   }, [mutation, query]);
 
   const edit = useCallback(async () => {
     const current = query.data ?? (await query.refetch()).data;
-    if (!current?.goal) throw new Error("There is no current session goal to edit.");
+    if (!current?.goal) throw new Error(t("loc.g45.noGoalToEdit"));
     mutation.reset();
     setActionError(null);
     setExpanded(true);
@@ -201,7 +201,7 @@ export function useRunnerGoalControl(
     if (command.action === "focus") {
       const current = query.data ?? (await query.refetch()).data;
       if (!current?.goal && !current?.pendingAction) {
-        throw new Error("Add an objective after /goal to start a goal.");
+        throw new Error(t("loc.g45.addObjectiveAfterGoal"));
       }
       setExpanded(true);
       return;

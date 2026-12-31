@@ -4,6 +4,7 @@ import { Button } from "@/components/ui/button";
 import { FlyoutAppearanceProvider } from "@/components/ui/flyout";
 import { AvatarInitialProvider } from "@/components/ui/avatar-initials";
 import { DEVICE_STORAGE_KEYS } from "@/lib/device-storage";
+import { t } from "@/i18n";
 
 const storageKey = DEVICE_STORAGE_KEYS.designSandbox;
 const DesignSandboxContext = createContext(false);
@@ -39,7 +40,7 @@ export function DesignSandboxProvider({ children }: { children: ReactNode }) {
           const next = !selected;
           setSelected(next);
           try { localStorage.setItem(storageKey, next ? "on" : "off"); } catch { /* Session-only when storage is unavailable. */ }
-        }}>Design proposals: {enabled ? "On" : "Off"}</Button>
+        }}>{enabled ? t("loc.g52.designProposalsOn") : t("loc.g52.designProposalsOff")}</Button>
       </div> : null}
     </FlyoutAppearanceProvider>
   </DesignSandboxContext.Provider>;

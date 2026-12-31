@@ -39,6 +39,7 @@ import { MarkdownBody } from "./MarkdownBody";
 import { Badge } from "@/components/ui/badge";
 import { ANALYTICS_MASK_CLASS } from "@/lib/analytics/privacy";
 import { cn } from "@/lib/utils";
+import { t } from "@/i18n";
 
 type AgentLookup = Map<string, { id: string; name: string }>;
 type ProjectLookup = Map<string, { id: string; name: string }>;
@@ -129,10 +130,10 @@ export function RoutineHistoryTab({
       const restoredFromNumber = data.restoredFromRevisionNumber;
       const newNumber = data.revision.revisionNumber;
       pushToast({
-        title: `Restored revision ${restoredFromNumber} as revision ${newNumber}`,
+        get title() { return t("loc.g38.restoredRevisionToast", { restored: restoredFromNumber, new: newNumber }); },
         body: data.secretMaterials.length > 0
-          ? "Trigger enabled state was restored from the snapshot. New webhook secrets are available in the banner above."
-          : "Trigger enabled state was restored from the snapshot.",
+          ? t("loc.g38.restoredSecretsToastBody")
+          : t("loc.g38.restoredToastBody"),
         tone: "success",
       });
       onRestoreSecretMaterials(data);
@@ -158,8 +159,8 @@ export function RoutineHistoryTab({
     },
     onError: (error) => {
       pushToast({
-        title: "Failed to restore revision",
-        body: describeError(error, { action: "restore the revision" }).body,
+        get title() { return t("loc.g38.failedToRestoreRevision"); },
+        body: describeError(error, { get action() { return t("loc.g38.actionRestoreRevision"); } }).body,
         tone: "error",
       });
     },
@@ -207,7 +208,7 @@ export function RoutineHistoryTab({
     return (
       <QueryErrorState
         error={revisionsView.error}
-        action="load revisions"
+        action={t("loc.g38.actionLoadRevisions")}
         onRetry={revisionsView.retry}
         retrying={revisionsView.isFetching}
       />
@@ -241,11 +242,10 @@ export function RoutineHistoryTab({
           <div className="space-y-2">
             <EmptyState
               icon={HistoryIcon}
-              message="No edits yet"
+              message={t("loc.g38.noEditsYet")}
             />
             <p className="text-center text-xs text-muted-foreground">
-              Revision 1 is the only history this routine has. Saving an edit creates the first
-              additional revision.
+              {t("loc.g38.bootstrapRevisionNote")}
             </p>
           </div>
         ) : (
@@ -337,20 +337,19 @@ function HistoricalPreviewBanner({
       <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
         <div className="space-y-1">
           <p className={uiStyle("text-sm font-medium text-amber-800 dark:text-amber-200", "text-sm font-medium text-warning")}>
-            Viewing revision {revisionNumber} (read-only)
+            {t("loc.g38.viewingRevisionReadOnly", { revisionNumber })}
           </p>
           <p className="text-xs text-muted-foreground">
-            Restoring this revision creates a new revision {nextRevisionNumber} with the same content.
-            History stays append-only.
+            {t("loc.g38.restoreCreatesNewRevisionNote", { nextRevisionNumber })}
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
           <Button variant="outline" size="sm" onClick={onReturn} disabled={pending}>
-            Return to current
+            {t("loc.g38.returnToCurrent")}
           </Button>
           <Button size="sm" onClick={onRestore} disabled={pending}>
             <RotateCcw className="mr-1.5 h-3.5 w-3.5" />
-            Restore as new revision
+            {t("loc.g38.restoreAsNewRevision")}
           </Button>
         </div>
       </div>
@@ -369,24 +368,23 @@ function ConflictBanner({
 }) {
   const labels = dirtyFields.length > 0
     ? dirtyFields.map((field) => field.label)
-    : ["the routine"];
+    : [t("loc.g38.theRoutine")];
   const fieldsText = formatDirtyFieldList(labels);
   return (
     <div className={`rounded-md border ${uiStyle("border-amber-500/30 bg-amber-500/5", "border-warning/30 bg-warning-surface")} px-4 py-3`}>
       <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
         <div className="space-y-1">
-          <p className={uiStyle("text-sm font-medium text-amber-800 dark:text-amber-200", "text-sm font-medium text-warning")}>Unsaved routine edits</p>
+          <p className={uiStyle("text-sm font-medium text-amber-800 dark:text-amber-200", "text-sm font-medium text-warning")}>{t("loc.g38.unsavedRoutineEdits")}</p>
           <p className="text-xs text-muted-foreground">
-            You changed {fieldsText} but haven&apos;t saved yet. Save or discard before previewing or
-            restoring an older revision.
+            {t("loc.g38.unsavedEditsBody", { fields: fieldsText })}
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
           <Button variant="outline" size="sm" onClick={onDiscard}>
-            Discard changes
+            {t("loc.g38.discardChanges")}
           </Button>
           <Button size="sm" onClick={onSave}>
-            Save and continue
+            {t("loc.g38.saveAndContinue")}
           </Button>
         </div>
       </div>
@@ -429,9 +427,9 @@ function RevisionList({
     <aside className="space-y-1">
       <header className="flex items-center justify-between pb-2">
         <p className="text-xs font-medium uppercase tracking-(--tracking-caps) text-muted-foreground">
-          Revisions
+          {t("loc.g38.revisions")}
         </p>
-        <span className="text-(length:--text-micro) text-muted-foreground">{totalRevisions} total</span>
+        <span className="text-(length:--text-micro) text-muted-foreground">{t("loc.g38.totalRevisions", { count: totalRevisions })}</span>
       </header>
       {revisions.map((revision) => {
         const isSelected = revision.id === selectedRevisionId;
@@ -459,15 +457,15 @@ function RevisionList({
             data-testid={`revision-row-${revision.revisionNumber}`}
           >
             <div className="flex items-center gap-2 text-sm font-medium">
-              <span>rev {revision.revisionNumber}</span>
+              <span>{t("loc.g38.revShort", { n: revision.revisionNumber })}</span>
               {isCurrent && (
                 <Badge variant="outline" className="border-border px-1.5 text-(length:--text-nano) uppercase tracking-(--tracking-eyebrow) text-muted-foreground">
-                  Current
+                  {t("loc.g38.current")}
                 </Badge>
               )}
               {revision.restoredFromRevisionId && (
                 <Badge variant="outline" className={uiStyle("border-amber-500/40 bg-amber-500/10 px-1.5 text-(length:--text-nano) uppercase tracking-(--tracking-eyebrow) text-amber-800 dark:text-amber-200", "border-warning/30 bg-warning-surface px-1.5 text-(length:--text-nano) uppercase tracking-(--tracking-eyebrow) text-warning")}>
-                  Restored
+                  {t("loc.g38.restored")}
                 </Badge>
               )}
             </div>
@@ -480,7 +478,7 @@ function RevisionList({
       })}
       {totalRevisions > revisions.length && !showOlder && (
         <Button variant="ghost" size="sm" className="w-full" onClick={onShowOlder}>
-          Show {totalRevisions - revisions.length} older…
+          {t("loc.g38.showOlderCount", { count: totalRevisions - revisions.length })}
         </Button>
       )}
     </aside>
@@ -511,7 +509,7 @@ function RevisionPreview({
   const snapshot = revision.snapshot.routine;
   const triggers = revision.snapshot.triggers;
   const currentSnapshot = currentRevision?.snapshot.routine ?? null;
-  const restoreLabel = isHistorical ? "Restore this revision" : "Restore this revision";
+  const restoreLabel = t("loc.g38.restoreThisRevision");
   const cardWrapper = `rounded-md border transition-colors duration-1000 ${
     highlighted ? uiStyle("border-emerald-500/40 bg-emerald-500/10", "border-success/30 bg-success-surface") : "border-border"
   }`;
@@ -523,49 +521,49 @@ function RevisionPreview({
   const fieldRows: Array<{ key: string; label: string; value: string; differs: boolean }> = [
     {
       key: "title",
-      label: "Title",
+      get label() { return t("loc.g38.fieldTitle"); },
       value: snapshot.title,
       differs: !!currentSnapshot && currentSnapshot.title !== snapshot.title,
     },
     {
       key: "priority",
-      label: "Priority",
+      get label() { return t("loc.g38.fieldPriority"); },
       value: snapshot.priority,
       differs: !!currentSnapshot && currentSnapshot.priority !== snapshot.priority,
     },
     {
       key: "status",
-      label: "Status",
+      get label() { return t("loc.g38.fieldStatus"); },
       value: snapshot.status,
       differs: !!currentSnapshot && currentSnapshot.status !== snapshot.status,
     },
     {
       key: "assigneeAgentId",
-      label: "Default agent",
+      get label() { return t("loc.g38.fieldDefaultAgent"); },
       value: resolveAgentName(snapshot.assigneeAgentId, agents),
       differs: !!currentSnapshot && currentSnapshot.assigneeAgentId !== snapshot.assigneeAgentId,
     },
     {
       key: "projectId",
-      label: "Project",
+      get label() { return t("loc.g38.fieldProject"); },
       value: resolveProjectName(snapshot.projectId, projects),
       differs: !!currentSnapshot && currentSnapshot.projectId !== snapshot.projectId,
     },
     {
       key: "concurrencyPolicy",
-      label: "Concurrency",
+      get label() { return t("loc.g38.fieldConcurrency"); },
       value: snapshot.concurrencyPolicy.replaceAll("_", " "),
       differs: !!currentSnapshot && currentSnapshot.concurrencyPolicy !== snapshot.concurrencyPolicy,
     },
     {
       key: "catchUpPolicy",
-      label: "Catch-up",
+      get label() { return t("loc.g38.fieldCatchUp"); },
       value: snapshot.catchUpPolicy.replaceAll("_", " "),
       differs: !!currentSnapshot && currentSnapshot.catchUpPolicy !== snapshot.catchUpPolicy,
     },
     {
       key: "env",
-      label: "Env",
+      get label() { return t("loc.g38.fieldEnv"); },
       value: envSummary,
       differs: envDiffers,
     },
@@ -576,16 +574,16 @@ function RevisionPreview({
       <header className={`${cardWrapper} p-4 space-y-2`}>
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div className="space-y-1 min-w-0">
-            <p className="text-sm font-medium">rev {revision.revisionNumber}</p>
+            <p className="text-sm font-medium">{t("loc.g38.revShort", { n: revision.revisionNumber })}</p>
             <p className="text-xs text-muted-foreground truncate">
-              Saved {relativeTime(revision.createdAt)} by {getActorLabel(revision)}
+              {t("loc.g38.savedBy", { time: relativeTime(revision.createdAt), actor: getActorLabel(revision) })}
               {revision.changeSummary ? ` · ${revision.changeSummary}` : ""}
             </p>
           </div>
           <div className="flex flex-wrap items-center gap-2">
             <Button variant="outline" size="sm" onClick={onCompare}>
               <Search className="mr-1.5 h-3.5 w-3.5" />
-              Compare with current
+              {t("loc.g38.compareWithCurrent")}
             </Button>
             <Button
               size="sm"
@@ -603,7 +601,7 @@ function RevisionPreview({
 
       <div className={`${cardWrapper} p-3`}>
         <p className="pb-2 text-xs font-medium uppercase tracking-(--tracking-caps) text-muted-foreground">
-          Structured fields
+          {t("loc.g38.structuredFields")}
         </p>
         <div className="grid gap-3 md:grid-cols-2 divide-y md:divide-y-0 divide-border">
           {fieldRows.map((row) => (
@@ -613,7 +611,7 @@ function RevisionPreview({
                 {row.value || <span className="text-muted-foreground">—</span>}
                 {row.differs && (
                   <Badge variant="outline" className={uiStyle("ml-2 border-amber-500/40 bg-amber-500/10 px-1.5 text-(length:--text-nano) uppercase tracking-(--tracking-eyebrow) text-amber-800 dark:text-amber-200", "ml-2 border-warning/30 bg-warning-surface px-1.5 text-(length:--text-nano) uppercase tracking-(--tracking-eyebrow) text-warning")}>
-                    differs from current
+                    {t("loc.g38.differsFromCurrent")}
                   </Badge>
                 )}
               </p>
@@ -624,23 +622,23 @@ function RevisionPreview({
 
       <div className={`${cardWrapper} p-3 space-y-2`}>
         <p className="text-xs font-medium uppercase tracking-(--tracking-caps) text-muted-foreground">
-          Description
+          {t("loc.g38.description")}
         </p>
         <div className="rounded-md bg-background/40 p-3 text-sm leading-7">
           {snapshot.description ? (
             <MarkdownBody>{snapshot.description}</MarkdownBody>
           ) : (
-            <span className="text-muted-foreground">No description</span>
+            <span className="text-muted-foreground">{t("loc.g38.noDescription")}</span>
           )}
         </div>
       </div>
 
       <div className={`${cardWrapper} p-3 space-y-2`}>
         <p className="text-xs font-medium uppercase tracking-(--tracking-caps) text-muted-foreground">
-          Triggers ({triggers.length})
+          {t("loc.g38.triggersCount", { count: triggers.length })}
         </p>
         {triggers.length === 0 ? (
-          <p className="text-sm text-muted-foreground">No triggers in this revision.</p>
+          <p className="text-sm text-muted-foreground">{t("loc.g38.noTriggersInRevision")}</p>
         ) : (
           <ul className="divide-y divide-border">
             {triggers.map((trigger) => (
@@ -655,29 +653,28 @@ function RevisionPreview({
                 <span
                   className={`ml-auto text-xs ${trigger.enabled ? uiStyle("text-emerald-400", "text-success") : "text-muted-foreground"}`}
                 >
-                  {trigger.enabled ? "enabled" : "disabled"}
+                  {trigger.enabled ? t("loc.g38.triggerEnabled") : t("loc.g38.triggerDisabled")}
                 </span>
               </li>
             ))}
           </ul>
         )}
         <p className="text-xs text-muted-foreground">
-          Webhook secrets are not stored in revisions. If a restored webhook trigger needs re-creation,
-          Paperclip mints fresh secret material at restore time.
+          {t("loc.g38.webhookSecretsNotStoredNote")}
         </p>
       </div>
 
       {snapshot.variables.length > 0 && (
         <div className={`${cardWrapper} p-3 space-y-2`}>
           <p className="text-xs font-medium uppercase tracking-(--tracking-caps) text-muted-foreground">
-            Variables ({snapshot.variables.length})
+            {t("loc.g38.variablesCount", { count: snapshot.variables.length })}
           </p>
           <ul className="divide-y divide-border">
             {snapshot.variables.map((variable) => (
               <li key={variable.name} className="py-2 flex items-center justify-between text-sm">
                 <span className="font-mono text-xs">{variable.name}</span>
                 <span className="text-xs text-muted-foreground">
-                  default: {formatVariableDefault(variable)}
+                  {t("loc.g38.defaultColonValue", { value: formatVariableDefault(variable) })}
                 </span>
               </li>
             ))}
@@ -716,54 +713,55 @@ function RestoreConfirmDialog({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="sm:max-w-md">
         <DialogHeader>
-          <DialogTitle>Restore revision {target.revisionNumber}?</DialogTitle>
+          <DialogTitle>{t("loc.g38.restoreRevisionConfirmTitle", { n: target.revisionNumber })}</DialogTitle>
           <DialogDescription>
-            This creates a new revision {newRevisionNumber} with the same content as revision{" "}
-            {target.revisionNumber}. Revisions {target.revisionNumber}–{currentRevisionNumber} stay
-            in history and are not modified.
+            {t("loc.g38.restoreRevisionConfirmDescription", {
+              newRevisionNumber,
+              targetRevisionNumber: target.revisionNumber,
+              currentRevisionNumber,
+            })}
           </DialogDescription>
         </DialogHeader>
         <ul className="space-y-2 text-sm">
           <li className="flex items-start gap-2">
             <span className={uiStyle("mt-1 inline-block h-1.5 w-1.5 rounded-full bg-emerald-400", "mt-1 inline-block h-1.5 w-1.5 rounded-full bg-success")} />
-            Routine field values, variables, and schedule cron will revert.
+            {t("loc.g38.restoreRevertsFields")}
           </li>
           {envDiffCounts.total > 0 && (
             <li className="flex items-start gap-2">
               <span className={uiStyle("mt-1 inline-block h-1.5 w-1.5 rounded-full bg-emerald-400", "mt-1 inline-block h-1.5 w-1.5 rounded-full bg-success")} />
-              Routine secrets will revert: {formatEnvDiffCounts(envDiffCounts)}.
+              {t("loc.g38.restoreRevertsSecrets", { counts: formatEnvDiffCounts(envDiffCounts) })}
             </li>
           )}
           <li className="flex items-start gap-2">
             <span className={uiStyle("mt-1 inline-block h-1.5 w-1.5 rounded-full bg-emerald-400", "mt-1 inline-block h-1.5 w-1.5 rounded-full bg-success")} />
-            Previous run history is preserved.
+            {t("loc.g38.restorePreservesRunHistory")}
           </li>
           {recreatedWebhookLabels.map((label) => (
             <li key={label} className={uiStyle("flex items-start gap-2 text-amber-800 dark:text-amber-200", "flex items-start gap-2 text-warning")}>
               <span className={uiStyle("mt-1 inline-block h-1.5 w-1.5 rounded-full bg-amber-400", "mt-1 inline-block h-1.5 w-1.5 rounded-full bg-warning")} />
-              The webhook trigger {label} will be recreated with a new URL and secret. Paperclip will
-              show the secret once after restore — copy it before closing.
+              {t("loc.g38.restoreRecreatesWebhook", { label })}
             </li>
           ))}
         </ul>
         <div className="space-y-1.5">
           <Label htmlFor="restore-change-summary" className="text-xs">
-            Change summary (optional)
+            {t("loc.g38.changeSummaryOptional")}
           </Label>
           <Input
             id="restore-change-summary"
             value={changeSummary}
-            placeholder="Why are you restoring? Visible in history."
+            placeholder={t("loc.g38.changeSummaryPlaceholder")}
             onChange={(event) => onChangeSummaryChange(event.target.value)}
           />
         </div>
         <DialogFooter>
           <Button variant="outline" onClick={() => onOpenChange(false)} disabled={pending}>
-            Cancel
+            {t("common.cancel")}
           </Button>
           <Button onClick={onConfirm} disabled={pending}>
             <RotateCcw className="mr-1.5 h-3.5 w-3.5" />
-            {pending ? "Restoring…" : `Restore as revision ${newRevisionNumber}`}
+            {pending ? t("loc.g38.restoringEllipsis") : t("loc.g38.restoreAsRevisionN", { n: newRevisionNumber })}
           </Button>
         </DialogFooter>
       </DialogContent>
@@ -821,18 +819,18 @@ function RoutineRevisionDiffModal({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="!max-w-(--pct-90) w-full max-h-(--sz-85vh) overflow-hidden flex flex-col">
         <DialogHeader>
-          <DialogTitle>Compare routine revisions</DialogTitle>
+          <DialogTitle>{t("loc.g38.compareRoutineRevisions")}</DialogTitle>
         </DialogHeader>
         <div className="flex flex-wrap items-center gap-3">
           <RevisionPicker
-            label="Old"
+            label={t("loc.g38.old")}
             value={leftId}
             onChange={setLeftId}
             revisions={revisions}
             tone="red"
           />
           <RevisionPicker
-            label="New"
+            label={t("loc.g38.new")}
             value={rightId}
             onChange={setRightId}
             revisions={revisions}
@@ -842,18 +840,18 @@ function RoutineRevisionDiffModal({
         <div className="overflow-auto flex-1 space-y-4">
           <section className="space-y-2">
             <p className="text-xs font-medium uppercase tracking-(--tracking-caps) text-muted-foreground">
-              Field changes
+              {t("loc.g38.fieldChanges")}
             </p>
             {fieldChanges.length === 0 ? (
-              <p className="text-sm text-muted-foreground">No structural field changes.</p>
+              <p className="text-sm text-muted-foreground">{t("loc.g38.noStructuralFieldChanges")}</p>
             ) : (
               <div className="max-w-full overflow-x-auto rounded-md border border-border">
                 <table className="w-full text-sm">
                   <thead>
                     <tr className="text-xs uppercase tracking-wide bg-muted/30 text-muted-foreground">
-                      <th className="px-3 py-2 text-left">Field</th>
-                      <th className="px-3 py-2 text-left">Old value</th>
-                      <th className="px-3 py-2 text-left">New value</th>
+                      <th className="px-3 py-2 text-left">{t("loc.g38.field")}</th>
+                      <th className="px-3 py-2 text-left">{t("loc.g38.oldValue")}</th>
+                      <th className="px-3 py-2 text-left">{t("loc.g38.newValue")}</th>
                     </tr>
                   </thead>
                   <tbody>
@@ -875,19 +873,19 @@ function RoutineRevisionDiffModal({
           </section>
           <section className="space-y-2">
             <p className="text-xs font-medium uppercase tracking-(--tracking-caps) text-muted-foreground">
-              Description diff
+              {t("loc.g38.descriptionDiff")}
             </p>
             <DiffTable rows={descriptionDiff} />
           </section>
         </div>
         <DialogFooter className="justify-between sm:justify-between">
           <Button variant="outline" onClick={() => onOpenChange(false)}>
-            Close
+            {t("common.close")}
           </Button>
           {leftIsHistorical && left && (
             <Button onClick={() => onRestore(left)}>
               <RotateCcw className="mr-1.5 h-3.5 w-3.5" />
-              Restore rev {left.revisionNumber} as new revision
+              {t("loc.g38.restoreRevAsNew", { n: left.revisionNumber })}
             </Button>
           )}
         </DialogFooter>
@@ -926,7 +924,7 @@ function RevisionPicker({
       >
         {revisions.map((revision) => (
           <option key={revision.id} value={revision.id}>
-            rev {revision.revisionNumber} — {relativeTime(revision.createdAt)}
+            {t("loc.g38.revPickerOption", { n: revision.revisionNumber, time: relativeTime(revision.createdAt) })}
             {revision.changeSummary ? ` • ${revision.changeSummary}` : ""}
           </option>
         ))}
@@ -937,10 +935,10 @@ function RevisionPicker({
 
 function DiffTable({ rows }: { rows: DiffRow[] }) {
   if (rows.length === 0) {
-    return <p className="text-sm text-muted-foreground">No description on either revision.</p>;
+    return <p className="text-sm text-muted-foreground">{t("loc.g38.noDescriptionEitherRevision")}</p>;
   }
   if (rows.every((row) => row.kind === "context")) {
-    return <p className="text-sm text-muted-foreground">Descriptions are identical.</p>;
+    return <p className="text-sm text-muted-foreground">{t("loc.g38.descriptionsIdentical")}</p>;
   }
   const lineClassesByKind: Record<DiffRow["kind"], string> = {
     context: "bg-transparent",
@@ -955,10 +953,10 @@ function DiffTable({ rows }: { rows: DiffRow[] }) {
   return (
     <div className="max-w-full overflow-x-auto rounded-md border border-border text-xs font-mono leading-6">
       <div className="grid grid-cols-(--gtc-1) border-b border-border/60 bg-muted/30 px-3 py-2 text-(length:--text-micro) uppercase tracking-wide text-muted-foreground">
-        <span>Old</span>
-        <span>New</span>
+        <span>{t("loc.g38.old")}</span>
+        <span>{t("loc.g38.new")}</span>
         <span />
-        <span>Content</span>
+        <span>{t("loc.g38.content")}</span>
       </div>
       {rows.map((row, index) => (
         <div
@@ -984,16 +982,19 @@ function DiffTable({ rows }: { rows: DiffRow[] }) {
 }
 
 function getActorLabel(revision: RoutineRevision): string {
-  if (revision.createdByUserId) return "user";
-  if (revision.createdByAgentId) return "agent";
-  return "system";
+  if (revision.createdByUserId) return t("loc.g38.actorUser");
+  if (revision.createdByAgentId) return t("loc.g38.actorAgent");
+  return t("loc.g38.actorSystem");
 }
 
 function formatDirtyFieldList(labels: string[]): string {
-  if (labels.length === 0) return "the routine";
+  if (labels.length === 0) return t("loc.g38.theRoutine");
   if (labels.length === 1) return labels[0];
-  if (labels.length === 2) return `${labels[0]} and ${labels[1]}`;
-  return `${labels.slice(0, -1).join(", ")}, and ${labels[labels.length - 1]}`;
+  if (labels.length === 2) return t("loc.g38.listPair", { a: labels[0], b: labels[1] });
+  return t("loc.g38.listMany", {
+    items: labels.slice(0, -1).join(t("loc.g38.listSeparator")),
+    last: labels[labels.length - 1],
+  });
 }
 
 export function isUpdateConflictError(error: unknown): error is ApiError {

@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { t } from "@/i18n";
 import {
   AlertTriangle,
   ArrowUpRight,
@@ -51,26 +52,26 @@ export function RecordReviewCard({
   return (
     <ChatRecordCardShell
       testId="chat-record-review"
-      ariaLabel={`Review record: ${record.title}`}
+      ariaLabel={t("loc.g44.reviewRecordAriaLabel", { title: record.title })}
     >
       <div className="flex flex-col gap-2 border-b border-border/70 px-3 py-2.5 sm:flex-row sm:items-start sm:justify-between sm:px-4 sm:py-3">
         <div className="min-w-0 flex-1 space-y-1">
           <div className="flex flex-wrap items-center gap-2">
             {decision === "approved" ? (
               <ChatRecordSemanticChip
-                label="Approved"
+                label={t("loc.g44.approved")}
                 cssVar="--status-task-done"
                 icon={<Check className="size-3" aria-hidden="true" />}
               />
             ) : decision === "changes_requested" ? (
               <ChatRecordSemanticChip
-                label="Changes requested"
+                label={t("loc.g44.changesRequested")}
                 cssVar="--status-task-blocked"
                 icon={<AlertTriangle className="size-3" aria-hidden="true" />}
               />
             ) : (
               <ChatRecordSemanticChip
-                label="Ready for review"
+                label={t("loc.g44.readyForReview")}
                 cssVar="--status-task-in_review"
                 icon={<ListChecks className="size-3" aria-hidden="true" />}
               />
@@ -91,7 +92,7 @@ export function RecordReviewCard({
           asChild
         >
           <Link to={record.href}>
-            Open draft
+            {t("loc.g44.openDraft")}
             <ArrowUpRight className="size-3.5" aria-hidden="true" />
           </Link>
         </Button>
@@ -186,7 +187,7 @@ export function RecordReviewCard({
               size="sm"
               onClick={() => setDecision("changes_requested")}
             >
-              Request changes
+              {t("loc.g44.requestChanges")}
             </Button>
             <Button
               type="button"
@@ -194,15 +195,15 @@ export function RecordReviewCard({
               size="sm"
               onClick={() => setDecision("approved")}
             >
-              Approve record
+              {t("loc.g44.approveRecord")}
             </Button>
           </>
         ) : (
           <>
             <span className="text-xs text-muted-foreground">
               {decision === "approved"
-                ? "Approved · status moved to Ready"
-                : "Changes requested · agent notified"}
+                ? t("loc.g44.approvedStatusMoved")
+                : t("loc.g44.changesRequestedAgentNotified")}
             </span>
             <Button
               type="button"
@@ -210,7 +211,7 @@ export function RecordReviewCard({
               size="sm"
               onClick={() => setDecision("pending")}
             >
-              Undo
+              {t("loc.g44.undo")}
             </Button>
           </>
         )}
@@ -239,14 +240,14 @@ export function QueryResultsCard({
   return (
     <ChatRecordCardShell
       testId="chat-record-query-results"
-      ariaLabel={`Filtered records in ${database.name}`}
+      ariaLabel={t("loc.g44.filteredRecordsInAriaLabel", { database: database.name })}
     >
       <div className="flex flex-col gap-2 border-b border-border/70 px-3 py-2.5 sm:flex-row sm:items-start sm:justify-between sm:px-4 sm:py-3">
         <div className="min-w-0 flex-1 space-y-1.5">
           <div className="flex flex-wrap items-center gap-2">
             <ChatRecordDatabaseBreadcrumb database={database} />
             <span className="font-mono text-xs text-muted-foreground">
-              {totalMatches} matching
+              {t("loc.g44.matchingCount", { count: totalMatches })}
             </span>
           </div>
           <div className="flex flex-wrap items-center gap-1.5">
@@ -271,7 +272,7 @@ export function QueryResultsCard({
           asChild
         >
           <Link to={database.href}>
-            Open filtered view
+            {t("loc.g44.openFilteredView")}
             <ArrowUpRight className="size-3.5" aria-hidden="true" />
           </Link>
         </Button>
@@ -302,7 +303,7 @@ export function AssetGalleryRecordCard({
           <div className="flex flex-wrap items-center gap-2">
             <ChatRecordDatabaseBreadcrumb database={database} />
             <span className="font-mono text-xs text-muted-foreground">
-              {assets.length} assets
+              {t("loc.g44.assetCount", { count: assets.length })}
             </span>
           </div>
           <h3 className="break-words text-sm font-semibold text-foreground">
@@ -316,7 +317,7 @@ export function AssetGalleryRecordCard({
           asChild
         >
           <Link to={database.href}>
-            Open gallery
+            {t("loc.g44.openGallery")}
             <ArrowUpRight className="size-3.5" aria-hidden="true" />
           </Link>
         </Button>
@@ -339,7 +340,7 @@ export function AssetGalleryRecordCard({
                 {asset.mediaKind === "video" ? (
                   <>
                     <Play className="size-3 fill-current" aria-hidden="true" />
-                    <span>{asset.durationLabel ?? "Video"}</span>
+                    <span>{asset.durationLabel ?? t("loc.g44.video")}</span>
                   </>
                 ) : (
                   <>

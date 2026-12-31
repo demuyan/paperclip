@@ -1,4 +1,5 @@
 import type { QueryClient } from "@tanstack/react-query";
+import { t } from "@/i18n";
 import { collectKnownBootstrapAliases, refKey } from "./issue-alias-cache";
 import { isRestoredSavedRead } from "./persisted-query-cache";
 import { queryKeys } from "./queryKeys";
@@ -48,9 +49,9 @@ export function isAbortError(error: unknown): boolean {
 export function createAbortError(reason?: unknown): Error {
   if (reason instanceof Error) return reason;
   if (typeof DOMException !== "undefined") {
-    return new DOMException("The operation was aborted.", "AbortError");
+    return new DOMException(t("loc.g59.operationAborted"), "AbortError");
   }
-  const error = new Error("The operation was aborted.");
+  const error = new Error(t("loc.g59.operationAborted"));
   error.name = "AbortError";
   return error;
 }

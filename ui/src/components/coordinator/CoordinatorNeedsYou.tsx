@@ -108,7 +108,7 @@ function buildOptimisticReceipt(
     projectName: item.project?.name ?? null,
     title: coordinatorCardTitle(item),
     outcome: optimistic?.outcome ?? "accepted",
-    label: optimistic?.label ?? "Saved",
+    label: optimistic?.label ?? t("loc.g77.saved"),
     resolvedAt: new Date().toISOString(),
     resolvedByUserId: userId ?? null,
     resolvedByAgentId: null,
@@ -895,7 +895,7 @@ export function CoordinatorNeedsYou() {
         data-testid="mobile-coordinator-review-sheet"
       >
         <SheetHeader className="border-b border-border px-4 py-3 pr-10">
-          <SheetTitle className="truncate text-sm">{mobileActiveTab?.label ?? "Review"}</SheetTitle>
+          <SheetTitle className="truncate text-sm">{mobileActiveTab?.label ?? t("loc.g77.review")}</SheetTitle>
         </SheetHeader>
         {reviewTabs.tabs.length > 1 ? (
           <div className="flex items-center gap-1 overflow-x-auto border-b border-border px-4 py-2" role="tablist" aria-label={t("inbox.reviewTabs")}>

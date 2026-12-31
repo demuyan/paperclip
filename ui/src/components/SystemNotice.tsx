@@ -1,3 +1,4 @@
+import { t } from "@/i18n";
 import { uiStyle } from "@/lib/ui-refresh";
 import { useId, useState, type ReactNode } from "react";
 import {
@@ -257,11 +258,11 @@ export function SystemNotice({
   const resolvedLabel =
     label ??
     {
-      neutral: "System notice",
-      info: "System notice",
-      success: "System notice",
-      warning: "System warning",
-      danger: "System alert",
+      get neutral() { return t("loc.g77.systemNotice"); },
+      info: t("loc.g77.systemNotice"),
+      get success() { return t("loc.g77.systemNotice"); },
+      warning: t("loc.g77.systemWarning"),
+      get danger() { return t("loc.g77.systemAlert"); },
     }[tone];
 
   return (
@@ -327,7 +328,7 @@ export function SystemNotice({
               "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50",
             )}
           >
-            <span>{open ? "Hide details" : "Details"}</span>
+            <span>{open ? t("loc.g77.hideDetails") : t("loc.g77.details")}</span>
             <ChevronDown
               className={cn(
                 "h-3.5 w-3.5 transition-transform duration-150",

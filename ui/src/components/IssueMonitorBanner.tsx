@@ -1,6 +1,7 @@
 import { useMemo, useState } from "react";
 import { Clock, X } from "lucide-react";
 import type { Issue, IssueWorkProduct } from "@paperclipai/shared";
+import { t } from "@/i18n";
 
 import { Button } from "@/components/ui/button";
 import {
@@ -77,11 +78,11 @@ export function buildMonitorSurfaceCopy(
   if (derived.source === "monitor" && areAutomaticMonitorChecksPaused({ status: issueStatus })) {
     const canCheckNow = canCheckIssueMonitorNow({ status: issueStatus }, derived.serviceName);
     const hint = canCheckNow
-      ? "This task is blocked. You can ask the agent to check now."
-      : "Resume this task to continue checking.";
+      ? t("loc.g23.monitorBlockedHint")
+      : t("loc.g23.monitorResumeHint");
     return {
-      bannerTitle: "Automatic checks paused",
-      stripTitle: "Automatic checks paused",
+      get bannerTitle() { return t("loc.g23.monitorChecksPaused"); },
+      stripTitle: t("loc.g23.monitorChecksPaused"),
       bannerMeta: [hint],
       stripMeta: [hint],
       tone: "info",
@@ -91,11 +92,11 @@ export function buildMonitorSurfaceCopy(
 
   if (derived.source === "scheduled-retry" && scheduledRetryReason === "environment_provider_wait") {
     return {
-      bannerTitle: "Waiting for the sandbox provider",
-      stripTitle: "Waiting for the sandbox provider",
-      bannerMeta: ["The sandbox provider is unavailable. Work continues automatically when it is back."],
-      stripMeta: ["Work continues automatically when the sandbox provider is back."],
-      stripHint: "You can keep sending instructions while the agent waits.",
+      get bannerTitle() { return t("loc.g23.monitorWaitSandboxProvider"); },
+      stripTitle: t("loc.g23.monitorWaitSandboxProvider"),
+      bannerMeta: [t("loc.g23.monitorWaitSandboxProviderBanner")],
+      stripMeta: [t("loc.g23.monitorWaitSandboxProviderStrip")],
+      get stripHint() { return t("loc.g23.monitorKeepSendingHint"); },
       tone: "info",
       workspaceWait: true,
     };
@@ -103,11 +104,11 @@ export function buildMonitorSurfaceCopy(
 
   if (derived.source === "scheduled-retry" && scheduledRetryReason === "runtime_update_wait") {
     return {
-      bannerTitle: "Waiting for computer update",
-      stripTitle: "Waiting for computer update",
-      bannerMeta: ["The agent computer is applying an update. Work starts automatically when it finishes."],
-      stripMeta: ["Work starts automatically when the computer update finishes."],
-      stripHint: "You can keep sending instructions while the agent waits.",
+      get bannerTitle() { return t("loc.g23.monitorWaitComputerUpdate"); },
+      stripTitle: t("loc.g23.monitorWaitComputerUpdate"),
+      bannerMeta: [t("loc.g23.monitorWaitComputerUpdateBanner")],
+      stripMeta: [t("loc.g23.monitorWaitComputerUpdateStrip")],
+      get stripHint() { return t("loc.g23.monitorKeepSendingHint"); },
       tone: "info",
       workspaceWait: true,
     };
@@ -115,11 +116,11 @@ export function buildMonitorSurfaceCopy(
 
   if (derived.source === "scheduled-retry" && scheduledRetryReason === "runner_revision_wait") {
     return {
-      bannerTitle: "Waiting for Runner update",
-      stripTitle: "Waiting for Runner update",
-      bannerMeta: ["The remote Runner is updating to match this Paperclip version. Work starts automatically when it finishes."],
-      stripMeta: ["Work starts automatically when the Runner update finishes."],
-      stripHint: "You can keep sending instructions while the agent waits.",
+      get bannerTitle() { return t("loc.g23.monitorWaitRunnerUpdate"); },
+      stripTitle: t("loc.g23.monitorWaitRunnerUpdate"),
+      bannerMeta: [t("loc.g23.monitorWaitRunnerUpdateBanner")],
+      stripMeta: [t("loc.g23.monitorWaitRunnerUpdateStrip")],
+      get stripHint() { return t("loc.g23.monitorKeepSendingHint"); },
       tone: "info",
       workspaceWait: true,
     };
@@ -127,11 +128,11 @@ export function buildMonitorSurfaceCopy(
 
   if (derived.source === "scheduled-retry" && scheduledRetryReason === "workspace_busy") {
     return {
-      bannerTitle: "Waiting for workspace",
-      stripTitle: "Waiting for workspace",
-      bannerMeta: ["Another task is using this workspace. Work starts automatically when it is available."],
-      stripMeta: ["Work starts automatically when the workspace is available."],
-      stripHint: "You can keep sending instructions while the agent waits.",
+      get bannerTitle() { return t("loc.g23.monitorWaitWorkspace"); },
+      stripTitle: t("loc.g23.monitorWaitWorkspace"),
+      bannerMeta: [t("loc.g23.monitorWaitWorkspaceBanner")],
+      stripMeta: [t("loc.g23.monitorWaitWorkspaceStrip")],
+      get stripHint() { return t("loc.g23.monitorKeepSendingHint"); },
       tone: "info",
       workspaceWait: true,
     };
@@ -139,11 +140,11 @@ export function buildMonitorSurfaceCopy(
 
   if (derived.source === "scheduled-retry" && derived.state !== "overdue" && scheduledRetryReason === "storage_unavailable_wait") {
     return {
-      bannerTitle: "Waiting for file storage",
-      stripTitle: "Waiting for file storage",
-      bannerMeta: ["File storage is temporarily unavailable. Work resumes automatically when it recovers."],
-      stripMeta: ["Work resumes automatically when file storage recovers."],
-      stripHint: "You can keep sending instructions while the agent waits.",
+      get bannerTitle() { return t("loc.g23.monitorWaitFileStorage"); },
+      stripTitle: t("loc.g23.monitorWaitFileStorage"),
+      bannerMeta: [t("loc.g23.monitorWaitFileStorageBanner")],
+      stripMeta: [t("loc.g23.monitorWaitFileStorageStrip")],
+      get stripHint() { return t("loc.g23.monitorKeepSendingHint"); },
       tone: "info",
       workspaceWait: true,
     };
@@ -151,11 +152,11 @@ export function buildMonitorSurfaceCopy(
 
   if (derived.source === "scheduled-retry" && derived.state !== "overdue" && scheduledRetryReason === "ai_connection_busy") {
     return {
-      bannerTitle: "Waiting for AI connection",
-      stripTitle: "Waiting for AI connection",
-      bannerMeta: ["Another task is using this AI connection. Work starts automatically when it is free."],
-      stripMeta: ["Work starts automatically when the AI connection is free."],
-      stripHint: "You can keep sending instructions while the agent waits.",
+      get bannerTitle() { return t("loc.g23.monitorWaitAiConnection"); },
+      stripTitle: t("loc.g23.monitorWaitAiConnection"),
+      bannerMeta: [t("loc.g23.monitorWaitAiConnectionBanner")],
+      stripMeta: [t("loc.g23.monitorWaitAiConnectionStrip")],
+      get stripHint() { return t("loc.g23.monitorKeepSendingHint"); },
       tone: "info",
       workspaceWait: true,
     };
@@ -163,11 +164,11 @@ export function buildMonitorSurfaceCopy(
 
   if (derived.source === "scheduled-retry" && derived.state !== "overdue" && scheduledRetryReason === "agent_directory_wait") {
     return {
-      bannerTitle: "Waiting for agent files",
-      stripTitle: "Waiting for agent files",
-      bannerMeta: ["Another run is finishing up with this agent’s files. Work starts automatically when it is done."],
-      stripMeta: ["Work starts automatically when the agent’s files are ready."],
-      stripHint: "You can keep sending instructions while the agent waits.",
+      get bannerTitle() { return t("loc.g23.monitorWaitAgentFiles"); },
+      stripTitle: t("loc.g23.monitorWaitAgentFiles"),
+      bannerMeta: [t("loc.g23.monitorWaitAgentFilesBanner")],
+      stripMeta: [t("loc.g23.monitorWaitAgentFilesStrip")],
+      get stripHint() { return t("loc.g23.monitorKeepSendingHint"); },
       tone: "info",
       workspaceWait: true,
     };
@@ -175,10 +176,10 @@ export function buildMonitorSurfaceCopy(
 
   if (derived.source === "scheduled-retry" && derived.state !== "overdue" && scheduledRetryReason === "interrupted_preparation") {
     return {
-      bannerTitle: "Restarting interrupted setup",
-      stripTitle: "Restarting interrupted setup",
-      bannerMeta: ["Task setup was interrupted before work started. Retrying automatically."],
-      stripMeta: ["Task setup was interrupted before work started. Retrying automatically."],
+      get bannerTitle() { return t("loc.g23.monitorRestartingSetup"); },
+      stripTitle: t("loc.g23.monitorRestartingSetup"),
+      bannerMeta: [t("loc.g23.monitorRestartingSetupDetail")],
+      stripMeta: [t("loc.g23.monitorRestartingSetupDetail")],
       tone: "info",
       workspaceWait: true,
     };
@@ -186,10 +187,10 @@ export function buildMonitorSurfaceCopy(
 
   if (derived.source === "scheduled-retry" && derived.state !== "overdue" && scheduledRetryReason === "server_restart") {
     return {
-      bannerTitle: "Resuming after server update",
-      stripTitle: "Resuming after server update",
-      bannerMeta: ["The server updated before work finished. Resuming automatically."],
-      stripMeta: ["Work resumes automatically after the server update."],
+      get bannerTitle() { return t("loc.g23.monitorResumingAfterServerUpdate"); },
+      stripTitle: t("loc.g23.monitorResumingAfterServerUpdate"),
+      bannerMeta: [t("loc.g23.monitorServerUpdateBanner")],
+      stripMeta: [t("loc.g23.monitorServerUpdateStrip")],
       tone: "info",
       workspaceWait: true,
     };
@@ -200,32 +201,32 @@ export function buildMonitorSurfaceCopy(
   const awaitingPullRequestReview = derived.source === "monitor" && derived.serviceName?.toLowerCase() === "github" && pendingPullRequestReviews > 0;
   if (awaitingPullRequestReview) {
     return {
-      bannerTitle: "Pull request review requested",
-      stripTitle: "Pull request review requested",
-      bannerMeta: [`Next check ${eta} · ${absolute} (your time)`],
-      stripMeta: [`Next check ${eta} · ${absolute}`],
-      stripHint: "Review on GitHub, then check status to have the agent verify the result.",
+      get bannerTitle() { return t("loc.g23.monitorPrReviewRequested"); },
+      stripTitle: t("loc.g23.monitorPrReviewRequested"),
+      bannerMeta: [t("loc.g23.monitorNextCheckWithTime", { eta, absolute })],
+      stripMeta: [t("loc.g23.monitorNextCheck", { eta, absolute })],
+      get stripHint() { return t("loc.g23.monitorPrReviewHint"); },
       tone: derived.state === "overdue" ? "warning" : "info",
       pullRequestReview: true,
     };
   }
   if (derived.source === "scheduled-retry" && scheduledRetryReason === "provider_limit_wait") {
     return {
-      bannerTitle: "Provider usage limit",
-      stripTitle: "Provider usage limit",
-      bannerMeta: [`Usage recheck ${eta} · ${absolute} (your time)`, "Work resumes when provider usage resets or the agent uses a different account."],
-      stripMeta: [`Usage recheck ${eta} · ${absolute}`],
-      stripHint: "Sending a reply checks usage again now. The agent starts as soon as usage is available.",
+      get bannerTitle() { return t("loc.g23.monitorProviderUsageLimit"); },
+      stripTitle: t("loc.g23.monitorProviderUsageLimit"),
+      bannerMeta: [t("loc.g23.monitorUsageRecheckWithTime", { eta, absolute }), t("loc.g23.monitorProviderUsageLimitDetail")],
+      stripMeta: [t("loc.g23.monitorUsageRecheck", { eta, absolute })],
+      get stripHint() { return t("loc.g23.monitorSendReplyChecksUsage"); },
       tone: "info",
     };
   }
   if (derived.source === "scheduled-retry" && scheduledRetryReason === "ai_connection_pool_wait") {
     return {
-      bannerTitle: "Pool exhausted",
-      stripTitle: "Pool exhausted",
-      bannerMeta: [`Usage recheck ${eta} · ${absolute} (your time)`, "Tasks with a selected account keep it while waiting. Work resumes when usage permits or the agent uses a different account."],
-      stripMeta: [`Usage recheck ${eta} · ${absolute}`, "Tasks with a selected account keep it while waiting."],
-      stripHint: "Sending a reply checks usage again now. The agent starts as soon as usage is available.",
+      get bannerTitle() { return t("loc.g23.monitorPoolExhausted"); },
+      stripTitle: t("loc.g23.monitorPoolExhausted"),
+      bannerMeta: [t("loc.g23.monitorUsageRecheckWithTime", { eta, absolute }), t("loc.g23.monitorPoolExhaustedBannerDetail")],
+      stripMeta: [t("loc.g23.monitorUsageRecheck", { eta, absolute }), t("loc.g23.monitorPoolExhaustedStripDetail")],
+      get stripHint() { return t("loc.g23.monitorSendReplyChecksUsage"); },
       tone: "info",
     };
   }
@@ -238,26 +239,26 @@ export function buildMonitorSurfaceCopy(
   switch (derived.state) {
     case "scheduled":
     case "retrying":
-      bannerTitle = isScheduledRetryOnly ? `Agent resumes ${eta}` : `Waiting on monitor — resumes ${eta}`;
-      stripTitle = `Resumes ${eta}`;
+      bannerTitle = isScheduledRetryOnly ? t("loc.g23.monitorAgentResumes", { eta }) : t("loc.g23.monitorWaitingResumes", { eta });
+      stripTitle = t("loc.g23.monitorResumes", { eta });
       break;
     case "due-now":
-      bannerTitle = isScheduledRetryOnly ? "Agent retry due now" : "Waiting on monitor — due now";
-      stripTitle = "Due now";
-      statusHint = "Checking momentarily…";
+      bannerTitle = isScheduledRetryOnly ? t("loc.g23.monitorAgentRetryDueNow") : t("loc.g23.monitorWaitingDueNow");
+      stripTitle = t("loc.g23.monitorDueNow");
+      statusHint = t("loc.g23.monitorCheckingMomentarily");
       break;
     case "overdue":
     default:
-      bannerTitle = isScheduledRetryOnly ? `Agent retry ${eta}` : `Waiting on monitor — ${eta}`;
+      bannerTitle = isScheduledRetryOnly ? t("loc.g23.monitorAgentRetry", { eta }) : t("loc.g23.monitorWaiting", { eta });
       stripTitle = capitalize(eta);
-      statusHint = "Fires on next tick";
+      statusHint = t("loc.g23.monitorFiresNextTick");
       break;
   }
 
-  const attemptLabel = derived.attemptCount >= 1 ? `Attempt ${derived.attemptCount}` : null;
-  const serviceLabel = derived.serviceName ? `Watching: ${derived.serviceName}` : null;
+  const attemptLabel = derived.attemptCount >= 1 ? t("loc.g23.monitorAttempt", { count: derived.attemptCount }) : null;
+  const serviceLabel = derived.serviceName ? t("loc.g23.monitorWatching", { service: derived.serviceName }) : null;
 
-  const bannerMeta = [statusHint, `${absolute} (your time)`, attemptLabel, serviceLabel].filter(
+  const bannerMeta = [statusHint, t("loc.g23.monitorYourTime", { absolute }), attemptLabel, serviceLabel].filter(
     (piece): piece is string => Boolean(piece),
   );
   const stripMeta = [statusHint, absolute, attemptLabel, serviceLabel].filter(
@@ -304,7 +305,7 @@ function CheckNowButton({
       onClick={onCheckNow}
       disabled={checkingNow}
     >
-      {checkingNow ? "Checking…" : reviewRequested ? "Check status" : "Check now"}
+      {checkingNow ? t("loc.g23.monitorChecking") : reviewRequested ? t("loc.g23.monitorCheckStatus") : t("loc.g23.monitorCheckNow")}
     </Button>
   );
 }
@@ -320,7 +321,7 @@ function CancelMonitorButton({ onCancel }: { onCancel: () => Promise<unknown> })
       await onCancel();
       setOpen(false);
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Unable to cancel the monitor. Try again.");
+      setError(err instanceof Error ? err.message : t("loc.g23.monitorCancelFailed"));
     } finally {
       setPending(false);
     }
@@ -328,19 +329,19 @@ function CancelMonitorButton({ onCancel }: { onCancel: () => Promise<unknown> })
   return (
     <AlertDialog open={open} onOpenChange={(next) => { if (!pending) { setOpen(next); setError(null); } }}>
       <AlertDialogTrigger asChild>
-        <Button type="button" variant="ghost" size="icon" className="absolute right-2 top-2" aria-label="Cancel monitor" title="Cancel monitor">
+        <Button type="button" variant="ghost" size="icon" className="absolute right-2 top-2" aria-label={t("loc.g23.cancelMonitor")} title={t("loc.g23.cancelMonitor")}>
           <X className="h-4 w-4" aria-hidden="true" />
         </Button>
       </AlertDialogTrigger>
       <AlertDialogContent>
         <AlertDialogHeader>
-          <AlertDialogTitle>Cancel monitor?</AlertDialogTitle>
-          <AlertDialogDescription>This removes the scheduled monitor check. The agent will no longer resume from this monitor. You can send a message to continue the task.</AlertDialogDescription>
+          <AlertDialogTitle>{t("loc.g23.cancelMonitorTitle")}</AlertDialogTitle>
+          <AlertDialogDescription>{t("loc.g23.cancelMonitorDescription")}</AlertDialogDescription>
         </AlertDialogHeader>
         {error ? <p role="alert" className="text-sm text-destructive">{error}</p> : null}
         <AlertDialogFooter>
-          <AlertDialogCancel disabled={pending}>Keep monitor</AlertDialogCancel>
-          <Button type="button" variant="destructive" disabled={pending} onClick={() => void cancel()}>{pending ? "Cancelling…" : "Cancel monitor"}</Button>
+          <AlertDialogCancel disabled={pending}>{t("loc.g23.keepMonitor")}</AlertDialogCancel>
+          <Button type="button" variant="destructive" disabled={pending} onClick={() => void cancel()}>{pending ? t("loc.g23.cancelling") : t("loc.g23.cancelMonitor")}</Button>
         </AlertDialogFooter>
       </AlertDialogContent>
     </AlertDialog>

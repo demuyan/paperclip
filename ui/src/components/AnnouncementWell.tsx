@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { ONBOARDING_FIRST_TASK_ORIGIN_KIND, type CompactIssue } from "@paperclipai/shared";
+import { t } from "@/i18n";
 import { cn } from "@/lib/utils";
 import { useAccountIdentity } from "@/api/companies-query";
 import type { HealthStatus } from "@/api/health";
@@ -87,8 +88,8 @@ export function AnnouncementWell({ health, placement = "floating" }: { health?: 
     userId, companyId: selectedCompanyId,
     enabled: Boolean(onboardingCheckCompanyId && !onboardingInProgress),
     onSaveFailure: (savedLocally) => toastActions?.pushToast({
-      title: savedLocally ? "Dismissed in this browser" : "Dismissed for this visit",
-      body: "Couldn’t save across devices. We’ll retry when you reconnect or return.",
+      title: savedLocally ? t("loc.g07.dismissedInBrowser") : t("loc.g07.dismissedForVisit"),
+      get body() { return t("loc.g07.dismissedSyncFailed"); },
       tone: "info", dedupeKey: "announcement-dismissal-sync",
     }),
   });
@@ -96,7 +97,7 @@ export function AnnouncementWell({ health, placement = "floating" }: { health?: 
   if (!announcement || modalOpen || (toasts?.length ?? 0) > 0) return null;
   return (
     <aside
-      aria-label="Paperclip announcements"
+      aria-label={t("loc.g07.paperclipAnnouncements")}
       data-placement={placement}
       className={cn(
         "announcement-well",

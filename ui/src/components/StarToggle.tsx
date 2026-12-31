@@ -1,3 +1,4 @@
+import { t } from "@/i18n";
 import { uiStyle } from "@/lib/ui-refresh";
 import type { MouseEvent } from "react";
 import { Loader2, Star } from "lucide-react";
@@ -52,7 +53,9 @@ export function StarToggle({
   className,
   revealClassName,
 }: StarToggleProps) {
-  const ariaLabel = starred ? `Unstar ${resourceName}` : `Star ${resourceName}`;
+  const ariaLabel = starred
+    ? t("loc.g77.unstarNamed", { name: resourceName })
+    : t("loc.g77.starNamed", { name: resourceName });
   const Icon = pending ? Loader2 : Star;
 
   function handleClick(event: MouseEvent<HTMLButtonElement>) {
@@ -74,7 +77,7 @@ export function StarToggle({
         aria-busy={pending ? "true" : undefined}
         disabled={pending}
         onClick={handleClick}
-        title={error ? "Couldn't save — retry" : undefined}
+        title={error ? t("loc.g77.saveFailedRetry") : undefined}
         className={cn(
           error
             ? uiStyle("text-red-500 hover:text-red-500", "text-destructive hover:text-destructive")
@@ -110,7 +113,7 @@ export function StarToggle({
       aria-busy={pending ? "true" : undefined}
       disabled={pending}
       onClick={handleClick}
-      title={error ? "Couldn't save — retry" : undefined}
+      title={error ? t("loc.g77.saveFailedRetry") : undefined}
       className={cn(
         "h-6 w-6 shrink-0",
         visible ? "opacity-100" : revealClassName ?? DEFAULT_ROW_REVEAL,

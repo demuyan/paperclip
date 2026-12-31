@@ -27,21 +27,22 @@ import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { FlyoutAppearanceProvider, FlyoutHeader } from "@/components/ui/flyout";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import { t } from "@/i18n";
 
 const emptyAgents: Agent[] = [];
 const labels: Record<AgentRosterFilterField, string> = {
-  model: "Model",
-  status: "Status",
-  harness: "Harness",
-  connection: "Connection",
-  createdBy: "Created by",
+  get model() { return t("loc.g04.filterModel"); },
+  get status() { return t("loc.g04.filterStatus"); },
+  get harness() { return t("loc.g04.filterHarness"); },
+  get connection() { return t("loc.g04.filterConnection"); },
+  get createdBy() { return t("loc.g04.filterCreatedBy"); },
 };
 const searchLabels: Record<AgentRosterFilterField, string> = {
-  model: "models",
-  status: "statuses",
-  harness: "harnesses",
-  connection: "connections",
-  createdBy: "creators",
+  get model() { return t("loc.g04.searchModels"); },
+  get status() { return t("loc.g04.searchStatuses"); },
+  get harness() { return t("loc.g04.searchHarnesses"); },
+  get connection() { return t("loc.g04.searchConnections"); },
+  get createdBy() { return t("loc.g04.searchCreators"); },
 };
 const emptyQueries: Record<AgentRosterFilterField, string> = {
   model: "",
@@ -135,7 +136,7 @@ export function AgentRosterFilters({
       <div
         data-canonical-toolbar="agent-filters"
         role="toolbar"
-        aria-label="Agent filters"
+        aria-label={t("loc.g04.agentFilters")}
         className={cn("flex flex-wrap items-center gap-3", !compact && "justify-between")}
       >
         <Popover onOpenChange={(open) => { if (!open) setQueries(emptyQueries); }}>
@@ -144,8 +145,8 @@ export function AgentRosterFilters({
               type="button"
               variant={compact ? "outline" : "ghost"}
               size="icon"
-              aria-label="Filter agents"
-              title={activeCount ? `Filters: ${activeCount}` : "Filter agents"}
+              aria-label={t("loc.g04.filterAgents")}
+              title={activeCount ? t("loc.g04.filtersWithCount", { count: activeCount }) : t("loc.g04.filterAgents")}
               data-active={activeCount > 0}
               className={cn(
                 "relative shrink-0",
@@ -165,13 +166,13 @@ export function AgentRosterFilters({
             </Button>
           </PopoverTrigger>
           <PopoverContent
-            aria-label="Agent filter choices"
+            aria-label={t("loc.g04.agentFilterChoices")}
             align="start"
             collisionPadding={8}
             className="task-filters-popover"
           >
             <FlyoutHeader className="task-filters-header">
-              <span>Filters{activeCount > 0 ? ` (${activeCount})` : ""}</span>
+              <span>{t("loc.g04.filters")}{activeCount > 0 ? ` (${activeCount})` : ""}</span>
               {activeCount > 0 ? (
                 <Button
                   type="button"
@@ -181,7 +182,7 @@ export function AgentRosterFilters({
                     setQueries(emptyQueries);
                   }}
                 >
-                  Clear filters
+                  {t("loc.g04.clearFilters")}
                 </Button>
               ) : null}
             </FlyoutHeader>
@@ -194,7 +195,7 @@ export function AgentRosterFilters({
                   .filter((value) => !knownValues.has(value))
                   .map((value) => ({
                     value,
-                    label: `Previously selected ${labels[field].toLowerCase()}`,
+                    get label() { return t("loc.g04.previouslySelected", { label: labels[field].toLowerCase() }); },
                   }));
                 const allFieldOptions = [...missingSelected, ...options[field]];
                 const visibleOptions = searchAgentRosterFilterOptions(allFieldOptions, queries[field]);
@@ -224,8 +225,8 @@ export function AgentRosterFilters({
                     {!visibleOptions.length ? (
                       <p className="task-filter-empty">
                         {queries[field].trim()
-                          ? `No ${searchLabels[field]} match.`
-                          : `No ${searchLabels[field]} available.`}
+                          ? t("loc.g04.noSearchLabelMatch", { label: searchLabels[field] })
+                          : t("loc.g04.noSearchLabelAvailable", { label: searchLabels[field] })}
                       </p>
                     ) : null}
                   </FilterGroup>
@@ -234,17 +235,17 @@ export function AgentRosterFilters({
             </div>
           </PopoverContent>
         </Popover>
-        {!compact && <span className="text-xs text-muted-foreground">{count} {count === 1 ? "agent" : "agents"}</span>}
+        {!compact && <span className="text-xs text-muted-foreground">{count === 1 ? t("loc.g04.oneAgent", { count }) : t("loc.g04.agentsCount", { count })}</span>}
         {!!connectionError && (
           <p role="alert" className="basis-full text-xs text-destructive">
-            Connection names couldn’t be loaded.{" "}
-            <Button variant="link" size="sm" onClick={retryConnections}>Retry</Button>
+            {t("loc.g04.connectionNamesLoadFailed")}{" "}
+            <Button variant="link" size="sm" onClick={retryConnections}>{t("loc.g04.retry")}</Button>
           </p>
         )}
         {!!creatorError && retryCreators && (
           <p role="alert" className="basis-full text-xs text-destructive">
-            Creator names couldn’t be loaded.{" "}
-            <Button variant="link" size="sm" onClick={retryCreators}>Retry</Button>
+            {t("loc.g04.creatorNamesLoadFailed")}{" "}
+            <Button variant="link" size="sm" onClick={retryCreators}>{t("loc.g04.retry")}</Button>
           </p>
         )}
       </div>

@@ -1,3 +1,4 @@
+import { t } from "@/i18n";
 import { uiStyle } from "@/lib/ui-refresh";
 import { companyProjectsQuery } from "@/lib/company-projects-query";
 import { mentionPoolIndexQuery } from "@/lib/mention-pool-query";
@@ -1781,7 +1782,7 @@ function AccountNewIssueDialog({ ignoreDefaults }: { ignoreDefaults: boolean }) 
                         <span className="leading-snug">
                           割り当ては実行意図を意味します — 意図的に保留する場合のみステータスを{" "}
                           <span className="font-medium">バックログ</span> のままにしてください。ステータスが{" "}
-                          <span className="font-medium">To Do</span> または{" "}
+                          <span className="font-medium">{t("status.todo")}</span> または{" "}
                           <span className="font-medium">進行中</span> に変更されるまで、担当者は起動されません。
                         </span>
                       </div>

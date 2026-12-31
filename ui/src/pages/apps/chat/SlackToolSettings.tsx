@@ -9,6 +9,7 @@ import { describeError } from "@/api/errors";
 import { slackToolsApi } from "@/api/slackTools";
 import { QueryErrorState, useQueryView } from "@/components/QueryView";
 import { Button } from "@/components/ui/button";
+import { t } from "@/i18n";
 import { Input } from "@/components/ui/input";
 
 export function SlackCapabilitiesView({
@@ -156,7 +157,7 @@ export function SlackSearchView({
               {status.redirectUri ?? "先に公開 HTTPS URL を設定してください。"}
             </p>
             <div className="space-y-2">
-              <label htmlFor={`${id}-client`}>Client ID</label>
+              <label htmlFor={`${id}-client`}>{t("loc.g66.clientId")}</label>
               <Input
                 id={`${id}-client`}
                 value={clientId}
@@ -164,7 +165,7 @@ export function SlackSearchView({
               />
             </div>
             <div className="space-y-2">
-              <label htmlFor={`${id}-secret`}>Client Secret</label>
+              <label htmlFor={`${id}-secret`}>{t("loc.g66.clientSecret")}</label>
               <Input
                 id={`${id}-secret`}
                 type="password"

@@ -34,6 +34,7 @@ import {
   UserSecretChip,
 } from "./user-secret-presentation";
 import { describeError } from "@/api/errors";
+import { t } from "@/i18n";
 
 function keyFromName(name: string): string {
   return name
@@ -126,7 +127,7 @@ export function UserSecretDefinitionsTab({ companyId }: { companyId: string }) {
     onSuccess: (definition) => {
       queryClient.invalidateQueries({ queryKey: queryKeys.secrets.userDefinitions(companyId) });
       pushToast({
-        title: editing ? "Definition updated" : "Definition created",
+        title: editing ? t("loc.g71.definitionUpdated") : t("loc.g71.definitionCreated"),
         body: definition.name,
         tone: "success",
       });
@@ -141,12 +142,12 @@ export function UserSecretDefinitionsTab({ companyId }: { companyId: string }) {
       secretsApi.removeUserSecretDefinition(companyId, definition.id),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: queryKeys.secrets.userDefinitions(companyId) });
-      pushToast({ title: "Definition removed", tone: "info" });
+      pushToast({ get title() { return t("loc.g71.definitionRemoved"); }, tone: "info" });
       setDeleteTarget(null);
     },
     onError: (err) =>
       pushToast({
-        title: "Could not remove definition",
+        get title() { return t("loc.g71.couldNotRemoveDefinition"); },
         body: describeError(err).body,
         tone: "error",
       }),
@@ -159,15 +160,15 @@ export function UserSecretDefinitionsTab({ companyId }: { companyId: string }) {
       <div className="flex items-start gap-2 rounded-md border border-violet-500/30 bg-violet-500/5 px-4 py-3 text-xs text-violet-800 dark:text-violet-200">
         <UserRound className="h-4 w-4 mt-0.5 shrink-0" />
         <p>
-          Define credentials that <span className="font-medium">each member supplies for
-          themselves</span>. You set the shape here; every user enters their own value under My
-          secrets. Coverage shows how many members have set a value — never the values themselves.
+          {t("loc.g71.definitionsIntroPrefix")}{" "}
+          <span className="font-medium">{t("loc.g71.definitionsIntroEmphasis")}</span>
+          {t("loc.g71.definitionsIntroSuffix")}
         </p>
       </div>
 
       <div className="flex items-center justify-end">
         <Button size="sm" onClick={openCreate}>
-          <Plus className="mr-1 h-3.5 w-3.5" /> New user secret
+          <Plus className="mr-1 h-3.5 w-3.5" /> {t("loc.g71.newUserSecret")}
         </Button>
       </div>
 
@@ -176,7 +177,7 @@ export function UserSecretDefinitionsTab({ companyId }: { companyId: string }) {
           <div className="py-4">
             <QueryErrorState
               error={definitionsQuery.error}
-              action="load definitions"
+              action={t("loc.g71.loadDefinitions")}
               onRetry={definitionsView.retry}
               retrying={definitionsView.isFetching}
             />
@@ -184,8 +185,8 @@ export function UserSecretDefinitionsTab({ companyId }: { companyId: string }) {
         ) : definitions.length === 0 && !definitionsQuery.isPending && definitionsView.kind !== "reconnecting" ? (
           <EmptyState placement="upper"
             icon={UserRound}
-            message="No user secret definitions yet. Create one to require each member to supply their own credential."
-            action="New user secret"
+            message={t("loc.g71.noDefinitionsYet")}
+            action={t("loc.g71.newUserSecret")}
             onAction={openCreate}
           />
         ) : (
@@ -206,7 +207,11 @@ export function UserSecretDefinitionsTab({ companyId }: { companyId: string }) {
                       variant="outline"
                       className={cn("text-(length:--text-micro)", secretStatusTone(definition.status))}
                     >
-                      {definition.status}
+                      {definition.status === "active"
+                        ? t("loc.g71.statusActive")
+                        : definition.status === "disabled"
+                          ? t("loc.g71.statusDisabled")
+                          : t("loc.g71.statusArchived")}
                     </Badge>
                   </div>
                   {definition.description ? (
@@ -238,17 +243,17 @@ export function UserSecretDefinitionsTab({ companyId }: { companyId: string }) {
         <DialogContent>
           <DialogHeader>
             <DialogTitle className="flex items-center gap-2">
-              {editing ? "Edit user secret" : "New user secret"}
+              {editing ? t("loc.g71.editUserSecret") : t("loc.g71.newUserSecret")}
               <UserSecretChip />
             </DialogTitle>
             <DialogDescription>
-              Members supply their own value for this credential. No value is entered here.
+              {t("loc.g71.membersSupplyOwnValue")}
             </DialogDescription>
           </DialogHeader>
 
           <div className="space-y-3">
             <div className="space-y-1">
-              <label className="text-xs font-medium text-foreground">Name</label>
+              <label className="text-xs font-medium text-foreground">{t("loc.g71.name")}</label>
               <Input
                 value={form.name}
                 onChange={(event) => {
@@ -259,12 +264,12 @@ export function UserSecretDefinitionsTab({ companyId }: { companyId: string }) {
                     key: keyDirty ? current.key : keyFromName(name),
                   }));
                 }}
-                placeholder="Personal GitHub token"
+                placeholder={t("loc.g71.personalGithubToken")}
                 autoFocus
               />
             </div>
             <div className="space-y-1">
-              <label className="text-xs font-medium text-foreground">Key</label>
+              <label className="text-xs font-medium text-foreground">{t("loc.g71.key")}</label>
               <Input
                 value={form.key}
                 onChange={(event) => {
@@ -276,35 +281,35 @@ export function UserSecretDefinitionsTab({ companyId }: { companyId: string }) {
                 disabled={Boolean(editing)}
               />
               <p className="text-(length:--text-micro) text-muted-foreground">
-                Stable identifier referenced by env bindings. {editing ? "Cannot be changed." : ""}
+                {t("loc.g71.keyHint")} {editing ? t("loc.g71.cannotBeChanged") : ""}
               </p>
             </div>
             <div className="space-y-1">
-              <label className="text-xs font-medium text-foreground">Description</label>
+              <label className="text-xs font-medium text-foreground">{t("loc.g71.description")}</label>
               <Input
                 value={form.description}
                 onChange={(event) =>
                   setForm((current) => ({ ...current, description: event.target.value }))
                 }
-                placeholder="What this credential is for"
+                placeholder={t("loc.g71.descriptionPlaceholder")}
               />
             </div>
             <div className="space-y-1">
               <label className="text-xs font-medium text-foreground">
-                Usage guidance <span className="text-muted-foreground">(optional)</span>
+                {t("loc.g71.usageGuidance")} <span className="text-muted-foreground">{t("loc.g71.optionalParens")}</span>
               </label>
               <Textarea
                 value={form.usageGuidance}
                 onChange={(event) =>
                   setForm((current) => ({ ...current, usageGuidance: event.target.value }))
                 }
-                placeholder="Tell members how to create their token, required scopes, etc."
+                placeholder={t("loc.g71.usageGuidancePlaceholder")}
                 className="min-h-(--sz-70px) text-sm"
               />
             </div>
             {editing ? (
               <div className="space-y-1">
-                <label className="text-xs font-medium text-foreground">Status</label>
+                <label className="text-xs font-medium text-foreground">{t("loc.g71.status")}</label>
                 <Select
                   value={form.status}
                   onValueChange={(status) =>
@@ -315,9 +320,9 @@ export function UserSecretDefinitionsTab({ companyId }: { companyId: string }) {
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="active">Active</SelectItem>
-                    <SelectItem value="disabled">Disabled</SelectItem>
-                    <SelectItem value="archived">Archived</SelectItem>
+                    <SelectItem value="active">{t("loc.g71.statusActive")}</SelectItem>
+                    <SelectItem value="disabled">{t("loc.g71.statusDisabled")}</SelectItem>
+                    <SelectItem value="archived">{t("loc.g71.statusArchived")}</SelectItem>
                   </SelectContent>
                 </Select>
               </div>
@@ -327,10 +332,14 @@ export function UserSecretDefinitionsTab({ companyId }: { companyId: string }) {
 
           <DialogFooter>
             <Button variant="ghost" onClick={() => setDialogOpen(false)} disabled={save.isPending}>
-              Cancel
+              {t("common.cancel")}
             </Button>
             <Button onClick={() => save.mutate()} disabled={!canSave || save.isPending}>
-              {save.isPending ? "Saving…" : editing ? "Save changes" : "Create"}
+              {save.isPending
+                ? t("loc.g71.saving")
+                : editing
+                  ? t("loc.g71.saveChanges")
+                  : t("common.create")}
             </Button>
           </DialogFooter>
         </DialogContent>
@@ -340,22 +349,22 @@ export function UserSecretDefinitionsTab({ companyId }: { companyId: string }) {
       <Dialog open={deleteTarget !== null} onOpenChange={(open) => !open && setDeleteTarget(null)}>
         <DialogContent>
           <DialogHeader>
-            <DialogTitle>Remove user secret?</DialogTitle>
+            <DialogTitle>{t("loc.g71.removeUserSecretQuestion")}</DialogTitle>
             <DialogDescription>
-              This removes the definition <span className="font-mono">{deleteTarget?.key}</span> for
-              the whole company. Existing member values become unreferenced. This cannot be undone.
+              {t("loc.g71.removeDefinitionPrefix")} <span className="font-mono">{deleteTarget?.key}</span>{" "}
+              {t("loc.g71.removeDefinitionSuffix")}
             </DialogDescription>
           </DialogHeader>
           <DialogFooter>
             <Button variant="ghost" onClick={() => setDeleteTarget(null)} disabled={remove.isPending}>
-              Cancel
+              {t("common.cancel")}
             </Button>
             <Button
               variant="destructive"
               onClick={() => deleteTarget && remove.mutate(deleteTarget)}
               disabled={remove.isPending}
             >
-              {remove.isPending ? "Removing…" : "Remove"}
+              {remove.isPending ? t("loc.g71.removing") : t("common.remove")}
             </Button>
           </DialogFooter>
         </DialogContent>
@@ -381,9 +390,9 @@ function CoverageBadge({
   return (
     <p className="mt-1 inline-flex items-center gap-1 text-(length:--text-micro) text-muted-foreground">
       <Users className="h-3 w-3" />
-      Coverage: {coverageSummaryLabel(summary)}
+      {t("loc.g71.coverage")} {coverageSummaryLabel(summary)}
       {summary && missing > 0 ? (
-        <span className={uiStyle("text-amber-600 dark:text-amber-400", "text-warning")}>· {missing} not set</span>
+        <span className={uiStyle("text-amber-600 dark:text-amber-400", "text-warning")}>· {t("loc.g71.notSetCount", { count: missing })}</span>
       ) : null}
     </p>
   );

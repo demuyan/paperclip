@@ -29,6 +29,7 @@ import {
   type SearchableSelectOption,
 } from "@/components/SearchableSelect";
 import { cn } from "@/lib/utils";
+import { t } from "@/i18n";
 
 const LATEST_VALUE = "__latest__";
 
@@ -56,7 +57,10 @@ export function AgentsUsingSkillBadge({
 }) {
   const [open, setOpen] = useState(false);
   const count = skill.usedByAgents.length;
-  const label = `${count} ${count === 1 ? "agent uses" : "agents use"} this skill`;
+  const label =
+    count === 1
+      ? t("loc.g42.agentUsesSkillOne", { count })
+      : t("loc.g42.agentUsesSkillMany", { count });
 
   return (
     <>
@@ -72,7 +76,7 @@ export function AgentsUsingSkillBadge({
         )}
       >
         <Users className="h-3.5 w-3.5" aria-hidden="true" />
-        {count} {count === 1 ? "agent" : "agents"}
+        {count === 1 ? t("loc.g42.agentCountOne", { count }) : t("loc.g42.agentCountMany", { count })}
       </button>
       <AgentsUsingSkillDialog
         open={open}
@@ -201,11 +205,11 @@ export function AgentsUsingSkillDialog({
       ]);
     },
     onError: (error) => {
-      const message = error instanceof Error ? error.message : "Failed to update agent skills.";
+      const message = error instanceof Error ? error.message : t("loc.g42.failedUpdateAgentSkills");
       toast?.pushToast({
         tone: "error",
-        title: "Update failed",
-        body: message.includes("403") ? "You don't have permission to change this agent's skills." : message,
+        get title() { return t("loc.g42.updateFailed"); },
+        body: message.includes("403") ? t("loc.g42.noPermissionChangeAgentSkills") : message,
       });
     },
   });
@@ -232,11 +236,13 @@ export function AgentsUsingSkillDialog({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-w-lg">
         <DialogHeader>
-          <DialogTitle>Agents using {skill.name}</DialogTitle>
+          <DialogTitle>{t("loc.g42.agentsUsingTitle", { name: skill.name })}</DialogTitle>
           <DialogDescription>
             {count === 0
-              ? "No agents have this skill assigned yet."
-              : `${count} ${count === 1 ? "agent has" : "agents have"} this skill in their desired set.`}
+              ? t("loc.g42.noAgentsAssigned")
+              : count === 1
+                ? t("loc.g42.agentsHaveSkillOne", { count })
+                : t("loc.g42.agentsHaveSkillMany", { count })}
           </DialogDescription>
         </DialogHeader>
 
@@ -244,8 +250,8 @@ export function AgentsUsingSkillDialog({
           {count === 0 ? (
             <div className="rounded-md border border-dashed border-border px-4 py-8 text-center text-sm text-muted-foreground">
               {canManage
-                ? "Add an agent below to assign this skill."
-                : "This skill isn't assigned to any agents."}
+                ? t("loc.g42.addAgentBelowToAssign")
+                : t("loc.g42.skillNotAssignedToAnyAgents")}
             </div>
           ) : (
             <ul className="divide-y divide-border">
@@ -340,12 +346,12 @@ function AgentRow({
 
       <div className="flex shrink-0 flex-col items-end gap-0.5">
         {!hasVersions ? (
-          <span className="text-sm text-muted-foreground" aria-label={`${agent.name} version`}>
+          <span className="text-sm text-muted-foreground" aria-label={t("loc.g42.agentVersion", { name: agent.name })}>
             —
           </span>
         ) : canManage ? (
           <select
-            aria-label={`${agent.name} skill version`}
+            aria-label={t("loc.g42.agentSkillVersion", { name: agent.name })}
             value={agent.versionId ?? LATEST_VALUE}
             disabled={busy}
             onChange={(event) =>
@@ -354,7 +360,7 @@ function AgentRow({
             className="h-8 rounded-md border border-border bg-background px-2 text-xs text-foreground disabled:opacity-60"
           >
             <option value={LATEST_VALUE}>
-              Latest{latestRevision !== null ? ` (v${latestRevision})` : ""}
+              {t("loc.g42.latest")}{latestRevision !== null ? ` (v${latestRevision})` : ""}
             </option>
             {versions.map((version) => (
               <option key={version.id} value={version.id}>
@@ -367,12 +373,14 @@ function AgentRow({
           <span className="text-xs text-muted-foreground">
             {agent.versionId
               ? `v${pinnedRevision ?? "?"}`
-              : `Latest${latestRevision !== null ? ` (v${latestRevision})` : ""}`}
+              : `${t("loc.g42.latest")}${latestRevision !== null ? ` (v${latestRevision})` : ""}`}
           </span>
         )}
         {behindLatest > 0 ? (
           <span className="text-(length:--text-nano) text-amber-500">
-            {behindLatest} version{behindLatest === 1 ? "" : "s"} behind latest
+            {behindLatest === 1
+              ? t("loc.g42.versionBehindLatestOne", { count: behindLatest })
+              : t("loc.g42.versionsBehindLatestMany", { count: behindLatest })}
           </span>
         ) : null}
       </div>
@@ -385,12 +393,12 @@ function AgentRow({
               size="sm"
               onClick={onRemove}
               disabled={busy}
-              aria-label={`Confirm removing this skill from ${agent.name}`}
+              aria-label={t("loc.g42.confirmRemoveSkillFromAgent", { name: agent.name })}
             >
-              {busy ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : "Remove"}
+              {busy ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : t("common.remove")}
             </Button>
             <Button variant="ghost" size="sm" onClick={onCancelRemove} disabled={busy}>
-              Cancel
+              {t("common.cancel")}
             </Button>
           </div>
         ) : (
@@ -400,7 +408,7 @@ function AgentRow({
             onClick={onRequestRemove}
             disabled={busy}
             className="shrink-0 text-muted-foreground hover:text-destructive"
-            aria-label={`Remove this skill from ${agent.name}`}
+            aria-label={t("loc.g42.removeSkillFromAgent", { name: agent.name })}
           >
             <Trash2 className="h-4 w-4" />
           </Button>
@@ -439,10 +447,10 @@ function AddAgentPicker({
       value=""
       groups={groups}
       loading={loading}
-      loadingMessage="Loading agents..."
-      placeholder="Add agent…"
-      searchPlaceholder="Search agents..."
-      emptyMessage="All eligible agents already have this skill."
+      loadingMessage={t("loc.g42.loadingAgents")}
+      placeholder={t("loc.g42.addAgent")}
+      searchPlaceholder={t("loc.g42.searchAgents")}
+      emptyMessage={t("loc.g42.allEligibleAgentsHaveSkill")}
       disabled={disabled}
       onValueChange={(_value, option) => {
         onSelect(option.agent);
@@ -453,7 +461,7 @@ function AddAgentPicker({
       renderValue={() => (
         <span className="flex items-center gap-1.5 text-muted-foreground">
           <Plus className="h-3.5 w-3.5" aria-hidden="true" />
-          Add agent…
+          {t("loc.g42.addAgent")}
         </span>
       )}
       renderOption={(option) => (

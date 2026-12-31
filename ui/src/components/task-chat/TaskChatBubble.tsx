@@ -1,5 +1,5 @@
 import { uiStyle } from "@/lib/ui-refresh";
-import { useTranslation } from "@/i18n";
+import { t, useTranslation } from "@/i18n";
 import { QuestionResponseSummary } from "./QuestionAnswerValue";
 import { questionSetForInteraction, questionResponseForInteraction } from "@/lib/question-card";
 import { CoordinatorRelativeTime } from "@/components/coordinator/CoordinatorRelativeTime";
@@ -149,7 +149,7 @@ function galleryItemForMedia(
     openPath: attachment?.openPath,
     downloadPath: attachment?.downloadPath,
     contentType: attachment?.contentType ?? "",
-    originalFilename: name?.trim() ? name : "image",
+    originalFilename: name?.trim() ? name : t("loc.g46.bubble.imageFallback"),
   };
 }
 
@@ -212,7 +212,7 @@ function TaskChatBubbleContent({
   item,
   animateEntry = true,
   queuedAction,
-  queuedLabel = "Queued",
+  queuedLabel = t("loc.g46.bubble.queued"),
   attachedTurn,
   afterBody,
   hideAgentIdentity = false,
@@ -262,14 +262,15 @@ function TaskChatBubbleContent({
   const isOwnMessage = isHuman && item.isCurrentUser === true;
   const sentFromIMessage = isHuman && item.sourceChannel === "imessage-photon";
   // Short notes before the timestamp: the message ran as a swarm, or came from iMessage.
+  const swarmNote = t("loc.g46.bubble.swarm");
   const footerNotes = [
-    isHuman && item.nativeCommand === "swarm" ? "Swarm" : null,
-    sentFromIMessage ? "Sent from iMessage" : null,
+    isHuman && item.nativeCommand === "swarm" ? swarmNote : null,
+    sentFromIMessage ? t("loc.g46.bubble.sentFromIMessage") : null,
   ].filter((note): note is string => note !== null);
   const footerLine = (
     <>
       {footerNotes.map((note, index) => (
-        <span key={note} data-testid={note === "Swarm" ? "task-chat-swarm-marker" : undefined}>
+        <span key={note} data-testid={note === swarmNote ? "task-chat-swarm-marker" : undefined}>
           {index > 0 ? " · " : null}{note}
         </span>
       ))}
@@ -292,7 +293,7 @@ function TaskChatBubbleContent({
     .filter((attachment) => attachment.issueCommentId === item.id)
     .map((attachment) => ({
       id: attachment.id,
-      name: attachment.originalFilename?.trim() || "attachment",
+      name: attachment.originalFilename?.trim() || t("loc.g46.bubble.attachmentFallback"),
       url: attachment.contentPath,
       contentType: attachment.contentType,
       byteSize: attachment.byteSize,
@@ -334,7 +335,7 @@ function TaskChatBubbleContent({
       )}
     >
       {item.chatMessage && <Link to={`/issues/${item.chatMessage.sourceTaskIdentifier}`} className="px-1 text-xs text-muted-foreground underline underline-offset-4">
-        From {item.chatMessage.sourceTaskIdentifier}
+        {t("loc.g46.bubble.fromTask", { id: item.chatMessage.sourceTaskIdentifier })}
       </Link>}
       {isHuman && !item.isCurrentUser && item.actorProfileAttribution ? (
         <span className="px-1" data-testid="task-chat-human-identity" data-author-user-id={item.authorUserId}>
@@ -369,7 +370,7 @@ function TaskChatBubbleContent({
           data-testid="task-chat-bubble-media"
         >
           <span className="text-xs text-muted-foreground">
-            Images · {imageRefs.length}
+            {t("loc.g46.bubble.imagesCount", { count: imageRefs.length })}
           </span>
           <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
             {imageRefs
@@ -382,7 +383,7 @@ function TaskChatBubbleContent({
                     key={ref.url}
                     type="button"
                     className="group aspect-video min-w-0 overflow-hidden rounded-md bg-muted outline-none focus-visible:ring-2 focus-visible:ring-ring"
-                    aria-label={`Open ${ref.name || `image ${index + 1}`}`}
+                    aria-label={t("loc.g46.bubble.openName", { name: ref.name || t("loc.g46.bubble.imageIndexed", { index: index + 1 }) })}
                     onClick={() => openImage(ref.url)}
                   >
                     <img
@@ -399,7 +400,7 @@ function TaskChatBubbleContent({
               <button
                 type="button"
                 className={`aspect-video min-w-0 rounded-md bg-muted ${uiStyle("text-sm font-semibold", "text-label font-label")} text-foreground outline-none focus-visible:ring-2 focus-visible:ring-ring`}
-                aria-label={`Open ${imageRefs.length - 3} more screenshots`}
+                aria-label={t("loc.g46.bubble.openMoreScreenshots", { count: imageRefs.length - 3 })}
                 onClick={() => openImage(imageRefs[3].url)}
               >
                 +{imageRefs.length - 3}
@@ -407,14 +408,14 @@ function TaskChatBubbleContent({
             ) : null}
           </div>
           <span className="truncate text-xs text-muted-foreground">
-            {imageRefs.map((ref) => ref.name || "image").join(" · ")}
+            {imageRefs.map((ref) => ref.name || t("loc.g46.bubble.imageFallback")).join(" · ")}
           </span>
         </div>
       ) : null}
       {!artifactsV1 && attachmentRefs.length > 0 ? (
         <div className="flex max-w-(--pct-85) flex-col gap-2">
           <span className="text-xs text-muted-foreground">
-            Files · {attachmentRefs.length}
+            {t("loc.g46.bubble.filesCount", { count: attachmentRefs.length })}
           </span>
           <AttachmentGroup data-testid="task-chat-bubble-attachments">
             {attachmentRefs.map((ref) => {
@@ -436,7 +437,7 @@ function TaskChatBubbleContent({
                     </AttachmentDescription>
                   </AttachmentContent>
                   <AttachmentTrigger
-                    aria-label={`Open ${ref.name}`}
+                    aria-label={t("loc.g46.bubble.openName", { name: ref.name })}
                     onClick={video ? () => openImage(ref.url) : undefined}
                     render={video ? <button type="button" /> :
                       <a
@@ -463,7 +464,7 @@ function TaskChatBubbleContent({
           data-testid="task-chat-verification-caveats"
         >
           <p className={uiStyle("font-medium text-amber-800 dark:text-amber-200", "font-medium text-warning")}>
-            Verification caveat
+            {t("loc.g46.bubble.verificationCaveat")}
           </p>
           <ul className="mt-1 space-y-1 text-muted-foreground">
             {item.verificationCaveats.map((caveat, index) => (
@@ -486,7 +487,7 @@ function TaskChatBubbleContent({
       {coordinator && recordedTimestamp && attachedTurn ? <span className="px-1 text-(length:--text-micro) text-muted-foreground"><CoordinatorRelativeTime value={recordedTimestamp!} /></span> : null}
       {item.hasContinuation ? null : item.optimistic ? (
         <span className="flex min-h-7 items-center gap-1 px-1 text-(length:--text-micro) text-muted-foreground">
-          <span>{item.optimistic === "queued" ? queuedLabel : "Sending…"}</span>
+          <span>{item.optimistic === "queued" ? queuedLabel : t("loc.g46.bubble.sending")}</span>
           {item.optimistic === "queued" ? queuedAction : null}
         </span>
       ) : attachedTurn ? (

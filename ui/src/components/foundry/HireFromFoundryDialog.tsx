@@ -42,6 +42,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { ToggleSwitch } from "@/components/ui/toggle-switch";
+import { t } from "@/i18n";
 
 const NO_MANAGER_VALUE = "__none__";
 
@@ -154,7 +155,7 @@ export function HireFromFoundryDialog({
   const hireMutation = useMutation({
     mutationFn: async () => {
       if (!activeConnection || !selectedFoundryAgent) {
-        throw new Error("Select a Microsoft Foundry agent to hire.");
+        throw new Error(t("loc.g18.selectFoundryAgentError"));
       }
       const trimmedName = agentName.trim() || selectedFoundryAgent.displayName;
       const portalUrl = sanitizeMicrosoftFoundryPortalUrl(
@@ -231,12 +232,11 @@ export function HireFromFoundryDialog({
             <div className="flex items-center gap-2">
               <Cloud className="size-4 text-muted-foreground" />
               <DialogTitle className="text-lg font-semibold tracking-tight">
-                Hire from Microsoft Foundry
+                {t("loc.g18.hireFromFoundryTitle")}
               </DialogTitle>
             </div>
             <DialogDescription className="text-xs text-muted-foreground">
-              Add a custom agent deployed in your Azure Foundry project directly
-              into your Paperclip org chart.
+              {t("loc.g18.hireFromFoundryDescription")}
             </DialogDescription>
           </div>
         </div>
@@ -245,7 +245,7 @@ export function HireFromFoundryDialog({
           {connectionsQuery.data === undefined && connectionsQuery.isPending ? (
             <div className="flex items-center gap-2 py-8 text-sm text-muted-foreground">
               <Loader2 className="size-4 animate-spin" />
-              Loading Microsoft Foundry connections…
+              {t("loc.g18.loadingFoundryConnections")}
             </div>
           ) : connectionsQuery.data === undefined && connectionsQuery.error ? (
             <div
@@ -258,17 +258,15 @@ export function HireFromFoundryDialog({
             <div className="flex flex-col items-start gap-3 rounded-lg border border-border bg-muted/30 p-5">
               <div className="space-y-1">
                 <p className="text-sm font-medium text-foreground">
-                  No Microsoft Foundry project connected yet
+                  {t("loc.g18.noFoundryProjectTitle")}
                 </p>
                 <p className="text-xs text-muted-foreground">
-                  Connect your Azure Foundry project in Apps &amp; Connections
-                  first, then return here to hire any hosted agent in two
-                  clicks.
+                  {t("loc.g18.noFoundryProjectDescription")}
                 </p>
               </div>
               <Button asChild size="sm" variant="outline" onClick={onClose}>
                 <Link to="/apps" className="no-underline">
-                  Connect Microsoft Foundry
+                  {t("loc.g18.connectMicrosoftFoundry")}
                   <ExternalLink className="size-3.5" />
                 </Link>
               </Button>
@@ -282,7 +280,7 @@ export function HireFromFoundryDialog({
                     htmlFor="foundry-project-select"
                     className="text-xs font-medium text-foreground"
                   >
-                    Microsoft Foundry project
+                    {t("loc.g18.microsoftFoundryProject")}
                   </label>
                   <Button
                     type="button"
@@ -297,7 +295,7 @@ export function HireFromFoundryDialog({
                         agentsDiscoveryQuery.isFetching && "animate-spin",
                       )}
                     />
-                    Refresh
+                    {t("common.refresh")}
                   </Button>
                 </div>
                 <Select
@@ -305,7 +303,7 @@ export function HireFromFoundryDialog({
                   onValueChange={setSelectedConnectionId}
                 >
                   <SelectTrigger id="foundry-project-select" className="w-full min-w-0">
-                    <SelectValue placeholder="Select a Microsoft Foundry project…" />
+                    <SelectValue placeholder={t("loc.g18.selectFoundryProjectPlaceholder")} />
                   </SelectTrigger>
                   <SelectContent>
                     {connections.map((conn) => {
@@ -325,12 +323,12 @@ export function HireFromFoundryDialog({
               {/* Step 2: Pick a deployed Foundry Hosted Agent */}
               <div className="space-y-2">
                 <span className="text-xs font-medium text-foreground">
-                  Deployed Foundry agents
+                  {t("loc.g18.deployedFoundryAgents")}
                 </span>
                 {agentsDiscoveryQuery.data === undefined && agentsDiscoveryQuery.isPending ? (
                   <div className="flex items-center gap-2 rounded-lg border border-border px-4 py-6 text-xs text-muted-foreground">
                     <Loader2 className="size-3.5 animate-spin" />
-                    Discovering deployed agents in {activeConnection?.projectName}…
+                    {t("loc.g18.discoveringDeployedAgents", { projectName: activeConnection?.projectName ?? "" })}
                   </div>
                 ) : agentsDiscoveryQuery.data === undefined && agentsDiscoveryQuery.error ? (
                   <div
@@ -341,14 +339,14 @@ export function HireFromFoundryDialog({
                   </div>
                 ) : discoveredAgents.length === 0 ? (
                   <div className="rounded-lg border border-border bg-muted/30 px-4 py-5 text-xs text-muted-foreground">
-                    No agents were returned by{" "}
-                    <span className="font-mono">{activeConnection?.projectName}</span>.
-                    Deploy a Hosted Agent in Microsoft Foundry and click Refresh.
+                    {t("loc.g18.noAgentsReturnedPrefix")}{" "}
+                    <span className="font-mono">{activeConnection?.projectName}</span>
+                    {t("loc.g18.noAgentsReturnedSuffix")}
                   </div>
                 ) : (
                   <div
                     role="radiogroup"
-                    aria-label="Deployed Microsoft Foundry agents"
+                    aria-label={t("loc.g18.deployedFoundryAgentsAria")}
                     className="grid gap-2"
                   >
                     {discoveredAgents.map((item) => {
@@ -414,7 +412,7 @@ export function HireFromFoundryDialog({
                         htmlFor="foundry-hire-name"
                         className="text-xs font-medium text-foreground"
                       >
-                        Agent name
+                        {t("loc.g18.agentName")}
                       </label>
                       <Input
                         id="foundry-hire-name"
@@ -428,7 +426,7 @@ export function HireFromFoundryDialog({
                         htmlFor="foundry-hire-role"
                         className="text-xs font-medium text-foreground"
                       >
-                        Role
+                        {t("loc.g18.role")}
                       </label>
                       <Select value={role} onValueChange={setRole}>
                         <SelectTrigger id="foundry-hire-role" className="w-full min-w-0">
@@ -451,7 +449,7 @@ export function HireFromFoundryDialog({
                         htmlFor="foundry-hire-reports-to"
                         className="text-xs font-medium text-foreground"
                       >
-                        Reports to
+                        {t("loc.g18.reportsTo")}
                       </label>
                       <Select
                         value={reportsTo || NO_MANAGER_VALUE}
@@ -464,7 +462,7 @@ export function HireFromFoundryDialog({
                         </SelectTrigger>
                         <SelectContent>
                           <SelectItem value={NO_MANAGER_VALUE}>
-                            No manager (top-level)
+                            {t("loc.g18.noManagerTopLevel")}
                           </SelectItem>
                           {activeManagers.map((mgr) => (
                             <SelectItem key={mgr.id} value={mgr.id}>
@@ -479,7 +477,7 @@ export function HireFromFoundryDialog({
                         htmlFor="foundry-hire-protocol"
                         className="text-xs font-medium text-foreground"
                       >
-                        Wire protocol
+                        {t("loc.g18.wireProtocol")}
                       </label>
                       <Select
                         value={protocol}
@@ -496,9 +494,9 @@ export function HireFromFoundryDialog({
                         </SelectTrigger>
                         <SelectContent>
                           <SelectItem value="responses">
-                            OpenAI Responses (SSE streaming)
+                            {t("loc.g18.protocolOpenAiResponses")}
                           </SelectItem>
-                          <SelectItem value="a2a">A2A v1.0 (Agent-to-Agent)</SelectItem>
+                          <SelectItem value="a2a">{t("loc.g18.protocolA2a")}</SelectItem>
                         </SelectContent>
                       </Select>
                     </div>
@@ -508,16 +506,16 @@ export function HireFromFoundryDialog({
                     <div className="space-y-0.5">
                       <div className="flex items-center gap-1.5 text-xs font-medium text-foreground">
                         <Wrench className="size-3.5 text-muted-foreground" />
-                        Enable Paperclip MCP Tools
+                        {t("loc.g18.enablePaperclipMcpTools")}
                       </div>
                       <p className="text-xs text-muted-foreground">
                         {protocol === "a2a"
-                          ? "Paperclip MCP tools require the Responses protocol."
-                          : "Mints a run-scoped MCP endpoint so this Foundry agent can comment on tasks, create subtasks, update status, and query company Record Databases."}
+                          ? t("loc.g18.mcpRequiresResponses")
+                          : t("loc.g18.mcpToolsDescription")}
                       </p>
                     </div>
                     <ToggleSwitch
-                      aria-label="Enable Paperclip MCP Tools"
+                      aria-label={t("loc.g18.enablePaperclipMcpTools")}
                       disabled={protocol === "a2a"}
                       checked={protocol === "responses" && enablePaperclipMcp}
                       onCheckedChange={setEnablePaperclipMcp}
@@ -545,10 +543,10 @@ export function HireFromFoundryDialog({
             {onBack ? (
               <>
                 <ArrowLeft className="size-4" />
-                Back
+                {t("common.back")}
               </>
             ) : (
-              "Cancel"
+              t("common.cancel")
             )}
           </Button>
           <Button
@@ -563,10 +561,10 @@ export function HireFromFoundryDialog({
             {hireMutation.isPending ? (
               <>
                 <Loader2 className="size-4 animate-spin" />
-                Hiring…
+                {t("loc.g18.hiring")}
               </>
             ) : (
-              "Hire agent"
+              t("loc.g18.hireAgent")
             )}
           </Button>
         </div>

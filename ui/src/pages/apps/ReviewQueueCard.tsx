@@ -1,4 +1,5 @@
 import { useMemo, useState } from "react";
+import { t } from "@/i18n";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { ArrowUpRight, Check, Loader2, MoreHorizontal, ShieldQuestion, X } from "lucide-react";
 import type { Agent, ToolActionRequestListItem } from "@paperclipai/shared";
@@ -42,7 +43,7 @@ import { usePendingToolActionRequestsQuery } from "./useReviewCount";
 export function ReviewQueueCard({
   connectionId,
   emptyState = "hidden",
-  heading = "Waiting for your OK",
+  heading = t("loc.g67.waitingForYourOk"),
   plain = false,
   layout = "queue",
 }: {
@@ -72,20 +73,20 @@ export function ReviewQueueCard({
 
   if (!selectedCompanyId) return null;
   if (query.isLoading || view.kind === "reconnecting") return null;
-  if (view.kind === "error") return <QueryErrorState error={query.error} action="load connection reviews" onRetry={view.retry} retrying={view.isFetching} />;
+  if (view.kind === "error") return <QueryErrorState error={query.error} action={t("loc.g67.loadConnectionReviewsAction")} onRetry={view.retry} retrying={view.isFetching} />;
 
   if (items.length === 0) {
     if (emptyState === "hidden") return null;
     return (
       <div className={plain ? "py-5 text-sm text-muted-foreground" : "rounded-xl border border-border bg-card p-5 text-sm text-muted-foreground"}>
-        Nothing is waiting for your OK right now.
+        {t("loc.g67.nothingWaitingForOk")}
       </div>
     );
   }
 
   if (decisions) {
     return (
-      <ul aria-label="Requests to review" className="flex flex-col gap-3">
+      <ul aria-label={t("loc.g67.requestsToReviewAria")} className="flex flex-col gap-3">
         {items.map((item) => (
           <li key={item.request.id}>
             <ReviewRow companyId={selectedCompanyId} item={item} plain={false} decision agent={item.requestedByAgentId ? agents.get(item.requestedByAgentId) ?? null : null} />
@@ -148,7 +149,7 @@ function ReviewRow({
     mutationFn: () => toolsApi.approveActionRequest(companyId, item.request.id),
     onMutate: () => setResolving("allow"),
     onSuccess: () => {
-      pushToast({ title: "Allowed once", body: `${actionLabel(item)} can run this time.`, tone: "success" });
+      pushToast({ get title() { return t("loc.g67.allowedOnce"); }, body: t("loc.g67.allowedOnceBody", { action: actionLabel(item) }), tone: "success" });
       invalidate();
     },
     onError: (error) => {
@@ -165,8 +166,8 @@ function ReviewRow({
     onMutate: () => setResolving("always"),
     onSuccess: () => {
       pushToast({
-        title: "Always allowed",
-        body: `${actionLabel(item)} won’t ask again.`,
+        get title() { return t("loc.g67.alwaysAllowed"); },
+        body: t("loc.g67.alwaysAllowedBody", { action: actionLabel(item) }),
         tone: "success",
       });
       invalidate();
@@ -183,7 +184,7 @@ function ReviewRow({
     mutationFn: () => toolsApi.declineActionRequest(companyId, item.request.id),
     onMutate: () => setResolving("decline"),
     onSuccess: () => {
-      pushToast({ title: "Declined", body: `${actionLabel(item)} won’t run.`, tone: "info" });
+      pushToast({ get title() { return t("loc.g67.declined"); }, body: t("loc.g67.declinedBody", { action: actionLabel(item) }), tone: "info" });
       invalidate();
     },
     onError: (error) => {
@@ -196,7 +197,7 @@ function ReviewRow({
   if (decision && interactionQuery.isLoading) {
     return (
       <article className="coordinator-decision-card" aria-busy="true">
-        <p className="text-sm text-muted-foreground">Loading request…</p>
+        <p className="text-sm text-muted-foreground">{t("loc.g67.loadingRequest")}</p>
       </article>
     );
   }
@@ -227,14 +228,14 @@ function ReviewRow({
     const app = item.applicationName ? humanizeConnectionDisplayName(item.applicationName) : null;
     const risk = item.riskLevel ? RISK_LABELS[item.riskLevel] : null;
     return (
-      <article className={cn("coordinator-decision-card space-y-3", ANALYTICS_MASK_CLASS)} aria-label={app ? `${action} in ${app}` : action}>
+      <article className={cn("coordinator-decision-card space-y-3", ANALYTICS_MASK_CLASS)} aria-label={app ? t("loc.g67.actionInApp", { action, app }) : action}>
         <div className="flex items-center justify-between gap-4">
-          <span className="min-w-0 truncate text-xs leading-4.5 text-muted-foreground">Approve tool access</span>
+          <span className="min-w-0 truncate text-xs leading-4.5 text-muted-foreground">{t("loc.g67.approveToolAccess")}</span>
           <div className="flex shrink-0 items-center gap-3" data-attention-context>
             {agent ? (
               <span className="inline-flex min-w-0 items-center gap-2 text-xs leading-4.5 text-muted-foreground">
                 <AgentAvatar agent={agent} size={20} />
-                <span className="truncate">from {agent.name}</span>
+                <span className="truncate">{t("loc.g67.fromAgent", { name: agent.name })}</span>
               </span>
             ) : null}
             <time className="shrink-0 text-xs leading-4.5 text-muted-foreground" dateTime={new Date(item.request.createdAt).toISOString()}>
@@ -243,14 +244,14 @@ function ReviewRow({
             {canAlwaysAllow ? (
               <DropdownMenu>
                 <DropdownMenuTrigger asChild>
-                  <Button type="button" variant="ghost" size="icon-sm" className="-mr-1.5 size-7 text-muted-foreground" aria-label={`More for ${action}`} disabled={busy}>
+                  <Button type="button" variant="ghost" size="icon-sm" className="-mr-1.5 size-7 text-muted-foreground" aria-label={t("loc.g67.moreForAction", { action })} disabled={busy}>
                     <MoreHorizontal aria-hidden />
                   </Button>
                 </DropdownMenuTrigger>
                 <DropdownMenuContent align="end" className={`w-72 ${ANALYTICS_MASK_CLASS}`}>
                   <DropdownMenuItem className="flex flex-col items-start gap-0.5 py-2" onSelect={() => alwaysAllow.mutate()}>
-                    <span className="text-sm text-foreground">Always allow</span>
-                    <span className="text-xs text-muted-foreground">This agent can run this action on this connection without asking again.</span>
+                    <span className="text-sm text-foreground">{t("loc.g67.alwaysAllow")}</span>
+                    <span className="text-xs text-muted-foreground">{t("loc.g67.alwaysAllowMenuDescription")}</span>
                   </DropdownMenuItem>
                 </DropdownMenuContent>
               </DropdownMenu>
@@ -258,9 +259,9 @@ function ReviewRow({
           </div>
         </div>
         <div className="space-y-1.5">
-          <h2>{app ? `${action} in ${app}` : action}</h2>
+          <h2>{app ? t("loc.g67.actionInApp", { action, app }) : action}</h2>
           <p className="text-sm text-muted-foreground">
-            {app ? `${action} is set to Ask first in ${app}, so it waits for your OK.` : "This action is set to Ask first, so it waits for your OK."} Allow once runs it now.
+            {app ? t("loc.g67.actionAskFirstInApp", { action, app }) : t("loc.g67.actionAskFirstDefault")} {t("loc.g67.allowOnceRunsNow")}
           </p>
         </div>
         <NeedsYouPanel>
@@ -272,23 +273,23 @@ function ReviewRow({
             />
           ) : null}
           {preview ? <div className="text-sm"><MarkdownBody>{preview}</MarkdownBody></div> : null}
-          {agent ? <NeedsYouPanelNote>Requested by {agent.name}.</NeedsYouPanelNote> : null}
+          {agent ? <NeedsYouPanelNote>{t("loc.g67.requestedBy", { name: agent.name })}</NeedsYouPanelNote> : null}
         </NeedsYouPanel>
         <DecisionCardFooter
           leading={item.request.issueId ? (
             <Link to={`/issues/${item.request.issueId}`} className="flex max-w-full min-w-0 items-center gap-1.5 text-(length:--text-compact) leading-5 text-muted-foreground hover:text-foreground">
-              <span className="min-w-0 truncate">{agent ? `Open task · Chat with ${agent.name}` : "Open task"}</span>
+              <span className="min-w-0 truncate">{agent ? t("loc.g67.openTaskChatWith", { name: agent.name }) : t("loc.g67.openTask")}</span>
               <ArrowUpRight className="size-4 shrink-0" aria-hidden />
             </Link>
           ) : undefined}
         >
           <Button type="button" variant="ghost" onClick={() => decline.mutate()} disabled={busy}>
             {resolving === "decline" ? <Loader2 className="animate-spin" aria-hidden /> : null}
-            Decline
+            {t("loc.g67.decline")}
           </Button>
           <Button type="button" onClick={() => allowOnce.mutate()} disabled={busy}>
             {resolving === "allow" || resolving === "always" ? <Loader2 className="animate-spin" aria-hidden /> : null}
-            Allow once
+            {t("loc.g67.allowOnce")}
           </Button>
         </DecisionCardFooter>
       </article>
@@ -301,10 +302,10 @@ function ReviewRow({
         <span className="font-bold text-foreground">{actionLabel(item)}</span>
         {item.applicationName && (
           <span className="text-muted-foreground">
-            in {humanizeConnectionDisplayName(item.applicationName)}
+            {t("loc.g67.inApp", { app: humanizeConnectionDisplayName(item.applicationName) })}
           </span>
         )}
-        <span className="text-xs text-muted-foreground">· asked {timeAgo(item.request.createdAt)}</span>
+        <span className="text-xs text-muted-foreground">{t("loc.g67.askedAgo", { time: timeAgo(item.request.createdAt) })}</span>
       </div>
 
       {preview ? (
@@ -313,23 +314,23 @@ function ReviewRow({
         </div>
       ) : (
         <p className="mt-1 text-sm text-muted-foreground">
-          An agent wants to run this action. Your connection policy requires approval first.
+          {t("loc.g67.agentWantsToRunAction")}
         </p>
       )}
 
-      {item.requestedByAgentId && item.connectionId && !item.request.approvalId ? <p className="mt-2 text-xs text-muted-foreground">Always allow lets this agent use this action with different arguments on this connection, within the current project when present.</p> : null}
+      {item.requestedByAgentId && item.connectionId && !item.request.approvalId ? <p className="mt-2 text-xs text-muted-foreground">{t("loc.g67.alwaysAllowScopeNote")}</p> : null}
       <div className="mt-3 flex flex-wrap items-center gap-2">
         <Button size="sm" onClick={() => allowOnce.mutate()} disabled={busy}>
           {resolving === "allow" ? <Loader2 className="mr-1.5 h-3.5 w-3.5 animate-spin" /> : <Check className="mr-1.5 h-3.5 w-3.5" />}
-          Allow once
+          {t("loc.g67.allowOnce")}
         </Button>
         {item.requestedByAgentId && item.connectionId && !item.request.approvalId ? <Button size="sm" variant="outline" onClick={() => alwaysAllow.mutate()} disabled={busy}>
           {resolving === "always" ? <Loader2 className="mr-1.5 h-3.5 w-3.5 animate-spin" /> : null}
-          Always allow
+          {t("loc.g67.alwaysAllow")}
         </Button> : null}
         <Button size="sm" variant="ghost" onClick={() => decline.mutate()} disabled={busy}>
           {resolving === "decline" ? <Loader2 className="mr-1.5 h-3.5 w-3.5 animate-spin" /> : <X className="mr-1.5 h-3.5 w-3.5" />}
-          Decline
+          {t("loc.g67.decline")}
         </Button>
       </div>
     </div>
@@ -337,13 +338,13 @@ function ReviewRow({
 }
 
 const RISK_LABELS: Record<NonNullable<ToolActionRequestListItem["riskLevel"]>, { label: string; danger: boolean }> = {
-  low: { label: "Low risk", danger: false },
-  medium: { label: "Medium risk", danger: false },
-  high: { label: "High risk", danger: true },
-  critical: { label: "Critical risk", danger: true },
-  read: { label: "Reads data", danger: false },
-  write: { label: "Changes data", danger: false },
-  destructive: { label: "Destructive", danger: true },
+  low: { get label() { return t("loc.g67.riskLow"); }, danger: false },
+  medium: { get label() { return t("loc.g67.riskMedium"); }, danger: false },
+  high: { get label() { return t("loc.g67.riskHigh"); }, danger: true },
+  critical: { get label() { return t("loc.g67.riskCritical"); }, danger: true },
+  read: { get label() { return t("loc.g67.riskRead"); }, danger: false },
+  write: { get label() { return t("loc.g67.riskWrite"); }, danger: false },
+  destructive: { get label() { return t("loc.g67.riskDestructive"); }, danger: true },
 };
 
 export function indexAgentsById<T extends { id: string }>(agents: readonly T[]): Map<string, T> {
@@ -353,7 +354,7 @@ export function indexAgentsById<T extends { id: string }>(agents: readonly T[]):
 }
 
 function actionLabel(item: ToolActionRequestListItem): string {
-  if (!item.toolTitle && !item.toolName) return "This action";
+  if (!item.toolTitle && !item.toolName) return t("loc.g67.thisAction");
   return humanizeConnectionDisplayName(item.toolName ?? "", { title: googleWorkspaceToolTitle(item.toolName ?? "", item.toolTitle) });
 }
 
@@ -362,7 +363,7 @@ function failToast(
   error: unknown,
 ) {
   pushToast({
-    title: "Couldn’t save that",
+    get title() { return t("loc.g67.couldNotSaveThat"); },
     body: describeError(error).body,
     tone: "error",
   });

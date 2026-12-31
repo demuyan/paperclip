@@ -1,5 +1,6 @@
 import { issuesApi } from "@/api/issues";
 import { errorStatus } from "@/api/errors";
+import { t } from "@/i18n";
 import { clearStagedIssueFiles, readStagedIssueFiles, writeStagedIssueFiles } from "@/lib/staged-issue-files";
 import { createUuid } from "@/lib/uuid";
 
@@ -18,7 +19,7 @@ export function questionImages(requestId: string) {
   }
   async function read(id: string) {
     const staged = (await readStagedIssueFiles(key)).find(entry => entry.id === id);
-    if (!staged) throw new Error("This screenshot is unavailable. Remove it and attach it again.");
+    if (!staged) throw new Error(t("loc.g45.screenshotUnavailable"));
     return staged.file;
   }
   async function preview(src: string) {
@@ -36,7 +37,7 @@ export function questionImages(requestId: string) {
     for (const [token, id] of text.matchAll(localImage)) {
       let url = uploaded.get(id!);
       if (!url) {
-        if (!upload) throw new Error("Image uploads are unavailable.");
+        if (!upload) throw new Error(t("loc.g45.imageUploadsUnavailable"));
         url = await upload(await read(id!));
         uploaded.set(id!, url);
       }

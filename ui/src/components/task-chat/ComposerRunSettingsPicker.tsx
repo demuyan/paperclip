@@ -58,7 +58,7 @@ const PICKER_HARNESS_LABEL_OVERRIDES: Record<string, string> = {
   aws_agentcore: "AWS AgentCore",
 };
 
-const NO_ASSIGNEE_OPTION: InlineEntityOption = { id: "", label: "No assignee", searchText: "Unassigned" };
+const NO_ASSIGNEE_OPTION: InlineEntityOption = { id: "", get label() { return t("taskChat.composer.noAssignee"); }, searchText: "Unassigned" };
 const RECENT_ASSIGNEE_LIMIT = 5;
 
 function harnessLabel(agent: Agent | undefined): string {

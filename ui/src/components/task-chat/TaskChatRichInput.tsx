@@ -45,7 +45,7 @@ export function TaskChatRichInput({
   onUploadingChange,
   ariaLabelledBy,
   testId = "task-chat-rich-input",
-  attachAriaLabel = "Attach image",
+  attachAriaLabel,
   showImageAttachControls = false,
   questionAnswer = false,
   plainText = false,
@@ -94,7 +94,7 @@ export function TaskChatRichInput({
   }
 
   async function uploadImage(file: File): Promise<string> {
-    if (!imageUploadHandler) throw new Error("Image uploads are unavailable.");
+    if (!imageUploadHandler) throw new Error(t("loc.g46.richInput.uploadsUnavailable"));
     uploadCountRef.current += 1;
     updateUploading(true);
     setUploadError(null);
@@ -104,7 +104,7 @@ export function TaskChatRichInput({
       setUploadError(
         error instanceof Error
           ? error.message
-          : "The image could not be uploaded.",
+          : t("loc.g46.richInput.uploadFailed"),
       );
       throw error;
     } finally {
@@ -117,7 +117,7 @@ export function TaskChatRichInput({
     if (!file) return;
     try {
       const url = await uploadImage(file);
-      const alt = (file.name || "image").replace(/[[\]]/g, "\\$&");
+      const alt = (file.name || t("loc.g46.bubble.imageFallback")).replace(/[[\]]/g, "\\$&");
       const markdown = `\n\n![${alt}](${url})\n\n`;
       if (editorRef.current) {
         editorRef.current.insertMarkdown(markdown);
@@ -250,7 +250,7 @@ export function TaskChatRichInput({
               "size-8 text-muted-foreground hover:text-foreground dark:hover:bg-accent",
               !questionAnswer && "-ml-3",
             )}
-            aria-label={attachAriaLabel}
+            aria-label={attachAriaLabel ?? t("loc.g46.richInput.attachImage")}
             title={t("taskChat.composer.attachImage")}
             disabled={disabled || uploading}
             onClick={() => fileInputRef.current?.click()}

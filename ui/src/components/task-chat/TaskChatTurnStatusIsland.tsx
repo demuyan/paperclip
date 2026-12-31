@@ -1,5 +1,5 @@
 import { useId, useState } from "react";
-import { useTranslation } from "@/i18n";
+import { t, useTranslation } from "@/i18n";
 import {
   CheckCircle2,
   ChevronDown,
@@ -155,10 +155,13 @@ function isProblem(step: TaskChatProtocolStep | undefined): boolean {
 
 export function taskChatTurnPlanHeadline(plan: TaskChatTurnPlanSegment): string {
   const step = plan.steps[plan.currentStepIndex];
-  if (plan.complete) return plan.steps.length === 1 ? "Step done" : `All ${plan.steps.length} steps done`;
-  if (!step) return "Plan";
-  if (isProblem(step)) return `Blocked: ${step.label}`;
-  if (step.status === "pending") return `Up next: ${step.label}`;
+  if (plan.complete)
+    return plan.steps.length === 1
+      ? t("loc.g47.stepDone")
+      : t("loc.g47.allStepsDone", { count: plan.steps.length });
+  if (!step) return t("loc.g47.plan");
+  if (isProblem(step)) return t("loc.g47.blockedWithLabel", { label: step.label });
+  if (step.status === "pending") return t("loc.g47.upNext", { label: step.label });
   return step.label;
 }
 
@@ -186,15 +189,17 @@ function checklistIcon(step: TaskChatProtocolStep) {
 }
 
 const STEP_STATUS_LABEL: Record<TaskChatProtocolStep["status"], string> = {
-  completed: "done",
-  in_progress: "in progress",
-  pending: "not started",
-  blocked: "blocked",
-  failed: "failed",
+  get completed() { return t("loc.g47.stepStatusDone"); },
+  in_progress: t("loc.g47.stepStatusInProgress"),
+  get pending() { return t("loc.g47.stepStatusNotStarted"); },
+  blocked: t("loc.g47.stepStatusBlocked"),
+  get failed() { return t("loc.g47.stepStatusFailed"); },
 };
 
 function fileCountLabel(files: number): string {
-  return `${files} ${files === 1 ? "file" : "files"} changed`;
+  return files === 1
+    ? t("loc.g47.fileCountOne", { count: files })
+    : t("loc.g47.fileCountMany", { count: files });
 }
 
 function WorkspaceStats({ workspace, compact }: { workspace: WorkspaceSegment; compact?: boolean }) {
@@ -229,7 +234,15 @@ function PlanRow({ row, onShowAll }: { row: TaskChatTurnPlanRow; onShowAll: () =
           {row.allCompleted
             ? <CheckCircle2 className="size-4 shrink-0 text-(--status-task-icon-done)" aria-hidden />
             : <Circle className="size-4 shrink-0" aria-hidden />}
-          <span>{row.count} earlier {row.count === 1 ? "step" : "steps"}{row.allCompleted ? " done" : ""}</span>
+          <span>
+            {row.count === 1
+              ? row.allCompleted
+                ? t("loc.g47.earlierStepDone", { count: row.count })
+                : t("loc.g47.earlierStep", { count: row.count })
+              : row.allCompleted
+                ? t("loc.g47.earlierStepsDone", { count: row.count })
+                : t("loc.g47.earlierSteps", { count: row.count })}
+          </span>
         </button>
       </li>
     );
@@ -239,7 +252,11 @@ function PlanRow({ row, onShowAll }: { row: TaskChatTurnPlanRow; onShowAll: () =
       <li>
         <button type="button" className={ROW_BUTTON_CLASS_NAME} onClick={onShowAll} data-testid="task-chat-turn-plan-more">
           <Circle className="size-4 shrink-0 opacity-0" aria-hidden />
-          <span>+{row.count} more {row.count === 1 ? "step" : "steps"}</span>
+          <span>
+            {row.count === 1
+              ? t("loc.g47.moreStepOne", { count: row.count })
+              : t("loc.g47.moreStepMany", { count: row.count })}
+          </span>
         </button>
       </li>
     );
@@ -306,7 +323,9 @@ export function TaskChatTurnPlan({ plan, workspace = null, defaultCollapsed = fa
         data-testid="task-chat-turn-plan-progress"
       >
         <span aria-hidden>{completed}/{total}</span>
-        <span className="sr-only">{completed} of {total} steps done</span>
+        <span className="sr-only">
+          {t("loc.g47.stepsDoneOf", { completed, total })}
+        </span>
       </span>
     </>
   );

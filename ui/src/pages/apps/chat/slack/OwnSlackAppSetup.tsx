@@ -1,4 +1,5 @@
 import { useAuthorizationWindow } from "@/hooks/useAuthorizationWindow";
+import { t } from "@/i18n";
 import { useEffect, useRef, useState } from "react";
 import { ExternalLink, Loader2 } from "lucide-react";
 import { slackRegistrationErrorMessage } from "@paperclipai/shared";
@@ -146,9 +147,9 @@ export function OwnSlackAppSetup({ endpoint, stage, disabled, saveDetails, onSav
         </Button>
         <div id="slack-configuration-token-help" className="space-y-3 pb-3 text-sm">
           <ol className="list-decimal space-y-2 pl-5">
-            <li>Slack アプリ設定で <strong>Your App Configuration Tokens</strong> を見つけ、<strong>Generate Token</strong> を選択します。</li>
+            <li>Slack アプリ設定で <strong>{t("loc.g66.yourAppConfigurationTokens")}</strong> を見つけ、<strong>{t("loc.g66.generateToken")}</strong> を選択します。</li>
             <li>ボットをインストールするワークスペースを選択します。</li>
-            <li><strong>Access Token</strong> をコピーして下に貼り付けます。</li>
+            <li><strong>{t("loc.g66.accessToken")}</strong> をコピーして下に貼り付けます。</li>
           </ol>
           <p className="text-muted-foreground">Paperclip はこのトークンを使用してアプリを作成します</p>
         </div>

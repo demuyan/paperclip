@@ -1,4 +1,9 @@
 // @vitest-environment jsdom
+import { afterAll as __i18nAfterAll, beforeAll as __i18nBeforeAll } from "vitest";
+import { i18n as __i18n } from "@/i18n";
+import { DEFAULT_LOCALE as __DEFAULT_LOCALE } from "@/i18n/locales";
+__i18nBeforeAll(async () => { await __i18n.changeLanguage("en"); });
+__i18nAfterAll(async () => { await __i18n.changeLanguage(__DEFAULT_LOCALE); });
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { flushSync } from "react-dom";
 import { createRoot, type Root } from "react-dom/client";
@@ -225,16 +230,16 @@ describe("AgentBasicsDialog single-modal New Agent flow", () => {
       );
     });
 
-    const nameInput = document.body.querySelector<HTMLInputElement>('input[placeholder="e.g. Darnold"]')!;
+    const nameInput = document.body.querySelector<HTMLInputElement>(`input[placeholder="${t("newAgent.basics.agentNamePlaceholder")}"]`)!;
     flushSync(() => setInputValue(nameInput, "Nova"));
-    flushSync(() => findButton("Choose adapter")!.click());
+    flushSync(() => findButton(t("newAgent.basics.chooseAdapter"))!.click());
 
     await vi.waitFor(() =>
       expect(document.body.querySelector('input[type="radio"][value="claude_local"]')).not.toBeNull(),
     );
     const claudeRadio = document.body.querySelector<HTMLInputElement>('input[type="radio"][value="claude_local"]')!;
     flushSync(() => claudeRadio.click());
-    flushSync(() => findButton("Next")!.click());
+    flushSync(() => findButton(t("common.next"))!.click());
 
     await vi.waitFor(() => expect(findButton(t("setupFlow.onboarding.useApiKey"))).toBeDefined());
     flushSync(() => findButton(t("setupFlow.onboarding.useApiKey"))!.click());
@@ -268,16 +273,16 @@ describe("AgentBasicsDialog single-modal New Agent flow", () => {
       );
     });
 
-    const nameInput = document.body.querySelector<HTMLInputElement>('input[placeholder="e.g. Darnold"]')!;
+    const nameInput = document.body.querySelector<HTMLInputElement>(`input[placeholder="${t("newAgent.basics.agentNamePlaceholder")}"]`)!;
     flushSync(() => setInputValue(nameInput, "OpenCoder"));
-    flushSync(() => findButton("Choose adapter")!.click());
+    flushSync(() => findButton(t("newAgent.basics.chooseAdapter"))!.click());
 
     await vi.waitFor(() =>
       expect(document.body.querySelector('input[type="radio"][value="opencode_local"]')).not.toBeNull(),
     );
     const openCodeRadio = document.body.querySelector<HTMLInputElement>('input[type="radio"][value="opencode_local"]')!;
     flushSync(() => openCodeRadio.click());
-    flushSync(() => findButton("Configure agent")!.click());
+    flushSync(() => findButton(t("newAgent.basics.configureAgent"))!.click());
 
     await vi.waitFor(() => expect(onComplete).toHaveBeenCalledOnce());
     expect(mocks.hireAgent).not.toHaveBeenCalled();
@@ -520,9 +525,9 @@ describe("AgentBasicsDialog single-modal New Agent flow", () => {
       );
     });
 
-    const nameInput = document.body.querySelector<HTMLInputElement>('input[placeholder="e.g. Darnold"]')!;
+    const nameInput = document.body.querySelector<HTMLInputElement>(`input[placeholder="${t("newAgent.basics.agentNamePlaceholder")}"]`)!;
     flushSync(() => setInputValue(nameInput, "Freebie"));
-    flushSync(() => findButton("Choose adapter")!.click());
+    flushSync(() => findButton(t("newAgent.basics.chooseAdapter"))!.click());
 
     await vi.waitFor(() =>
       expect(document.body.querySelector('input[type="radio"][value="ai_plugin:fixture.managed-ai"]')).not.toBeNull(),
@@ -532,8 +537,8 @@ describe("AgentBasicsDialog single-modal New Agent flow", () => {
     )!;
     flushSync(() => managedRadio.click());
 
-    expect(findButton("Create agent")).toBeDefined();
-    flushSync(() => findButton("Create agent")!.click());
+    expect(findButton(t("newAgent.basics.createAgent"))).toBeDefined();
+    flushSync(() => findButton(t("newAgent.basics.createAgent"))!.click());
 
     await vi.waitFor(() => expect(onComplete).toHaveBeenCalledOnce());
     expect(mocks.hireAgent).toHaveBeenCalledWith(

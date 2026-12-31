@@ -1,26 +1,27 @@
 import { InlineBanner } from "@/components/InlineBanner";
+import { t } from "@/i18n";
 import { webhookUrlWarningReason } from "@/lib/webhook-url-warning";
 
 const warnings = {
   loopback: {
-    title: "Other apps can’t reach this localhost URL",
-    message: "This address points back to the machine sending the request. Services such as GitHub can’t use it to reach Paperclip on your computer.",
+    get title() { return t("loc.g37.webhookWarningLoopbackTitle"); },
+    message: t("loc.g37.webhookWarningLoopbackMessage"),
   },
   private: {
-    title: "This webhook URL appears to be private",
-    message: "Only senders with access to this network can reach this address. Apps on the public internet, such as GitHub, usually can’t deliver webhooks here.",
+    get title() { return t("loc.g37.webhookWarningPrivateTitle"); },
+    message: t("loc.g37.webhookWarningPrivateMessage"),
   },
   tailscale: {
-    title: "This Tailscale URL may not be public",
-    message: "Tailscale Serve is private to your tailnet, even with HTTPS. Apps outside your tailnet need Tailscale Funnel or another public HTTPS address. If Funnel is already enabled for this URL, you can continue.",
+    get title() { return t("loc.g37.webhookWarningTailscaleTitle"); },
+    message: t("loc.g37.webhookWarningTailscaleMessage"),
   },
   https: {
-    title: "Use HTTPS for webhooks from other apps",
-    message: "This URL uses HTTP. Many apps require HTTPS, and HTTP does not encrypt webhook credentials or payloads.",
+    get title() { return t("loc.g37.webhookWarningHttpsTitle"); },
+    message: t("loc.g37.webhookWarningHttpsMessage"),
   },
   invalid: {
-    title: "Check the webhook URL",
-    message: "This is not a valid HTTP or HTTPS URL. Your sending app needs a complete address it can reach.",
+    get title() { return t("loc.g37.webhookWarningInvalidTitle"); },
+    message: t("loc.g37.webhookWarningInvalidMessage"),
   },
 };
 
@@ -31,8 +32,8 @@ export function WebhookUrlWarning({ url }: { url: string }) {
   return <InlineBanner tone="warning" title={warning.title}>
     <div className="space-y-2">
       <p>{warning.message}</p>
-      <p>You can continue for local or private-network use. For public senders, use a publicly reachable HTTPS URL.</p>
-      <a className="underline underline-offset-4" href="https://docs.paperclip.ing/reference/deploy/https/" target="_blank" rel="noopener noreferrer">Learn how to set up HTTPS and public access</a>
+      <p>{t("loc.g37.webhookWarningContinueNote")}</p>
+      <a className="underline underline-offset-4" href="https://docs.paperclip.ing/reference/deploy/https/" target="_blank" rel="noopener noreferrer">{t("loc.g37.webhookWarningLearnMore")}</a>
     </div>
   </InlineBanner>;
 }

@@ -1,5 +1,6 @@
 import { sanitizeMicrosoftFoundryPortalUrl } from "@paperclipai/shared";
 import { Cloud, ExternalLink } from "lucide-react";
+import { t } from "@/i18n";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 
@@ -26,7 +27,7 @@ export function FoundrySkillsNotice({
       <div className="flex flex-wrap items-center justify-between gap-3">
         <Badge variant="secondary" className="gap-1.5">
           <Cloud className="size-3" />
-          Microsoft Foundry Hosted Agent
+          {t("loc.g17.foundryHostedAgent")}
         </Badge>
         <Button asChild size="sm" variant="outline">
           <a
@@ -35,22 +36,18 @@ export function FoundrySkillsNotice({
             rel="noopener noreferrer"
             className="no-underline"
           >
-            Open in Microsoft Foundry
+            {t("loc.g17.openInMicrosoftFoundry")}
             <ExternalLink className="size-3.5" />
           </a>
         </Button>
       </div>
       <div className="space-y-1.5">
         <h3 className="text-sm font-medium text-foreground">
-          Skills are managed inside Microsoft Foundry
+          {t("loc.g17.skillsManagedInsideFoundry")}
         </h3>
         <p className="text-xs leading-relaxed text-muted-foreground">
           <span className="font-mono text-foreground">{foundryAgentName}</span>{" "}
-          runs as a custom agent hosted in your Azure Foundry project. Paperclip
-          skill bundles are not injected into external Foundry containers —
-          manage its capabilities and workflow code in Microsoft Foundry, or
-          enable Paperclip MCP Tools under Runtime so it can collaborate on
-          tasks and Record Databases.
+          {t("loc.g17.foundrySkillsNoticeBody")}
         </p>
       </div>
     </div>

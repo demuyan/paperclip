@@ -5,6 +5,7 @@ import {
   Loader2,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { t } from "@/i18n";
 
 export interface SlackAvatarProps {
   agentName: string;
@@ -33,7 +34,7 @@ export function SlackAvatarContent({
         !response.ok ||
         !response.headers.get("content-type")?.startsWith("image/png")
       )
-        throw new Error("Avatar unavailable");
+        throw new Error(t("loc.g66.avatarUnavailable"));
       const blob = await response.blob();
       const url = URL.createObjectURL(blob);
       const link = document.createElement("a");
@@ -132,14 +133,14 @@ export function SlackAvatarContent({
               から <strong>{appName}</strong> を選択します。
             </li>
             <li>
-              <strong>Basic Information</strong> を選択し、<strong>Display Information</strong> までスクロールします。
+              <strong>{t("loc.g66.basicInformation")}</strong> を選択し、<strong>{t("loc.g66.displayInformation")}</strong> までスクロールします。
             </li>
             <li>
-              <strong>App icon &amp; Preview</strong> の下でアプリアイコンをクリックし、
+              <strong>{t("loc.g66.appIconPreview")}</strong> の下でアプリアイコンをクリックし、
               <span className="break-all font-mono text-xs">{filename}</span> をアップロードします。
             </li>
             <li>
-              切り抜きを確定し、Slack で <strong>Save Changes</strong> をクリックします。
+              切り抜きを確定し、Slack で <strong>{t("loc.g66.saveChanges")}</strong> をクリックします。
             </li>
           </ol>
         </section>

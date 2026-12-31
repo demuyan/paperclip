@@ -2,6 +2,7 @@ import { useMemo, useState } from "react";
 import type { Agent, ResponsibilityHealth, ResponsibilityOverview, ResponsibilityWithRollup } from "@paperclipai/shared";
 import { Plus } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { t } from "@/i18n";
 import { Card } from "@/components/ui/card";
 import {
   groupByArea,
@@ -114,27 +115,27 @@ export function ResponsibilitiesHomeLayout({
             <div className="flex flex-wrap items-end justify-between gap-2">
               <div className="flex flex-col gap-1">
                 <h2 id="responsibilities-owned-heading" className="text-base font-semibold text-foreground">
-                  What you own
+                  {t("loc.g35.whatYouOwn")}
                 </h2>
-                <p className="text-sm text-muted-foreground">Is each one meeting its bar?</p>
+                <p className="text-sm text-muted-foreground">{t("loc.g35.isEachMeetingBar")}</p>
               </div>
               <Button size="sm" variant="ghost" onClick={onToggleLetGo} aria-pressed={includeLetGo}>
-                {includeLetGo ? "Hide let-go responsibilities" : "Show let-go responsibilities"}
+                {includeLetGo ? t("loc.g35.hideLetGo") : t("loc.g35.showLetGo")}
               </Button>
             </div>
             <ResponsibilityStandingSummary counts={overview.totals.byHealth} selected={healthFilter} onSelect={setHealthFilter} />
             <NeedsYouSection companyId={companyId} responsibilities={active} agents={agents} onNewTask={onNewTask} />
             {healthFilter ? (
               <div className="flex flex-wrap items-center gap-2 text-sm text-muted-foreground">
-                <span>Showing only {RESPONSIBILITY_HEALTH_LABEL[healthFilter].toLowerCase()}.</span>
-                <Button size="xs" variant="ghost" onClick={() => setHealthFilter(null)}>Show all</Button>
+                <span>{t("loc.g35.showingOnly", { health: RESPONSIBILITY_HEALTH_LABEL[healthFilter].toLowerCase() })}</span>
+                <Button size="xs" variant="ghost" onClick={() => setHealthFilter(null)}>{t("loc.g35.showAll")}</Button>
               </div>
             ) : null}
             {groups.length === 0 ? (
               <p className="text-sm text-muted-foreground">
                 {healthFilter
-                  ? `None of your responsibilities are ${RESPONSIBILITY_HEALTH_LABEL[healthFilter].toLowerCase()}.`
-                  : "Nothing to show."}
+                  ? t("loc.g35.noneAreHealth", { health: RESPONSIBILITY_HEALTH_LABEL[healthFilter].toLowerCase() })
+                  : t("loc.g35.nothingToShow")}
               </p>
             ) : (
               groups.map((group) => (
@@ -149,11 +150,11 @@ export function ResponsibilitiesHomeLayout({
                       </ul>
                     ) : (
                       <div className="flex flex-wrap items-center justify-between gap-2 px-5 py-4">
-                        <p className="text-sm text-muted-foreground">Nothing you own is filed here yet.</p>
+                        <p className="text-sm text-muted-foreground">{t("loc.g35.nothingFiledHere")}</p>
                         {group.area ? (
                           <Button size="sm" variant="ghost" onClick={() => onAddResponsibility(group.area!.id)}>
                             <Plus aria-hidden="true" />
-                            Add a responsibility here
+                            {t("loc.g35.addResponsibilityHere")}
                           </Button>
                         ) : null}
                       </div>
@@ -163,7 +164,7 @@ export function ResponsibilitiesHomeLayout({
               ))
             )}
             {includeLetGo && !hasLetGo ? (
-              <p className="text-xs text-muted-foreground">You have not let go of any responsibilities.</p>
+              <p className="text-xs text-muted-foreground">{t("loc.g35.noLetGo")}</p>
             ) : null}
             {healthFilter ? null : <OtherAreas areas={otherAreas} actions={areaActions} />}
           </section>

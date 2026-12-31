@@ -6,42 +6,43 @@ import { Button } from "@/components/ui/button";
 import { ToolbarSearch } from "@/components/ToolbarSearch";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { cn } from "@/lib/utils";
+import { t } from "@/i18n";
 
 export const ARTIFACT_KIND_FILTERS: { value: ArtifactKindFilter; label: string }[] = [
-  { value: "all", label: "All" },
-  { value: "image", label: "Images" },
-  { value: "video", label: "Videos" },
-  { value: "document", label: "Documents" },
-  { value: "text", label: "Text" },
-  { value: "file", label: "Files" },
+  { value: "all", get label() { return t("loc.g08.artifactsToolbar.kindAll"); } },
+  { value: "image", get label() { return t("loc.g08.artifactsToolbar.kindImages"); } },
+  { value: "video", get label() { return t("loc.g08.artifactsToolbar.kindVideos"); } },
+  { value: "document", get label() { return t("loc.g08.artifactsToolbar.kindDocuments"); } },
+  { value: "text", get label() { return t("loc.g08.artifactsToolbar.kindText"); } },
+  { value: "file", get label() { return t("loc.g08.artifactsToolbar.kindFiles"); } },
 ];
 
 export const ARTIFACT_GROUP_OPTIONS: { value: ArtifactGroupBy; label: string }[] = [
-  { value: "none", label: "None" },
-  { value: "task", label: "Task" },
-  { value: "parent_task", label: "Parent task" },
+  { value: "none", get label() { return t("loc.g08.artifactsToolbar.groupNone"); } },
+  { value: "task", get label() { return t("loc.g08.artifactsToolbar.groupTask"); } },
+  { value: "parent_task", get label() { return t("loc.g08.artifactsToolbar.groupParentTask"); } },
 ];
 
 export function artifactGroupByLabel(value: ArtifactGroupBy): string {
-  return ARTIFACT_GROUP_OPTIONS.find((option) => option.value === value)?.label ?? "None";
+  return ARTIFACT_GROUP_OPTIONS.find((option) => option.value === value)?.label ?? t("loc.g08.artifactsToolbar.groupNone");
 }
 
 /** Canonical collection filters; compact standalone, standard in the toolbar. */
 export function ArtifactKindFilters({ kind, onKindChange, size = "compact" }: { kind: ArtifactKindFilter; onKindChange: (value: ArtifactKindFilter) => void; size?: TabSize }) {
-  return <TabFilters items={ARTIFACT_KIND_FILTERS} value={kind} onValueChange={onKindChange} size={size} label="Filter artifacts by type" />;
+  return <TabFilters items={ARTIFACT_KIND_FILTERS} value={kind} onValueChange={onKindChange} size={size} label={t("loc.g08.artifactsToolbar.filterByType")} />;
 }
 
 export type ArtifactsLayout = "grid" | "compact" | "list";
 
 const LAYOUTS: { value: ArtifactsLayout; label: string; icon: LucideIcon }[] = [
-  { value: "grid", label: "Grid view", icon: LayoutGrid },
-  { value: "compact", label: "Compact grid view", icon: Grid3x3 },
-  { value: "list", label: "List view", icon: List },
+  { value: "grid", get label() { return t("loc.g08.artifactsToolbar.gridView"); }, icon: LayoutGrid },
+  { value: "compact", get label() { return t("loc.g08.artifactsToolbar.compactGridView"); }, icon: Grid3x3 },
+  { value: "list", get label() { return t("loc.g08.artifactsToolbar.listView"); }, icon: List },
 ];
 
 export function ArtifactLayoutToggle({ layout, onLayoutChange }: { layout: ArtifactsLayout; onLayoutChange: (layout: ArtifactsLayout) => void }) {
   return (
-    <div className="design-view-toggle" role="group" aria-label="Artifact layout" data-testid="artifact-layout-toggle">
+    <div className="design-view-toggle" role="group" aria-label={t("loc.g08.artifactsToolbar.artifactLayout")} data-testid="artifact-layout-toggle">
       {LAYOUTS.map(({ value, label, icon: Icon }) => (
           <Button key={value} type="button" size="icon-sm" variant={layout === value ? "secondary" : "ghost"} className="design-toolbar-icon" onClick={() => onLayoutChange(value)} title={label} aria-label={label} aria-pressed={layout === value} data-testid={`artifact-layout-${value}`}>
             <Icon aria-hidden />
@@ -67,9 +68,9 @@ export interface ArtifactsToolbarProps {
 export function ArtifactsToolbar({ query: draftQuery, onQueryChange: setDraftQuery, groupBy, onGroupByChange: selectGroupBy, kind, onKindChange: selectKind, filters, viewControls }: ArtifactsToolbarProps) {
   const grouping = groupBy !== "none";
   return (
-    <div data-canonical-toolbar="artifacts" role="toolbar" aria-label="Artifacts controls" className="flex flex-col items-start gap-4">
+    <div data-canonical-toolbar="artifacts" role="toolbar" aria-label={t("loc.g08.artifactsToolbar.artifactsControls")} className="flex flex-col items-start gap-4">
       <div className="design-toolbar-controls flex w-full flex-wrap items-center gap-4">
-        <ToolbarSearch query={draftQuery} onQueryChange={setDraftQuery} label="Search artifacts" placeholder="Search artifacts…" clearLabel="Clear artifact search" />
+        <ToolbarSearch query={draftQuery} onQueryChange={setDraftQuery} label={t("loc.g08.artifactsToolbar.searchArtifacts")} placeholder={t("loc.g08.artifactsToolbar.searchArtifactsPlaceholder")} clearLabel={t("loc.g08.artifactsToolbar.clearArtifactSearch")} />
 
         {viewControls ?? <DropdownMenu>
           <DropdownMenuTrigger asChild>
@@ -77,8 +78,8 @@ export function ArtifactsToolbar({ query: draftQuery, onQueryChange: setDraftQue
               type="button"
               variant="outline"
               size="icon"
-              aria-label={`Group artifacts (currently ${artifactGroupByLabel(groupBy)})`}
-              title="Group artifacts"
+              aria-label={t("loc.g08.artifactsToolbar.groupArtifactsCurrently", { current: artifactGroupByLabel(groupBy) })}
+              title={t("loc.g08.artifactsToolbar.groupArtifacts")}
               data-testid="artifact-group-control"
               data-group-by={groupBy}
               data-active={grouping}
@@ -88,7 +89,7 @@ export function ArtifactsToolbar({ query: draftQuery, onQueryChange: setDraftQue
             </Button>
           </DropdownMenuTrigger>
           <DropdownMenuContent align="end" className="w-44">
-            <DropdownMenuLabel>Group by</DropdownMenuLabel>
+            <DropdownMenuLabel>{t("loc.g08.artifactsToolbar.groupBy")}</DropdownMenuLabel>
             {ARTIFACT_GROUP_OPTIONS.map((option) => (
               <DropdownMenuItem
                 key={option.value}

@@ -1,3 +1,4 @@
+import { t } from "@/i18n";
 import { TaskChatRunnerTimeline } from "./TaskChatRunnerTimeline";
 import { groupImageResources } from "./image-resources";
 import { useState, type ReactNode } from "react";
@@ -38,7 +39,9 @@ export function turnSummaryMetrics(
   if (summary.durationLabel) parts.push(summary.durationLabel);
   if (summary.toolCount > 0)
     parts.push(
-      `${summary.toolCount} tool${summary.toolCount === 1 ? "" : "s"}`,
+      summary.toolCount === 1
+        ? t("loc.g78.toolCountOne")
+        : t("loc.g78.toolCountMany", { count: summary.toolCount }),
     );
   if (summary.added > 0 || summary.removed > 0)
     parts.push(`+${summary.added} −${summary.removed}`);
@@ -49,7 +52,7 @@ export function turnSummaryMetrics(
 /** "✓ Worked · 38s · 3 tools · +34 −3 · 12.3k tokens" (parts omitted when unknown). */
 export function turnSummaryText(summary: TaskChatTurnItem["summary"]): string {
   const metrics = turnSummaryMetrics(summary);
-  const label = summary.failed ? "Stopped" : "Worked";
+  const label = summary.failed ? t("loc.g78.stopped") : t("loc.g78.worked");
   return metrics ? `${label} · ${metrics}` : label;
 }
 
@@ -102,12 +105,12 @@ export function TaskChatTurn({
             status={item.summary.failed ? "failed" : "succeeded"}
             startedAtMs={null}
             statusContent={!item.historical && <span className="min-w-0 truncate text-sm text-muted-foreground">
-              {item.continuedAfterSteering && (completed ? "Continued after steering" : "Continued after steering · ")}
+              {item.continuedAfterSteering && <>{t("loc.g78.continuedAfterSteering")}{completed ? null : " · "}</>}
               {completed ? null : item.summary.durationLabel
-                ? `${item.summary.failed ? "Stopped" : "Worked"} for ${item.summary.durationLabel}`
+                ? t(item.summary.failed ? "loc.g78.stoppedFor" : "loc.g78.workedFor", { duration: item.summary.durationLabel })
                 : item.summary.failed
-                  ? "Stopped"
-                  : "Worked"}
+                  ? t("loc.g78.stopped")
+                  : t("loc.g78.worked")}
             </span>}
           />
         </div> : null}
@@ -182,11 +185,11 @@ export function TaskChatTurn({
         <SummaryIcon className="h-3.5 w-3.5 shrink-0" />
       ) : null}
       <span>
-        {item.historical ? "Activity" : item.standaloneHeader && item.summary.durationLabel
-          ? `${item.summary.failed ? "Stopped" : "Worked"} for ${item.summary.durationLabel}`
+        {item.historical ? t("loc.g78.activity") : item.standaloneHeader && item.summary.durationLabel
+          ? t(item.summary.failed ? "loc.g78.stoppedFor" : "loc.g78.workedFor", { duration: item.summary.durationLabel })
           : item.summary.failed
-            ? "Stopped"
-            : "Worked"}
+            ? t("loc.g78.stopped")
+            : t("loc.g78.worked")}
       </span>
       {!item.standaloneHeader && turnSummaryMetrics(item.summary) ? (
         // Time/tools/tokens is demoted, not deleted (PAP-502): it stays in the

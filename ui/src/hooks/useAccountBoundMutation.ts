@@ -12,6 +12,7 @@ import {
 } from "@tanstack/react-query";
 import { PendingSendAccountChangedError } from "@/lib/pending-send";
 import { bindAccount } from "@/lib/account-scope";
+import { t } from "@/i18n";
 
 export function useCurrentAccountGuard(): () => boolean {
   const client = useContext(QueryClientContext);
@@ -44,7 +45,7 @@ export function useAccountBoundMutation<TData = unknown, TError = DefaultError, 
         }
       };
       assertCurrentAccount();
-      if (!operation.mutationFn) throw new Error("Missing account-bound mutation function");
+      if (!operation.mutationFn) throw new Error(t("loc.g56.missingAccountBoundMutation"));
       const result = await operation.mutationFn(input, { ...context, assertCurrentAccount });
       assertCurrentAccount();
       return result;

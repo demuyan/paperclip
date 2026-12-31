@@ -1,4 +1,5 @@
 import { useLayoutEffect, useRef } from "react";
+import { t } from "@/i18n";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   AGENT_DETAIL_STALE_TIME_MS,
@@ -12,18 +13,18 @@ import { Badge } from "./ui/badge";
 import { Button } from "./ui/button";
 
 const phases = {
-  preparing: ["Preparing agent", "Required resources are being prepared. Work stays queued."],
-  verifying: ["Verifying agent", "The agent's environment is starting and its configuration is being checked. This can take a few minutes. Work stays queued."],
-  pausing: ["Pausing agent"],
-  resuming: ["Resuming agent"],
-  terminating: ["Terminating agent", "Stopping execution before resource cleanup."],
-  cleaning_up: ["Cleaning up agent", "Required resources are being removed. Termination is not complete."],
+  preparing: [t("loc.g04.phasePreparing"), t("loc.g04.phasePreparingDescription")],
+  verifying: [t("loc.g04.phaseVerifying"), t("loc.g04.phaseVerifyingDescription")],
+  pausing: [t("loc.g04.phasePausing")],
+  resuming: [t("loc.g04.phaseResuming")],
+  terminating: [t("loc.g04.phaseTerminating"), t("loc.g04.phaseTerminatingDescription")],
+  cleaning_up: [t("loc.g04.phaseCleaningUp"), t("loc.g04.phaseCleaningUpDescription")],
 } satisfies Partial<Record<AgentLifecycleState, [string, string?]>>;
 
 const failedPhases = {
-  preparing: "Agent preparation failed", verifying: "Agent verification failed",
-  pausing: "Agent pause failed", resuming: "Agent resume failed",
-  terminating: "Agent termination failed", cleaning_up: "Agent cleanup failed",
+  get preparing() { return t("loc.g04.phasePreparingFailed"); }, verifying: t("loc.g04.phaseVerifyingFailed"),
+  get pausing() { return t("loc.g04.phasePausingFailed"); }, resuming: t("loc.g04.phaseResumingFailed"),
+  get terminating() { return t("loc.g04.phaseTerminatingFailed"); }, cleaning_up: t("loc.g04.phaseCleaningUpFailed"),
 };
 
 function pendingPhase(state?: AgentLifecycleState) {
@@ -125,11 +126,11 @@ export function AgentPausePill({ state }: { state?: PauseState }) {
 
   return (
     <span role="status" aria-live="polite" className="relative inline-flex shrink-0 items-center">
-      <span className="sr-only">{state === "paused" ? "Paused" : state && phases[state][0]}</span>
+      <span className="sr-only">{state === "paused" ? t("loc.g04.paused") : state && phases[state][0]}</span>
       <span ref={shell} aria-hidden="true" data-visible={Boolean(state)}
         className="agent-pause-status relative inline-flex h-6 min-w-6 items-center overflow-hidden rounded-full bg-secondary px-2 text-xs font-medium whitespace-nowrap text-secondary-foreground">
         {(["pausing", "paused", "resuming"] as const).map((phase) => {
-          const label = phase === "paused" ? "Paused" : phases[phase][0];
+          const label = phase === "paused" ? t("loc.g04.paused") : phases[phase][0];
           const Icon = phase === "paused" ? Pause : Loader2;
           return (
             <span key={phase} data-active={phase === state} className="agent-pause-label absolute inset-y-0 left-2 flex w-max items-center gap-1">
@@ -153,7 +154,7 @@ export function AgentLifecycleStatus({ agent, onRetry, retryPending, refreshErro
   const phase = inline ? undefined : pendingPhase(agent.lifecycleState);
   if (!phase && !refreshError) return null;
   return <div role="status" aria-live="polite" className="space-y-2 text-sm">
-    {refreshError && <p className="text-destructive">Could not refresh agent lifecycle status.</p>}
+    {refreshError && <p className="text-destructive">{t("loc.g04.refreshLifecycleFailed")}</p>}
     {phase && <div className="flex flex-wrap items-center gap-2">
       <Badge variant={agent.lifecycleError ? "destructive" : "secondary"}>
         {!agent.lifecycleError && <Loader2 aria-hidden="true" className="mr-1 size-3 animate-spin motion-reduce:animate-none" />}
@@ -164,11 +165,11 @@ export function AgentLifecycleStatus({ agent, onRetry, retryPending, refreshErro
     {phase && agent.lifecycleError && <div className="flex flex-wrap items-center gap-2 text-destructive">
       <span>{agent.lifecycleError}</span>
       <Button variant="outline" size="sm" disabled={retryPending} onClick={onRetry}>
-        {retryPending ? "Retrying…" : "Retry now"}
+        {retryPending ? t("loc.g04.retrying") : t("loc.g04.retryNow")}
       </Button>
     </div>}
     {phase && agent.lifecycleError && <p className="text-muted-foreground">{agent.lifecycleState === "verifying" || agent.lifecycleState === "resuming"
-      ? "Retry now checks the saved configuration again immediately."
-      : "Paperclip retries automatically; Retry now checks again immediately."}</p>}
+      ? t("loc.g04.retryNowChecksConfig")
+      : t("loc.g04.retryNowAutomatic")}</p>}
   </div>;
 }

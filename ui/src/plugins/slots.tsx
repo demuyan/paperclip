@@ -45,6 +45,7 @@ import { queryViewKind } from "@/components/QueryView";
 import { queryKeys } from "@/lib/queryKeys";
 import { rememberPluginModuleUrl } from "@/lib/plugin-module-origins";
 import { cn } from "@/lib/utils";
+import { t } from "@/i18n";
 import { PluginBridgeContext } from "./bridge";
 import { slotContextToHostContext, type PluginSlotContext } from "./slotContext";
 import { PluginWebComponentMount } from "./webComponentMount";
@@ -787,7 +788,7 @@ class PluginSlotErrorBoundary extends Component<PluginSlotErrorBoundaryProps, Pl
       if (this.props.fallback !== undefined) return this.props.fallback;
       return (
         <div className={cn("rounded-md border border-destructive/30 bg-destructive/5 px-2 py-1 text-xs text-destructive", this.props.className)}>
-          {this.props.slot.pluginDisplayName}: failed to render
+          {this.props.slot.pluginDisplayName}: {t("loc.g73.launchers.failedToRender")}
         </div>
       );
     }

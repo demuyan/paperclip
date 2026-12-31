@@ -1,4 +1,5 @@
 import { useMemo } from "react";
+import { t } from "@/i18n";
 import { SearchableSelect } from "@/components/SearchableSelect";
 import {
   buildReusableExecutionWorkspaceOptionGroups,
@@ -28,7 +29,7 @@ export function ReusableExecutionWorkspaceSelect<TWorkspace extends ReusableExec
   value,
   workspaces,
   onValueChange,
-  placeholder = "Choose an existing workspace",
+  placeholder = t("loc.g37.chooseExistingWorkspace"),
   loading = false,
   error = false,
   disabled = false,
@@ -44,9 +45,9 @@ export function ReusableExecutionWorkspaceSelect<TWorkspace extends ReusableExec
       groups={groups}
       onValueChange={onValueChange}
       placeholder={placeholder}
-      searchPlaceholder="Search workspaces..."
-      emptyMessage={error ? "Workspaces failed to load." : "No matching workspaces."}
-      loadingMessage="Loading workspaces..."
+      searchPlaceholder={t("loc.g37.searchWorkspaces")}
+      emptyMessage={error ? t("loc.g37.workspacesLoadFailed") : t("loc.g37.noMatchingWorkspaces")}
+      loadingMessage={t("loc.g37.loadingWorkspaces")}
       loading={loading}
       disabled={disabled}
       className={className}

@@ -649,7 +649,7 @@ export function OnboardingRoutePage() {
                     : openOnboarding()
               }
             >
-              {matchedCompany ? "Add Agent" : "Start Onboarding"}
+              {matchedCompany ? t("loc.g76.addAgent") : t("loc.g76.startOnboarding")}
             </Button>
           )}
         </div>

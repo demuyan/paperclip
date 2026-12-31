@@ -4,6 +4,7 @@ import { ChevronRight, Plus } from "lucide-react";
 import { AgentAvatar } from "@/components/AgentAvatar";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
+import { t } from "@/i18n";
 import {
   outlineV2Groups,
   outlineV2Href,
@@ -55,7 +56,7 @@ function RoutineAgentAvatars({
     <span
       className="pointer-events-none flex shrink-0 items-center gap-1"
       role="img"
-      aria-label={`Routine agents: ${names.join(", ")}`}
+      aria-label={t("loc.g34.routineAgents", { names: names.join(", ") })}
       title={names.join(", ")}
       data-routine-agents={agentIds.join(",")}
     >
@@ -79,7 +80,7 @@ function OutlineV2Row({
   agentsById: ReadonlyMap<string, Agent>;
 }) {
   const routineAgentIds = responsibility.rollup.routines > 0 ? responsibility.rollup.routineAgentIds : [];
-  const routineAgentNames = routineAgentIds.map((id) => agentsById.get(id)?.name ?? "An agent");
+  const routineAgentNames = routineAgentIds.map((id) => agentsById.get(id)?.name ?? t("loc.g34.anAgent"));
   return (
     <li
       data-responsibility-id={responsibility.id}
@@ -87,7 +88,7 @@ function OutlineV2Row({
     >
       <Link
         to={outlineV2Href(responsibility.id)}
-        title={routineAgentNames.length > 0 ? `Routine agents: ${routineAgentNames.join(", ")}` : undefined}
+        title={routineAgentNames.length > 0 ? t("loc.g34.routineAgents", { names: routineAgentNames.join(", ") }) : undefined}
         className="min-w-0 flex-1 break-words after:absolute after:inset-0 focus-visible:outline-none focus-visible:after:ring-2 focus-visible:after:ring-inset focus-visible:after:ring-ring"
       >
         {outlineV2Line(responsibility)}
@@ -115,7 +116,7 @@ function OutlineV2Area({
   onToggle: () => void;
   onAdd: () => void;
 }) {
-  const name = group.area?.title ?? "No area";
+  const name = group.area?.title ?? t("loc.g34.noArea");
   const listId = `outline-v2-area-${group.key}`;
   const canAdd = group.area?.status !== "archived";
   return (
@@ -143,7 +144,7 @@ function OutlineV2Area({
             size="icon-xs"
             variant="ghost"
             className="relative z-10 text-muted-foreground"
-            aria-label={`Add a responsibility to ${name}`}
+            aria-label={t("loc.g34.addResponsibilityTo", { area: name })}
             onClick={onAdd}
           >
             <Plus aria-hidden="true" />
@@ -163,7 +164,7 @@ function OutlineV2Area({
             onClick={onAdd}
             className="block w-full border-t border-border py-3 pl-11 pr-5 text-left text-sm text-muted-foreground transition-colors hover:bg-accent/50 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
           >
-            Add a responsibility
+            {t("loc.g34.addResponsibility")}
           </button>
         ) : null}
       </div>
@@ -252,26 +253,26 @@ export function DashboardOutlineV2({
         <div className="flex flex-wrap items-center gap-2 text-sm text-muted-foreground" role="status" data-outline-v2-no-match="">
           <span>
             {routineFilter === "all"
-              ? `Nothing matches “${query}”.`
-              : `Nothing matches “${query}” with this filter.`}
+              ? t("loc.g34.nothingMatches", { query })
+              : t("loc.g34.nothingMatchesFilter", { query })}
           </span>
           {routineFilter !== "all" && onClearFilter ? (
-            <Button type="button" size="xs" variant="ghost" onClick={onClearFilter}>Clear filter</Button>
+            <Button type="button" size="xs" variant="ghost" onClick={onClearFilter}>{t("loc.g34.clearFilter")}</Button>
           ) : null}
         </div>
       ) : routineFilter !== "all" ? (
         <div className="flex flex-wrap items-center gap-2 text-sm text-muted-foreground" role="status" data-outline-v2-no-match="">
           <span>
             {routineFilter === "has_routines"
-              ? "None of your responsibilities have routines yet."
-              : "Every responsibility has at least one routine."}
+              ? t("loc.g34.noRoutinesYet")
+              : t("loc.g34.everyHasRoutine")}
           </span>
           {onClearFilter ? (
-            <Button type="button" size="xs" variant="ghost" onClick={onClearFilter}>Clear filter</Button>
+            <Button type="button" size="xs" variant="ghost" onClick={onClearFilter}>{t("loc.g34.clearFilter")}</Button>
           ) : null}
         </div>
       ) : (
-        <p className="text-sm text-muted-foreground">No areas yet.</p>
+        <p className="text-sm text-muted-foreground">{t("loc.g34.noAreasYet")}</p>
       )}
       <DashboardEditModule
         companyId={companyId}

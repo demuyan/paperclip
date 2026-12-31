@@ -736,14 +736,15 @@ export function TaskChatComposer({
   const assigneeAgentName = assigneeAgentId
     ? (agentMap?.get(assigneeAgentId)?.name ?? modelAgents?.get(assigneeAgentId)?.name)
     : undefined;
+  const unassignedLabel = t("loc.g46.composer.unassigned");
   const assigneeLabel =
     reassignOptions?.find((o) => o.id === assigneeValue)?.label
     ?? assigneeAgentName
-    ?? "Unassigned";
+    ?? unassignedLabel;
   const assigneeName =
-    assigneeLabel === "Unassigned" ? "the agent" : assigneeLabel;
+    assigneeLabel === unassignedLabel ? t("loc.g46.composer.theAgent") : assigneeLabel;
   const effectivePlaceholder = queuedEdit
-    ? "Edit queued message…"
+    ? t("loc.g46.composer.editQueuedMessage")
     : (placeholder ?? modePlaceholder(pendingMode, assigneeName, mobile));
   const goalUnavailable = runnerGoalCapability?.availability !== "available";
   const hasRunnerGoalCapability = runnerGoalCapability !== null;
@@ -758,8 +759,8 @@ export function TaskChatComposer({
         id: "action:new",
         kind: "action",
         command: "new",
-        name: "New session",
-        description: "Start fresh context here, preserving conversation history.",
+        get name() { return t("loc.g46.composer.newSession"); },
+        description: t("loc.g46.composer.newSessionDescription"),
         aliases: ["new"],
         disabled,
       }];
@@ -768,8 +769,8 @@ export function TaskChatComposer({
       id: "action:plan",
       kind: "action",
       command: "plan",
-      name: "Plan",
-      description: "Plan before acting. Nothing changes until you accept the plan.",
+      get name() { return t("loc.g46.composer.planCommand"); },
+      description: t("loc.g46.composer.planCommandDescription"),
       aliases: ["plan", "planning"],
     };
     if (hasCreation) {
@@ -779,16 +780,16 @@ export function TaskChatComposer({
       id: "action:goal",
       kind: "action",
       command: "goal",
-      name: "Goal",
+      get name() { return t("loc.g46.composer.goalCommand"); },
       description:
         !hasRunnerGoalCapability || runnerGoalVerified === false
-          ? "Support will be verified when the session starts."
-          : "Pursue work across turns.",
+          ? t("loc.g46.composer.goalVerificationDescription")
+          : t("loc.g46.composer.goalDescription"),
       aliases: ["goal", "pursue", "continue"],
       disabled: goalUnavailable && hasRunnerGoalCapability,
       disabledReason:
         runnerGoalReason ??
-        "Session goals are unsupported by this agent.",
+        t("loc.g46.composer.goalsUnsupported"),
     };
     // A queued edit keeps its exact text, so /plan cannot select Plan mode there.
     return hasWorkModeChange && !hasQueuedEdit
@@ -842,9 +843,9 @@ export function TaskChatComposer({
       const url = onAttachImage
         ? attachment?.contentPath
         : await onImageUpload?.(file);
-      if (!url) throw new Error("Upload did not return a file URL");
+      if (!url) throw new Error(t("loc.g46.composer.uploadNoUrl"));
       if (!attachmentsRef.current.some((item) => item.id === id))
-        throw new Error("Attachment was removed");
+        throw new Error(t("loc.g46.composer.attachmentRemoved"));
       setAttachments((prev) =>
         prev.map((item) =>
           item.id === id
@@ -865,7 +866,7 @@ export function TaskChatComposer({
             ? {
                 ...item,
                 status: "error",
-                error: describeError(err, { action: "upload the file" }).body,
+                error: describeError(err, { get action() { return t("loc.g46.composer.actionUploadFile"); } }).body,
                 file,
               }
             : item,
@@ -890,7 +891,7 @@ export function TaskChatComposer({
               ? {
                   ...item,
                   status: "error",
-                  error: "This file type cannot be attached here",
+                  get error() { return t("loc.g46.composer.fileTypeUnsupported"); },
                 }
               : item,
           ),
@@ -899,7 +900,7 @@ export function TaskChatComposer({
       }
       const attachment = await onAttachImage(file);
       if (!attachment?.contentPath)
-        throw new Error("Upload did not return a file URL");
+        throw new Error(t("loc.g46.composer.uploadNoUrl"));
       const name = attachment?.originalFilename ?? file.name;
       setAttachments((prev) =>
         prev.map((item) =>
@@ -921,7 +922,7 @@ export function TaskChatComposer({
             ? {
                 ...item,
                 status: "error",
-                error: describeError(err, { action: "upload the file" }).body,
+                error: describeError(err, { get action() { return t("loc.g46.composer.actionUploadFile"); } }).body,
                 file,
               }
             : item,
@@ -1044,7 +1045,7 @@ export function TaskChatComposer({
     if (creation) {
       // A swarm is started from a comment on an existing task; never create an ordinary task from it.
       if (parseSwarmCommand(bodyRef.current)) {
-        setActionError("Create the task first, then send /swarm in a comment on it.");
+        setActionError(t("loc.g46.composer.swarmNeedsTask"));
         return;
       }
       // Only a composer that offers Plan mode reads /plan; elsewhere it stays text.
@@ -1064,7 +1065,7 @@ export function TaskChatComposer({
       try {
         await creation.onSubmit(plan.kind === "send" ? plan.text : bodyRef.current, plan.kind === "send" ? "planning" : pendingMode, runSettings);
       } catch (error) {
-        setActionError(describeError(error, { action: "create the task" }).body);
+        setActionError(describeError(error, { get action() { return t("loc.g46.composer.actionCreateTask"); } }).body);
       } finally {
         submittingRef.current = false;
         setSubmitting(false);
@@ -1098,11 +1099,11 @@ export function TaskChatComposer({
     // A queued edit keeps its exact text; everywhere else a leading /swarm is a request.
     const swarmCommand = queuedEdit ? null : parseSwarmCommand(submittedBody);
     if (swarmCommand && !swarmCommand.request) {
-      setActionError("Write what the swarm should do after /swarm.");
+      setActionError(t("loc.g46.composer.swarmNeedsRequest"));
       return;
     }
     if (swarmCommand && swarmCommand.request.length > SWARM_REQUEST_MAX_CHARS) {
-      setActionError(`This swarm request is too long. Keep what follows /swarm under ${SWARM_REQUEST_MAX_CHARS.toLocaleString("en-US")} characters.`);
+      setActionError(t("loc.g46.composer.swarmTooLong", { max: SWARM_REQUEST_MAX_CHARS.toLocaleString("en-US") }));
       return;
     }
     const swarmSettingsRefusal = swarmCommand ? swarmRunSettingsRefusal(runSettings) : null;
@@ -1111,7 +1112,7 @@ export function TaskChatComposer({
       return;
     }
     if (swarmCommand && showAssignee && assigneeValue !== currentAssigneeValue) {
-      setActionError("Send /swarm without changing the assignee.");
+      setActionError(t("loc.g46.composer.swarmNoAssigneeChange"));
       return;
     }
     const trimmed = swarmCommand ? swarmCommand.request : planCommand.kind === "send" ? planCommand.text : submittedBody.trim();
@@ -1119,7 +1120,7 @@ export function TaskChatComposer({
       ? ({ matched: false } as const)
       : parseRunnerGoalCommand(submittedBody);
     if (goalCommand.matched && conversationMode) {
-      setActionError("Create a separate task for work that needs an ongoing execution goal.");
+      setActionError(t("loc.g46.composer.goalNeedsSeparateTask"));
       return;
     }
     if (goalCommand.matched) {
@@ -1128,13 +1129,13 @@ export function TaskChatComposer({
         return;
       }
       if (attachmentsRef.current.length > 0) {
-        setActionError("Remove attachments before using /goal.");
+        setActionError(t("loc.g46.composer.goalRemoveAttachments"));
         return;
       }
       if (!onRunnerGoalCommand) {
         setActionError(
           runnerGoalCapability?.reason ??
-            "Session goals are unsupported by this agent.",
+            t("loc.g46.composer.goalsUnsupported"),
         );
         return;
       }
@@ -1144,7 +1145,7 @@ export function TaskChatComposer({
       ) {
         setActionError(
           runnerGoalCapability.reason ??
-            "Session goals are unsupported by this agent.",
+            t("loc.g46.composer.goalsUnsupported"),
         );
         return;
       }
@@ -1154,7 +1155,7 @@ export function TaskChatComposer({
         if (hasReassignment && goalCommand.command.action !== "focus") {
           const reassignment = parseAssigneeValue(assigneeValue);
           if (!reassignment?.assigneeAgentId || !onRunnerGoalReassign) {
-            setActionError("Select an agent before starting a session goal.");
+            setActionError(t("loc.g46.composer.goalSelectAgent"));
             return;
           }
           await onRunnerGoalReassign(reassignment);
@@ -1172,7 +1173,7 @@ export function TaskChatComposer({
         setActionError(
           error instanceof Error
             ? error.message
-            : "The goal action could not be applied.",
+            : t("loc.g46.composer.goalActionFailed"),
         );
       }
       return;
@@ -1238,7 +1239,7 @@ export function TaskChatComposer({
         } catch (error) {
           // A rejected edit keeps its text below; say why it was not saved.
           if (mountedTaskKey.current === draftKey && queuedEditRef.current?.commentId === queuedEdit.commentId)
-            setActionError(describeError(error, { action: "save this queued message" }).body);
+            setActionError(describeError(error, { get action() { return t("loc.g46.composer.actionSaveQueuedMessage"); } }).body);
           throw error;
         }
         onCancelQueuedEdit?.();
@@ -1404,7 +1405,7 @@ export function TaskChatComposer({
         if (taskKey) clearDraftSubmission(taskKey, submission.attemptId);
         if (mountedTaskKey.current === taskKey) {
           setUncertainSubmission(null);
-          setActionError(describeError(error, { action: "send this message" }).body);
+          setActionError(describeError(error, { get action() { return t("loc.g46.composer.actionSendMessage"); } }).body);
         }
       }
       return failure;
@@ -1438,7 +1439,7 @@ export function TaskChatComposer({
       setTakeoverError(
         cause instanceof Error
           ? cause.message
-          : "This request could not be skipped.",
+          : t("loc.g46.composer.requestSkipFailed"),
       );
     });
   }
@@ -1454,7 +1455,7 @@ export function TaskChatComposer({
       {takeoverBusy ? (
         <Loader2 className="h-4 w-4 animate-spin" aria-hidden />
       ) : null}
-      Skip
+      {t("loc.g46.composer.skip")}
     </Button>
   ) : null;
 
@@ -1766,7 +1767,7 @@ export function TaskChatComposer({
               onChange={changeBody}
               placeholder={
                 disabled
-                  ? (disabledReason ?? "Composer disabled")
+                  ? (disabledReason ?? t("loc.g46.composer.composerDisabled"))
                   : effectivePlaceholder
               }
               readOnly={disabled || !!uncertainSubmission || Boolean(creation && (submitting || creation.readOnly))}
@@ -1810,7 +1811,7 @@ export function TaskChatComposer({
             </div>
           ) : showSwarmHint ? (
             <p className="px-1 text-xs text-muted-foreground" data-testid="task-chat-swarm-hint">
-              Sends as a swarm: helpers work on this together in the task folder.
+              {t("loc.g46.composer.swarmHint")}
             </p>
           ) : null}
 
@@ -1854,9 +1855,9 @@ export function TaskChatComposer({
                         className={failed ? "overflow-visible text-clip whitespace-normal wrap-anywhere" : "max-w-48"}
                       >
                         {attachment.status === "uploading"
-                          ? "Uploading…"
+                          ? t("loc.g46.composer.uploading")
                           : failed
-                            ? (attachment.error ?? "Upload failed")
+                            ? (attachment.error ?? t("loc.g46.composer.uploadFailed"))
                             : [kind.label, sizeLabel]
                                 .filter(Boolean)
                                 .join(" · ")}

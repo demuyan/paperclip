@@ -1,4 +1,5 @@
 import { useCallback, useRef, useState, type ReactNode } from "react";
+import { t } from "@/i18n";
 import { useNavigate } from "@/lib/router";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import {
@@ -62,7 +63,7 @@ const MODAL_AUTH_HARNESSES = new Set([
 export function RunButton({
   onClick,
   disabled,
-  label = "Run now",
+  label = t("loc.g03.agentActionButtons.runNow"),
   size = "sm",
 }: {
   onClick: () => void;
@@ -95,7 +96,7 @@ export function PauseResumeButton({
     return (
       <Button variant="outline" size={size} onClick={onResume} disabled={disabled}>
         <Play className="h-3.5 w-3.5 sm:mr-1" />
-        <span className="hidden sm:inline">Resume</span>
+        <span className="hidden sm:inline">{t("loc.g03.agentActionButtons.resume")}</span>
       </Button>
     );
   }
@@ -103,7 +104,7 @@ export function PauseResumeButton({
   return (
     <Button variant="outline" size={size} onClick={onPause} disabled={disabled}>
       <Pause className="h-3.5 w-3.5 sm:mr-1" />
-      <span className="hidden sm:inline">Pause</span>
+      <span className="hidden sm:inline">{t("loc.g03.agentActionButtons.pause")}</span>
     </Button>
   );
 }
@@ -124,10 +125,10 @@ export function ClearErrorButton({
       onClick={onClick}
       disabled={disabled}
       className="border-destructive/60 text-destructive hover:bg-destructive/10 hover:text-destructive dark:border-destructive/50"
-      aria-label="Clear error and return agent to idle"
+      aria-label={t("loc.g03.agentActionButtons.clearErrorAria")}
     >
       <CheckCircle2 className="h-3.5 w-3.5 sm:mr-1" />
-      <span className="hidden sm:inline">Clear error</span>
+      <span className="hidden sm:inline">{t("loc.g03.agentActionButtons.clearError")}</span>
     </Button>
   );
 }
@@ -169,11 +170,11 @@ export function AgentActionButtons({
   agent,
   companyId,
   size = "sm",
-  assignLabel = "Assign Task",
+  assignLabel = t("loc.g03.agentActionButtons.assignTask"),
   showAssignIcon = true,
   assignIcon: AssignIcon = Plus,
   showChat = false,
-  runLabel = "Run now",
+  runLabel = t("loc.g03.agentActionButtons.runNow"),
   showStatus = true,
   showRun = true,
   actionsDisabled = false,
@@ -270,7 +271,7 @@ export function AgentActionButtons({
       if (onActionError) {
         onActionError(message);
       } else {
-        pushToast({ title: "Action failed", body: message, tone: "error" });
+        pushToast({ get title() { return t("loc.g03.agentActionButtons.actionFailed"); }, body: message, tone: "error" });
       }
     },
     [onActionError, pushToast],
@@ -312,14 +313,14 @@ export function AgentActionButtons({
       }
     },
     onError: (err) => {
-      reportError(err instanceof Error ? err.message : "Action failed");
+      reportError(err instanceof Error ? err.message : t("loc.g03.agentActionButtons.actionFailed"));
     },
   });
 
   const duplicateAgent = useMutation({
     mutationFn: async () => {
       if (!resolvedCompanyId) {
-        throw new Error("Agent is not ready to duplicate");
+        throw new Error(t("loc.g03.agentActionButtons.notReadyToDuplicate"));
       }
       const instructionsBundle = await loadDuplicateInstructionsBundle(agent.id, resolvedCompanyId);
       const payload = buildDuplicateAgentPayload(agent, instructionsBundle);
@@ -338,21 +339,21 @@ export function AgentActionButtons({
       if (resolvedCompanyId) {
         await queryClient.invalidateQueries({ queryKey: queryKeys.agents.list(resolvedCompanyId) });
       }
-      pushToast({ title: "Agent duplicated", body: createdAgent.name, tone: "success" });
+      pushToast({ get title() { return t("loc.g03.agentActionButtons.agentDuplicated"); }, body: createdAgent.name, tone: "success" });
       if (!confirmLateNavigationChanges(duplicateStartedDirtyRef)) return;
       navigate(`/agents/${agentRouteRef(createdAgent)}/dashboard`);
     },
     onError: (err) => {
-      const message = err instanceof Error ? err.message : "Failed to duplicate agent";
+      const message = err instanceof Error ? err.message : t("loc.g03.agentActionButtons.failedToDuplicate");
       onActionError?.(message);
-      pushToast({ title: "Could not duplicate agent", body: message, tone: "error" });
+      pushToast({ get title() { return t("loc.g03.agentActionButtons.couldNotDuplicate"); }, body: message, tone: "error" });
     },
   });
 
   const handleDuplicateAgent = useCallback(() => {
     if (duplicateAgent.isPending) return;
     const nextName = duplicateAgentName(agent.name);
-    const confirmed = window.confirm(`Duplicate ${agent.name} as ${nextName}?`);
+    const confirmed = window.confirm(t("loc.g03.agentActionButtons.duplicateConfirm", { name: agent.name, nextName }));
     setMoreOpen(false);
     if (!confirmed || !confirmNavigationStart(duplicateStartedDirtyRef)) return;
     duplicateAgent.mutate();
@@ -366,7 +367,7 @@ export function AgentActionButtons({
       queryClient.invalidateQueries({ queryKey: queryKeys.agents.taskSessions(agent.id) });
     },
     onError: (err) => {
-      reportError(err instanceof Error ? err.message : "Failed to reset session");
+      reportError(err instanceof Error ? err.message : t("loc.g03.agentActionButtons.failedToResetSession"));
     },
   });
 
@@ -408,9 +409,9 @@ export function AgentActionButtons({
           </AlertDialogDescription>
         </AlertDialogHeader>
         <AlertDialogFooter>
-          <AlertDialogCancel>Cancel</AlertDialogCancel>
+          <AlertDialogCancel>{t("loc.g03.agentActionButtons.cancel")}</AlertDialogCancel>
           <AlertDialogAction onClick={() => agentAction.mutate("pause")}>
-            Pause anyway
+            {t("loc.g03.agentActionButtons.pauseAnyway")}
           </AlertDialogAction>
         </AlertDialogFooter>
       </AlertDialogContent>
@@ -420,13 +421,13 @@ export function AgentActionButtons({
     <AlertDialog open={terminateConfirmOpen} onOpenChange={setTerminateConfirmOpen}>
       <AlertDialogContent>
         <AlertDialogHeader>
-          <AlertDialogTitle>Terminate {agent.name}?</AlertDialogTitle>
+          <AlertDialogTitle>{t("loc.g03.agentActionButtons.terminateTitle", { name: agent.name })}</AlertDialogTitle>
           <AlertDialogDescription>
-            This terminates the agent and removes it from active agent lists. It also revokes the agent&apos;s API keys. Run history and configuration are kept, but the board has no restore action.
+            {t("loc.g03.agentActionButtons.terminateDescription")}
           </AlertDialogDescription>
         </AlertDialogHeader>
         <AlertDialogFooter>
-          <AlertDialogCancel>Cancel</AlertDialogCancel>
+          <AlertDialogCancel>{t("loc.g03.agentActionButtons.cancel")}</AlertDialogCancel>
           <AlertDialogAction
             className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
             onClick={() => {
@@ -434,7 +435,7 @@ export function AgentActionButtons({
               agentAction.mutate("terminate");
             }}
           >
-            Terminate agent
+            {t("loc.g03.agentActionButtons.terminateAgent")}
           </AlertDialogAction>
         </AlertDialogFooter>
       </AlertDialogContent>
@@ -453,16 +454,16 @@ export function AgentActionButtons({
         {persistentProviderTrace ? (
           <span
             className="hidden items-center gap-1 rounded-md border border-primary/30 bg-primary/10 px-2 py-1 text-xs font-medium text-primary lg:inline-flex"
-            title="Exact provider traffic will be captured for future runs and retained for up to 24 hours."
+            title={t("loc.g03.agentActionButtons.rawTracingTitle")}
           >
             <Bug className="h-3.5 w-3.5" />
-            Raw tracing on
+            {t("loc.g03.agentActionButtons.rawTracingOn")}
           </span>
         ) : null}
         {children}
         <Popover open={moreOpen} onOpenChange={setMoreOpen}>
           <PopoverTrigger asChild>
-            <Button variant="ghost" size="icon" aria-label={`Open actions for ${agent.name}`}>
+            <Button variant="ghost" size="icon" aria-label={t("loc.g03.agentActionButtons.openActionsFor", { name: agent.name })}>
               <MoreHorizontal className="size-4" />
             </Button>
           </PopoverTrigger>
@@ -498,16 +499,16 @@ export function AgentActionButtons({
                 type="button"
                 className={cn(item, "text-destructive")}
                 disabled={clearErrorDisabled}
-                aria-label="Clear error and return agent to idle"
+                aria-label={t("loc.g03.agentActionButtons.clearErrorAria")}
                 onClick={select(() => agentAction.mutate("clear_error"))}
               >
                 <CheckCircle2 className={cn(icon, "text-destructive")} />
-                Clear error
+                {t("loc.g03.agentActionButtons.clearError")}
               </button>
             ) : isPaused ? (
               <button type="button" className={item} disabled={pauseResumeDisabled} onClick={select(() => agentAction.mutate("resume"))}>
                 <Play className={icon} />
-                Resume
+                {t("loc.g03.agentActionButtons.resume")}
               </button>
             ) : (
               <button
@@ -517,7 +518,7 @@ export function AgentActionButtons({
                 onClick={select(() => (pauseConfirm ? setPauseConfirmOpen(true) : agentAction.mutate("pause")))}
               >
                 <Pause className={icon} />
-                Pause
+                {t("loc.g03.agentActionButtons.pause")}
               </button>
             )}
             <div role="separator" className="-mx-1 my-1 h-px bg-border" />
@@ -529,23 +530,23 @@ export function AgentActionButtons({
             ))}
             <button type="button" className={item} disabled={duplicateAgent.isPending} onClick={handleDuplicateAgent}>
               {duplicateAgent.isPending ? <Loader2 className={cn(icon, "animate-spin")} /> : <Copy className={icon} />}
-              Duplicate agent
+              {t("loc.g03.agentActionButtons.duplicateAgentLower")}
             </button>
             <button
               type="button"
               className={item}
               onClick={select(() => {
                 void copyTextToClipboard(agent.id).catch(() => {
-                  pushToast({ title: "Copy failed", body: "Clipboard access is unavailable.", tone: "error" });
+                  pushToast({ get title() { return t("loc.g03.agentActionButtons.copyFailed"); }, body: t("loc.g03.agentActionButtons.clipboardUnavailable"), tone: "error" });
                 });
               })}
             >
               <Copy className={icon} />
-              Copy agent ID
+              {t("loc.g03.agentActionButtons.copyAgentIdLower")}
             </button>
             <button type="button" className={item} onClick={select(() => resetTaskSession.mutate())}>
               <RotateCcw className={icon} />
-              Reset sessions
+              {t("loc.g03.agentActionButtons.resetSessionsLower")}
             </button>
             {hideTerminate ? null : (
               <>
@@ -556,21 +557,21 @@ export function AgentActionButtons({
                   onClick={select(() => setTerminateConfirmOpen(true))}
                 >
                   <Trash2 className={cn(icon, "text-destructive")} />
-                  Terminate
+                  {t("loc.g03.agentActionButtons.terminate")}
                 </button>
               </>
             )}
           </PopoverContent>
         </Popover>
-        {showChat && <Button variant="outline" size={size} aria-label={`Chat with ${agent.name}`} title="Chat with this agent"
+        {showChat && <Button variant="outline" size={size} aria-label={t("loc.g03.agentActionButtons.chatWithAgent", { name: agent.name })} title={t("loc.g03.agentActionButtons.chatWithThisAgent")}
           disabled={disabled} onClick={() => { if (!onBeforeNavigate || onBeforeNavigate()) navigate(`/chats/${canonicalAgentRef}`); }}>
           <MessagesSquare className="size-4" />
-          Chat
+          {t("loc.g03.agentActionButtons.chat")}
         </Button>}
         {needsSetup ? (
           <Button size={size} disabled={disabled} onClick={finishSetup}>
             <Play className="size-4" />
-            Finish setup
+            {t("loc.g03.agentActionButtons.finishSetup")}
           </Button>
         ) : (
           <Button
@@ -594,10 +595,10 @@ export function AgentActionButtons({
       {persistentProviderTrace ? (
         <span
           className="hidden items-center gap-1 rounded-md border border-primary/30 bg-primary/10 px-2 py-1 text-xs font-medium text-primary lg:inline-flex"
-          title="Exact provider traffic will be captured for future runs and retained for up to 24 hours."
+          title={t("loc.g03.agentActionButtons.rawTracingTitle")}
         >
           <Bug className="h-3.5 w-3.5" />
-          Raw tracing on
+          {t("loc.g03.agentActionButtons.rawTracingOn")}
         </span>
       ) : null}
       <Button
@@ -611,7 +612,7 @@ export function AgentActionButtons({
         <span className="hidden sm:inline">{assignLabel}</span>
       </Button>
       {needsSetup ? (
-        <Button variant="outline" size={size} disabled={disabled} onClick={finishSetup}>Finish setup</Button>
+        <Button variant="outline" size={size} disabled={disabled} onClick={finishSetup}>{t("loc.g03.agentActionButtons.finishSetup")}</Button>
       ) : showRun && <RunButton
         onClick={() => {
           if (navigateToRunOnInvoke && !confirmNavigationStart(agentActionStartedDirtyRef)) return;
@@ -646,9 +647,9 @@ export function AgentActionButtons({
               </AlertDialogDescription>
             </AlertDialogHeader>
             <AlertDialogFooter>
-              <AlertDialogCancel>Cancel</AlertDialogCancel>
+              <AlertDialogCancel>{t("loc.g03.agentActionButtons.cancel")}</AlertDialogCancel>
               <AlertDialogAction onClick={() => agentAction.mutate("pause")}>
-                Pause anyway
+                {t("loc.g03.agentActionButtons.pauseAnyway")}
               </AlertDialogAction>
             </AlertDialogFooter>
           </AlertDialogContent>
@@ -663,7 +664,7 @@ export function AgentActionButtons({
       {children}
       <Popover open={moreOpen} onOpenChange={setMoreOpen}>
         <PopoverTrigger asChild>
-          <Button variant="ghost" size="icon-xs" aria-label={`Open actions for ${agent.name}`}>
+          <Button variant="ghost" size="icon-xs" aria-label={t("loc.g03.agentActionButtons.openActionsFor", { name: agent.name })}>
             <MoreHorizontal className="h-4 w-4" />
           </Button>
         </PopoverTrigger>
@@ -678,19 +679,19 @@ export function AgentActionButtons({
             ) : (
               <Copy className="h-3 w-3" />
             )}
-            Duplicate Agent
+            {t("loc.g03.agentActionButtons.duplicateAgentTitle")}
           </button>
           <button
             className="flex items-center gap-2 w-full px-2 py-1.5 text-xs rounded hover:bg-accent/50"
             onClick={() => {
               void copyTextToClipboard(agent.id).catch(() => {
-                pushToast({ title: "Copy failed", body: "Clipboard access is unavailable.", tone: "error" });
+                pushToast({ get title() { return t("loc.g03.agentActionButtons.copyFailed"); }, body: t("loc.g03.agentActionButtons.clipboardUnavailable"), tone: "error" });
               });
               setMoreOpen(false);
             }}
           >
             <Copy className="h-3 w-3" />
-            Copy Agent ID
+            {t("loc.g03.agentActionButtons.copyAgentIdTitle")}
           </button>
           <button
             className="flex items-center gap-2 w-full px-2 py-1.5 text-xs rounded hover:bg-accent/50"
@@ -700,7 +701,7 @@ export function AgentActionButtons({
             }}
           >
             <RotateCcw className="h-3 w-3" />
-            Reset Sessions
+            {t("loc.g03.agentActionButtons.resetSessionsTitle")}
           </button>
           {!hideTerminate && (
             <button
@@ -711,7 +712,7 @@ export function AgentActionButtons({
               }}
             >
               <Trash2 className="h-3 w-3" />
-              Terminate
+              {t("loc.g03.agentActionButtons.terminate")}
             </button>
           )}
         </PopoverContent>

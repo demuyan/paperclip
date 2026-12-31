@@ -1,4 +1,5 @@
 import type { ToastInput } from "@/context/ToastContext";
+import { t } from "@/i18n";
 
 export interface BuiltInAgentPausedToastOptions {
   /** Display name of the paused built-in agent, e.g. "Briefs Agent". */
@@ -17,12 +18,12 @@ export interface BuiltInAgentPausedToastOptions {
  * feature actions don't stack duplicate toasts.
  */
 export function buildBuiltInAgentPausedToast(options: BuiltInAgentPausedToastOptions): ToastInput {
-  const noun = options.featureNoun ?? "item";
+  const noun = options.featureNoun ?? t("loc.g58.itemNoun");
   return {
     dedupeKey: `built-in-agent-paused:${options.displayName}`,
-    title: `${options.displayName} is paused`,
-    body: `Resume the agent to generate this ${noun}.`,
+    get title() { return t("loc.g58.agentPausedTitle", { name: options.displayName }); },
+    body: t("loc.g58.agentPausedBody", { noun }),
     tone: "warn",
-    action: { label: "View agent", href: options.agentHref },
+    action: { get label() { return t("loc.g58.viewAgent"); }, href: options.agentHref },
   };
 }

@@ -4,6 +4,7 @@ import type {
   ResourceMembershipState,
   ResourceMemberships,
 } from "@paperclipai/shared";
+import { t } from "@/i18n";
 import { resourceMembershipsApi } from "../api/resourceMemberships";
 import { useToastActions } from "../context/ToastContext";
 import { queryKeys } from "../lib/queryKeys";
@@ -155,7 +156,7 @@ export function useResourceMembershipMutation(companyId: string | null | undefin
 
   return useMutation({
     mutationFn: (variables: MutationVariables) => {
-      if (!companyId) throw new Error("Select an organization first.");
+      if (!companyId) throw new Error(t("loc.g57.selectOrganizationFirst"));
       const body = { state: variables.state, starred: variables.starred };
       return variables.resourceType === "project"
         ? resourceMembershipsApi.updateProject(companyId, variables.resourceId, body)
@@ -177,12 +178,12 @@ export function useResourceMembershipMutation(companyId: string | null | undefin
       if (context?.previous) {
         queryClient.setQueryData(queryKey, context.previous);
       }
-      const verb = variables.starred !== undefined
-        ? variables.starred ? "star" : "unstar"
-        : variables.state === "left" ? "leave" : "join";
+      const action = variables.starred !== undefined
+        ? variables.starred ? t("loc.g57.star") : t("loc.g57.unstar")
+        : variables.state === "left" ? t("loc.g57.leave") : t("loc.g57.join");
       pushToast({
-        title: `Couldn't ${verb} ${variables.resourceName}.`,
-        body: error instanceof Error ? error.message : "Try again.",
+        get title() { return t("loc.g57.couldNotChangeResource", { action, resourceName: variables.resourceName }); },
+        body: error instanceof Error ? error.message : t("loc.g57.tryAgain"),
         tone: "error",
       });
     },

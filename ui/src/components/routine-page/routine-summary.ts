@@ -1,4 +1,5 @@
 import type { RoutineDetail, RoutineTrigger } from "@paperclipai/shared";
+import { t } from "@/i18n";
 import { describeSchedule } from "@/components/ScheduleEditor";
 
 export type RoutineAutomationState = "active" | "paused" | "draft" | "archived";
@@ -11,10 +12,10 @@ export function routineAutomationState(routine: Pick<RoutineDetail, "status" | "
 }
 
 export const ROUTINE_STATE_LABELS: Record<RoutineAutomationState, string> = {
-  active: "Active",
-  paused: "Paused",
-  draft: "Draft",
-  archived: "Archived",
+  get active() { return t("loc.g37.routineStateActive"); },
+  paused: t("loc.g37.routineStatePaused"),
+  get draft() { return t("loc.g37.routineStateDraft"); },
+  archived: t("loc.g37.routineStateArchived"),
 };
 
 /** What a paused or draft routine skips; null when it would not run on its own anyway. */
@@ -28,9 +29,9 @@ export function routinePausedNotice({
   hasSchedule: boolean;
 }): string | null {
   if (state !== "paused" && state !== "draft") return null;
-  if (hasWebhooks && hasSchedule) return "Scheduled runs are skipped and webhook events are ignored until this routine is on.";
-  if (hasWebhooks) return "Webhook events are ignored until this routine is on. The sending app gets an error.";
-  if (hasSchedule) return "Scheduled runs are skipped until this routine is on.";
+  if (hasWebhooks && hasSchedule) return t("loc.g37.pausedNoticeWebhooksAndSchedule");
+  if (hasWebhooks) return t("loc.g37.pausedNoticeWebhooks");
+  if (hasSchedule) return t("loc.g37.pausedNoticeSchedule");
   return null;
 }
 
@@ -49,12 +50,12 @@ export function routineStatusDetail({
   now?: Date;
 }): string | null {
   if (state === "draft") return null;
-  if (state === "archived") return "No longer runs";
-  if (state === "paused") return "Run now still works";
-  if (nextRun) return `Next run ${formatNextRun(nextRun, now)}`;
-  if (hasEnabledWebhook) return "Runs when a webhook arrives";
-  if (hasStandingCheck) return "Checked each time the agent wakes up";
-  return "Only runs when you start it";
+  if (state === "archived") return t("loc.g37.statusDetailArchived");
+  if (state === "paused") return t("loc.g37.statusDetailPaused");
+  if (nextRun) return t("loc.g37.statusDetailNextRun", { time: formatNextRun(nextRun, now) });
+  if (hasEnabledWebhook) return t("loc.g37.statusDetailWebhook");
+  if (hasStandingCheck) return t("loc.g37.statusDetailStandingCheck");
+  return t("loc.g37.statusDetailManualOnly");
 }
 
 export function nextScheduledRun(triggers: readonly RoutineTrigger[]): Date | null {
@@ -70,18 +71,18 @@ export function formatNextRun(date: Date, now: Date = new Date()): string {
   const time = date.toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit" });
   const startOfDay = (value: Date) => new Date(value.getFullYear(), value.getMonth(), value.getDate()).getTime();
   const days = Math.round((startOfDay(date) - startOfDay(now)) / 86_400_000);
-  if (days === 0) return `today at ${time}`;
-  if (days === 1) return `tomorrow at ${time}`;
+  if (days === 0) return t("loc.g37.todayAt", { time });
+  if (days === 1) return t("loc.g37.tomorrowAt", { time });
   const day = date.toLocaleDateString(undefined, { weekday: "short", month: "short", day: "numeric" });
-  return `${day} at ${time}`;
+  return t("loc.g37.dateAtTime", { day, time });
 }
 
 export function describeScheduleTrigger(trigger: Pick<RoutineTrigger, "cronExpression">): string {
-  return trigger.cronExpression ? describeSchedule(trigger.cronExpression) : "Schedule";
+  return trigger.cronExpression ? describeSchedule(trigger.cronExpression) : t("loc.g37.scheduleFallback");
 }
 
 export function webhookTitle(trigger: Pick<RoutineTrigger, "signingMode" | "label">): string {
-  const kind = trigger.signingMode === "github_hmac" ? "GitHub webhook" : "Webhook";
+  const kind = trigger.signingMode === "github_hmac" ? t("loc.g37.githubWebhook") : t("loc.g37.webhook");
   return trigger.label ? `${kind} · ${trigger.label}` : kind;
 }
 
@@ -103,12 +104,12 @@ export function webhookHealth(trigger: RoutineTrigger): WebhookHealth {
 }
 
 export const WEBHOOK_HEALTH_LABELS: Record<WebhookHealth, string> = {
-  setup: "Setup unfinished",
-  testing: "Testing · events don’t run",
-  paused: "Paused",
-  rejected: "Key rejected",
-  receiving: "Receiving events",
-  waiting: "Waiting for the first event",
+  get setup() { return t("loc.g37.webhookHealthSetup"); },
+  testing: t("loc.g37.webhookHealthTesting"),
+  get paused() { return t("loc.g37.webhookHealthPaused"); },
+  rejected: t("loc.g37.webhookHealthRejected"),
+  get receiving() { return t("loc.g37.webhookHealthReceiving"); },
+  waiting: t("loc.g37.webhookHealthWaiting"),
 };
 
 /** Which status the webhook dialog shows; each key has one entry in WEBHOOK_STATUS_COPY. */
@@ -134,31 +135,31 @@ export function webhookStatusKey(
 }
 
 export const WEBHOOK_STATUS_COPY: Record<WebhookStatusKey, { title: string; detail: string }> = {
-  setup: { title: "Waiting for a test event", detail: "Send one from your app. Test events never start the routine." },
+  setup: { get title() { return t("loc.g37.webhookStatusWaitingTestTitle"); }, detail: t("loc.g37.webhookStatusSetupDetail") },
   setup_testing: {
-    title: "Waiting for a test event",
-    detail: "Send one from your app. It won’t start the routine. Real events are ignored until you finish testing.",
+    get title() { return t("loc.g37.webhookStatusWaitingTestTitle"); },
+    detail: t("loc.g37.webhookStatusSetupTestingDetail"),
   },
   testing: {
-    title: "Testing",
-    detail: "Send an event from your app. It won’t start the routine. Real events are ignored until you finish testing.",
+    get title() { return t("loc.g37.webhookStatusTestingTitle"); },
+    detail: t("loc.g37.webhookStatusTestingDetail"),
   },
-  waiting: { title: "Ready", detail: "The next event starts this routine." },
-  receiving: { title: "Receiving events", detail: "Each event starts this routine." },
+  waiting: { get title() { return t("loc.g37.webhookStatusReadyTitle"); }, detail: t("loc.g37.webhookStatusReadyDetail") },
+  receiving: { get title() { return t("loc.g37.webhookStatusReceivingTitle"); }, detail: t("loc.g37.webhookStatusReceivingDetail") },
   rejected: {
-    title: "The last event was rejected",
-    detail: "The key didn’t match. Replace the key, then paste the new one into your app.",
+    get title() { return t("loc.g37.webhookStatusRejectedTitle"); },
+    detail: t("loc.g37.webhookStatusRejectedDetail"),
   },
   test_rejected: {
-    title: "The last event was rejected",
-    detail: "The key didn’t match. Replace the key, then paste the new one into your app.",
+    get title() { return t("loc.g37.webhookStatusRejectedTitle"); },
+    detail: t("loc.g37.webhookStatusRejectedDetail"),
   },
-  test_received: { title: "Test event received", detail: "The connection works. No task was created." },
+  test_received: { get title() { return t("loc.g37.webhookStatusTestReceivedTitle"); }, detail: t("loc.g37.webhookStatusTestReceivedDetail") },
   ignored_while_paused: {
-    title: "Ignoring events while the routine is paused",
-    detail: "Turn the routine on to start it from this webhook. Until then the sending app gets an error.",
+    get title() { return t("loc.g37.webhookStatusIgnoredPausedTitle"); },
+    detail: t("loc.g37.webhookStatusIgnoredPausedDetail"),
   },
-  paused: { title: "Paused", detail: "Events are ignored until you resume this webhook." },
+  paused: { get title() { return t("loc.g37.webhookStatusPausedTitle"); }, detail: t("loc.g37.webhookStatusPausedDetail") },
 };
 
 /** Plain-language lines for saved run rules that differ from the defaults. Empty for most routines. */
@@ -166,14 +167,14 @@ export function customRunRules(
   routine: Pick<RoutineDetail, "concurrencyPolicy" | "catchUpPolicy" | "activityGatePolicy" | "activityGateScope">,
 ): string[] {
   const rules: string[] = [];
-  if (routine.concurrencyPolicy === "always_enqueue") rules.push("Queues every run, even while one is still working");
-  if (routine.concurrencyPolicy === "skip_if_active") rules.push("Skips a run while one is still working");
-  if (routine.catchUpPolicy === "enqueue_missed_with_cap") rules.push("Catches up on runs missed while paused");
+  if (routine.concurrencyPolicy === "always_enqueue") rules.push(t("loc.g37.ruleAlwaysEnqueue"));
+  if (routine.concurrencyPolicy === "skip_if_active") rules.push(t("loc.g37.ruleSkipIfActive"));
+  if (routine.catchUpPolicy === "enqueue_missed_with_cap") rules.push(t("loc.g37.ruleCatchUpMissed"));
   if (routine.activityGatePolicy === "require_external_activity") {
     rules.push(
       routine.activityGateScope === "project"
-        ? "Skips scheduled runs when nothing changed in its project"
-        : "Skips scheduled runs when nothing changed",
+        ? t("loc.g37.ruleActivityGateProject")
+        : t("loc.g37.ruleActivityGateAny"),
     );
   }
   return rules;

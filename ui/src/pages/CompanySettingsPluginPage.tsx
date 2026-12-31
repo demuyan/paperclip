@@ -68,7 +68,8 @@ export function CompanySettingsPluginPage() {
   if (pageSlots.length > 1) {
     return (
       <div className="rounded-md border border-destructive/30 bg-destructive/5 px-3 py-2 text-sm text-destructive">
-        Multiple plugins declare the company settings route <code>{settingsRoutePath}</code>. Disable one plugin or change its route.
+        {t("loc.g69.multiplePluginsPrefix")} <code>{settingsRoutePath}</code>
+        {t("loc.g69.multiplePluginsSuffix")}
       </div>
     );
   }

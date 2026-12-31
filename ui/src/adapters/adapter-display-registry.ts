@@ -167,7 +167,7 @@ const adapterDisplayMap: Record<string, AdapterDisplayInfo> = {
     hideFromVisualSelection: true,
   },
   process: {
-    label: "Process",
+    get label() { return t("loc.g00.process"); },
     get description() { return t("setupFlow.display.process"); },
     icon: Cpu,
     comingSoon: true,

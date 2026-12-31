@@ -4,6 +4,7 @@ import { isUuidLike, type Issue } from "@paperclipai/shared";
 import { ApiError } from "@/api/client";
 import { issuesApi } from "@/api/issues";
 import { queryKeys } from "@/lib/queryKeys";
+import { t } from "@/i18n";
 
 type Seen = { id: string; at: number };
 type ChatReadController = {
@@ -280,7 +281,7 @@ export function AgentChatReadProvider({
     [issueId, seen, scheduleFrameCheck, observeIntersection, observeInertReveal],
   );
   return <ChatReadContext.Provider value={controller}>
-    {error && <p role="alert" className="text-sm text-destructive">Couldn’t mark this chat read.</p>}
+    {error && <p role="alert" className="text-sm text-destructive">{t("loc.g56.couldNotMarkChatRead")}</p>}
     {children}
   </ChatReadContext.Provider>;
 }

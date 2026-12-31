@@ -29,6 +29,7 @@ import {
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { NativeSelect } from "@/components/ui/select";
+import { t } from "@/i18n";
 import { queryKeys } from "@/lib/queryKeys";
 
 /** The task a routine would repeat, and what the form starts on. */
@@ -43,17 +44,23 @@ export interface RoutineTaskTarget {
 }
 
 const FREQUENCY_LABEL: Record<RoutineSuggestionFrequency, string> = {
-  daily: "Every day",
-  weekdays: "Every weekday",
-  weekly: "Every week",
-  monthly: "Every month",
+  get daily() { return t("loc.g34.freqDaily"); },
+  weekdays: t("loc.g34.freqWeekdays"),
+  get weekly() { return t("loc.g34.freqWeekly"); },
+  monthly: t("loc.g34.freqMonthly"),
+};
+
+const WEEKDAY_LABEL: Record<RoutineSuggestionWeekday, string> = {
+  get sunday() { return t("loc.g34.weekdaySunday"); },
+  monday: t("loc.g34.weekdayMonday"),
+  get tuesday() { return t("loc.g34.weekdayTuesday"); },
+  wednesday: t("loc.g34.weekdayWednesday"),
+  get thursday() { return t("loc.g34.weekdayThursday"); },
+  friday: t("loc.g34.weekdayFriday"),
+  get saturday() { return t("loc.g34.weekdaySaturday"); },
 };
 
 const WEEKDAY_ORDER: readonly RoutineSuggestionWeekday[] = [...ROUTINE_SUGGESTION_WEEKDAYS.slice(1), ROUTINE_SUGGESTION_WEEKDAYS[0]];
-
-function capitalize(word: string) {
-  return word.charAt(0).toUpperCase() + word.slice(1);
-}
 
 export function localTimeZone(): string {
   try {
@@ -179,7 +186,7 @@ export function MakeRoutineDialog({
     setDayOfMonth(start.dayOfMonth ?? 1);
     setTime(start.time);
     setAgentId("");
-    setHint(source === "offer" ? "The agent suggested this." : source === "title" ? "Suggested from the title." : null);
+    setHint(source === "offer" ? t("loc.g34.hintAgentSuggested") : source === "title" ? t("loc.g34.hintFromTitle") : null);
   }, [open, task]);
 
   const effectiveAgentId = agentId || defaultRoutineAgentId(available, task?.assigneeAgentId ?? newFor?.assigneeAgentId ?? null);
@@ -243,30 +250,30 @@ export function MakeRoutineDialog({
       >
         <form className="flex flex-col gap-5" onSubmit={submit} data-make-routine-dialog="">
           <DialogHeader>
-            <DialogTitle>{fresh ? "New routine" : "Make it a routine"}</DialogTitle>
+            <DialogTitle>{fresh ? t("loc.g34.newRoutine") : t("loc.g34.makeItARoutine")}</DialogTitle>
             <DialogDescription>
-              {fresh ? "An agent does this on a schedule." : "An agent repeats this on a schedule, so it no longer needs you to start it."}
+              {fresh ? t("loc.g34.newRoutineDescription") : t("loc.g34.makeItARoutineDescription")}
             </DialogDescription>
           </DialogHeader>
 
           <label className="flex flex-col gap-2 text-sm">
-            <span className="font-medium text-foreground">What repeats</span>
+            <span className="font-medium text-foreground">{t("loc.g34.whatRepeats")}</span>
             <Input
               ref={titleInput}
               value={title}
               maxLength={200}
               onChange={(event) => setTitle(event.target.value)}
               required
-              aria-label="What repeats"
-              placeholder={fresh ? "e.g. Review the investor pipeline" : undefined}
+              aria-label={t("loc.g34.whatRepeats")}
+              placeholder={fresh ? t("loc.g34.whatRepeatsPlaceholder") : undefined}
             />
           </label>
 
           <fieldset className="flex flex-col gap-2 text-sm">
-            <legend className="mb-2 font-medium text-foreground">How often</legend>
+            <legend className="mb-2 font-medium text-foreground">{t("loc.g34.howOften")}</legend>
             <div className="flex flex-wrap items-center gap-2">
               <NativeSelect
-                aria-label="How often"
+                aria-label={t("loc.g34.howOften")}
                 className="w-auto"
                 value={frequency}
                 onChange={(event) => setFrequency(event.target.value as RoutineSuggestionFrequency)}
@@ -277,24 +284,24 @@ export function MakeRoutineDialog({
               </NativeSelect>
               {frequency === "weekly" ? (
                 <>
-                  <span className="text-muted-foreground">on</span>
+                  <span className="text-muted-foreground">{t("loc.g34.on")}</span>
                   <NativeSelect
-                    aria-label="Day of the week"
+                    aria-label={t("loc.g34.dayOfWeek")}
                     className="w-auto"
                     value={dayOfWeek}
                     onChange={(event) => setDayOfWeek(event.target.value as RoutineSuggestionWeekday)}
                   >
                     {WEEKDAY_ORDER.map((day) => (
-                      <option key={day} value={day}>{capitalize(day)}</option>
+                      <option key={day} value={day}>{WEEKDAY_LABEL[day]}</option>
                     ))}
                   </NativeSelect>
                 </>
               ) : null}
               {frequency === "monthly" ? (
                 <>
-                  <span className="text-muted-foreground">on day</span>
+                  <span className="text-muted-foreground">{t("loc.g34.onDay")}</span>
                   <NativeSelect
-                    aria-label="Day of the month"
+                    aria-label={t("loc.g34.dayOfMonth")}
                     className="w-auto"
                     value={String(dayOfMonth)}
                     onChange={(event) => setDayOfMonth(Number(event.target.value))}
@@ -305,10 +312,10 @@ export function MakeRoutineDialog({
                   </NativeSelect>
                 </>
               ) : null}
-              <span className="text-muted-foreground">at</span>
+              <span className="text-muted-foreground">{t("loc.g34.at")}</span>
               <Input
                 type="time"
-                aria-label="Time"
+                aria-label={t("loc.g34.time")}
                 className="w-auto"
                 value={time}
                 step={300}
@@ -316,51 +323,51 @@ export function MakeRoutineDialog({
               />
             </div>
             <p className="text-xs text-muted-foreground" data-cadence-preview="">
-              {cadenceLabel}, your time ({zone}).{hint ? ` ${hint}` : ""}
+              {t("loc.g34.cadencePreview", { cadence: cadenceLabel, zone })}{hint ? ` ${hint}` : ""}
             </p>
           </fieldset>
 
           <label className="flex flex-col gap-2 text-sm">
-            <span className="font-medium text-foreground">Who runs it</span>
+            <span className="font-medium text-foreground">{t("loc.g34.whoRunsIt")}</span>
             <NativeSelect
-              aria-label="Who runs it"
+              aria-label={t("loc.g34.whoRunsIt")}
               value={effectiveAgentId}
               onChange={(event) => setAgentId(event.target.value)}
               disabled={available.length === 0}
             >
-              {available.length === 0 ? <option value="">No agents yet</option> : null}
+              {available.length === 0 ? <option value="">{t("loc.g34.noAgentsYet")}</option> : null}
               {available.map((agent) => (
                 <option key={agent.id} value={agent.id}>{agent.name}</option>
               ))}
             </NativeSelect>
             {available.length === 0 ? (
-              <span className="text-xs text-muted-foreground">Add an agent first: a routine needs one to run it.</span>
+              <span className="text-xs text-muted-foreground">{t("loc.g34.addAgentForRoutine")}</span>
             ) : null}
           </label>
 
           <p className="text-xs text-muted-foreground" data-routine-filing-note="">
-            {fresh ? `Filed under ${newFor!.responsibilityTitle}.` : (
+            {fresh ? t("loc.g34.filedUnderResponsibility", { responsibility: newFor!.responsibilityTitle }) : (
               <>
-                The task itself stays as it is.{" "}
+                {t("loc.g34.taskStaysAsIs")}{" "}
                 {filedUnder.length > 0
-                  ? `The routine is filed under ${joinTitles(filedUnder)}, like the task.`
-                  : "The routine is filed wherever the task is."}
+                  ? t("loc.g34.routineFiledUnder", { titles: joinTitles(filedUnder) })
+                  : t("loc.g34.routineFiledWhereverTask")}
               </>
             )}
           </p>
 
           {create.error ? (
             <p role="alert" className="text-sm text-destructive">
-              Couldn’t make the routine. {describeError(create.error).body}
+              {t("loc.g34.couldntMakeRoutine")} {describeError(create.error).body}
             </p>
           ) : null}
 
           <DialogFooter className="sm:justify-between">
             <Button type="button" variant="ghost" onClick={() => onOpenChange(false)}>
-              Cancel
+              {t("common.cancel")}
             </Button>
             <Button type="submit" disabled={!canSubmit}>
-              {create.isPending ? "Making the routine…" : fresh ? "Make the routine" : "Make it a routine"}
+              {create.isPending ? t("loc.g34.makingRoutine") : fresh ? t("loc.g34.makeTheRoutine") : t("loc.g34.makeItARoutine")}
             </Button>
           </DialogFooter>
         </form>

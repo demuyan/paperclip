@@ -36,6 +36,7 @@ import { cn } from "../../lib/utils";
 import { copyTextToClipboard } from "../../lib/clipboard";
 import { SecretPathName } from "./SecretPathName";
 import { describeError } from "@/api/errors";
+import { t } from "@/i18n";
 
 /* -------------------------------------------------------------------------- */
 /* Presentation helpers (shared by the tab + agent-settings surfaces)         */
@@ -43,8 +44,15 @@ import { describeError } from "@/api/errors";
 
 /** Short, non-reversible fingerprint label. Never renders the value. */
 export function fingerprintLabel(fingerprint: string | null, length: number | null): string {
-  const digest = fingerprint ? `sha256:${fingerprint.slice(0, 10)}…` : "no fingerprint";
-  const size = typeof length === "number" ? `${length} ${length === 1 ? "byte" : "bytes"}` : null;
+  const digest = fingerprint
+    ? `sha256:${fingerprint.slice(0, 10)}…`
+    : t("loc.g71.noFingerprint");
+  const size =
+    typeof length === "number"
+      ? length === 1
+        ? t("loc.g71.oneByte")
+        : t("loc.g71.bytes", { count: length })
+      : null;
   return size ? `${digest} · ${size}` : digest;
 }
 
@@ -78,10 +86,10 @@ export function FingerprintChip({
       type="button"
       onClick={() => {
         copyTextToClipboard(full)
-          .then(() => pushToast({ title: "Fingerprint copied", tone: "success" }))
-          .catch(() => pushToast({ title: "Couldn’t copy fingerprint", tone: "error" }));
+          .then(() => pushToast({ get title() { return t("loc.g71.fingerprintCopied"); }, tone: "success" }))
+          .catch(() => pushToast({ get title() { return t("loc.g71.couldNotCopyFingerprint"); }, tone: "error" }));
       }}
-      title={`Copy full digest — ${full}`}
+      title={t("loc.g71.copyFullDigest", { digest: full })}
       className={cn(
         "inline-flex items-center gap-1 font-mono hover:text-foreground",
         className,
@@ -123,13 +131,13 @@ export function ProposalJustification({
           className,
         )}
       >
-        <span className="sr-only">Reason given by the agent: </span>“{justification}”
+        <span className="sr-only">{t("loc.g71.reasonGivenByAgentColon")} </span>“{justification}”
       </p>
     );
   }
   return (
     <div className={cn("space-y-0.5", className)}>
-      <p className="text-(length:--text-micro) text-muted-foreground">Reason given by the agent</p>
+      <p className="text-(length:--text-micro) text-muted-foreground">{t("loc.g71.reasonGivenByAgent")}</p>
       <p className="whitespace-pre-wrap break-words text-xs text-foreground/80">
         “{justification}”
       </p>
@@ -185,7 +193,7 @@ export function ProposedBadge({ className }: { className?: string }) {
         className,
       )}
     >
-      <ShieldAlert className="size-3" /> Proposed
+      <ShieldAlert className="size-3" /> {t("loc.g71.proposed")}
     </Badge>
   );
 }
@@ -201,9 +209,9 @@ export function bindingSecretLabel(proposal: SecretProposalView): {
   pending: boolean;
 } {
   if (proposal.secretProposalId) {
-    return { name: proposal.secretProposalName ?? "proposed secret", pending: true };
+    return { name: proposal.secretProposalName ?? t("loc.g71.proposedSecret"), pending: true };
   }
-  return { name: proposal.secretName ?? "secret", pending: false };
+  return { name: proposal.secretName ?? t("loc.g71.secret"), pending: false };
 }
 
 function readableError(error: unknown): string {
@@ -275,11 +283,11 @@ export function useProposalDecision(
       secretsApi.approveProposal(companyId!, proposal.id, input),
     onSuccess: (result) => {
       pushToast({
-        title: result.kind === "secret" ? "Secret approved" : "Access approved",
+        title: result.kind === "secret" ? t("loc.g71.secretApproved") : t("loc.g71.accessApproved"),
         body:
           result.kind === "secret"
-            ? (result.proposedName ?? "Secret created")
-            : `${result.target?.name ?? "Agent"} · ${bindingEnvKey(result) || "access"}`,
+            ? (result.proposedName ?? t("loc.g71.secretCreated"))
+            : `${result.target?.name ?? t("loc.g71.agent")} · ${bindingEnvKey(result) || t("loc.g71.access")}`,
         tone: "success",
       });
       setError(null);
@@ -294,7 +302,7 @@ export function useProposalDecision(
       secretsApi.rejectProposal(companyId!, proposal.id, { reason: reason.trim() }),
     onSuccess: (result) => {
       pushToast({
-        title: "Proposal rejected",
+        get title() { return t("loc.g71.proposalRejected"); },
         body: result.kind === "secret" ? (result.proposedName ?? undefined) : undefined,
         tone: "info",
       });
@@ -471,19 +479,19 @@ function ApproveDialog({
           <>
             <DialogHeader>
               <DialogTitle>
-                {isSecret ? "Approve and save secret" : "Approve access"}
+                {isSecret ? t("loc.g71.approveAndSaveSecret") : t("loc.g71.approveAccess")}
               </DialogTitle>
               <DialogDescription>
                 {isSecret
-                  ? "The value is saved exactly as the agent recorded it. You can rename it or move it to another folder first."
-                  : "Give the agent access to this secret. Access is granted with your permissions."}
+                  ? t("loc.g71.approveSecretDescription")
+                  : t("loc.g71.approveAccessDescription")}
               </DialogDescription>
             </DialogHeader>
 
             {/* Provenance recap — keeps the social-engineering surface visible. */}
             <div className="space-y-1.5 rounded-md border border-border bg-muted/30 p-2.5 text-xs">
               <div className="flex items-center gap-1.5 text-muted-foreground">
-                <span>Proposed by</span>
+                <span>{t("loc.g71.proposedBy")}</span>
                 <AgentRefChip agent={draft.proposal.proposedBy} className="font-medium text-foreground" />
               </div>
               <ProposalJustification justification={draft.proposal.justification} />
@@ -493,7 +501,7 @@ function ApproveDialog({
               <div className="space-y-3">
                 <div className="grid grid-cols-2 gap-2">
                   <div className="space-y-1">
-                    <Label htmlFor="approve-folder">Folder</Label>
+                    <Label htmlFor="approve-folder">{t("loc.g71.folder")}</Label>
                     <Input
                       id="approve-folder"
                       value={draft.folder}
@@ -503,7 +511,7 @@ function ApproveDialog({
                     />
                   </div>
                   <div className="space-y-1">
-                    <Label htmlFor="approve-name">Name</Label>
+                    <Label htmlFor="approve-name">{t("loc.g71.name")}</Label>
                     <Input
                       id="approve-name"
                       value={draft.leaf}
@@ -516,27 +524,27 @@ function ApproveDialog({
                   </div>
                 </div>
                 <p className="text-(length:--text-micro) text-muted-foreground">
-                  Saved as{" "}
+                  {t("loc.g71.savedAs")}{" "}
                   {previewName ? (
                     <SecretPathName name={previewName} className="font-mono" />
                   ) : (
-                    <span className="italic">enter a name</span>
+                    <span className="italic">{t("loc.g71.enterName")}</span>
                   )}
                 </p>
 
                 <div className="space-y-1">
-                  <Label htmlFor="approve-description">Description</Label>
+                  <Label htmlFor="approve-description">{t("loc.g71.description")}</Label>
                   <Input
                     id="approve-description"
                     value={draft.description}
                     onChange={(event) => onChange({ ...draft, description: event.target.value })}
-                    placeholder="Optional"
+                    placeholder={t("loc.g71.optional")}
                   />
                 </div>
 
                 {localConfigs.length > 0 ? (
                   <div className="space-y-1">
-                    <Label htmlFor="approve-provider-config">Stored in</Label>
+                    <Label htmlFor="approve-provider-config">{t("loc.g71.storedIn")}</Label>
                     <select
                       id="approve-provider-config"
                       value={draft.providerConfigId}
@@ -545,7 +553,7 @@ function ApproveDialog({
                       }
                       className="h-9 w-full rounded-md border border-input bg-transparent px-2 text-sm outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50"
                     >
-                      <option value="">Default vault</option>
+                      <option value="">{t("loc.g71.defaultVault")}</option>
                       {localConfigs.map((config) => (
                         <option key={config.id} value={config.id}>
                           {config.displayName}
@@ -574,16 +582,16 @@ function ApproveDialog({
 
             <DialogFooter>
               <Button variant="ghost" onClick={onCancel} disabled={pending}>
-                Cancel
+                {t("common.cancel")}
               </Button>
               <Button onClick={onConfirm} disabled={pending || !canConfirm}>
                 {pending
-                  ? "Approving…"
+                  ? t("loc.g71.approving")
                   : isSecret
-                    ? "Approve and save secret"
+                    ? t("loc.g71.approveAndSaveSecret")
                     : draft.cascade
-                      ? "Approve access and save secret"
-                      : "Approve access"}
+                      ? t("loc.g71.approveAccessAndSaveSecret")
+                      : t("loc.g71.approveAccess")}
               </Button>
             </DialogFooter>
           </>
@@ -607,7 +615,7 @@ function BindingApproveBody({
     <div className="space-y-3 text-sm">
       <div className="space-y-2 rounded-md border border-border p-3">
         <div className="flex items-center justify-between gap-2">
-          <span className="text-xs text-muted-foreground">Agent</span>
+          <span className="text-xs text-muted-foreground">{t("loc.g71.agent")}</span>
           {proposal.target ? (
             <AgentRefChip agent={proposal.target} className="text-sm font-medium" />
           ) : (
@@ -615,14 +623,14 @@ function BindingApproveBody({
           )}
         </div>
         <div className="flex items-center justify-between gap-2">
-          <span className="text-xs text-muted-foreground">Delivered as</span>
+          <span className="text-xs text-muted-foreground">{t("loc.g71.deliveredAs")}</span>
           <span className="flex items-center gap-1.5">
             <DeliveryBadge configPath={proposal.configPath} />
             <code className="font-mono text-xs">{envKey || proposal.configPath}</code>
           </span>
         </div>
         <div className="flex items-center justify-between gap-2">
-          <span className="text-xs text-muted-foreground">Secret</span>
+          <span className="text-xs text-muted-foreground">{t("loc.g71.secret")}</span>
           <span className="flex items-center gap-1.5">
             <KeyRound className="size-3.5 text-muted-foreground" />
             <span className="font-medium">{secret.name}</span>
@@ -638,12 +646,12 @@ function BindingApproveBody({
             checked={draft.cascade}
             onCheckedChange={(checked) => onChange({ ...draft, cascade: checked === true })}
             className="mt-0.5"
-            aria-label="Also approve the proposed secret"
+            aria-label={t("loc.g71.alsoApproveProposedSecret")}
           />
           <span className="text-foreground/90">
-            Also approve the proposed secret{" "}
-            <span className="font-medium">{secret.name}</span> and save it in the same step. Access
-            can’t be approved without it.
+            {t("loc.g71.alsoApproveProposedSecretPrefix")}{" "}
+            <span className="font-medium">{secret.name}</span>{" "}
+            {t("loc.g71.alsoApproveProposedSecretSuffix")}
           </span>
         </label>
       ) : null}
@@ -679,22 +687,22 @@ function RejectDialog({
         {proposal ? (
           <>
             <DialogHeader>
-              <DialogTitle>Reject proposal</DialogTitle>
+              <DialogTitle>{t("loc.g71.rejectProposal")}</DialogTitle>
               <DialogDescription>
-                The reason is sent back to{" "}
-                <AgentRefChip agent={proposal.proposedBy} className="text-foreground" />. Requests to
-                use this secret are rejected too.
+                {t("loc.g71.rejectReasonPrefix")}{" "}
+                <AgentRefChip agent={proposal.proposedBy} className="text-foreground" />
+                {t("loc.g71.rejectReasonSuffix")}
               </DialogDescription>
             </DialogHeader>
             <div className="space-y-1">
-              <Label htmlFor="reject-reason">Reason</Label>
+              <Label htmlFor="reject-reason">{t("loc.g71.reason")}</Label>
               <Textarea
                 id="reject-reason"
                 value={reason}
                 onChange={(event) => onReasonChange(event.target.value)}
                 rows={3}
                 autoFocus
-                placeholder="Why is this being rejected?"
+                placeholder={t("loc.g71.whyRejected")}
               />
             </div>
             {error ? (
@@ -704,10 +712,10 @@ function RejectDialog({
             ) : null}
             <DialogFooter>
               <Button variant="ghost" onClick={onCancel} disabled={pending}>
-                Cancel
+                {t("common.cancel")}
               </Button>
               <Button variant="destructive" onClick={onConfirm} disabled={pending || !canConfirm}>
-                {pending ? "Rejecting…" : "Reject"}
+                {pending ? t("loc.g71.rejecting") : t("common.reject")}
               </Button>
             </DialogFooter>
           </>
@@ -743,7 +751,7 @@ export function ProposalActions({
       disabled={disabled || blocked}
       onClick={() => onApprove(proposal)}
     >
-      Approve
+      {t("common.approve")}
     </Button>
   );
   return (
@@ -755,7 +763,7 @@ export function ProposalActions({
               <span tabIndex={0}>{approveButton}</span>
             </TooltipTrigger>
             <TooltipContent className="max-w-72">
-              {proposal.approveBlockReason ?? "You don’t have permission to approve this."}
+              {proposal.approveBlockReason ?? t("loc.g71.noApprovePermission")}
             </TooltipContent>
           </Tooltip>
         </TooltipProvider>
@@ -769,7 +777,7 @@ export function ProposalActions({
         disabled={disabled}
         onClick={() => onReject(proposal)}
       >
-        Reject
+        {t("common.reject")}
       </Button>
     </div>
   );

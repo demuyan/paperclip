@@ -52,6 +52,7 @@ import {
   redactPathText,
 } from "./RunDetails";
 import { ANALYTICS_MASK_CLASS } from "@/lib/analytics/privacy";
+import { t } from "@/i18n";
 
 export function LogViewer({ run, adapterType }: { run: HeartbeatRun; adapterType: string }) {
   const queryClient = useQueryClient();
@@ -299,7 +300,7 @@ export function LogViewer({ run, adapterType }: { run: HeartbeatRun; adapterType
       } catch (error) {
         failed = true; failedRead = { requested, catchup };
         connection.reportError(error);
-        if (!cancelled && !isTransientError(error)) setEventsError("Could not load events. Try again.");
+        if (!cancelled && !isTransientError(error)) setEventsError(t("loc.g38.couldNotLoadEvents"));
       }
       if (cancelled) return;
       reading = false; setLoadingMoreEvents(false);
@@ -560,11 +561,11 @@ export function LogViewer({ run, adapterType }: { run: HeartbeatRun; adapterType
   }, [run.id]);
 
   if (loading && logLoading && !eventsError && !logError) {
-    return <p className="text-xs text-muted-foreground">Loading run logs...</p>;
+    return <p className="text-xs text-muted-foreground">{t("loc.g38.loadingRunLogs")}</p>;
   }
 
   if (events.length === 0 && logLines.length === 0 && !logError && !eventsError) {
-    return <p className="text-xs text-muted-foreground">{loading || logLoading ? "Loading run logs..." : "No log events."}</p>;
+    return <p className="text-xs text-muted-foreground">{loading || logLoading ? t("loc.g38.loadingRunLogs") : t("loc.g38.noLogEvents")}</p>;
   }
 
   const levelColors: Record<string, string> = {
@@ -591,7 +592,7 @@ export function LogViewer({ run, adapterType }: { run: HeartbeatRun; adapterType
 
       <div className="flex items-center justify-between">
         <span className="text-xs font-medium text-muted-foreground">
-          Transcript ({transcript.length})
+          {t("loc.g38.transcriptCount", { count: transcript.length })}
         </span>
         <div className="flex items-center gap-2">
           <div className="inline-flex rounded-lg border border-border/70 bg-background/70 p-0.5">
@@ -607,7 +608,7 @@ export function LogViewer({ run, adapterType }: { run: HeartbeatRun; adapterType
                 )}
                 onClick={() => setTranscriptMode(mode)}
               >
-                {mode}
+                {mode === "nice" ? t("loc.g38.transcriptModeNice") : t("loc.g38.transcriptModeRaw")}
               </button>
             ))}
           </div>
@@ -623,7 +624,7 @@ export function LogViewer({ run, adapterType }: { run: HeartbeatRun; adapterType
                 lastMetricsRef.current = readScrollMetrics(container);
               }}
             >
-              Jump to live
+              {t("loc.g38.jumpToLive")}
             </Button>
           )}
           {isLive && (
@@ -632,7 +633,7 @@ export function LogViewer({ run, adapterType }: { run: HeartbeatRun; adapterType
                 <span className={`animate-pulse absolute inline-flex h-full w-full rounded-full ${uiStyle("bg-blue-400", "bg-interactive")} opacity-75`} />
                 <span className={uiStyle("relative inline-flex rounded-full h-2 w-2 bg-blue-500", "relative inline-flex rounded-full h-2 w-2 bg-interactive")} />
               </span>
-              Live
+              {t("loc.g38.live")}
             </span>
           )}
         </div>
@@ -644,7 +645,7 @@ export function LogViewer({ run, adapterType }: { run: HeartbeatRun; adapterType
           mode={transcriptMode}
           streaming={isLive}
           limit={isLive ? LIVE_TRANSCRIPT_RENDER_LIMIT : undefined}
-          emptyMessage={run.logRef ? "Waiting for transcript..." : "No persisted transcript for this run."}
+          emptyMessage={run.logRef ? t("loc.g38.waitingForTranscript") : t("loc.g38.noPersistedTranscript")}
         />
         {hasMoreLog && (
           <div className="mt-3 flex flex-wrap items-center gap-2 border-t border-border/60 pt-3">
@@ -655,32 +656,32 @@ export function LogViewer({ run, adapterType }: { run: HeartbeatRun; adapterType
               onClick={persistedLog.view.retry}
               disabled={loadingMoreLog}
             >
-              {loadingMoreLog ? "Loading..." : "Load more log"}
+              {loadingMoreLog ? t("common.loading") : t("loc.g38.loadMoreLog")}
             </Button>
             <span className="text-xs text-muted-foreground">
-              Showing the first {Math.round(logOffset / 1024).toLocaleString("en-US")} KB
+              {t("loc.g38.showingFirstKb", { kb: Math.round(logOffset / 1024).toLocaleString("en-US") })}
               {typeof run.logBytes === "number" && run.logBytes > 0
-                ? ` of ${Math.round(run.logBytes / 1024).toLocaleString("en-US")} KB`
+                ? t("loc.g38.showingOfTotalKb", { total: Math.round(run.logBytes / 1024).toLocaleString("en-US") })
                 : ""}
             </span>
           </div>
         )}
-        {logError != null && <QueryErrorState className="mt-3" error={logError} action="load the run log" onRetry={persistedLog.view.retry} retrying={loadingMoreLog} />}
+        {logError != null && <QueryErrorState className="mt-3" error={logError} action={t("loc.g38.actionLoadRunLog")} onRetry={persistedLog.view.retry} retrying={loadingMoreLog} />}
         <div ref={logEndRef} />
       </div>
 
       {(run.status === "failed" || run.status === "timed_out") && (
         <div className={cn(`rounded-lg border ${uiStyle("border-red-300 dark:border-red-500/30 bg-red-50 dark:bg-red-950/20", "border-destructive/30 bg-danger-surface")} p-3 space-y-2`, ANALYTICS_MASK_CLASS)}>
-          <div className={uiStyle("text-xs font-medium text-red-700 dark:text-red-300", "text-xs font-medium text-destructive")}>Failure details</div>
+          <div className={uiStyle("text-xs font-medium text-red-700 dark:text-red-300", "text-xs font-medium text-destructive")}>{t("loc.g38.failureDetails")}</div>
           {run.error && (
             <div className={uiStyle("text-xs text-red-600 dark:text-red-200", "text-xs text-destructive")}>
-              <span className={uiStyle("text-red-700 dark:text-red-300", "text-destructive")}>Error: </span>
+              <span className={uiStyle("text-red-700 dark:text-red-300", "text-destructive")}>{t("loc.g38.errorColon")}</span>
               <ProviderLimitMessage>{redactPathText(run.error, censorUsernameInLogs)}</ProviderLimitMessage>
             </div>
           )}
           {run.stderrExcerpt && run.stderrExcerpt.trim() && (
             <div>
-              <div className={uiStyle("text-xs text-red-700 dark:text-red-300 mb-1", "text-xs text-destructive mb-1")}>stderr excerpt</div>
+              <div className={uiStyle("text-xs text-red-700 dark:text-red-300 mb-1", "text-xs text-destructive mb-1")}>{t("loc.g38.stderrExcerpt")}</div>
               <pre className={cn(uiStyle("bg-red-50 dark:bg-neutral-950 rounded-md p-2 text-xs overflow-x-auto whitespace-pre-wrap text-red-800 dark:text-red-100", "bg-danger-surface rounded-md p-2 text-xs overflow-x-auto whitespace-pre-wrap text-destructive"), ANALYTICS_MASK_CLASS)}>
                 {redactPathText(run.stderrExcerpt, censorUsernameInLogs)}
               </pre>
@@ -688,7 +689,7 @@ export function LogViewer({ run, adapterType }: { run: HeartbeatRun; adapterType
           )}
           {run.resultJson && (
             <div>
-              <div className={uiStyle("text-xs text-red-700 dark:text-red-300 mb-1", "text-xs text-destructive mb-1")}>adapter result JSON</div>
+              <div className={uiStyle("text-xs text-red-700 dark:text-red-300 mb-1", "text-xs text-destructive mb-1")}>{t("loc.g38.adapterResultJson")}</div>
               <pre className={cn(uiStyle("bg-red-50 dark:bg-neutral-950 rounded-md p-2 text-xs overflow-x-auto whitespace-pre-wrap text-red-800 dark:text-red-100", "bg-danger-surface rounded-md p-2 text-xs overflow-x-auto whitespace-pre-wrap text-destructive"), ANALYTICS_MASK_CLASS)}>
                 {JSON.stringify(redactPathValue(run.resultJson, censorUsernameInLogs), null, 2)}
               </pre>
@@ -696,7 +697,7 @@ export function LogViewer({ run, adapterType }: { run: HeartbeatRun; adapterType
           )}
           {run.stdoutExcerpt && run.stdoutExcerpt.trim() && !run.resultJson && (
             <div>
-              <div className={uiStyle("text-xs text-red-700 dark:text-red-300 mb-1", "text-xs text-destructive mb-1")}>stdout excerpt</div>
+              <div className={uiStyle("text-xs text-red-700 dark:text-red-300 mb-1", "text-xs text-destructive mb-1")}>{t("loc.g38.stdoutExcerpt")}</div>
               <pre className={cn(uiStyle("bg-red-50 dark:bg-neutral-950 rounded-md p-2 text-xs overflow-x-auto whitespace-pre-wrap text-red-800 dark:text-red-100", "bg-danger-surface rounded-md p-2 text-xs overflow-x-auto whitespace-pre-wrap text-destructive"), ANALYTICS_MASK_CLASS)}>
                 {redactPathText(run.stdoutExcerpt, censorUsernameInLogs)}
               </pre>
@@ -707,11 +708,11 @@ export function LogViewer({ run, adapterType }: { run: HeartbeatRun; adapterType
 
       {(events.length > 0 || eventsError) && (
         <div>
-          <div className="mb-2 text-xs font-medium text-muted-foreground">Events ({events.length})</div>
+          <div className="mb-2 text-xs font-medium text-muted-foreground">{t("loc.g38.eventsCount", { count: events.length })}</div>
           {eventsError && <p className="text-sm text-destructive">{eventsError}</p>}
           {(hasMoreEvents || eventsError) && (
             <Button variant="outline" size="sm" disabled={loadingMoreEvents} onClick={() => loadMoreEventsRef.current?.()}>
-              {loadingMoreEvents ? "Loading..." : eventsError ? "Retry events" : "Load more events"}
+              {loadingMoreEvents ? t("common.loading") : eventsError ? t("loc.g38.retryEvents") : t("loc.g38.loadMoreEvents")}
             </Button>
           )}
           <div className={cn(`${uiStyle("bg-neutral-100 dark:bg-neutral-950", "bg-muted")} rounded-lg p-3 font-mono text-xs space-y-0.5`, ANALYTICS_MASK_CLASS)}>

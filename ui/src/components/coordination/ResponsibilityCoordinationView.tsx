@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
+import { t } from "@/i18n";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   Check,
@@ -125,7 +126,7 @@ export function ResponsibilityCoordinationView({
 
   useEffect(() => {
     setBreadcrumbs([
-      { label: "Dashboard", href: "/responsibilities" },
+      { get label() { return t("loc.g12.dashboard"); }, href: "/responsibilities" },
       ...(respTitle ? [{ label: respTitle }] : []),
     ]);
   }, [setBreadcrumbs, respTitle]);
@@ -189,18 +190,18 @@ export function ResponsibilityCoordinationView({
     <QueryView
       query={overviewQuery}
       size="page"
-      action="load this responsibility"
+      action={t("loc.g12.loadThisResponsibilityAction")}
       loading={<PageSkeleton variant="detail" />}
       notFound={
         <div className="mx-auto flex max-w-xl flex-col items-start gap-3 py-10">
           <h1 className="text-xl font-semibold text-foreground">
-            This responsibility is not available
+            {t("loc.g12.responsibilityNotAvailable")}
           </h1>
           <p className="text-sm text-muted-foreground">
-            It may have been deleted, or you do not have access to it.
+            {t("loc.g12.responsibilityNotAvailableDescription")}
           </p>
           <Button asChild variant="outline">
-            <Link to="/responsibilities">Back to the dashboard</Link>
+            <Link to="/responsibilities">{t("loc.g12.backToDashboard")}</Link>
           </Button>
         </div>
       }
@@ -210,10 +211,10 @@ export function ResponsibilityCoordinationView({
           return (
             <div className="mx-auto flex max-w-xl flex-col items-start gap-3 py-10">
               <h1 className="text-xl font-semibold text-foreground">
-                This responsibility belongs to another organization
+                {t("loc.g12.responsibilityOtherOrganization")}
               </h1>
               <Button asChild variant="outline">
-                <Link to="/responsibilities">Back to the dashboard</Link>
+                <Link to="/responsibilities">{t("loc.g12.backToDashboard")}</Link>
               </Button>
             </div>
           );
@@ -266,7 +267,7 @@ export function ResponsibilityCoordinationView({
                           if (event.key === "Enter") event.currentTarget.blur();
                           if (event.key === "Escape") setEditingTitle(false);
                         }}
-                        aria-label="Responsibility title"
+                        aria-label={t("loc.g12.responsibilityTitle")}
                         className="h-9 text-xl font-semibold"
                       />
                     ) : (
@@ -289,7 +290,7 @@ export function ResponsibilityCoordinationView({
                         type="button"
                         variant="ghost"
                         size="icon-sm"
-                        aria-label="Responsibility options"
+                        aria-label={t("loc.g12.responsibilityOptions")}
                       >
                         <MoreHorizontal className="h-4 w-4" />
                       </Button>
@@ -301,7 +302,7 @@ export function ResponsibilityCoordinationView({
                         ) : (
                           <Users className="h-3.5 w-3.5" />
                         )}
-                        <span>Access &amp; permissions…</span>
+                        <span>{t("loc.g12.accessAndPermissionsEllipsis")}</span>
                       </DropdownMenuItem>
                       {canManage ? (
                         <>
@@ -310,7 +311,7 @@ export function ResponsibilityCoordinationView({
                             className="text-destructive focus:text-destructive"
                             onClick={() => setConfirmDeleteOpen(true)}
                           >
-                            Delete responsibility…
+                            {t("loc.g12.deleteResponsibilityEllipsis")}
                           </DropdownMenuItem>
                         </>
                       ) : null}
@@ -320,10 +321,10 @@ export function ResponsibilityCoordinationView({
 
                 {/* Single-line Status toggle */}
                 <div className="flex items-center gap-3 text-xs">
-                  <span className="text-muted-foreground">Status</span>
+                  <span className="text-muted-foreground">{t("loc.g12.status")}</span>
                   <div className="inline-flex items-center gap-2">
                     <ToggleSwitch
-                      aria-label="Toggle responsibility active state"
+                      aria-label={t("loc.g12.toggleResponsibilityActiveState")}
                       checked={responsibility.active}
                       disabled={!canEdit || updateResponsibilityMutation.isPending}
                       onCheckedChange={(checked: boolean) =>
@@ -333,21 +334,21 @@ export function ResponsibilityCoordinationView({
                       }
                     />
                     <span className="font-medium text-foreground">
-                      {responsibility.active ? "Active" : "Paused"}
+                      {responsibility.active ? t("loc.g12.active") : t("loc.g12.paused")}
                     </span>
                   </div>
                   {responsibility.accessMode === "restricted" ? (
                     <span className="inline-flex items-center gap-1 rounded bg-muted px-2 py-0.5 text-muted-foreground">
                       <Lock className="h-3 w-3" aria-hidden="true" />
-                      Restricted
+                      {t("loc.g12.restricted")}
                     </span>
                   ) : null}
                 </div>
 
                 <AskPrimaryAgentInput
                   companyId={companyId}
-                  placeholder={`Ask agent to add routines, link databases, or adjust rules for ${responsibility.title}…`}
-                  ariaLabel="Ask primary agent to update this responsibility"
+                  placeholder={t("loc.g12.askAgentUpdateResponsibility", { title: responsibility.title })}
+                  ariaLabel={t("loc.g12.askPrimaryAgentUpdateResponsibilityAria")}
                   contextLines={[
                     `target_type: responsibility`,
                     `responsibility_id: ${responsibility.id} (title: ${responsibility.title})`,
@@ -358,11 +359,11 @@ export function ResponsibilityCoordinationView({
               {/* Needs your review queue */}
               {pendingReviews.length > 0 ? (
                 <section
-                  aria-label="Needs your review"
+                  aria-label={t("loc.g12.needsYourReview")}
                   className="flex flex-col gap-2.5 rounded-xl border border-border bg-muted/20 p-4"
                 >
                   <div className="flex items-center justify-between gap-2">
-                    <h2 className="text-sm font-semibold text-foreground">Needs your review</h2>
+                    <h2 className="text-sm font-semibold text-foreground">{t("loc.g12.needsYourReview")}</h2>
                     <span className="rounded-full bg-muted px-2 py-0.5 font-mono text-xs text-foreground">
                       {pendingReviews.length}
                     </span>
@@ -393,8 +394,9 @@ export function ResponsibilityCoordinationView({
                               <span className="font-mono">{review.databasePath}</span>
                               {review.unblocksTaskIds.length > 0 ? (
                                 <span>
-                                  · Unblocks {review.unblocksTaskIds.length}{" "}
-                                  {review.unblocksTaskIds.length === 1 ? "task" : "tasks"}
+                                  {review.unblocksTaskIds.length === 1
+                                    ? t("loc.g12.unblocksTaskOne", { count: review.unblocksTaskIds.length })
+                                    : t("loc.g12.unblocksTaskOther", { count: review.unblocksTaskIds.length })}
                                 </span>
                               ) : null}
                               {review.note ? <span>· “{review.note}”</span> : null}
@@ -414,7 +416,7 @@ export function ResponsibilityCoordinationView({
                               }
                             >
                               <Check className="h-3 w-3" />
-                              Approve
+                              {t("loc.g12.approve")}
                             </Button>
                             <Button
                               type="button"
@@ -430,7 +432,7 @@ export function ResponsibilityCoordinationView({
                                 setReviewChangesNote("");
                               }}
                             >
-                              Request changes
+                              {t("loc.g12.requestChanges")}
                             </Button>
                           </div>
                         </div>
@@ -443,15 +445,15 @@ export function ResponsibilityCoordinationView({
                               decideReviewMutation.mutate({
                                 recordRequirementId: review.recordRequirementId,
                                 decision: "changes_requested",
-                                note: reviewChangesNote.trim() || "Changes requested",
+                                note: reviewChangesNote.trim() || t("loc.g12.changesRequested"),
                               });
                             }}
                           >
                             <Input
                               value={reviewChangesNote}
                               onChange={(event) => setReviewChangesNote(event.target.value)}
-                              placeholder="What changes are needed?"
-                              aria-label="Request changes note"
+                              placeholder={t("loc.g12.whatChangesAreNeeded")}
+                              aria-label={t("loc.g12.requestChangesNote")}
                               className="h-8 text-xs"
                             />
                             <Button
@@ -460,7 +462,7 @@ export function ResponsibilityCoordinationView({
                               variant="outline"
                               disabled={decideReviewMutation.isPending}
                             >
-                              Send
+                              {t("loc.g12.send")}
                             </Button>
                           </form>
                         ) : null}
@@ -471,10 +473,10 @@ export function ResponsibilityCoordinationView({
               ) : null}
 
               {/* Standards (MarkdownEditor) */}
-              <section aria-label="Standards" className="flex flex-col gap-2">
+              <section aria-label={t("loc.g12.standards")} className="flex flex-col gap-2">
                 <div className="flex items-center justify-between gap-2">
                   <div className="flex items-center gap-2">
-                    <h2 className="text-sm font-semibold text-foreground">Standards</h2>
+                    <h2 className="text-sm font-semibold text-foreground">{t("loc.g12.standards")}</h2>
                     {responsibility.standardsRevisionNumber > 0 ? (
                       <span className="font-mono text-xs text-muted-foreground">
                         v{responsibility.standardsRevisionNumber}
@@ -490,27 +492,27 @@ export function ResponsibilityCoordinationView({
                       onClick={() => setEditingStandards(true)}
                     >
                       <Pencil className="h-3 w-3" />
-                      Edit
+                      {t("loc.g12.edit")}
                     </Button>
                   ) : null}
                 </div>
 
                 <CoordinationMarkdownSection
                   value={responsibility.standardsMarkdown}
-                  placeholder="Write shared standards, voice, quality bar, and escalation rules for every routine and task under this responsibility…"
-                  ariaLabel="Responsibility standards Markdown"
-                  saveLabel="Save standards"
+                  placeholder={t("loc.g12.writeStandardsPlaceholder")}
+                  ariaLabel={t("loc.g12.responsibilityStandardsMarkdown")}
+                  saveLabel={t("loc.g12.saveStandards")}
                   editing={editingStandards}
                   onEditingChange={setEditingStandards}
                   saving={saveStandardsMutation.isPending}
-                  emptyLabel="No shared standards written yet."
+                  emptyLabel={t("loc.g12.noSharedStandardsWritten")}
                   onSave={(next) => saveStandardsMutation.mutateAsync(next)}
                 />
               </section>
 
               {/* Routines */}
-              <section aria-label="Routines" className="flex flex-col gap-2">
-                <h2 className="text-sm font-semibold text-foreground">Routines</h2>
+              <section aria-label={t("loc.g12.routines")} className="flex flex-col gap-2">
+                <h2 className="text-sm font-semibold text-foreground">{t("loc.g12.routines")}</h2>
                 {routines.length > 0 ? (
                   <ul className="divide-y divide-border/60 rounded-xl border border-border/80 bg-background">
                     {routines.map((routine) => {
@@ -537,7 +539,7 @@ export function ResponsibilityCoordinationView({
                                 </span>
                                 {!routine.active ? (
                                   <span className="rounded bg-muted px-1.5 py-0.5 text-xs text-muted-foreground">
-                                    Paused
+                                    {t("loc.g12.paused")}
                                   </span>
                                 ) : null}
                               </div>
@@ -565,14 +567,14 @@ export function ResponsibilityCoordinationView({
                   </ul>
                 ) : (
                   <p className="rounded-lg border border-dashed border-border/70 px-4 py-3 text-xs text-muted-foreground">
-                    No routines filed under this responsibility yet.
+                    {t("loc.g12.noRoutinesFiled")}
                   </p>
                 )}
               </section>
 
               {/* Databases */}
-              <section aria-label="Databases" className="flex flex-col gap-2">
-                <h2 className="text-sm font-semibold text-foreground">Databases</h2>
+              <section aria-label={t("loc.g12.databases")} className="flex flex-col gap-2">
+                <h2 className="text-sm font-semibold text-foreground">{t("loc.g12.databases")}</h2>
                 {databases.length > 0 ? (
                   <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
                     {databases.map((db) => {
@@ -599,11 +601,12 @@ export function ResponsibilityCoordinationView({
                           </div>
                           <div className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
                             <span className="font-mono">{db.path}</span>
-                            <span>· {db.recordCount} records</span>
+                            <span>{t("loc.g12.recordsCount", { count: db.recordCount })}</span>
                             {dbReqCount > 0 ? (
                               <span>
-                                · {dbReqCount}{" "}
-                                {dbReqCount === 1 ? "requirement" : "requirements"}
+                                {dbReqCount === 1
+                                  ? t("loc.g12.requirementCountOne", { count: dbReqCount })
+                                  : t("loc.g12.requirementCountOther", { count: dbReqCount })}
                               </span>
                             ) : null}
                           </div>
@@ -613,22 +616,22 @@ export function ResponsibilityCoordinationView({
                   </div>
                 ) : (
                   <p className="rounded-lg border border-dashed border-border/70 px-4 py-3 text-xs text-muted-foreground">
-                    No Record Databases linked yet.
+                    {t("loc.g12.noRecordDatabasesLinked")}
                   </p>
                 )}
               </section>
 
               {/* Skills (aggregated from routines & standards — short chips with tooltips, no add button) */}
               {skills.length > 0 ? (
-                <section aria-label="Skills" className="flex flex-col gap-2">
-                  <h2 className="text-sm font-semibold text-foreground">Skills</h2>
+                <section aria-label={t("loc.g12.skills")} className="flex flex-col gap-2">
+                  <h2 className="text-sm font-semibold text-foreground">{t("loc.g12.skills")}</h2>
                   <div className="flex flex-wrap items-center gap-1.5">
                     {skills.map((skill) => {
                       const usedIn =
                         skill.usedInRoutineTitles.length > 0
-                          ? `Used in: ${skill.usedInRoutineTitles.join(", ")}`
+                          ? t("loc.g12.usedInRoutines", { titles: skill.usedInRoutineTitles.join(", ") })
                           : skill.inStandards
-                            ? "Referenced in Standards"
+                            ? t("loc.g12.referencedInStandards")
                             : null;
                       const tooltip = [skill.description, usedIn].filter(Boolean).join(" — ");
                       return (
@@ -646,13 +649,13 @@ export function ResponsibilityCoordinationView({
               {/* Optional Evaluation (only rendered when configured!) */}
               {responsibility.evaluation ? (
                 <section
-                  aria-label="Evaluation"
+                  aria-label={t("loc.g12.evaluation")}
                   className="flex flex-col gap-2.5 rounded-xl border border-border/80 bg-background p-4"
                 >
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <div className="flex items-center gap-2">
                       <Gauge className="h-4 w-4 text-muted-foreground" aria-hidden="true" />
-                      <h2 className="text-sm font-semibold text-foreground">Evaluation</h2>
+                      <h2 className="text-sm font-semibold text-foreground">{t("loc.g12.evaluation")}</h2>
                     </div>
                     <ResponsibilityHealthBadge health={responsibility.evaluation.health} />
                   </div>
@@ -672,7 +675,7 @@ export function ResponsibilityCoordinationView({
                           {responsibility.evaluation.valueLabel}
                         </span>
                         <span className="text-xs text-muted-foreground">
-                          Target: {responsibility.evaluation.targetLabel}
+                          {t("loc.g12.targetLabel", { target: responsibility.evaluation.targetLabel })}
                         </span>
                       </div>
                     </div>
@@ -681,8 +684,8 @@ export function ResponsibilityCoordinationView({
               ) : null}
 
               {/* Work (active & waiting tasks) */}
-              <section aria-label="Work" className="flex flex-col gap-2">
-                <h2 className="text-sm font-semibold text-foreground">Work</h2>
+              <section aria-label={t("loc.g12.work")} className="flex flex-col gap-2">
+                <h2 className="text-sm font-semibold text-foreground">{t("loc.g12.work")}</h2>
                 {tasks.length > 0 ? (
                   <ul className="divide-y divide-border/60 rounded-xl border border-border/80 bg-background">
                     {tasks.map((task) => {
@@ -707,7 +710,7 @@ export function ResponsibilityCoordinationView({
                             </Link>
                             {task.waitingReasons.length > 0 ? (
                               <span className="pl-6 text-xs text-muted-foreground">
-                                Waiting on: {task.waitingReasons.join(" · ")}
+                                {t("loc.g12.waitingOnReasons", { reasons: task.waitingReasons.join(" · ") })}
                               </span>
                             ) : null}
                           </div>
@@ -723,7 +726,7 @@ export function ResponsibilityCoordinationView({
                   </ul>
                 ) : (
                   <p className="rounded-lg border border-dashed border-border/70 px-4 py-3 text-xs text-muted-foreground">
-                    No active or waiting tasks right now.
+                    {t("loc.g12.noActiveOrWaitingTasks")}
                   </p>
                 )}
               </section>
@@ -752,14 +755,14 @@ export function ResponsibilityCoordinationView({
               title={
                 selectedRoutine?.title ??
                 selectedDatabase?.name ??
-                "Record details"
+                t("loc.g12.recordDetails")
               }
               headerLabel={
                 selectedRoutine
-                  ? "Routine"
+                  ? t("loc.g12.routine")
                   : selectedDatabase
-                    ? `Database · ${selectedDatabase.path}`
-                    : "Record"
+                    ? t("loc.g12.databaseWithPath", { path: selectedDatabase.path })
+                    : t("loc.g12.record")
               }
               onBack={
                 drawerTarget?.kind === "record" && returnDatabase
@@ -782,10 +785,10 @@ export function ResponsibilityCoordinationView({
               }
               expandLabel={
                 selectedRoutine
-                  ? "Open full routine page"
+                  ? t("loc.g12.openFullRoutinePage")
                   : selectedDatabase
-                    ? "Open full database page"
-                    : "Open full record page"
+                    ? t("loc.g12.openFullDatabasePage")
+                    : t("loc.g12.openFullRecordPage")
               }
             >
               {selectedRoutine ? (
@@ -827,11 +830,9 @@ export function ResponsibilityCoordinationView({
             >
               <DialogContent className="sm:max-w-md">
                 <DialogHeader>
-                  <DialogTitle>Access &amp; permissions</DialogTitle>
+                  <DialogTitle>{t("loc.g12.accessAndPermissions")}</DialogTitle>
                   <DialogDescription>
-                    Control whether everyone in the company can collaborate on{" "}
-                    <strong>{responsibility.title}</strong> or restrict edits to explicit members
-                    and agents.
+                    {t("loc.g12.accessDialogDescription", { title: responsibility.title })}
                   </DialogDescription>
                 </DialogHeader>
                 {updateAccessModeMutation.error ? (
@@ -841,7 +842,7 @@ export function ResponsibilityCoordinationView({
                   >
                     {updateAccessModeMutation.error instanceof Error
                       ? updateAccessModeMutation.error.message
-                      : "Failed to update access settings. Please try again."}
+                      : t("loc.g12.failedToUpdateAccessSettings")}
                   </p>
                 ) : null}
                 <div className="flex flex-col gap-2 py-2">
@@ -859,12 +860,12 @@ export function ResponsibilityCoordinationView({
                     >
                       <div className="flex flex-col gap-0.5">
                         <span className="font-medium text-foreground">
-                          {mode === "company_open" ? "Company open" : "Restricted"}
+                          {mode === "company_open" ? t("loc.g12.companyOpen") : t("loc.g12.restricted")}
                         </span>
                         <span className="text-muted-foreground">
                           {mode === "company_open"
-                            ? "All company members and agents can read, edit standards, and coordinate work."
-                            : "Only the responsibility owner and granted principals can edit."}
+                            ? t("loc.g12.companyOpenDescription")
+                            : t("loc.g12.restrictedDescription")}
                         </span>
                       </div>
                       {responsibility.accessMode === mode ? (
@@ -880,7 +881,7 @@ export function ResponsibilityCoordinationView({
                     size="sm"
                     onClick={() => setAccessDialogOpen(false)}
                   >
-                    Close
+                    {t("loc.g12.close")}
                   </Button>
                 </DialogFooter>
               </DialogContent>
@@ -896,10 +897,9 @@ export function ResponsibilityCoordinationView({
             >
               <AlertDialogContent>
                 <AlertDialogHeader>
-                  <AlertDialogTitle>Delete {responsibility.title}?</AlertDialogTitle>
+                  <AlertDialogTitle>{t("loc.g12.deleteResponsibilityTitle", { title: responsibility.title })}</AlertDialogTitle>
                   <AlertDialogDescription>
-                    This removes the responsibility. Filed routines, databases, and tasks stay in
-                    your company.
+                    {t("loc.g12.deleteResponsibilityDescription")}
                   </AlertDialogDescription>
                 </AlertDialogHeader>
                 {deleteResponsibilityMutation.error ? (
@@ -909,19 +909,19 @@ export function ResponsibilityCoordinationView({
                   >
                     {deleteResponsibilityMutation.error instanceof Error
                       ? deleteResponsibilityMutation.error.message
-                      : "Failed to delete responsibility. Please try again."}
+                      : t("loc.g12.failedToDeleteResponsibility")}
                   </p>
                 ) : null}
                 <AlertDialogFooter className="items-center sm:justify-between">
-                  <AlertDialogCancel>Keep it</AlertDialogCancel>
+                  <AlertDialogCancel>{t("loc.g12.keepIt")}</AlertDialogCancel>
                   <Button
                     variant="destructive"
                     disabled={deleteResponsibilityMutation.isPending}
                     onClick={() => deleteResponsibilityMutation.mutate()}
                   >
                     {deleteResponsibilityMutation.isPending
-                      ? "Deleting…"
-                      : "Delete responsibility"}
+                      ? t("loc.g12.deleting")
+                      : t("loc.g12.deleteResponsibility")}
                   </Button>
                 </AlertDialogFooter>
               </AlertDialogContent>

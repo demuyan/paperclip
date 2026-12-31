@@ -5,6 +5,7 @@ import { useQuery } from "@tanstack/react-query";
 import { InlineEntitySelector, type InlineEntityOption } from "@/components/InlineEntitySelector";
 import { companyAgentsQuery } from "@/lib/company-agents-query";
 import { isAgentTaskTarget } from "@/lib/company-members";
+import { t } from "@/i18n";
 
 /**
  * Picker for the agent that runs a card's updates. `value` is the override
@@ -42,7 +43,7 @@ export function SummarizerAgentSelect({
   );
 
   const renderAgent = (option: InlineEntityOption | null) => {
-    if (!option || !option.id) return <span>Summarizer (default)</span>;
+    if (!option || !option.id) return <span>{t("loc.g73.summarizer.default")}</span>;
     const agent = option.id.startsWith("agent:") ? agentById.get(option.id.slice("agent:".length)) : null;
     return (
       <>
@@ -56,10 +57,10 @@ export function SummarizerAgentSelect({
     <InlineEntitySelector
       value={value ? `agent:${value}` : ""}
       options={agentOptions}
-      placeholder="Summarizer (default)"
-      noneLabel="Summarizer (default)"
-      searchPlaceholder="Search agents..."
-      emptyMessage="No agents found."
+      placeholder={t("loc.g73.summarizer.default")}
+      noneLabel={t("loc.g73.summarizer.default")}
+      searchPlaceholder={t("loc.g73.summarizer.searchAgents")}
+      emptyMessage={t("loc.g73.summarizer.noAgentsFound")}
       onChange={(next) => onChange(next.startsWith("agent:") ? next.slice("agent:".length) : "")}
       className="h-8 text-sm"
       renderTriggerValue={renderAgent}

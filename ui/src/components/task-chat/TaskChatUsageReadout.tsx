@@ -1,3 +1,4 @@
+import { t } from "@/i18n";
 import { cn } from "@/lib/utils";
 import { Gauge } from "lucide-react";
 import type { TaskChatUsageItem } from "./task-chat-model";
@@ -18,7 +19,11 @@ export function TaskChatUsageReadout({ item }: { item: TaskChatUsageItem }) {
         {item.label ? <span className="font-medium">{item.label}</span> : null}
         {contextWindowSize ? (
           <span>
-            {used.toLocaleString()}/{contextWindowSize.toLocaleString()} ctx ({pct}%)
+            {t("loc.g47.usageContext", {
+              used: used.toLocaleString(),
+              size: contextWindowSize.toLocaleString(),
+              pct,
+            })}
           </span>
         ) : null}
         {inputTokens != null || outputTokens != null ? (

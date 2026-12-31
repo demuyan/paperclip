@@ -1,3 +1,4 @@
+import { t } from "@/i18n";
 import { uiRefresh, uiStyle } from "@/lib/ui-refresh";
 import { useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
@@ -41,10 +42,10 @@ interface ArtifactsPanelProps {
 type FilterValue = "all" | "in_progress" | "for_review" | "completed";
 
 const FILTERS: Array<{ label: string; value: FilterValue }> = [
-  { label: "All", value: "all" },
-  { label: "In Progress", value: "in_progress" },
-  { label: "For Review", value: "for_review" },
-  { label: "Completed", value: "completed" },
+  { get label() { return t("loc.g09.artifactsPanel.filterAll"); }, value: "all" },
+  { get label() { return t("loc.g09.artifactsPanel.filterInProgress"); }, value: "in_progress" },
+  { get label() { return t("loc.g09.artifactsPanel.filterForReview"); }, value: "for_review" },
+  { get label() { return t("loc.g09.artifactsPanel.filterCompleted"); }, value: "completed" },
 ];
 
 function matchesFilter(wp: IssueWorkProduct, filter: FilterValue): boolean {
@@ -72,16 +73,16 @@ function statusBadge(status: string) {
   switch (status) {
     case "active":
     case "draft":
-      return { label: "In Progress", className: uiStyle("bg-blue-500/10 text-blue-600 dark:text-blue-400", "bg-info-surface text-info") };
+      return { get label() { return t("loc.g09.artifactsPanel.filterInProgress"); }, className: uiStyle("bg-blue-500/10 text-blue-600 dark:text-blue-400", "bg-info-surface text-info") };
     case "ready_for_review":
-      return { label: "For Review", className: uiStyle("bg-amber-500/10 text-amber-600 dark:text-amber-400", "bg-review-surface text-review") };
+      return { get label() { return t("loc.g09.artifactsPanel.filterForReview"); }, className: uiStyle("bg-amber-500/10 text-amber-600 dark:text-amber-400", "bg-review-surface text-review") };
     case "approved":
     case "merged":
-      return { label: "Completed", className: uiStyle("bg-green-500/10 text-green-600 dark:text-green-400", "bg-success-surface text-success") };
+      return { get label() { return t("loc.g09.artifactsPanel.filterCompleted"); }, className: uiStyle("bg-green-500/10 text-green-600 dark:text-green-400", "bg-success-surface text-success") };
     case "changes_requested":
-      return { label: "Changes Requested", className: uiStyle("bg-orange-500/10 text-orange-600 dark:text-orange-400", "bg-warning-surface text-warning") };
+      return { get label() { return t("loc.g09.artifactsPanel.statusChangesRequested"); }, className: uiStyle("bg-orange-500/10 text-orange-600 dark:text-orange-400", "bg-warning-surface text-warning") };
     case "failed":
-      return { label: "Failed", className: uiStyle("bg-red-500/10 text-red-600 dark:text-red-400", "bg-danger-surface text-destructive") };
+      return { get label() { return t("loc.g09.artifactsPanel.statusFailed"); }, className: uiStyle("bg-red-500/10 text-red-600 dark:text-red-400", "bg-danger-surface text-destructive") };
     default:
       return { label: status, className: "bg-muted text-muted-foreground" };
   }
@@ -101,7 +102,7 @@ export function ArtifactsPanel({ taskId, isAgentWorking, openDocKey, openDocTitl
 
   // Open doc from parent (e.g. clicking plan link in chat)
   const effectiveViewingDoc = openDocKey
-    ? { key: openDocKey, title: openDocTitle ?? "Document" }
+    ? { key: openDocKey, title: openDocTitle ?? t("loc.g09.artifactsPanel.documentFallbackTitle") }
     : viewingDoc;
 
   const handleBack = () => {
@@ -136,7 +137,7 @@ export function ArtifactsPanel({ taskId, isAgentWorking, openDocKey, openDocTitl
     <div className="flex flex-col h-full" data-artifacts-panel>
       <div className="px-4 py-3 border-b border-border flex items-center gap-2">
         <Package className="h-4 w-4 text-muted-foreground shrink-0" />
-        <h3 className="text-sm font-semibold">Artifacts</h3>
+        <h3 className="text-sm font-semibold">{t("loc.g09.artifactsPanel.title")}</h3>
       </div>
 
       {/* Filter chips */}
@@ -162,15 +163,15 @@ export function ArtifactsPanel({ taskId, isAgentWorking, openDocKey, openDocTitl
         {isLoading ? (
           <div className="flex items-center justify-center py-8 text-muted-foreground text-sm">
             <Loader2 className="h-4 w-4 mr-2 animate-spin" />
-            Loading...
+            {t("loc.g09.artifactsPanel.loading")}
           </div>
         ) : filtered.length === 0 ? (
           <div className="px-4 py-8 text-center">
             <Package className="h-8 w-8 mx-auto text-muted-foreground/40 mb-3" />
             <p className="text-sm text-muted-foreground">
               {workProducts?.length === 0
-                ? "Your team's deliverables and plans will appear here as they're produced."
-                : "No artifacts match this filter."}
+                ? t("loc.g09.artifactsPanel.emptyDeliverables")
+                : t("loc.g09.artifactsPanel.emptyNoMatch")}
             </p>
           </div>
         ) : (
@@ -220,7 +221,7 @@ export function ArtifactsPanel({ taskId, isAgentWorking, openDocKey, openDocTitl
                         {showGenerating ? (
                           <Badge variant="ghost" className={`[&>svg]:size-2.5 text-(length:--text-nano) px-1.5 ${uiStyle("bg-blue-500/10 text-blue-600 dark:text-blue-400", "bg-info-surface text-info")}`}>
                             <Loader2 className="h-2.5 w-2.5 animate-spin" />
-                            Generating...
+                            {t("loc.g09.artifactsPanel.generating")}
                           </Badge>
                         ) : (
                           <Badge variant="ghost" className={cn("text-(length:--text-nano) px-1.5", badge.className)}>
@@ -288,32 +289,32 @@ function DocumentViewer({
         {isLoading ? (
           <div className="flex items-center justify-center py-8 text-muted-foreground text-sm">
             <Loader2 className="h-4 w-4 mr-2 animate-spin" />
-            Loading document...
+            {t("loc.g09.artifactsPanel.loadingDocument")}
           </div>
         ) : error ? (
-          <p className="text-sm text-muted-foreground">Document not available yet.</p>
+          <p className="text-sm text-muted-foreground">{t("loc.g09.artifactsPanel.documentNotAvailable")}</p>
         ) : doc?.body ? (
           <div className="prose prose-sm dark:prose-invert max-w-none">
             <MarkdownBody>{doc.body}</MarkdownBody>
           </div>
         ) : (
-          <p className="text-sm text-muted-foreground">Document is empty.</p>
+          <p className="text-sm text-muted-foreground">{t("loc.g09.artifactsPanel.documentEmpty")}</p>
         )}
       </div>
 
       {/* Sticky action footer */}
       {needsAction && (
         <div className="border-t border-border px-4 py-3 bg-background shrink-0">
-          <p className="text-(length:--text-micro) text-muted-foreground mb-2">This document needs your review.</p>
+          <p className="text-(length:--text-micro) text-muted-foreground mb-2">{t("loc.g09.artifactsPanel.needsReview")}</p>
           <div className="flex items-center gap-3">
             <Button size="lg" className={uiStyle("h-11 px-8 text-base font-semibold flex-1 rounded-lg bg-green-700 hover:bg-green-800 text-white border-0", "h-11 px-8 text-base font-semibold flex-1 rounded-lg")} onClick={onApprove}>
-              Approve
+              {t("loc.g09.artifactsPanel.approve")}
             </Button>
             <Button size="lg" className={cn("h-11 px-8 text-base font-semibold flex-1 rounded-lg", !uiRefresh && "bg-red-900 hover:bg-red-950 text-white border-0")} variant={uiRefresh ? "destructive" : "default"} onClick={() => {
               onReject?.();
               onBack();
             }}>
-              Reject
+              {t("loc.g09.artifactsPanel.reject")}
             </Button>
           </div>
         </div>
@@ -323,7 +324,7 @@ function DocumentViewer({
           <div className="flex items-center gap-2">
             <CheckCircle2 className={uiStyle("h-4 w-4 text-green-500", "h-4 w-4 text-success")} />
             <p className={`text-(length:--text-compact) font-medium ${uiStyle("text-green-700 dark:text-green-400", "text-success")}`}>
-              Approved — hire tasks created
+              {t("loc.g09.artifactsPanel.approvedHireTasksCreated")}
             </p>
           </div>
         </div>
@@ -333,7 +334,7 @@ function DocumentViewer({
           <div className="flex items-center gap-2">
             <XCircle className={uiStyle("h-4 w-4 text-orange-500", "h-4 w-4 text-warning")} />
             <p className={`text-(length:--text-compact) font-medium ${uiStyle("text-orange-700 dark:text-orange-400", "text-warning")}`}>
-              Changes requested — CEO is revising
+              {t("loc.g09.artifactsPanel.changesRequestedCeoRevising")}
             </p>
           </div>
         </div>

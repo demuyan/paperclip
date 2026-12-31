@@ -1,4 +1,5 @@
 import { uiStyle } from "@/lib/ui-refresh";
+import { t, useTranslation } from "@/i18n";
 import { AgentIdentity } from "@/components/AgentIdentity";
 import { AgentQueueWaitChip } from "./AgentQueueWait";
 import type { IssueWaiting } from "../lib/liveIssueIds";
@@ -31,41 +32,41 @@ import { taskStatusIconProps } from "@/lib/task-status-presentation";
 
 export const issueTrailingColumns: InboxIssueColumn[] = ["assignee", "kickedOffBy", "project", "workspace", "parent", "labels", "updated"];
 
-const issueColumnLabels: Record<InboxIssueColumn, string> = {
-  status: "Status",
-  id: "ID",
-  assignee: "Responsible",
-  kickedOffBy: "Kicked off by",
-  project: "Project",
-  workspace: "Workspace",
-  parent: "Parent task",
-  labels: "Tags",
-  updated: "Last updated",
-};
+const issueColumnLabels = (): Record<InboxIssueColumn, string> => ({
+  get status() { return t("loc.g22.columns.status"); },
+  id: t("loc.g22.columns.id"),
+  get assignee() { return t("loc.g22.columns.responsible"); },
+  kickedOffBy: t("loc.g22.columns.kickedOffBy"),
+  get project() { return t("loc.g22.columns.project"); },
+  workspace: t("loc.g22.columns.workspace"),
+  get parent() { return t("loc.g22.columns.parentTask"); },
+  labels: t("loc.g22.columns.tags"),
+  get updated() { return t("loc.g22.columns.lastUpdated"); },
+});
 
-const issueColumnDescriptions: Record<InboxIssueColumn, string> = {
-  status: "Task state chip on the left edge.",
-  id: "Ticket identifier like PAP-1009.",
-  assignee: "Responsible agent or user.",
-  kickedOffBy: "User or agent who created the task.",
-  project: "Linked project pill with its color.",
-  workspace: "Execution or project workspace used for the task.",
-  parent: "Parent task identifier and title.",
-  labels: "Task labels and tags.",
-  updated: "Latest visible activity time.",
-};
+const issueColumnDescriptions = (): Record<InboxIssueColumn, string> => ({
+  get status() { return t("loc.g22.columns.descStatus"); },
+  id: t("loc.g22.columns.descId"),
+  get assignee() { return t("loc.g22.columns.descAssignee"); },
+  kickedOffBy: t("loc.g22.columns.descKickedOffBy"),
+  get project() { return t("loc.g22.columns.descProject"); },
+  workspace: t("loc.g22.columns.descWorkspace"),
+  get parent() { return t("loc.g22.columns.descParent"); },
+  labels: t("loc.g22.columns.descLabels"),
+  get updated() { return t("loc.g22.columns.descUpdated"); },
+});
 
 export function issueColumnDescription(
   column: InboxIssueColumn,
   presentation: "legacy" | "task" = "legacy",
 ): string {
   if (column === "id" && presentation === "task") {
-    return "Task identifier like PAP-1009 on the trailing edge.";
+    return t("loc.g22.columns.descIdTask");
   }
   if (column === "status" && presentation === "task") {
-    return "Task state icon on the leading edge.";
+    return t("loc.g22.columns.descStatusTask");
   }
-  return issueColumnDescriptions[column];
+  return issueColumnDescriptions()[column];
 }
 
 export function issueActivityTimestamp(issue: Issue): string {
@@ -73,7 +74,7 @@ export function issueActivityTimestamp(issue: Issue): string {
 }
 
 export function issueActivityText(issue: Issue): string {
-  return `Updated ${issueActivityTimestamp(issue)}`;
+  return t("loc.g22.columns.updatedAt", { time: issueActivityTimestamp(issue) });
 }
 
 function issueTrailingGridTemplate(columns: InboxIssueColumn[]): string {
@@ -111,6 +112,8 @@ export function IssueColumnPicker({
   iconOnly?: boolean;
   rowPresentation?: "legacy" | "task";
 }) {
+  useTranslation();
+  const columnLabels = issueColumnLabels();
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
@@ -119,17 +122,17 @@ export function IssueColumnPicker({
           variant={iconOnly ? "outline" : "ghost"}
           size={iconOnly ? "icon" : "sm"}
           className={iconOnly ? "h-8 w-8 shrink-0" : "hidden h-8 shrink-0 px-2 text-xs sm:inline-flex"}
-          title="Columns"
+          title={t("loc.g22.columns.columns")}
         >
           <Columns3 className={iconOnly ? "h-3.5 w-3.5" : "mr-1 h-3.5 w-3.5"} />
-          {!iconOnly && "Columns"}
+          {!iconOnly && t("loc.g22.columns.columns")}
         </Button>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" className="w-(--sz-300px) rounded-xl border-border/70 p-1.5 shadow-xl shadow-black/10">
         <DropdownMenuLabel className="px-2 pb-1 pt-1.5">
           <div className="space-y-1">
             <div className="text-(length:--text-nano) font-semibold uppercase tracking-(--tracking-caps) text-muted-foreground">
-              Desktop task rows
+              {t("loc.g22.columns.desktopTaskRows")}
             </div>
             <div className="text-sm font-medium text-foreground">
               {title}
@@ -147,7 +150,7 @@ export function IssueColumnPicker({
           >
             <span className="flex flex-col gap-0.5">
               <span className="text-sm font-medium text-foreground">
-                {issueColumnLabels[column]}
+                {columnLabels[column]}
               </span>
               <span className="text-xs leading-relaxed text-muted-foreground">
                 {issueColumnDescription(column, rowPresentation)}
@@ -164,10 +167,10 @@ export function IssueColumnPicker({
           >
             <span className="flex flex-col gap-0.5">
               <span className="text-sm font-medium text-foreground">
-                Date group separators
+                {t("loc.g22.columns.dateGroupSeparators")}
               </span>
               <span className="text-xs leading-relaxed text-muted-foreground">
-                Show Today, Yesterday, and Earlier rules on newest-first task lists.
+                {t("loc.g22.columns.dateGroupSeparatorsDesc")}
               </span>
             </span>
           </DropdownMenuCheckboxItem>
@@ -177,8 +180,8 @@ export function IssueColumnPicker({
           onSelect={onResetColumns}
           className="rounded-lg px-3 py-2 text-sm"
         >
-          Reset defaults
-          <span className="ml-auto text-xs text-muted-foreground">status, id, updated</span>
+          {t("loc.g22.columns.resetDefaults")}
+          <span className="ml-auto text-xs text-muted-foreground">{t("loc.g22.columns.defaultColumns")}</span>
         </DropdownMenuItem>
       </DropdownMenuContent>
     </DropdownMenu>
@@ -207,6 +210,7 @@ export function InboxIssueMetaLeading({
   statusSlot?: ReactNode;
   checklistStepNumber?: number | string | null;
 }) {
+  useTranslation();
   return (
     <>
       {showStatus ? (
@@ -248,7 +252,7 @@ export function InboxIssueMetaLeading({
               uiStyle("text-blue-600 dark:text-blue-400", "text-info"),
             )}
           >
-            Live
+            {t("loc.g22.columns.live")}
           </span>
         </Badge>
       )}
@@ -258,7 +262,7 @@ export function InboxIssueMetaLeading({
             "px-1.5 sm:gap-1.5 sm:px-2",
             "border-border bg-transparent",
           )}
-          title={`${subtreeLiveCount} sub-task${subtreeLiveCount === 1 ? "" : "s"} running below`}
+          title={t("loc.g22.columns.subtasksRunningBelow", { count: subtreeLiveCount })}
         >
           <span
             className={cn(
@@ -268,7 +272,7 @@ export function InboxIssueMetaLeading({
             aria-hidden="true"
           />
           <span className="hidden text-(length:--text-micro) font-medium text-muted-foreground sm:inline">
-            {subtreeLiveCount} live below
+            {t("loc.g22.columns.liveBelow", { count: subtreeLiveCount })}
           </span>
         </Badge>
       )}
@@ -319,11 +323,12 @@ export const InboxIssueTrailingColumns = memo(function InboxIssueTrailingColumns
   assigneeContent?: ReactNode;
   onFilterWorkspace?: (workspaceId: string) => void;
 }) {
+  useTranslation();
   const activityText = issueActivityTimestamp(issue);
-  const userLabel = assigneeUserName ?? formatAssigneeUserLabel(issue.assigneeUserId, currentUserId) ?? "User";
+  const userLabel = assigneeUserName ?? formatAssigneeUserLabel(issue.assigneeUserId, currentUserId) ?? t("loc.g22.columns.user");
   const originatingActor = deriveOriginatingActor(issue);
   const originatingUserId = originatingActor?.kind === "user" ? originatingActor.id : null;
-  const creatorUserLabel = creatorUserName ?? formatAssigneeUserLabel(originatingUserId, currentUserId) ?? "User";
+  const creatorUserLabel = creatorUserName ?? formatAssigneeUserLabel(originatingUserId, currentUserId) ?? t("loc.g22.columns.user");
 
   return (
     <span
@@ -363,7 +368,7 @@ export const InboxIssueTrailingColumns = memo(function InboxIssueTrailingColumns
 
           return (
             <span key={column} className="min-w-0 truncate text-xs text-muted-foreground">
-              Unassigned
+              {t("loc.g76.unassigned")}
             </span>
           );
         }
@@ -385,7 +390,7 @@ export const InboxIssueTrailingColumns = memo(function InboxIssueTrailingColumns
           }
 
           if (originatingActor?.kind === "user") {
-            const tooltipText = viaAgentName ? `${creatorUserLabel} · via ${viaAgentName}` : creatorUserLabel;
+            const tooltipText = viaAgentName ? t("loc.g22.columns.via", { user: creatorUserLabel, agent: viaAgentName }) : creatorUserLabel;
             return (
               <LazyHoverTooltip key={column} content={tooltipText} side="top" sideOffset={6}>
                 <span className="min-w-0 text-xs text-foreground">
@@ -402,7 +407,7 @@ export const InboxIssueTrailingColumns = memo(function InboxIssueTrailingColumns
 
           return (
             <span key={column} className="min-w-0 truncate text-xs text-muted-foreground">
-              Unknown
+              {t("common.unknown")}
             </span>
           );
         }
@@ -428,7 +433,7 @@ export const InboxIssueTrailingColumns = memo(function InboxIssueTrailingColumns
 
           return (
             <span key={column} className="min-w-0 truncate text-xs text-muted-foreground">
-              No project
+              {t("loc.g76.noProject")}
             </span>
           );
         }
@@ -456,7 +461,7 @@ export const InboxIssueTrailingColumns = memo(function InboxIssueTrailingColumns
           return (
             <span key={column} className="min-w-0 truncate text-xs text-muted-foreground">
               {workspaceId && onFilterWorkspace ? (
-                <LazyHoverTooltip content="Filter by workspace" side="top" sideOffset={6}>
+                <LazyHoverTooltip content={t("loc.g22.columns.filterByWorkspace")} side="top" sideOffset={6}>
                   <button
                     type="button"
                     className="truncate rounded-sm text-left text-xs text-muted-foreground transition-colors hover:text-foreground hover:underline"
@@ -486,7 +491,7 @@ export const InboxIssueTrailingColumns = memo(function InboxIssueTrailingColumns
               {parentIdentifier ? (
                 <span className="font-mono">{parentIdentifier}</span>
               ) : (
-                <span className="italic">Sub-task</span>
+                <span className="italic">{t("loc.g22.columns.subTask")}</span>
               )}
             </span>
           );

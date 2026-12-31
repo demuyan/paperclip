@@ -1,4 +1,5 @@
 import { useId, useMemo, useState, type FormEvent, type ReactNode } from "react";
+import { t } from "@/i18n";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Check, Loader2, Target } from "lucide-react";
 import { RESPONSIBILITY_METRIC_DISPLAY_LABEL, type ProposeResponsibilityBarInteraction } from "@paperclipai/shared";
@@ -16,7 +17,7 @@ import { Link } from "@/lib/router";
 import { ResponsibilityHealthBadge } from "./ResponsibilityHealthBadge";
 import { MetricTile } from "./ResponsibilityMetricSet";
 
-const DEFAULT_NOT_RIGHT = "That bar isn't right yet.";
+const DEFAULT_NOT_RIGHT = t("loc.g33.barNotRightDefault");
 
 function Row({ label, children }: { label: string; children: ReactNode }) {
   return (
@@ -38,15 +39,15 @@ function ProposedMetricSet({ interaction }: { interaction: ProposeResponsibility
   if (!preview) return null;
   const evidence = (interaction.payload.metrics ?? []).map((metric) => metric.readingsEvidence).filter(Boolean);
   return (
-    <section aria-label="Proposed metrics" className="flex flex-col gap-3 border-t border-border pt-3" data-proposed-metrics="">
+    <section aria-label={t("loc.g33.proposedMetrics")} className="flex flex-col gap-3 border-t border-border pt-3" data-proposed-metrics="">
       <div className="flex flex-col gap-0.5">
         <h4 className="text-xs font-medium text-muted-foreground">
-          {preview.metrics.length === 1 ? "The metric" : `${preview.metrics.length} metrics`} on the page
+          {preview.metrics.length === 1 ? t("loc.g33.metricOnPage") : t("loc.g33.metricsOnPage", { count: preview.metrics.length })}
         </h4>
         {preview.keepsSupporting ? (
-          <p className="text-xs text-muted-foreground">Keeps the supporting metrics it has.</p>
+          <p className="text-xs text-muted-foreground">{t("loc.g33.keepsSupportingMetrics")}</p>
         ) : preview.metrics.length === 1 ? (
-          <p className="text-xs text-muted-foreground">Only the bar’s own metric; any supporting metrics are removed.</p>
+          <p className="text-xs text-muted-foreground">{t("loc.g33.onlyBarMetric")}</p>
         ) : null}
       </div>
       <div className="grid gap-x-5 gap-y-4 sm:grid-cols-2" data-metric-layout="proposal">
@@ -56,14 +57,14 @@ function ProposedMetricSet({ interaction }: { interaction: ProposeResponsibility
             metric={metric}
             now={now}
             primary={metric.role === "primary" ? preview.primary : null}
-            caption={`${metric.role === "primary" ? "The bar’s metric · " : ""}${RESPONSIBILITY_METRIC_DISPLAY_LABEL[metric.display]}`}
+            caption={`${metric.role === "primary" ? t("loc.g33.barsMetricPrefix") : ""}${RESPONSIBILITY_METRIC_DISPLAY_LABEL[metric.display]}`}
             showReadLine={false}
             className="rounded-md border border-border px-3 py-2.5"
           />
         ))}
       </div>
       {evidence.length > 0 ? (
-        <p className="text-xs text-muted-foreground">Starting readings: {evidence.join(" ")}</p>
+        <p className="text-xs text-muted-foreground">{t("loc.g33.startingReadings", { readings: evidence.join(" ") })}</p>
       ) : null}
     </section>
   );
@@ -120,7 +121,7 @@ export function NotRightForm({
   onSend,
   onBack,
   defaultText = DEFAULT_NOT_RIGHT,
-  placeholder = "e.g. Count only paying customers, and the target should be higher",
+  placeholder = t("loc.g33.placeholderBarChange"),
 }: {
   busy: boolean;
   sending: boolean;
@@ -139,7 +140,7 @@ export function NotRightForm({
   };
   return (
     <form className="flex flex-col gap-2" onSubmit={submit}>
-      <label htmlFor={reasonId} className="text-xs text-muted-foreground">What should change? (optional)</label>
+      <label htmlFor={reasonId} className="text-xs text-muted-foreground">{t("loc.g33.whatShouldChangeOptional")}</label>
       <Textarea
         id={reasonId}
         rows={2}
@@ -150,11 +151,11 @@ export function NotRightForm({
       />
       <div className="flex flex-wrap items-center justify-end gap-2">
         <Button type="button" variant="ghost" size="sm" disabled={busy} onClick={onBack}>
-          Back
+          {t("loc.g33.back")}
         </Button>
         <Button type="submit" size="sm" variant="outline" disabled={busy}>
           {sending ? <Loader2 aria-hidden className="h-4 w-4 animate-spin" /> : null}
-          Send
+          {t("loc.g33.send")}
         </Button>
       </div>
     </form>
@@ -208,9 +209,9 @@ export function BarProposalCard({
         className="flex min-w-0 items-start gap-2 text-sm text-muted-foreground">
         <Check aria-hidden className="mt-0.5 h-4 w-4 shrink-0" />
         <span className="min-w-0">
-          Bar set{responsibilityLink ? <> for {responsibilityLink}</> : null}: {payload.bar.standard}
+          {responsibilityLink ? <>{responsibilityLink}{t("loc.g33.barSetFor")}</> : t("loc.g33.barSet")}: {payload.bar.standard}
           {keptSupporting > 0
-            ? ` With ${keptSupporting === 1 ? "1 supporting metric" : `${keptSupporting} supporting metrics`}.`
+            ? keptSupporting === 1 ? t("loc.g33.withSupportingMetric", { count: keptSupporting }) : t("loc.g33.withSupportingMetrics", { count: keptSupporting })
             : null}
         </span>
       </div>
@@ -219,24 +220,24 @@ export function BarProposalCard({
   if (interaction.status === "rejected" || result?.outcome === "replaced") {
     return (
       <p id={`interaction-${interaction.id}`} data-testid="bar-proposal-closed" className="text-sm text-muted-foreground">
-        {result?.outcome === "replaced" ? "Proposed bar, replaced by a newer one: " : "Not this bar: "}
+        {result?.outcome === "replaced" ? t("loc.g33.proposedBarReplaced") : t("loc.g33.notThisBar")}
         {payload.bar.standard}
       </p>
     );
   }
   if (interaction.status !== "pending") return null;
 
-  const agentName = agentQuery.data?.name ?? "Your agent";
+  const agentName = agentQuery.data?.name ?? t("loc.g33.yourAgent");
   return (
     <article id={`interaction-${interaction.id}`} data-testid="bar-proposal"
-      aria-label={`Proposed bar for ${payload.responsibilityTitle}`}
+      aria-label={t("loc.g33.proposedBarFor", { title: payload.responsibilityTitle })}
       className="rounded-md border border-border bg-card/60 px-3 py-3">
       <div className="flex items-start gap-3">
         <AgentAvatar agent={agentQuery.data ?? undefined} name={agentName} size={24} />
         <div className="flex min-w-0 flex-1 flex-col gap-3">
           <div className="flex min-w-0 flex-col gap-1">
             <p className="text-sm font-medium text-foreground">
-              {agentName} proposed a bar{responsibilityLink ? <> for {responsibilityLink}</> : null}
+              {responsibilityLink ? <>{t("loc.g33.agentProposedBarFor", { agentName })} {responsibilityLink}</> : t("loc.g33.agentProposedBar", { agentName })}
             </p>
             {payload.message ? <p className="text-sm text-foreground">{payload.message}</p> : null}
           </div>
@@ -245,18 +246,18 @@ export function BarProposalCard({
             <p className="text-base text-foreground">{payload.bar.standard}</p>
           </div>
           <dl className="flex flex-col gap-2">
-            <Row label="Kind of measure">{payload.templateLabel}</Row>
-            <Row label="What is measured">{payload.bar.metricName}</Row>
-            <Row label="The bar">{payload.targetLabel}</Row>
+            <Row label={t("loc.g33.kindOfMeasure")}>{payload.templateLabel}</Row>
+            <Row label={t("loc.g33.whatIsMeasured")}>{payload.bar.metricName}</Row>
+            <Row label={t("loc.g33.theBar")}>{payload.targetLabel}</Row>
             {payload.readingLabel ? (
-              <Row label="Where it is now">
+              <Row label={t("loc.g33.whereItIsNow")}>
                 <span className="tabular-nums">{payload.readingLabel}</span>
                 {payload.currentEvidence ? <span className="text-muted-foreground"> · {payload.currentEvidence}</span> : null}
               </Row>
             ) : null}
-            <Row label="How status is read">{payload.statusRule}</Row>
+            <Row label={t("loc.g33.howStatusIsRead")}>{payload.statusRule}</Row>
             {payload.preview ? (
-              <Row label="Status with it">
+              <Row label={t("loc.g33.statusWithIt")}>
                 <span className="flex flex-wrap items-center gap-2">
                   <ResponsibilityHealthBadge health={payload.preview.health} />
                   <span className="text-muted-foreground">{payload.preview.statusSentence}</span>
@@ -279,15 +280,15 @@ export function BarProposalCard({
             <div className="flex flex-wrap items-center justify-end gap-2">
               {showConversationLink ? (
                 <Button asChild type="button" variant="ghost" size="sm">
-                  <Link to={`/issues/${interaction.issueId}`}>Open the conversation</Link>
+                  <Link to={`/issues/${interaction.issueId}`}>{t("loc.g33.openTheConversation")}</Link>
                 </Button>
               ) : null}
               <Button type="button" variant="ghost" size="sm" disabled={busy} onClick={() => setNotRight(true)}>
-                Not right
+                {t("loc.g33.notRight")}
               </Button>
               <Button type="button" size="sm" disabled={busy} onClick={() => accept.mutate(undefined)}>
                 {accept.isPending ? <Loader2 aria-hidden className="h-4 w-4 animate-spin" /> : <Check aria-hidden className="h-4 w-4" />}
-                Use this bar
+                {t("loc.g33.useThisBar")}
               </Button>
             </div>
           )}

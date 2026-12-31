@@ -949,7 +949,7 @@ describe("IssueDetail & AgentChat mobile parity", () => {
     });
     await flush();
 
-    const mobileBanners = container.querySelectorAll('section[aria-label="External conversation"]');
+    const mobileBanners = container.querySelectorAll(`section[aria-label="${t("loc.g10.externalConversation")}"]`);
     const threadHeader = container.querySelector('[data-testid="task-chat-thread-header"]');
     expect(mobileBanners).toHaveLength(1);
     expect(threadHeader).not.toBeNull();
@@ -957,7 +957,7 @@ describe("IssueDetail & AgentChat mobile parity", () => {
 
     // Open the composer and type an unsent draft on mobile.
     const sendButton = Array.from(mobileBanners[0]!.querySelectorAll("button")).find(
-      (btn) => btn.textContent?.trim() === "Send to channel",
+      (btn) => btn.textContent?.trim() === t("loc.g10.sendToChannel"),
     )!;
     await act(async () => {
       sendButton.click();
@@ -981,7 +981,7 @@ describe("IssueDetail & AgentChat mobile parity", () => {
     });
     await flush();
 
-    const desktopBanners = container.querySelectorAll('section[aria-label="External conversation"]');
+    const desktopBanners = container.querySelectorAll(`section[aria-label="${t("loc.g10.externalConversation")}"]`);
     const desktopThreadHeader = container.querySelector('[data-testid="task-chat-thread-header"]');
     expect(desktopBanners).toHaveLength(1);
     expect(desktopThreadHeader).not.toBeNull();

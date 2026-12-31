@@ -555,7 +555,7 @@ describe("Browse progressive render and aggregator poll stability", () => {
 
     await vi.waitFor(() => {
       const dialog = document.querySelector('[role="dialog"]');
-      expect(dialog?.textContent).toContain("Connect Salesforce");
+      expect(dialog?.textContent).toContain("Salesforce を接続");
     });
     expect(window.location.pathname).toBe("/APP/apps/plugin/aggregator%3Asalesforce");
   });

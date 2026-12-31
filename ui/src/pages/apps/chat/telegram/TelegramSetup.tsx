@@ -21,6 +21,7 @@ import {
   type ChatEndpointSetupAction,
 } from "@/api/chatEndpoints";
 import { describeError } from "@/api/errors";
+import { t } from "@/i18n";
 import { AgentSelect } from "@/components/AgentMultiSelect";
 import { ChatSetupNavigation } from "@/components/chat/ChatSetupNavigation";
 import { QueryErrorState, useQueryView } from "@/components/QueryView";
@@ -474,7 +475,7 @@ export function TelegramSetup() {
               <code className="font-mono">bot</code> の利用可能なユーザー名を選択します。
             </li>
             <li>
-              BotFather から返信された <strong>HTTP API token</strong> をコピーして下に貼り付けます。
+              BotFather から返信された <strong>{t("loc.g66.httpApiToken")}</strong> をコピーして下に貼り付けます。
             </li>
           </ol>
 

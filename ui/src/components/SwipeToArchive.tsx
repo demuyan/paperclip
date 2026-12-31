@@ -1,4 +1,5 @@
 import { uiStyle } from "@/lib/ui-refresh";
+import { t } from "@/i18n";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Archive } from "lucide-react";
 import { cn } from "../lib/utils";
@@ -201,7 +202,7 @@ export function SwipeToArchive({
       >
         <span className="inline-flex items-center gap-2 text-sm font-medium">
           <Archive className="h-4 w-4" />
-          Archive
+          {t("loc.g44.archive")}
         </span>
       </div>
       <div

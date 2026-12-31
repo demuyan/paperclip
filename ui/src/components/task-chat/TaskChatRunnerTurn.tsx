@@ -1,4 +1,5 @@
 import { TaskChatRunnerTimeline } from "./TaskChatRunnerTimeline";
+import { t } from "@/i18n";
 import { motionTokenMs } from "./motion-tokens";
 import { AgentQueueWait } from "@/components/AgentQueueWait";
 import { agentQueueWaitOf } from "@/lib/agent-queue-wait";
@@ -111,10 +112,20 @@ function RunnerTurnStatus({
   const elapsed = formatCompactDuration(elapsedMs);
 
   const failed = terminalStatusFailed(status);
-  const label = terminal ? (failed ? "Stopped" : "Worked") : waitingLabel ?? "Working";
+  const label = terminal
+    ? failed
+      ? t("loc.g47.stopped")
+      : t("loc.g47.worked")
+    : waitingLabel ?? t("loc.g47.working");
   const suffix = terminal
-    ? elapsed ? ` ${failed ? "after" : "for"} ${elapsed}` : ""
-    : elapsed ? `${waitingLabel ? " · " : " for "}${elapsed}` : "";
+    ? elapsed
+      ? t(failed ? "loc.g47.suffixAfter" : "loc.g47.suffixFor", { elapsed })
+      : ""
+    : elapsed
+      ? waitingLabel
+        ? ` · ${elapsed}`
+        : t("loc.g47.suffixFor", { elapsed })
+      : "";
   const statusVisibility = waitingForProvider ? undefined : "group-has-[[data-work-disclosure]]/runner:hidden";
 
   return (
@@ -125,7 +136,7 @@ function RunnerTurnStatus({
       aria-live="polite"
       aria-atomic="true"
     >
-      {continuedAfterSteering ? <span data-conversation-meta="">Continued after steering<span className={statusVisibility}> · </span></span> : null}
+      {continuedAfterSteering ? <span data-conversation-meta="">{t("loc.g47.continuedAfterSteering")}<span className={statusVisibility}> · </span></span> : null}
       <span className={statusVisibility}>{label}<span data-conversation-meta="">{suffix}</span></span>
     </span>
   );
@@ -141,7 +152,7 @@ function RunnerCurrentActivityTail({ status, waitingLabel, startupLabel }: {
   const heldStartupLabel = useHeldLabel(waitingLabel ? null : startupLabel ?? null);
   if (isTerminalRunStatus(status)) return null;
   return <div className="mt-1 flex min-h-7 min-w-0 items-center gap-2 px-1 py-1 text-xs text-muted-foreground" data-testid="task-chat-current-activity" data-turn-position="tail">
-    <span className={cn(!waitingLabel && shimmer && "shimmer-text shimmer-text-muted")} aria-live="polite" data-testid="task-chat-current-activity-label">{waitingLabel ?? heldStartupLabel ?? "Thinking"}</span>
+    <span className={cn(!waitingLabel && shimmer && "shimmer-text shimmer-text-muted")} aria-live="polite" data-testid="task-chat-current-activity-label">{waitingLabel ?? heldStartupLabel ?? t("loc.g47.thinking")}</span>
   </div>;
 }
 
@@ -413,7 +424,7 @@ export function TaskChatRunnerTurn({
           role="status"
           data-testid="task-chat-activity-unavailable"
         >
-          Live runner activity is temporarily unavailable. Retrying…
+          {t("loc.g47.liveActivityUnavailable")}
         </div>
       ) : null}
       {!appendToFastReply && timeline}

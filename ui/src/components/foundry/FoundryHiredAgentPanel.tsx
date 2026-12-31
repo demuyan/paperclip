@@ -4,6 +4,7 @@ import {
   type MicrosoftFoundryProtocol,
 } from "@paperclipai/shared";
 import { Cloud, ExternalLink } from "lucide-react";
+import { t } from "@/i18n";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -71,7 +72,7 @@ export function FoundryHiredAgentPanel({
           <div className="flex flex-wrap items-center gap-2">
             <Badge variant="secondary" className="gap-1.5">
               <Cloud className="size-3" />
-              Microsoft Foundry Hosted Agent
+              {t("loc.g17.foundryHostedAgent")}
             </Badge>
             {foundryAgentVersion && (
               <Badge variant="outline" className="font-mono text-xs">
@@ -83,10 +84,9 @@ export function FoundryHiredAgentPanel({
             </Badge>
           </div>
           <p className="text-xs text-muted-foreground">
-            Model selection and agent code are owned by{" "}
+            {t("loc.g17.foundryOwnershipBefore")}{" "}
             <span className="font-mono text-foreground">{foundryAgentName}</span>{" "}
-            in Microsoft Foundry. Paperclip manages org role, tasks, budgets,
-            company context, and optional scoped MCP tools.
+            {t("loc.g17.foundryOwnershipAfter")}
           </p>
         </div>
 
@@ -97,7 +97,7 @@ export function FoundryHiredAgentPanel({
             rel="noopener noreferrer"
             className="no-underline"
           >
-            Open in Microsoft Foundry
+            {t("loc.g17.openInMicrosoftFoundry")}
             <ExternalLink className="size-3.5" />
           </a>
         </Button>
@@ -109,7 +109,7 @@ export function FoundryHiredAgentPanel({
             htmlFor="foundry-settings-protocol"
             className="text-xs font-medium text-foreground"
           >
-            Wire protocol
+            {t("loc.g17.wireProtocol")}
           </label>
           <Select
             value={foundryProtocol}
@@ -125,8 +125,8 @@ export function FoundryHiredAgentPanel({
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value="responses">OpenAI Responses (SSE streaming)</SelectItem>
-              <SelectItem value="a2a">A2A v1.0 (Agent-to-Agent)</SelectItem>
+              <SelectItem value="responses">{t("loc.g17.openaiResponsesSse")}</SelectItem>
+              <SelectItem value="a2a">{t("loc.g17.a2aV1")}</SelectItem>
             </SelectContent>
           </Select>
         </div>
@@ -136,7 +136,7 @@ export function FoundryHiredAgentPanel({
             htmlFor="foundry-settings-budget"
             className="text-xs font-medium text-foreground"
           >
-            Estimated session spend ceiling (USD)
+            {t("loc.g17.estimatedSessionSpendCeiling")}
           </label>
           <Input
             id="foundry-settings-budget"
@@ -158,16 +158,16 @@ export function FoundryHiredAgentPanel({
       <div className="flex items-start justify-between gap-4 rounded-md border border-border bg-muted/30 px-3 py-2.5">
         <div className="space-y-0.5">
           <div className="text-xs font-medium text-foreground">
-            Paperclip MCP Tools
+            {t("loc.g17.paperclipMcpTools")}
           </div>
           <p className="text-xs text-muted-foreground">
             {foundryProtocol === "a2a"
-              ? "Paperclip MCP tools require the Responses protocol."
-              : "Mint a run-scoped MCP endpoint for every Paperclip-initiated run so this Foundry agent can read/comment on tasks, create subtasks, update status, and access company Record Databases."}
+              ? t("loc.g17.mcpRequiresResponses")
+              : t("loc.g17.mcpToolsDescription")}
           </p>
         </div>
         <ToggleSwitch
-          aria-label="Paperclip MCP Tools"
+          aria-label={t("loc.g17.paperclipMcpTools")}
           disabled={foundryProtocol === "a2a"}
           checked={foundryProtocol === "responses" && enablePaperclipMcp}
           onCheckedChange={onChangeEnablePaperclipMcp}
@@ -179,14 +179,14 @@ export function FoundryHiredAgentPanel({
           htmlFor="foundry-settings-context"
           className="text-xs font-medium text-foreground"
         >
-          Company context instructions
+          {t("loc.g17.companyContextInstructions")}
         </label>
         <textarea
           id="foundry-settings-context"
           rows={3}
           value={companyContextInstructions}
           onChange={(e) => onChangeCompanyContextInstructions(e.target.value)}
-          placeholder="Optional company-specific policies or context prepended to Paperclip-initiated turns."
+          placeholder={t("loc.g17.companyContextPlaceholder")}
           className="w-full rounded-md border border-border bg-background px-3 py-2 text-sm text-foreground outline-none placeholder:text-muted-foreground/60 focus-visible:ring-2 focus-visible:ring-ring"
         />
       </div>

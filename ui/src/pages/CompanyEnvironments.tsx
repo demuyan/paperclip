@@ -1,4 +1,5 @@
 import { uiStyle } from "@/lib/ui-refresh";
+import { t } from "@/i18n";
 import {
   useCallback,
   useEffect,
@@ -2090,7 +2091,7 @@ export function CompanyEnvironments({ mode = "list" }: CompanyEnvironmentsProps)
                       <span>
                         {environment.name}
                         {isPlatformManagedEnvironment(environment) ? null : (
-                          <span className="text-muted-foreground"> · {environment.driver === "ssh" && environment.config.network === "tailscale" ? "ssh via Tailscale" : environment.driver}</span>
+                          <span className="text-muted-foreground"> · {environment.driver === "ssh" && environment.config.network === "tailscale" ? t("loc.manual.sshViaTailscale") : environment.driver}</span>
                         )}
                       </span>
                       {isPlatformManagedEnvironment(environment) ? (
@@ -2351,7 +2352,7 @@ export function CompanyEnvironments({ mode = "list" }: CompanyEnvironmentsProps)
                         <option value="tailscale">Tailscale</option>
                       </select>
                     </Field> : null}
-                    {tailscaleConnections.error ? <p role="alert" className="text-sm text-destructive">{describeError(tailscaleConnections.error, { action: "load Tailscale connections" }).body}</p> : null}
+                    {tailscaleConnections.error ? <p role="alert" className="text-sm text-destructive">{describeError(tailscaleConnections.error, { action: t("miscScreens.apps.tailscale.loadAction") }).body}</p> : null}
                     {tailscaleConnections.data !== undefined && !hasConnectedTailnet && environmentForm.sshNetwork === "direct" ?
                       <p className="text-sm text-muted-foreground"><Link className="underline" to="/apps/tailscale">Tailscaleネットワークを接続</Link> してテールネットからマシンを選択してください。</p> : null}
                   </div>
@@ -2434,7 +2435,7 @@ export function CompanyEnvironments({ mode = "list" }: CompanyEnvironmentsProps)
                       />
                     </div>
                   </Field>
-                  <Field label="Known hosts" hint="厳格なホストキーチェックが有効な場合に使用される任意の known_hosts ブロック。">
+                  <Field label={t("loc.g69.knownHosts")} hint="厳格なホストキーチェックが有効な場合に使用される任意の known_hosts ブロック。">
                     <textarea
                       className={`h-32 w-full rounded-md border ${uiStyle("border-border bg-transparent px-2.5 py-1.5 text-xs font-mono outline-none", "field-outline bg-transparent px-2.5 py-1.5 text-xs font-mono")}`}
                       value={environmentForm.sshKnownHosts}

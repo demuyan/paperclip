@@ -1,4 +1,5 @@
 import { api } from "@/api/client";
+import { t } from "@/i18n";
 import { queryKeys } from "./queryKeys";
 
 export interface CompanySkillAutocompleteItem {
@@ -18,7 +19,7 @@ export function companySkillsAutocompleteQueryOptions(companyId: string | null |
       : (["company-skills", "__none__", "autocomplete"] as const),
     queryFn: () => {
       if (!companyId) {
-        throw new Error("companyId required");
+        throw new Error(t("loc.g59.companyIdRequired"));
       }
       return api.get<CompanySkillAutocompleteItem[]>(
         `/companies/${encodeURIComponent(companyId)}/skills?view=autocomplete`,

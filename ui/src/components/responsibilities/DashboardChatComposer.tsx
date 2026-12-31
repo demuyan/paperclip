@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { t } from "@/i18n";
 import { useQuery } from "@tanstack/react-query";
 import type { Agent } from "@paperclipai/shared";
 import { X } from "lucide-react";
@@ -87,7 +88,7 @@ export function DashboardChatComposer({
     async (text: string, _mode: unknown, settings: ComposerRunSettings | null) => {
       const agent = agents.find((candidate) => candidate.id === agentIdFromChatValue(value));
       if (!agent) {
-        setError("Choose an agent to talk to.");
+        setError(t("loc.g33.chooseAgentToTalk"));
         return;
       }
       const key = `${agent.id}\n${text}\n${files.map((staged) => staged.id).join(",")}`;
@@ -99,7 +100,7 @@ export function DashboardChatComposer({
         setBody("");
         setFiles([]);
       } catch (failure) {
-        setError(`Couldn’t start the chat with ${agent.name}. ${describeError(failure).body}`);
+        setError(`${t("loc.g33.couldntStartChatWith", { agent: agent.name })} ${describeError(failure).body}`);
       }
     },
     [agents, files, startChat, value],
@@ -109,7 +110,7 @@ export function DashboardChatComposer({
   if (options.length === 0) {
     return (
       <p className="mx-auto w-full max-w-(--tc-shell-max-w) text-sm text-muted-foreground" data-dashboard-chat="no-agents">
-        <Link to="/agents/new" className="underline underline-offset-4 hover:text-foreground">Add an agent</Link> to start a chat from here.
+        <Link to="/agents/new" className="underline underline-offset-4 hover:text-foreground">{t("loc.g33.addAnAgent")}</Link> {t("loc.g33.toStartChatFromHere")}
       </p>
     );
   }
@@ -135,7 +136,7 @@ export function DashboardChatComposer({
         mobile={mobile}
         companyId={companyId}
         disabled={cloudTrial.llmBlocked}
-        disabledReason={cloudTrial.llmBlocked ? "Connect a model provider to start a chat." : undefined}
+        disabledReason={cloudTrial.llmBlocked ? t("loc.g33.connectModelProvider") : undefined}
         enableReassign
         reassignOptions={options}
         modelAgents={modelAgents}
@@ -156,7 +157,7 @@ export function DashboardChatComposer({
             if (error) setError(null);
           },
           onSubmit: submit,
-          submitLabel: "Send",
+          get submitLabel() { return t("loc.g33.send"); },
           onSelectFiles: (picked) => setFiles((current) => [...current, ...picked.map((file) => ({ id: crypto.randomUUID(), file }))]),
           images: images.map((staged) => ({ id: staged.id, name: staged.file.name, file: staged.file })),
           onRemoveImage: removeFile,
@@ -173,7 +174,7 @@ export function DashboardChatComposer({
                   <button
                     type="button"
                     className="rounded-sm text-muted-foreground hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-                    aria-label={`Remove ${staged.file.name}`}
+                    aria-label={t("loc.g33.removeNamed", { title: staged.file.name })}
                     onClick={() => removeFile(staged.id)}
                   >
                     <X aria-hidden="true" className="size-3" />

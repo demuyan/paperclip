@@ -22,6 +22,7 @@ import { queryKeys } from "@/lib/queryKeys";
 import { Link, useSearchParams } from "@/lib/router";
 import { issueUrl, relativeTime } from "@/lib/utils";
 import { AgentScopedRuns } from "./AgentScopedRuns";
+import { t } from "@/i18n";
 
 const ALL = "__all";
 const RUN_PAGE_SIZE = 50;
@@ -36,7 +37,7 @@ function runSummary(run: HeartbeatRun) {
 }
 
 function routineRunTitle(run: RoutineRunSummary) {
-  return run.linkedIssue?.title ?? run.trigger?.label ?? "Routine run";
+  return run.linkedIssue?.title ?? run.trigger?.label ?? t("loc.g68.routineRun");
 }
 
 function RoutineScopedRuns({
@@ -59,7 +60,7 @@ function RoutineScopedRuns({
   if (view.kind === "loading" || view.kind === "reconnecting") {
     return (
       <div className="border-y border-border py-14 text-center text-sm text-muted-foreground">
-        Loading routine runs…
+        {t("loc.g68.loadingRoutineRuns")}
       </div>
     );
   }
@@ -68,7 +69,7 @@ function RoutineScopedRuns({
     return (
       <QueryErrorState
         error={view.error}
-        action="load routine runs"
+        action={t("loc.g68.actionLoadRoutineRuns")}
         onRetry={view.retry}
         retrying={view.isFetching}
       />
@@ -76,18 +77,18 @@ function RoutineScopedRuns({
   }
 
   if (runs.length === 0) {
-    return <EmptyState icon={Activity} message="No routine runs yet." />;
+    return <EmptyState icon={Activity} message={t("loc.g68.noRoutineRuns")} />;
   }
 
   return (
     <div className="space-y-4">
       <div>
-        <h2 className="text-lg font-semibold text-foreground">Routine runs</h2>
+        <h2 className="text-lg font-semibold text-foreground">{t("loc.g68.routineRuns")}</h2>
         <p className="mt-1 max-w-2xl text-sm text-muted-foreground">
-          Executions created by this routine, newest first.
+          {t("loc.g68.routineRunsDescription")}
         </p>
       </div>
-      <ul className="divide-y divide-border border-y border-border" aria-label="Routine runs">
+      <ul className="divide-y divide-border border-y border-border" aria-label={t("loc.g68.routineRuns")}>
         {runs.map((run) => {
           const content = (
             <>
@@ -124,7 +125,9 @@ function RoutineScopedRuns({
       </ul>
       <div className="flex flex-wrap items-center justify-between gap-2">
         <p className="text-xs text-muted-foreground">
-          Showing {runs.length} most recent routine {runs.length === 1 ? "run" : "runs"}.
+          {runs.length === 1
+            ? t("loc.g68.showingMostRecentRoutineRun", { count: runs.length })
+            : t("loc.g68.showingMostRecentRoutineRuns", { count: runs.length })}
         </p>
         {canLoadMore ? (
           <Button
@@ -133,7 +136,7 @@ function RoutineScopedRuns({
             onClick={onLoadMore}
             disabled={disableLoadMore}
           >
-            {loadingMore ? "Loading more…" : "Load more"}
+            {loadingMore ? t("loc.g68.loadingMore") : t("loc.g68.loadMore")}
           </Button>
         ) : null}
       </div>
@@ -288,23 +291,22 @@ export function AuditRuns({
     <div className="space-y-4">
       {hideHeader ? null : (
         <div>
-          <h2 className="text-lg font-semibold text-foreground">Runs</h2>
+          <h2 className="text-lg font-semibold text-foreground">{t("loc.g68.runs")}</h2>
           <p className="mt-1 max-w-2xl text-sm text-muted-foreground">
-            Recent agent executions across the organization. Open a run to inspect its transcript,
-            output, and task context.
+            {t("loc.g68.runsDescription")}
           </p>
         </div>
       )}
 
-      <div data-canonical-toolbar="audit-runs" role="toolbar" aria-label="Audit filters" className="flex flex-wrap items-end gap-3 border-y border-border py-3">
+      <div data-canonical-toolbar="audit-runs" role="toolbar" aria-label={t("loc.g68.auditFilters")} className="flex flex-wrap items-end gap-3 border-y border-border py-3">
         {lockedAgentId ? null : <label className="grid gap-1 text-(length:--text-micro) font-medium text-muted-foreground">
-          <span>Agent</span>
+          <span>{t("loc.g68.agent")}</span>
           <Select value={agentId} onValueChange={(value) => updateFilter("agentId", value)}>
             <SelectTrigger className="w-48">
-              <SelectValue placeholder="All agents" />
+              <SelectValue placeholder={t("loc.g68.allAgents")} />
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value={ALL}>All agents</SelectItem>
+              <SelectItem value={ALL}>{t("loc.g68.allAgents")}</SelectItem>
               {(agents.data ?? []).map((agent) => (
                 <SelectItem key={agent.id} value={agent.id}>
                   {agent.name}
@@ -314,13 +316,13 @@ export function AuditRuns({
           </Select>
         </label>}
         <label className="grid gap-1 text-(length:--text-micro) font-medium text-muted-foreground">
-          <span>Status</span>
+          <span>{t("loc.g68.status")}</span>
           <Select value={status} onValueChange={(value) => updateFilter("runStatus", value)}>
             <SelectTrigger className="w-40">
-              <SelectValue placeholder="All statuses" />
+              <SelectValue placeholder={t("loc.g68.allStatuses")} />
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value={ALL}>All statuses</SelectItem>
+              <SelectItem value={ALL}>{t("loc.g68.allStatuses")}</SelectItem>
               {statuses.map((value) => (
                 <SelectItem key={value} value={value}>
                   {readableSource(value)}
@@ -331,31 +333,31 @@ export function AuditRuns({
         </label>
         {(!lockedAgentId && agentId !== ALL) || status !== ALL ? (
           <Button variant="ghost" size="sm" onClick={clearFilters}>
-            Clear filters
+            {t("loc.g68.clearFilters")}
           </Button>
         ) : null}
       </div>
 
       {runsView.kind === "loading" || runsView.kind === "reconnecting" ? (
         <div className="border-y border-border py-14 text-center text-sm text-muted-foreground">
-          Loading runs…
+          {t("loc.g68.loadingRuns")}
         </div>
       ) : runsView.kind === "error" ? (
         <QueryErrorState
           error={runsView.error}
-          action="load runs"
+          action={t("loc.g68.actionLoadRuns")}
           onRetry={runsView.retry}
           retrying={runsView.isFetching}
         />
       ) : visibleRuns.length === 0 ? (
         <EmptyState
           icon={agentId !== ALL || status !== ALL ? CircleDotDashed : Activity}
-          message={agentId !== ALL || status !== ALL ? "No runs match these filters." : "No runs yet."}
+          message={agentId !== ALL || status !== ALL ? t("loc.g68.noRunsMatchFilters") : t("loc.g68.noRunsYet")}
         />
       ) : lockedAgentId ? (
         <AgentScopedRuns companyId={companyId} runs={visibleRuns} />
       ) : (
-        <ul className="divide-y divide-border border-y border-border" aria-label="Recent runs">
+        <ul className="divide-y divide-border border-y border-border" aria-label={t("loc.g68.recentRuns")}>
           {visibleRuns.map((run) => {
             const agent = agentById.get(run.agentId);
             const summary = runSummary(run);
@@ -370,7 +372,7 @@ export function AuditRuns({
                   <div className="min-w-0">
                     <div className="flex flex-wrap items-center gap-2">
                       <span className="font-medium text-foreground">
-                        {agent?.name ?? "Unknown agent"}
+                        {agent?.name ?? t("loc.g68.unknownAgent")}
                       </span>
                       <span className="font-mono text-(length:--text-micro) text-muted-foreground">
                         {run.id.slice(0, 8)}
@@ -378,7 +380,7 @@ export function AuditRuns({
                       <StatusBadge status={run.status} />
                     </div>
                     <p className="mt-1 truncate text-sm text-muted-foreground">
-                      {summary ?? `${sourceLabel} run`}
+                      {summary ?? t("loc.g68.sourceRun", { source: sourceLabel })}
                     </p>
                   </div>
                   <div className="flex shrink-0 items-center gap-2 text-xs text-muted-foreground sm:justify-end">
@@ -399,7 +401,9 @@ export function AuditRuns({
         loadedRuns.length > 0 ? (
           <div className="flex flex-wrap items-center justify-between gap-2">
             <p className="text-xs text-muted-foreground">
-              Showing {loadedRuns.length} most recent {loadedRuns.length === 1 ? "run" : "runs"}.
+              {loadedRuns.length === 1
+                ? t("loc.g68.showingMostRecentRun", { count: loadedRuns.length })
+                : t("loc.g68.showingMostRecentRuns", { count: loadedRuns.length })}
             </p>
             {hasMoreRuns ? (
               <Button
@@ -408,7 +412,7 @@ export function AuditRuns({
                 onClick={loadMoreRuns}
                 disabled={runs.isFetching}
               >
-                {loadingMoreRuns ? "Loading more…" : "Load more"}
+                {loadingMoreRuns ? t("loc.g68.loadingMore") : t("loc.g68.loadMore")}
               </Button>
             ) : null}
           </div>

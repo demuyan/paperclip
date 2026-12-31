@@ -6,6 +6,7 @@ import { SearchableSelect } from "./SearchableSelect";
 import { Badge } from "./ui/badge";
 import { Button } from "./ui/button";
 import { Popover, PopoverContent, PopoverTrigger } from "./ui/popover";
+import { t } from "@/i18n";
 
 function RepoRow({ repo, onRemove, isDefault, onMakeDefault }: { repo: ProjectRepository; onRemove: () => void; isDefault?: boolean; onMakeDefault?: () => void }) {
   return (
@@ -17,10 +18,10 @@ function RepoRow({ repo, onRemove, isDefault, onMakeDefault }: { repo: ProjectRe
           {repo.connections.join(" · ")}
         </span>}
       </div>
-      {repo.private && <LockKeyhole className="size-3 shrink-0 text-muted-foreground" aria-label="Private repository" />}
-      {isDefault && <Badge variant="secondary">Default</Badge>}
-      {onMakeDefault && <Button type="button" variant="ghost" size="sm" aria-label={`Make ${repo.fullName} the default repo`} onClick={onMakeDefault}>Make default</Button>}
-      <Button type="button" variant="ghost" size="icon-sm" aria-label={`Remove ${repo.fullName}`} onClick={onRemove}><X className="size-4" /></Button>
+      {repo.private && <LockKeyhole className="size-3 shrink-0 text-muted-foreground" aria-label={t("loc.g32.privateRepository")} />}
+      {isDefault && <Badge variant="secondary">{t("loc.g32.default")}</Badge>}
+      {onMakeDefault && <Button type="button" variant="ghost" size="sm" aria-label={t("loc.g32.makeDefaultRepoAria", { repo: repo.fullName })} onClick={onMakeDefault}>{t("loc.g32.makeDefault")}</Button>}
+      <Button type="button" variant="ghost" size="icon-sm" aria-label={t("loc.g32.removeRepo", { repo: repo.fullName })} onClick={onRemove}><X className="size-4" /></Button>
     </div>
   );
 }
@@ -48,10 +49,10 @@ export function RepositoryEditor({ selected, onChange, state = "ready", availabl
     searchText: repo.connections.join(" "), repo,
   }));
   const addClassName = selected.length ? "self-start" : "h-24 w-full flex-col gap-2";
-  const addLabel = selected.length ? "Add another repo" : "Add GitHub repo";
+  const addLabel = selected.length ? t("loc.g32.addAnotherRepo") : t("loc.g32.addGitHubRepo");
   return (
     <fieldset disabled={disabled} className="flex min-w-0 flex-col gap-3">
-      <div className="flex items-baseline gap-2"><span className="text-sm font-medium">Source repos</span><span className="text-xs text-muted-foreground">optional</span></div>
+      <div className="flex items-baseline gap-2"><span className="text-sm font-medium">{t("loc.g32.sourceRepos")}</span><span className="text-xs text-muted-foreground">{t("loc.g32.optional")}</span></div>
       {selected.map((repo) => {
         const pickDefault = onDefaultChange && selected.length > 1;
         return <RepoRow key={repo.id} repo={repo} onRemove={() => onChange(selected.filter((item) => item.id !== repo.id))}
@@ -63,29 +64,29 @@ export function RepositoryEditor({ selected, onChange, state = "ready", availabl
           <PopoverContent align="start" className="w-72">
             <div className="flex flex-col gap-3">
               <GithubIcon className="size-5" />
-              <div className="flex flex-col gap-1"><p className="text-sm font-medium">Connect GitHub to pick a repo</p><p className="text-xs text-muted-foreground">Choose from repos you can access through your GitHub connections.</p></div>
-              <Button type="button" onClick={onConnect}><GithubIcon className="size-4" />Connect GitHub</Button>
+              <div className="flex flex-col gap-1"><p className="text-sm font-medium">{t("loc.g32.connectGitHubToPick")}</p><p className="text-xs text-muted-foreground">{t("loc.g32.chooseFromRepos")}</p></div>
+              <Button type="button" onClick={onConnect}><GithubIcon className="size-4" />{t("loc.g32.connectGitHub")}</Button>
             </div>
           </PopoverContent>
         </Popover>
       ) : showPicker ? (
         <div ref={picker} className="flex flex-col gap-2">
           <SearchableSelect<string, (typeof options)[number]>
-            value="" groups={[{ id: "available", label: "Available GitHub repos", options }]}
-            placeholder={addLabel} searchPlaceholder="Search GitHub repos…"
+            value="" groups={[{ id: "available", get label() { return t("loc.g32.availableGitHubRepos"); }, options }]}
+            placeholder={addLabel} searchPlaceholder={t("loc.g32.searchGitHubRepos")}
             contentClassName="max-h-(--radix-popover-content-available-height) overflow-hidden [&_[data-slot=command]]:max-h-(--radix-popover-content-available-height) [&_[data-slot=command-list]]:min-h-0 [&_[data-slot=command-list]]:flex-1 [&_[data-slot=command-input-wrapper]]:shrink-0"
-            loading={state === "loading"} loadingMessage="Loading GitHub repos…"
-            emptyMessage={state === "error" ? "Couldn’t load GitHub repos. Try again." : state === "empty" ? "No repos available. Connect an account with repo access." : "No matching repos. Try another search or connection."}
+            loading={state === "loading"} loadingMessage={t("loc.g32.loadingGitHubRepos")}
+            emptyMessage={state === "error" ? t("loc.g32.loadReposError") : state === "empty" ? t("loc.g32.noReposAvailable") : t("loc.g32.noMatchingRepos")}
             renderValue={() => <span className="flex items-center gap-2 text-foreground"><GithubIcon className="size-4" />{addLabel}</span>}
             renderOption={({ repo }) => <><GitBranch className="size-4 shrink-0 text-muted-foreground" /><span className="flex min-w-0 flex-1 flex-col gap-1"><span className="truncate">{repo.fullName}</span><span className="truncate text-xs text-muted-foreground">{repo.connections.join(" · ")}</span></span>{repo.private && <LockKeyhole className="size-3 shrink-0 text-muted-foreground" />}</>}
             onValueChange={(_, option) => { onChange([...selected, option.repo]); setShowPicker(false); }}
             createItem={state === "error"
-              ? { render: () => <>Try again</>, onSelect: () => { onRetry(); } }
-              : { render: () => <><Plus className="size-4" />Connect another GitHub account</>, onSelect: onConnect }}
+              ? { render: () => <>{t("loc.g32.tryAgain")}</>, onSelect: () => { onRetry(); } }
+              : { render: () => <><Plus className="size-4" />{t("loc.g32.connectAnotherGitHub")}</>, onSelect: onConnect }}
           />
           <div className="flex items-center justify-between gap-2">
-            <p className="text-xs text-muted-foreground">{"All GitHub connections you can use."}</p>
-            <Button type="button" variant="ghost" size="sm" onClick={() => setShowPicker(false)}>Cancel</Button>
+            <p className="text-xs text-muted-foreground">{t("loc.g32.allGitHubConnections")}</p>
+            <Button type="button" variant="ghost" size="sm" onClick={() => setShowPicker(false)}>{t("loc.g32.cancel")}</Button>
           </div>
         </div>
       ) : <Button type="button" variant="outline" className={addClassName} onClick={() => setShowPicker(true)}><GithubIcon className="size-4" />{addLabel}</Button>}

@@ -7,6 +7,7 @@ import {
   type AgentRunnerChoice,
   type Environment,
 } from "@paperclipai/shared";
+import { t } from "@/i18n";
 
 export const ONBOARDING_CONNECTION_TEST_TIMEOUT_MS = 120_000;
 
@@ -85,7 +86,7 @@ export async function runOnboardingConnectionTest<T>(
   let timeout: ReturnType<typeof setTimeout> | undefined;
   const deadline = new Promise<never>((_, reject) => {
     timeout = setTimeout(() => {
-      const error = new Error("The connection test took too long. Try connecting again.");
+      const error = new Error(t("loc.g60.connectionTestTimeout"));
       reject(error);
       controller.abort(error);
     }, ONBOARDING_CONNECTION_TEST_TIMEOUT_MS);

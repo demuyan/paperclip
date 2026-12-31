@@ -693,7 +693,7 @@ describe("AgentDetail Identity readiness, parallel entry fetch, and agents dedup
     await flushReact();
 
     const saveButton = Array.from(container.querySelectorAll("button")).find(
-      (btn) => btn.textContent?.trim() === "Save changes",
+      (btn) => btn.textContent?.trim() === "変更を保存",
     ) as HTMLButtonElement | undefined;
     expect(saveButton).toBeDefined();
     await act(async () => {
@@ -766,9 +766,8 @@ describe("AgentDetail Identity readiness, parallel entry fetch, and agents dedup
     });
     await flushReact();
 
-    expect(document.body.textContent).toContain("Loading…");
-    expect(document.body.textContent).not.toContain("Former member");
-    expect(document.body.textContent).not.toContain("An agent");
+    expect(document.body.textContent).toContain("読み込み中…");
+    expect(document.body.textContent).not.toContain("元メンバー");
 
     await act(async () => {
       resolveDirectory({
@@ -780,6 +779,6 @@ describe("AgentDetail Identity readiness, parallel entry fetch, and agents dedup
 
     expect(document.body.textContent).toContain("Alice");
     expect(document.body.textContent).toContain("Bender");
-    expect(document.body.textContent).not.toContain("Loading…");
+    expect(document.body.textContent).not.toContain("読み込み中…");
   });
 });

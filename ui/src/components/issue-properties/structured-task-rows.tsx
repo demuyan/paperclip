@@ -24,6 +24,7 @@ import { issuesApi } from "../../api/issues";
 import { queryKeys } from "../../lib/queryKeys";
 import { checkMatchingSchemaBlock } from "../../lib/schema-block-utils";
 import { PropertyRow } from "./primitives";
+import { t } from "@/i18n";
 
 export interface KvLabelMutationPayload {
   set?: Record<string, string>;
@@ -118,18 +119,20 @@ function readCachedIssueComments(
 export function formatLeaseRemaining(remainingMs: number): string {
   const totalSeconds = Math.max(1, Math.ceil(remainingMs / 1000));
   if (totalSeconds < 60) {
-    return `${totalSeconds}s left`;
+    return t("loc.g21.structured.leaseSecondsLeft", { seconds: totalSeconds });
   }
   const minutes = Math.floor(totalSeconds / 60);
   const seconds = totalSeconds % 60;
   if (minutes < 60) {
     return seconds > 0 && minutes < 10
-      ? `${minutes}m ${seconds}s left`
-      : `${minutes}m left`;
+      ? t("loc.g21.structured.leaseMinutesSecondsLeft", { minutes, seconds })
+      : t("loc.g21.structured.leaseMinutesLeft", { minutes });
   }
   const hours = Math.floor(minutes / 60);
   const remMinutes = minutes % 60;
-  return remMinutes > 0 ? `${hours}h ${remMinutes}m left` : `${hours}h left`;
+  return remMinutes > 0
+    ? t("loc.g21.structured.leaseHoursMinutesLeft", { hours, minutes: remMinutes })
+    : t("loc.g21.structured.leaseHoursLeft", { hours });
 }
 
 export function IssueChannelRow({
@@ -143,7 +146,7 @@ export function IssueChannelRow({
   }
 
   return (
-    <PropertyRow label="Channel">
+    <PropertyRow label={t("loc.g21.structured.channel")}>
       <Badge
         variant="outline"
         data-testid="issue-channel-provenance"
@@ -225,11 +228,11 @@ export function IssueKvLabelsRow({
     } catch (err) {
       setLabelsState(previous);
       if (err instanceof ApiError && err.status === 409) {
-        setErrorMessage("Key-value changed concurrently. Refresh and retry.");
+        setErrorMessage(t("loc.g21.structured.kvConflict"));
       } else if (err instanceof Error && err.message) {
         setErrorMessage(err.message);
       } else {
-        setErrorMessage("Unable to update key-values.");
+        setErrorMessage(t("loc.g21.structured.kvUpdateFailed"));
       }
       return false;
     } finally {
@@ -253,15 +256,15 @@ export function IssueKvLabelsRow({
     const key = newKey.trim();
     const value = newValue.trim();
     if (!isValidKvLabelKey(key)) {
-      setErrorMessage("Key must use lowercase letters, numbers, '.', '_', or '-'.");
+      setErrorMessage(t("loc.g21.structured.kvInvalidKey"));
       return;
     }
     if (isReservedKvLabelKey(key)) {
-      setErrorMessage("Keys starting with 'paperclip.' are reserved.");
+      setErrorMessage(t("loc.g21.structured.kvReservedKey"));
       return;
     }
     if (!isValidKvLabelValue(value)) {
-      setErrorMessage("Value must be non-empty and at most 256 bytes.");
+      setErrorMessage(t("loc.g21.structured.kvInvalidValue"));
       return;
     }
     const existingValue = Object.prototype.hasOwnProperty.call(labelsState, key)
@@ -295,7 +298,7 @@ export function IssueKvLabelsRow({
       return;
     }
     if (!isValidKvLabelValue(nextValue)) {
-      setErrorMessage("Value must be non-empty and at most 256 bytes.");
+      setErrorMessage(t("loc.g21.structured.kvInvalidValue"));
       return;
     }
     const next = { ...labelsState, [key]: nextValue };
@@ -340,7 +343,7 @@ export function IssueKvLabelsRow({
   }
 
   return (
-    <PropertyRow label="Key-values" wrap>
+    <PropertyRow label={t("loc.g21.structured.keyValues")} wrap>
       <div
         className="flex w-full min-w-0 flex-col items-start gap-1.5"
         data-testid="issue-kv-labels-row"
@@ -360,7 +363,7 @@ export function IssueKvLabelsRow({
                     <span className="shrink-0 text-muted-foreground">{key}=</span>
                     <input
                       type="text"
-                      aria-label={`Value for ${key}`}
+                      aria-label={t("loc.g21.structured.valueForKey", { key })}
                       value={editingValue}
                       onChange={(e) => setEditingValue(e.target.value)}
                       onKeyDown={(e) => {
@@ -379,7 +382,7 @@ export function IssueKvLabelsRow({
                     />
                     <button
                       type="button"
-                      aria-label={`Save ${key}`}
+                      aria-label={t("loc.g21.structured.saveKey", { key })}
                       disabled={saving}
                       onClick={() => void handleEditSave(key)}
                       className="rounded p-0.5 text-muted-foreground hover:bg-accent hover:text-foreground disabled:opacity-50"
@@ -388,7 +391,7 @@ export function IssueKvLabelsRow({
                     </button>
                     <button
                       type="button"
-                      aria-label={`Cancel editing ${key}`}
+                      aria-label={t("loc.g21.structured.cancelEditingKey", { key })}
                       onClick={() => {
                         setEditingKey(null);
                         setErrorMessage(null);
@@ -417,7 +420,7 @@ export function IssueKvLabelsRow({
                         setEditingValue(value);
                       }}
                       className="inline-flex max-w-full min-w-0 flex-wrap items-baseline gap-0.5 text-left hover:underline disabled:opacity-50"
-                      aria-label={`Edit ${key} key-value`}
+                      aria-label={t("loc.g21.structured.editKeyValue", { key })}
                     >
                       <span className="break-all text-muted-foreground">{key}</span>
                       <span className="text-muted-foreground/70">=</span>
@@ -435,7 +438,7 @@ export function IssueKvLabelsRow({
                       type="button"
                       disabled={saving}
                       onClick={() => void handleDelete(key)}
-                      aria-label={`Remove ${key} key-value`}
+                      aria-label={t("loc.g21.structured.removeKeyValue", { key })}
                       className="ml-0.5 rounded p-0.5 text-muted-foreground transition-colors hover:bg-accent hover:text-foreground disabled:opacity-50"
                     >
                       <X className="h-2.5 w-2.5" aria-hidden="true" />
@@ -451,11 +454,11 @@ export function IssueKvLabelsRow({
                   setErrorMessage(null);
                   setAdding(true);
                 }}
-                aria-label="Add key-value"
+                aria-label={t("loc.g21.structured.addKeyValueAria")}
                 className="inline-flex items-center gap-0.5 rounded-sm border border-dashed border-border px-1.5 py-0.5 font-mono text-xs text-muted-foreground transition-colors hover:bg-accent/50 hover:text-foreground"
               >
                 <Plus className="h-3 w-3 shrink-0" aria-hidden="true" />
-                Add
+                {t("common.add")}
               </button>
             ) : null}
           </div>
@@ -466,8 +469,8 @@ export function IssueKvLabelsRow({
             <div className="flex items-center gap-1">
               <input
                 type="text"
-                aria-label="Key"
-                placeholder="key"
+                aria-label={t("loc.g21.structured.keyAria")}
+                placeholder={t("loc.g21.structured.keyPlaceholder")}
                 value={newKey}
                 onChange={(e) => handleKeyInputChange(e.target.value)}
                 onKeyDown={(e) => {
@@ -487,8 +490,8 @@ export function IssueKvLabelsRow({
               <span className="font-mono text-xs text-muted-foreground">=</span>
               <input
                 type="text"
-                aria-label="Value"
-                placeholder="value"
+                aria-label={t("loc.g21.structured.valueAria")}
+                placeholder={t("loc.g21.structured.valuePlaceholder")}
                 value={newValue}
                 onChange={(e) => setNewValue(e.target.value)}
                 onKeyDown={(e) => {
@@ -516,7 +519,7 @@ export function IssueKvLabelsRow({
                 }}
                 className="rounded-sm px-2 py-0.5 text-xs text-muted-foreground hover:bg-accent/50 hover:text-foreground"
               >
-                Cancel
+                {t("common.cancel")}
               </button>
               <button
                 type="button"
@@ -524,7 +527,7 @@ export function IssueKvLabelsRow({
                 onClick={() => void handleAddSubmit()}
                 className="rounded-sm border border-border bg-background px-2 py-0.5 text-xs font-medium text-foreground hover:bg-accent/50 disabled:opacity-50"
               >
-                Save
+                {t("common.save")}
               </button>
             </div>
           </div>
@@ -632,14 +635,16 @@ export function IssueClaimLeaseRow({
         ? formatLeaseRemaining(validExpiresAtMs - effectiveNow)
         : null;
     const summaryParts = [
-      holder ? `Claimed by ${holder}` : "Claimed",
-      `epoch ${Math.max(1, epoch)}`,
+      holder
+        ? t("loc.g21.structured.claimedBy", { holder })
+        : t("loc.g21.structured.claimed"),
+      t("loc.g21.structured.epoch", { epoch: Math.max(1, epoch) }),
       ...(remainingText ? [remainingText] : []),
     ];
     const summary = summaryParts.join(" · ");
 
     return (
-      <PropertyRow label="Lease" wrap>
+      <PropertyRow label={t("loc.g21.structured.lease")} wrap>
         <span
           data-testid="issue-claim-lease"
           data-lease-state="active"
@@ -660,11 +665,11 @@ export function IssueClaimLeaseRow({
   if (isTerminal) {
     if (!holder) return null;
     const terminalSummary = [
-      `Released (${holder})`,
-      ...(epoch > 0 ? [`epoch ${epoch}`] : []),
+      t("loc.g21.structured.released", { holder }),
+      ...(epoch > 0 ? [t("loc.g21.structured.epoch", { epoch })] : []),
     ].join(" · ");
     return (
-      <PropertyRow label="Lease">
+      <PropertyRow label={t("loc.g21.structured.lease")}>
         <span
           data-testid="issue-claim-lease"
           data-lease-state="released"
@@ -679,13 +684,13 @@ export function IssueClaimLeaseRow({
 
   const displayAttempt = Math.max(1, attemptCount || epoch || 1);
   const expiredSummary = [
-    "Expired",
+    t("loc.g21.structured.expired"),
     ...(holder ? [holder] : []),
-    `attempt ${displayAttempt}`,
+    t("loc.g21.structured.attempt", { attempt: displayAttempt }),
   ].join(" · ");
 
   return (
-    <PropertyRow label="Lease" wrap>
+    <PropertyRow label={t("loc.g21.structured.lease")} wrap>
       <span
         data-testid="issue-claim-lease"
         data-lease-state="expired"
@@ -779,7 +784,7 @@ export function IssueResultSchemaRow({
   });
 
   return (
-    <PropertyRow label="Result schema" wrap>
+    <PropertyRow label={t("loc.g21.structured.resultSchema")} wrap>
       <div
         data-testid="issue-result-schema"
         className="flex flex-wrap items-center gap-1.5"
@@ -798,10 +803,10 @@ export function IssueResultSchemaRow({
             style={scStyle("--status-task-done")}
           >
             <CheckCircle2 className="h-2.5 w-2.5 shrink-0" aria-hidden="true" />
-            Matched
+            {t("loc.g21.structured.matched")}
           </Badge>
         ) : matchState === "unverified" ? (
-          <span className="text-xs text-muted-foreground">Scan limit reached</span>
+          <span className="text-xs text-muted-foreground">{t("loc.g21.structured.scanLimitReached")}</span>
         ) : issue.status === "done" ? (
           <Badge
             variant="outline"
@@ -809,10 +814,10 @@ export function IssueResultSchemaRow({
             style={scStyle("--status-task-todo")}
           >
             <AlertCircle className="h-2.5 w-2.5 shrink-0" aria-hidden="true" />
-            Missing block
+            {t("loc.g21.structured.missingBlock")}
           </Badge>
         ) : (
-          <span className="text-xs text-muted-foreground">Awaiting result</span>
+          <span className="text-xs text-muted-foreground">{t("loc.g21.structured.awaitingResult")}</span>
         )}
       </div>
     </PropertyRow>
@@ -841,7 +846,7 @@ export function IssueProfileAttributionRow({
     : null;
 
   return (
-    <PropertyRow label="Originating" wrap>
+    <PropertyRow label={t("loc.g21.structured.originating")} wrap>
       <span
         data-testid="issue-created-by-profile"
         className="inline-flex min-w-0 flex-wrap items-center gap-1.5"
@@ -851,7 +856,7 @@ export function IssueProfileAttributionRow({
         </span>
         {humanLabel ? (
           <span className="truncate text-xs text-muted-foreground">
-            via {humanLabel}
+            {t("loc.g21.structured.via", { label: humanLabel })}
           </span>
         ) : (
           <Badge
@@ -859,7 +864,7 @@ export function IssueProfileAttributionRow({
             className="gap-1 px-1.5 py-0 font-mono text-(length:--text-nano) font-normal text-muted-foreground"
           >
             <Terminal className="h-2.5 w-2.5 shrink-0" aria-hidden="true" />
-            (profile)
+            {t("loc.g21.structured.profileTag")}
           </Badge>
         )}
       </span>

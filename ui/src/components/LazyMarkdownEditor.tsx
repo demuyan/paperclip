@@ -8,6 +8,7 @@ import {
   type DragEvent,
   type KeyboardEvent,
 } from "react";
+import { t } from "@/i18n";
 import type {
   MarkdownEditorProps,
   MarkdownEditorRef,
@@ -385,7 +386,7 @@ export const LazyMarkdownEditor = forwardRef<MarkdownEditorRef, LazyMarkdownEdit
                 setUploadError(
                   error instanceof Error && error.message
                     ? error.message
-                    : "Failed to upload image",
+                    : t("loc.g77.failedUploadImage"),
                 );
               }
             }
@@ -397,7 +398,7 @@ export const LazyMarkdownEditor = forwardRef<MarkdownEditorRef, LazyMarkdownEdit
                 setUploadError(
                   error instanceof Error && error.message
                     ? error.message
-                    : "Failed to upload file",
+                    : t("loc.g77.failedUploadFile"),
                 );
               }
             }
@@ -466,7 +467,7 @@ export const LazyMarkdownEditor = forwardRef<MarkdownEditorRef, LazyMarkdownEdit
       >
         <textarea
           ref={fallbackRef}
-          aria-label={ariaLabel ?? "editable markdown"}
+          aria-label={ariaLabel ?? t("loc.g77.editableMarkdown")}
           data-testid="lazy-markdown-editor-fallback"
           data-placeholder={placeholder ?? ""}
           value={value}

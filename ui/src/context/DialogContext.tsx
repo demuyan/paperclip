@@ -1,5 +1,6 @@
 import { createContext, useCallback, useContext, useMemo, useState, type ReactNode } from "react";
 import type { IssueWorkMode } from "@paperclipai/shared";
+import { t } from "@/i18n";
 
 interface NewIssueDefaults {
   status?: string;
@@ -217,7 +218,7 @@ export function useOptionalOnboardingDialogState() {
 export function useDialogActions() {
   const ctx = useContext(DialogActionsContext);
   if (!ctx) {
-    throw new Error("useDialogActions must be used within DialogProvider");
+    throw new Error(t("loc.g52.dialogActionsProviderError"));
   }
   return ctx;
 }
@@ -225,7 +226,7 @@ export function useDialogActions() {
 export function useDialogState() {
   const ctx = useContext(DialogStateContext);
   if (!ctx) {
-    throw new Error("useDialogState must be used within DialogProvider");
+    throw new Error(t("loc.g52.dialogStateProviderError"));
   }
   return ctx;
 }

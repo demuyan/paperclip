@@ -1,6 +1,7 @@
 import { brandChipBadge } from "@/lib/status-colors";
 import { uiRefresh } from "@/lib/ui-refresh";
 import { cn } from "@/lib/utils";
+import { t } from "@/i18n";
 
 export type MatchSourceChipKind = "title" | "identifier" | "comment" | "document";
 
@@ -21,10 +22,10 @@ const chipStyles: Record<MatchSourceChipKind, string> = uiRefresh ? {
 };
 
 const chipLabels: Record<MatchSourceChipKind, string> = {
-  title: "Title",
-  identifier: "Identifier",
-  comment: "Comment",
-  document: "Doc",
+  get title() { return t("loc.g40.matchTitle"); },
+  identifier: t("loc.g40.matchIdentifier"),
+  get comment() { return t("loc.g40.matchComment"); },
+  document: t("loc.g40.matchDoc"),
 };
 
 export interface MatchSourceChipProps {

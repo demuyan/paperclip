@@ -14,13 +14,19 @@ import { Command, CommandEmpty, CommandInput, CommandItem, CommandList } from "@
 import { Popover, PopoverAnchor, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { companyProjectsQuery } from "@/lib/company-projects-query";
 import { queryKeys } from "@/lib/queryKeys";
+import { t } from "@/i18n";
 
 export type ResponsibilityWorkKind = "project" | "task" | "routine" | "skill";
 
 const TASK_SEARCH_LIMIT = 20;
 const TASK_SEARCH_DEBOUNCE_MS = 200;
 
-const NOUN: Record<ResponsibilityWorkKind, string> = { project: "project", task: "task", routine: "routine", skill: "skill" };
+const NOUN: Record<ResponsibilityWorkKind, string> = {
+  get project() { return t("loc.g32.nounProject"); },
+  task: t("loc.g32.nounTask"),
+  get routine() { return t("loc.g32.nounRoutine"); },
+  skill: t("loc.g32.nounSkill"),
+};
 
 interface PickerOption {
   id: string;
@@ -34,7 +40,7 @@ interface PickerOption {
  */
 export function describeLinkError(error: unknown, kind: ResponsibilityWorkKind): string {
   if (error instanceof ApiError && error.status === 404) {
-    return `That ${NOUN[kind]} is no longer available to you. It may have been deleted or made private.`;
+    return t("loc.g32.linkErrorNotFound", { kind: NOUN[kind] });
   }
   return describeError(error).body;
 }
@@ -162,7 +168,7 @@ export function AddExistingWorkPicker({
         <PopoverTrigger asChild>
           <Button size="sm" variant="ghost">
             <Plus aria-hidden="true" />
-            Add existing {NOUN[kind]}
+            {t("loc.g32.addExistingKind", { kind: NOUN[kind] })}
           </Button>
         </PopoverTrigger>
       )}
@@ -171,8 +177,8 @@ export function AddExistingWorkPicker({
           <CommandInput
             value={query}
             onValueChange={setQuery}
-            placeholder={`Search ${NOUN[kind]}s…`}
-            aria-label={`Search ${NOUN[kind]}s`}
+            placeholder={t("loc.g32.searchKindPlaceholder", { kind: NOUN[kind] })}
+            aria-label={t("loc.g32.searchKindAria", { kind: NOUN[kind] })}
           />
           <CommandList>
             {sourceView.kind === "error" ? (
@@ -180,19 +186,19 @@ export function AddExistingWorkPicker({
                 <QueryErrorState
                   error={sourceView.error}
                   size="inline"
-                  action={`load ${NOUN[kind]}s`}
+                  action={t("loc.g32.loadKind", { kind: NOUN[kind] })}
                   onRetry={sourceView.retry}
                   retrying={sourceView.isFetching}
                 />
               </div>
             ) : !sourceView.data ? (
-              <p className="px-3 py-4 text-sm text-muted-foreground" role="status">Loading…</p>
+              <p className="px-3 py-4 text-sm text-muted-foreground" role="status">{t("loc.g32.loading")}</p>
             ) : (
               <>
                 <CommandEmpty>
                   {options.length > 0 && available.length === 0
-                    ? `Every matching ${NOUN[kind]} is already here.`
-                    : `No ${NOUN[kind]}s found.`}
+                    ? t("loc.g32.everyMatchingKindHere", { kind: NOUN[kind] })
+                    : t("loc.g32.noKindFound", { kind: NOUN[kind] })}
                 </CommandEmpty>
                 {available.map((option) => (
                   <CommandItem

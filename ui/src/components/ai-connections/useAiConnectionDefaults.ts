@@ -3,6 +3,7 @@ import { useMutation, useMutationState, useQuery, useQueryClient } from "@tansta
 import type { AiConnectionList, AiManagedConnectionSummary, AiProvider, ToolConnection } from "@paperclipai/shared";
 import { aiConnectionRouterPluginKey } from "@paperclipai/shared";
 import { aiConnectionsApi } from "@/api/ai-connections";
+import { t } from "@/i18n";
 import { ApiError } from "@/api/client";
 import { describeError } from "@/api/errors";
 import { useOptionalToastActions } from "@/context/ToastContext";
@@ -51,7 +52,7 @@ export function useAiConnectionDefaults(companyId: string | null, identity: { us
         // moves this query to the new account's key. Until then, show a
         // conflict instead of the other account's list; it is not a defect.
         void client.invalidateQueries({ queryKey: queryKeys.auth.session });
-        throw new ApiError("Your account changed. Refresh your connections.", 409, { error: "account_changed" });
+        throw new ApiError(t("loc.g07.accountChangedRefresh"), 409, { error: "account_changed" });
       }
       return result;
     },
@@ -72,7 +73,7 @@ export function useAiConnectionDefaults(companyId: string | null, identity: { us
       if (activeScope.current !== target.scope || !identity.settled || !snapshot || !account ||
           account.companyId !== companyId || !isOwnAiAccount(account, snapshot.currentUserId) ||
           !account.canSetDefault || account.status !== "connected" || account.unavailableReason) {
-        throw new Error("This account is unavailable as your default. Refresh or reconnect it, then try again.");
+        throw new Error(t("loc.g07.accountUnavailableAsDefault"));
       }
       if (!account.isDefault) await aiConnectionsApi.setDefault(account.companyId, account.grantId);
     },
@@ -81,13 +82,13 @@ export function useAiConnectionDefaults(companyId: string | null, identity: { us
       if (activeScope.current !== target.scope) return;
       const saved = client.getQueryData<AiConnectionList>(listKey)?.connections.find(account => account.grantId === target.account.grantId);
       toast?.pushToast(saved?.isDefault
-        ? { tone: "success", title: `${target.account.name} is now your ${AI_PROVIDERS[target.account.provider].name} default` }
-        : { tone: "info", title: `Your ${AI_PROVIDERS[target.account.provider].name} default was updated`, body: "The latest saved selection is shown in Connectors." });
+        ? { tone: "success", get title() { return t("loc.g07.defaultNowSet", { name: target.account.name, provider: AI_PROVIDERS[target.account.provider].name }); } }
+        : { tone: "info", get title() { return t("loc.g07.defaultWasUpdated", { provider: AI_PROVIDERS[target.account.provider].name }); }, body: t("loc.g07.latestSelectionShown") });
     },
     onError: (error, target) => {
       if (activeScope.current !== target.scope) return;
-      toast?.pushToast({ tone: "error", title: `Couldn’t change your ${AI_PROVIDERS[target.account.provider].name} default`,
-        body: describeError(error).body, action: { label: "Retry", onClick: () => choose(target.account, true, target.scope) } });
+      toast?.pushToast({ tone: "error", get title() { return t("loc.g07.couldNotChangeDefault", { provider: AI_PROVIDERS[target.account.provider].name }); },
+        body: describeError(error).body, action: { get label() { return t("loc.g07.retry"); }, onClick: () => choose(target.account, true, target.scope) } });
     },
   });
   function choose(account: AiManagedConnectionSummary, retry = false, targetScope = scope) {

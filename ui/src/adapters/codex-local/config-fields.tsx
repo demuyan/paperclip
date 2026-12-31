@@ -399,9 +399,9 @@ export function CodexLocalConfigFields({
             {!["agent", "plan", "ask"].includes(String(runnerSchemaValue("acpxSessionMode", "agent"))) && (
               <option value={String(runnerSchemaValue("acpxSessionMode", "agent"))} disabled>{t("setupFlow.adapters.unsupportedCursorMode")}</option>
             )}
-            <option value="agent">Agent</option>
-            <option value="plan">Plan</option>
-            <option value="ask">Ask</option>
+            <option value="agent">{t("loc.g00.agent")}</option>
+            <option value="plan">{t("loc.g00.plan")}</option>
+            <option value="ask">{t("loc.g00.ask")}</option>
           </select>
         </Field>
       )}

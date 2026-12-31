@@ -17,6 +17,7 @@ import { secretsApi } from "../../api/secrets";
 import { queryKeys } from "../../lib/queryKeys";
 import { useToastActions } from "../../context/ToastContext";
 import { describeError } from "@/api/errors";
+import { t } from "@/i18n";
 
 // Hides the pasted value like a password field while keeping a multi-line box.
 
@@ -61,7 +62,7 @@ export function SetMyUserSecretDialog({
 
   const save = useMutation({
     mutationFn: async () => {
-      if (!definition) throw new Error("No definition selected");
+      if (!definition) throw new Error(t("loc.g71.noDefinitionSelected"));
       const payload = isExternal
         ? { externalRef: externalRef.trim() }
         : { value: value.trim() };
@@ -79,7 +80,7 @@ export function SetMyUserSecretDialog({
       queryClient.invalidateQueries({ queryKey: queryKeys.secrets.myUserSecrets(companyId) });
       queryClient.invalidateQueries({ queryKey: queryKeys.secrets.userDefinitions(companyId) });
       pushToast({
-        title: existingSecret ? "Your value was replaced" : "Your value was saved",
+        title: existingSecret ? t("loc.g71.valueReplaced") : t("loc.g71.valueSaved"),
         body: definition?.name,
         tone: "success",
       });
@@ -100,11 +101,16 @@ export function SetMyUserSecretDialog({
       <DialogContent>
         <DialogHeader>
           <DialogTitle>
-            {existingSecret ? "Replace your value" : "Set your value"}
-            {definition ? ` for ${definition.name}` : ""}
+            {definition
+              ? existingSecret
+                ? t("loc.g71.replaceValueFor", { name: definition.name })
+                : t("loc.g71.setValueFor", { name: definition.name })
+              : existingSecret
+                ? t("loc.g71.replaceYourValue")
+                : t("loc.g71.setYourValue")}
           </DialogTitle>
           <DialogDescription>
-            Only you provide this value. Agents use it when they work for you.
+            {t("loc.g71.onlyYouProvideValue")}
           </DialogDescription>
         </DialogHeader>
 
@@ -120,34 +126,33 @@ export function SetMyUserSecretDialog({
             {isExternal ? (
               <div className="flex flex-col gap-1">
                 <label className="text-xs font-medium text-foreground" htmlFor={fieldId}>
-                  Where your value is stored
+                  {t("loc.g71.whereValueStored")}
                 </label>
                 <Input
                   id={fieldId}
                   value={externalRef}
                   onChange={(event) => setExternalRef(event.target.value)}
-                  placeholder="Reference or ARN"
+                  placeholder={t("loc.g71.referenceOrArn")}
                   className="font-mono text-sm"
                   autoComplete="off"
                   spellCheck={false}
                   autoFocus
                 />
                 <p className="text-xs text-muted-foreground">
-                  Points to your own secret in your organization's vault. Paperclip saves the
-                  reference, not the value.
+                  {t("loc.g71.pointsToOrgVault")}
                 </p>
               </div>
             ) : (
               <div className="flex flex-col gap-1">
                 <label className="text-xs font-medium text-foreground" htmlFor={fieldId}>
-                  Your value
+                  {t("loc.g71.yourValue")}
                 </label>
                 <div className="relative">
                   <Textarea
                     id={fieldId}
                     value={value}
                     onChange={(event) => setValue(event.target.value)}
-                    placeholder="Paste your token or key"
+                    placeholder={t("loc.g71.pasteTokenOrKey")}
                     className={`min-h-(--sz-80px) pr-11 font-mono text-sm${showValue ? "" : " secret-value-masked"}`}
                     autoComplete="off"
                     spellCheck={false}
@@ -158,7 +163,7 @@ export function SetMyUserSecretDialog({
                     variant="ghost"
                     size="icon-xs"
                     className="absolute right-2 top-2"
-                    aria-label={showValue ? "Hide value" : "Show value"}
+                    aria-label={showValue ? t("loc.g71.hideValue") : t("loc.g71.showValue")}
                     aria-pressed={showValue}
                     onClick={() => setShowValue((current) => !current)}
                   >
@@ -166,7 +171,7 @@ export function SetMyUserSecretDialog({
                   </Button>
                 </div>
                 <p className="text-xs text-muted-foreground">
-                  Encrypted when saved. After that it can be replaced, never viewed.
+                  {t("loc.g71.encryptedWhenSaved")}
                 </p>
               </div>
             )}
@@ -181,10 +186,14 @@ export function SetMyUserSecretDialog({
 
         <DialogFooter className="flex-row items-center justify-between sm:justify-between">
           <Button variant="ghost" onClick={() => onOpenChange(false)} disabled={save.isPending}>
-            Cancel
+            {t("common.cancel")}
           </Button>
           <Button onClick={() => save.mutate()} disabled={!canSave || save.isPending}>
-            {save.isPending ? "Saving…" : existingSecret ? "Replace value" : "Save value"}
+            {save.isPending
+              ? t("loc.g71.saving")
+              : existingSecret
+                ? t("loc.g71.replaceValue")
+                : t("loc.g71.saveValue")}
           </Button>
         </DialogFooter>
       </DialogContent>

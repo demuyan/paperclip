@@ -1,3 +1,4 @@
+import { t } from "@/i18n";
 import { uiRefresh, uiStyle } from "@/lib/ui-refresh";
 import { brandChipBadge } from "@/lib/status-colors";
 import { ProjectGitAuthorizationRequestCard } from "./ProjectGitAuthorizationRequestCard";
@@ -196,9 +197,9 @@ function resolveActorLabel(args: {
     return agentMap?.get(agentId)?.name ?? agentId.slice(0, 8);
   }
   if (userId) {
-    return formatAssigneeUserLabel(userId, currentUserId, userLabelMap) ?? "User";
+    return formatAssigneeUserLabel(userId, currentUserId, userLabelMap) ?? t("loc.g25.user");
   }
-  return "Unknown";
+  return t("loc.g25.unknown");
 }
 
 /**
@@ -230,19 +231,19 @@ function getAdministrativeReason(interaction: IssueThreadInteraction): string | 
 function statusLabel(status: IssueThreadInteraction["status"]) {
   switch (status) {
     case "pending":
-      return "Pending";
+      return t("loc.g25.statusPending");
     case "accepted":
-      return "Accepted";
+      return t("loc.g25.statusAccepted");
     case "rejected":
-      return "Rejected";
+      return t("loc.g25.statusRejected");
     case "answered":
-      return "Answered";
+      return t("loc.g25.statusAnswered");
     case "cancelled":
-      return "Cancelled";
+      return t("loc.g25.statusCancelled");
     case "expired":
-      return "Expired";
+      return t("loc.g25.statusExpired");
     case "failed":
-      return "Failed";
+      return t("loc.g25.statusFailed");
     default:
       return status;
   }
@@ -305,19 +306,19 @@ function DecisionPanelMarkdown({ markdown, lead = true, externalReferences }: {
 function interactionKindLabel(kind: IssueThreadInteraction["kind"]) {
   switch (kind) {
     case "suggest_tasks":
-      return "Suggested tasks";
+      return t("loc.g25.kindSuggestedTasks");
     case "ask_user_questions":
-      return "Ask user questions";
+      return t("loc.g25.kindAskQuestions");
     case "request_confirmation":
-      return "Confirmation";
+      return t("loc.g25.kindConfirmation");
     case "request_checkbox_confirmation":
-      return "Checkbox confirmation";
+      return t("loc.g25.kindCheckboxConfirmation");
     case "request_item_verdicts":
-      return "Item verdicts";
+      return t("loc.g25.kindItemVerdicts");
     case "request_decision_view":
-      return "Interactive review";
+      return t("loc.g25.kindInteractiveReview");
     case "connection_intent":
-      return "Connection request";
+      return t("loc.g25.kindConnectionRequest");
     default:
       return kind;
   }
@@ -396,14 +397,14 @@ function planStatusClasses(
         return {
           shell: uiStyle("border-2 border-amber-500/70 bg-transparent", "border-2 border-warning/40 bg-transparent"),
           badge: uiStyle("border-amber-500/60 bg-amber-500/10 text-amber-900 dark:bg-amber-500/15 dark:text-amber-100", brandChipBadge.amber),
-          label: "Approved — agent resume failed",
+          get label() { return t("loc.g25.planApprovedResumeFailed"); },
           Icon: AlertTriangle,
         };
       }
       return {
         shell: uiStyle("border-2 border-green-500/80 bg-transparent", "border-2 border-success/40 bg-transparent"),
         badge: uiStyle("border-green-500/60 bg-green-500/10 text-green-900 dark:bg-green-500/15 dark:text-green-100", brandChipBadge.green),
-        label: "Approved",
+        get label() { return t("loc.g25.approved"); },
         Icon: CheckCircle2,
       };
     case "rejected":
@@ -411,7 +412,7 @@ function planStatusClasses(
       return {
         shell: uiStyle("border-2 border-red-500/80 bg-transparent", "border-2 border-destructive/40 bg-transparent"),
         badge: uiStyle("border-red-500/60 bg-red-500/10 text-red-900 dark:bg-red-500/15 dark:text-red-100", brandChipBadge.red),
-        label: outcome === "withdrawn" ? "Withdrawn" : "Changes requested",
+        label: outcome === "withdrawn" ? t("loc.g25.withdrawn") : t("loc.g25.changesRequested"),
         Icon: XCircle,
       };
     case "failed":
@@ -419,14 +420,14 @@ function planStatusClasses(
       return {
         shell: uiStyle("border-2 border-amber-500/70 bg-transparent", "border-2 border-warning/40 bg-transparent"),
         badge: uiStyle("border-amber-500/60 bg-amber-500/10 text-amber-900 dark:bg-amber-500/15 dark:text-amber-100", brandChipBadge.amber),
-        label: "Expired",
+        get label() { return t("loc.g25.expired"); },
         Icon: AlertTriangle,
       };
     default:
       return {
         shell: uiStyle("border-2 border-violet-500/80 bg-transparent", "border-2 border-review/40 bg-transparent"),
         badge: uiStyle("border-violet-500/60 bg-violet-500/10 text-violet-900 dark:bg-violet-500/15 dark:text-violet-100", brandChipBadge.violet),
-        label: "In review",
+        get label() { return t("loc.g25.inReview"); },
         Icon: FileText,
       };
   }
@@ -588,12 +589,12 @@ function toolActionStatusClasses(state: ToolActionCardState): {
   switch (state) {
     case "waiting_connection":
       return { shell: "border-2 border-border bg-transparent", badge: "border-border bg-muted text-muted-foreground",
-        label: "Sign-in needed", Icon: Clock };
+        get label() { return t("loc.g25.signInNeeded"); }, Icon: Clock };
     case "running":
       return {
         shell: uiStyle("border-2 border-amber-500/70 bg-transparent", "border-2 border-warning/40 bg-transparent"),
         badge: uiStyle("border-amber-500/60 bg-amber-500/10 text-amber-900 dark:bg-amber-500/15 dark:text-amber-100", brandChipBadge.amber),
-        label: "Running…",
+        get label() { return t("loc.g25.runningEllipsis"); },
         Icon: Loader2,
         spin: true,
       };
@@ -601,31 +602,31 @@ function toolActionStatusClasses(state: ToolActionCardState): {
       return {
         shell: uiStyle("border-2 border-green-500/80 bg-transparent", "border-2 border-success/40 bg-transparent"),
         badge: uiStyle("border-green-500/60 bg-green-500/10 text-green-900 dark:bg-green-500/15 dark:text-green-100", brandChipBadge.green),
-        label: "Executed",
+        get label() { return t("loc.g25.executed"); },
         Icon: CheckCircle2,
       };
     case "failed":
       return {
         shell: uiStyle("border-2 border-amber-500/70 bg-transparent", "border-2 border-warning/40 bg-transparent"),
         badge: uiStyle("border-amber-500/60 bg-amber-500/10 text-amber-900 dark:bg-amber-500/15 dark:text-amber-100", brandChipBadge.amber),
-        label: "Failed",
+        get label() { return t("loc.g25.failed"); },
         Icon: XCircle,
       };
     case "declined":
       return {
         shell: uiStyle("border-2 border-red-500/80 bg-transparent", "border-2 border-destructive/40 bg-transparent"),
         badge: uiStyle("border-red-500/60 bg-red-500/10 text-red-900 dark:bg-red-500/15 dark:text-red-100", brandChipBadge.red),
-        label: "Declined",
+        get label() { return t("loc.g25.declined"); },
         Icon: XCircle,
         dimmed: true,
       };
     case "cancelled":
-      return { shell: "border-2 border-border bg-transparent", badge: "border-border bg-muted text-muted-foreground", label: "Cancelled", Icon: XCircle, dimmed: true };
+      return { shell: "border-2 border-border bg-transparent", badge: "border-border bg-muted text-muted-foreground", get label() { return t("loc.g25.cancelled"); }, Icon: XCircle, dimmed: true };
     case "expired":
       return {
         shell: "border-2 border-border bg-transparent",
         badge: "border-border bg-muted/60 text-muted-foreground",
-        label: "Expired",
+        get label() { return t("loc.g25.expired"); },
         Icon: Clock,
         dimmed: true,
       };
@@ -633,7 +634,7 @@ function toolActionStatusClasses(state: ToolActionCardState): {
       return {
         shell: uiStyle("border-2 border-violet-500/80 bg-transparent", "border-2 border-review/40 bg-transparent"),
         badge: uiStyle("border-violet-500/60 bg-violet-500/10 text-violet-900 dark:bg-violet-500/15 dark:text-violet-100", brandChipBadge.violet),
-        label: "Awaiting approval",
+        get label() { return t("loc.g25.awaitingApproval"); },
         Icon: ShieldAlert,
       };
   }
@@ -734,7 +735,7 @@ function TaskTreeNode({
                 <Checkbox
                   checked={isSelected}
                   onCheckedChange={(checked) => onToggleSelection?.(node, checked === true)}
-                  aria-label={`Include ${node.task.title}`}
+                  aria-label={t("loc.g25.includeTask", { title: node.task.title })}
                   className="mt-0.5"
                 />
               ) : null}
@@ -757,7 +758,7 @@ function TaskTreeNode({
                 </div>
                 {depth > 0 ? (
                   <div className="mt-0.5 text-(length:--text-nano) font-medium uppercase tracking-(--tracking-eyebrow) text-muted-foreground">
-                    Child task
+                    {t("loc.g25.childTask")}
                   </div>
                 ) : null}
                 {node.task.description ? (
@@ -779,7 +780,7 @@ function TaskTreeNode({
             </Link>
           ) : isSkipped ? (
             <span className={`inline-flex shrink-0 items-center rounded-sm border ${uiStyle("border-amber-500/60 bg-amber-500/10 px-2.5 py-1 text-(length:--text-micro) font-medium text-amber-900 dark:text-amber-100", "border-warning/40 bg-warning-surface px-2.5 py-1 text-(length:--text-micro) font-medium text-warning")}`}>
-              Skipped
+              {t("loc.g25.skipped")}
             </span>
           ) : null}
         </div>
@@ -787,16 +788,16 @@ function TaskTreeNode({
         {hasMetadata ? (
           <div className="mt-2 flex flex-wrap gap-1.5">
             {hasExplicitAssignee ? (
-              <TaskField label="Responsible" value={assigneeLabel} />
+              <TaskField label={t("loc.g25.fieldResponsible")} value={assigneeLabel} />
             ) : null}
             {node.task.billingCode ? (
-              <TaskField label="Billing" value={node.task.billingCode} />
+              <TaskField label={t("loc.g25.fieldBilling")} value={node.task.billingCode} />
             ) : null}
             {node.task.projectId ? (
-              <TaskField label="Project" value={node.task.projectId} tone="subtle" />
+              <TaskField label={t("loc.g25.fieldProject")} value={node.task.projectId} tone="subtle" />
             ) : null}
             {labels.map((label) => (
-              <TaskField key={label} label="Label" value={label} tone="subtle" />
+              <TaskField key={label} label={t("loc.g25.fieldLabel")} value={label} tone="subtle" />
             ))}
           </div>
         ) : null}
@@ -806,8 +807,8 @@ function TaskTreeNode({
             <GitBranch className="h-3.5 w-3.5 shrink-0" />
             <span>
               {hiddenChildCount === 1
-                ? "1 follow-on task hidden in preview"
-                : `${hiddenChildCount} follow-on tasks hidden in preview`}
+                ? t("loc.g25.followOnHiddenOne")
+                : t("loc.g25.followOnHiddenMany", { count: hiddenChildCount })}
             </span>
           </div>
         ) : null}
@@ -1012,7 +1013,7 @@ function SuggestTasksCard({
     return (
       <div className="space-y-4">
         <DecisionPanel>
-          <div role="group" aria-label="Suggested tasks" className="flex flex-col gap-2">
+          <div role="group" aria-label={t("loc.g25.kindSuggestedTasks")} className="flex flex-col gap-2">
             {rows.map(({ node, depth }) => {
               const task = node.task;
               const owner = task.assigneeAgentId || task.assigneeUserId
@@ -1025,7 +1026,7 @@ function SuggestTasksCard({
                     checked={selectedClientKeys.has(task.clientKey)}
                     onCheckedChange={(checked) => handleToggleSelection(node, checked === true)}
                     disabled={working !== null}
-                    aria-label={`Include ${task.title}`}
+                    aria-label={t("loc.g25.includeTask", { title: task.title })}
                     className="mt-0.5"
                   />
                   <button
@@ -1041,18 +1042,22 @@ function SuggestTasksCard({
             })}
           </div>
           <NeedsYouPanelNote>
-            {selectedCount} of {totalTasks} selected
-            {hiddenCount > 0 ? ` · ${hiddenCount} follow-on ${hiddenCount === 1 ? "task" : "tasks"} not shown` : ""}
-            {ownersShown ? " · Creates tasks with the owners shown" : ""}
+            {t("loc.g25.selectedOfTotal", { selected: selectedCount, total: totalTasks })}
+            {hiddenCount > 0
+              ? hiddenCount === 1
+                ? t("loc.g25.followOnNotShownOne")
+                : t("loc.g25.followOnNotShownMany", { count: hiddenCount })
+              : ""}
+            {ownersShown ? t("loc.g25.createsTasksWithOwners") : ""}
           </NeedsYouPanelNote>
         </DecisionPanel>
         {detailDialog}
         <DecisionCardFooter leading={footerSlot}>
           <Button size="sm" variant="ghost" disabled={!onRejectInteraction || working !== null} onClick={() => void handleReject()}>
-            {working === "reject" ? <><Loader2 className="h-3.5 w-3.5 animate-spin" />Declining…</> : "Decline all"}
+            {working === "reject" ? <><Loader2 className="h-3.5 w-3.5 animate-spin" />{t("loc.g25.decliningEllipsis")}</> : t("loc.g25.declineAll")}
           </Button>
           <Button size="sm" disabled={!onAcceptInteraction || working !== null || selectedCount === 0} onClick={() => void handleAccept()}>
-            {working === "accept" ? <><Loader2 className="h-3.5 w-3.5 animate-spin" />Creating…</> : `Create ${selectedCount} ${selectedCount === 1 ? "task" : "tasks"}`}
+            {working === "accept" ? <><Loader2 className="h-3.5 w-3.5 animate-spin" />{t("loc.g25.creatingEllipsis")}</> : selectedCount === 1 ? t("loc.g25.createTasksOne") : t("loc.g25.createTasksMany", { count: selectedCount })}
           </Button>
         </DecisionCardFooter>
         <InteractionActionError message={actionError} />
@@ -1063,9 +1068,9 @@ function SuggestTasksCard({
   return (
     <div className="space-y-3">
       <div className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
-        <span>{totalTasks === 1 ? "1 draft issue" : `${totalTasks} draft issues`}</span>
+        <span>{totalTasks === 1 ? t("loc.g25.draftIssueOne") : t("loc.g25.draftIssueMany", { count: totalTasks })}</span>
         {interaction.payload.defaultParentId ? (
-          <TaskField label="Default parent" value={interaction.payload.defaultParentId} tone="subtle" />
+          <TaskField label={t("loc.g25.defaultParent")} value={interaction.payload.defaultParentId} tone="subtle" />
         ) : null}
       </div>
 
@@ -1091,12 +1096,16 @@ function SuggestTasksCard({
       {interaction.status === "accepted" ? (
         <div className={uiStyle("rounded-sm border border-emerald-500/60 bg-emerald-500/10 px-4 py-3 text-sm text-emerald-900 dark:text-emerald-100", "rounded-sm border border-success/40 bg-success-surface px-4 py-3 text-sm text-success")}>
           <div className={`text-(length:--text-micro) font-semibold uppercase tracking-(--tracking-eyebrow) ${uiStyle("text-emerald-700", "text-success")}`}>
-            Resolution summary
+            {t("loc.g25.resolutionSummary")}
           </div>
           <p className="mt-1 leading-6">
             {skippedCount > 0
-              ? `Created ${createdCount} draft ${createdCount === 1 ? "issue" : "issues"} and skipped ${skippedCount} during review.`
-              : `Created all ${createdCount} draft ${createdCount === 1 ? "issue" : "issues"}.`}
+              ? createdCount === 1
+                ? t("loc.g25.createdAndSkippedOne", { skipped: skippedCount })
+                : t("loc.g25.createdAndSkippedMany", { created: createdCount, skipped: skippedCount })
+              : createdCount === 1
+                ? t("loc.g25.createdAllOne")
+                : t("loc.g25.createdAllMany", { created: createdCount })}
           </p>
         </div>
       ) : null}
@@ -1104,13 +1113,13 @@ function SuggestTasksCard({
       {interaction.status === "rejected" ? (
         <div className={uiStyle("rounded-sm border border-rose-500/60 bg-rose-500/10 px-4 py-3 text-sm text-rose-900 dark:text-rose-100", "rounded-sm border border-destructive/40 bg-danger-surface px-4 py-3 text-sm text-destructive")}>
           <div className={`text-(length:--text-micro) font-semibold uppercase tracking-(--tracking-eyebrow) ${uiStyle("text-rose-700", "text-destructive")}`}>
-            Rejection reason
+            {t("loc.g25.rejectionReason")}
           </div>
           <p className={cn(
             "mt-1 leading-6",
             !interaction.result?.rejectionReason && uiStyle("text-rose-900/75", "text-destructive"),
           )}>
-            {interaction.result?.rejectionReason || "No reason provided."}
+            {interaction.result?.rejectionReason || t("loc.g25.noReasonProvided")}
           </p>
         </div>
       ) : null}
@@ -1121,12 +1130,16 @@ function SuggestTasksCard({
             <div className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
               <span>
                 {selectedCount === totalTasks
-                  ? `All ${totalTasks} draft ${totalTasks === 1 ? "issue" : "issues"} selected`
-                  : `${selectedCount} of ${totalTasks} draft ${totalTasks === 1 ? "issue" : "issues"} selected`}
+                  ? totalTasks === 1
+                    ? t("loc.g25.allDraftSelectedOne")
+                    : t("loc.g25.allDraftSelectedMany", { total: totalTasks })
+                  : totalTasks === 1
+                    ? t("loc.g25.someDraftSelectedOne", { selected: selectedCount })
+                    : t("loc.g25.someDraftSelectedMany", { selected: selectedCount, total: totalTasks })}
               </span>
               {selectedCount < totalTasks ? (
                 <span>
-                  {totalTasks - selectedCount} will be skipped if you accept this interaction.
+                  {t("loc.g25.willBeSkipped", { count: totalTasks - selectedCount })}
                 </span>
               ) : null}
             </div>
@@ -1141,7 +1154,7 @@ function SuggestTasksCard({
                     disabled={working !== null}
                     onClick={() => setSelectedClientKeys(new Set(interaction.payload.tasks.map((task) => task.clientKey)))}
                   >
-                    Reset selection
+                    {t("loc.g25.resetSelection")}
                   </Button>
                 ) : null}
                 <Button
@@ -1150,7 +1163,7 @@ function SuggestTasksCard({
                   disabled={!onRejectInteraction || working !== null}
                   onClick={() => setRejecting((current) => !current)}
                 >
-                  Reject
+                  {t("loc.g25.reject")}
                 </Button>
                 <Button
                   size="sm"
@@ -1160,10 +1173,10 @@ function SuggestTasksCard({
                   {working === "accept" ? (
                     <>
                       <Loader2 className="mr-2 h-3.5 w-3.5 animate-spin" />
-                      Accepting...
+                      {t("loc.g25.acceptingEllipsis")}
                     </>
                   ) : (
-                    selectedCount === totalTasks ? "Accept drafts" : "Accept selected drafts"
+                    selectedCount === totalTasks ? t("loc.g25.acceptDrafts") : t("loc.g25.acceptSelectedDrafts")
                   )}
                 </Button>
               </div>
@@ -1175,7 +1188,7 @@ function SuggestTasksCard({
               <Textarea
                 value={rejectReason}
                 onChange={(event) => setRejectReason(event.target.value)}
-                placeholder="Add a short reason for rejecting this suggestion"
+                placeholder={t("loc.g25.rejectReasonPlaceholder")}
                 className="min-h-24 bg-background text-sm"
               />
               <div className="flex justify-end">
@@ -1188,10 +1201,10 @@ function SuggestTasksCard({
                   {working === "reject" ? (
                     <>
                       <Loader2 className="mr-2 h-3.5 w-3.5 animate-spin" />
-                      Saving...
+                      {t("loc.g25.savingEllipsis")}
                     </>
                   ) : (
-                    "Save rejection"
+                    t("loc.g25.saveRejection")
                   )}
                 </Button>
               </div>
@@ -1369,7 +1382,7 @@ function AskUserQuestionsCard({
       id: src,
       contentPath: src,
       contentType: "image/*",
-      originalFilename: element.alt || "Image",
+      originalFilename: element.alt || t("loc.g25.image"),
     });
   }
 
@@ -1390,7 +1403,7 @@ function AskUserQuestionsCard({
       questionAnswer
       ariaLabelledBy={`${interaction.id}-${question.id}-prompt`}
       value={draft.answers[question.id]?.customText ?? ""}
-      placeholder="Type your answer"
+      placeholder={t("loc.g25.typeYourAnswer")}
       disabled={!onSubmitInteractionAnswers || working || cancelling}
       onChange={value => editOther(question.id, value)}
       imageUploadHandler={uploadImage && images.stage}
@@ -1487,7 +1500,7 @@ function AskUserQuestionsCard({
   const onlyPrompt = (questionSet ? questionSet.questions : questions).length === 1
     ? (questionSet ? questionSet.questions[0]?.prompt : questions[0]?.prompt) ?? null
     : null;
-  const compactAsk = questionSet?.title ?? interaction.payload.title ?? interaction.title ?? onlyPrompt ?? "Answer these questions";
+  const compactAsk = questionSet?.title ?? interaction.payload.title ?? interaction.title ?? onlyPrompt ?? t("loc.g25.answerTheseQuestions");
   const promptStated = compactAsk === onlyPrompt;
 
   return (
@@ -1495,12 +1508,12 @@ function AskUserQuestionsCard({
       {!compact ? <div className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
         <Badge variant="outline" className="border-border/70 bg-background/70 px-2.5 py-1 uppercase tracking-(--tracking-eyebrow) text-foreground/70">
           <MessageSquareQuote className="h-3 w-3" />
-          Ask user questions
+          {t("loc.g25.kindAskQuestions")}
         </Badge>
         <span>
           {questions.length === 1
-            ? "1 question"
-            : `${questions.length} questions`}
+            ? t("loc.g25.questionOne")
+            : t("loc.g25.questionMany", { count: questions.length })}
         </span>
       </div> : interaction.status === "pending" ? <div className="space-y-3">
         <CompactDecisionAsk><PromptText>{compactAsk}</PromptText></CompactDecisionAsk>
@@ -1529,7 +1542,7 @@ function AskUserQuestionsCard({
                   {questions.length > 1 ? `${index + 1}. ` : ""}<PromptText>{question.prompt}</PromptText>
                 </div>
                 <span aria-hidden className={cn("text-muted-foreground", uiRefresh && "text-xs")}>
-                  {uiRefresh ? null : " · "}{question.required ? "Required" : "Optional"}
+                  {uiRefresh ? null : " · "}{question.required ? t("loc.g25.required") : t("loc.g25.optional")}
                 </span>
               </div>
               {question.helpText ? (
@@ -1545,7 +1558,7 @@ function AskUserQuestionsCard({
                 </div>
               ) : null}
               <span className="sr-only" id={`${interaction.id}-${question.id}-requirements`}>
-                {question.selectionMode === "single" ? "Choose one answer." : "Choose one or more answers."} {question.required ? "Required." : "Optional."}
+                {question.selectionMode === "single" ? t("loc.g25.chooseOneAnswer") : t("loc.g25.chooseOneOrMoreAnswers")} {question.required ? t("loc.g25.requiredPeriod") : t("loc.g25.optionalPeriod")}
               </span>
               <div
                 className="flex flex-col"
@@ -1577,7 +1590,7 @@ function AskUserQuestionsCard({
                   <QuestionOptionButton
                     compact
                     id={`${interaction.id}-${question.id}-other`}
-                    label="Other"
+                    label={t("loc.g25.other")}
                     selected={otherActiveQuestions[question.id] === true}
                     selectionMode={question.selectionMode}
                     onClick={() => toggleOption(question.id, OTHER_ANSWER_ID, question.selectionMode)}
@@ -1599,7 +1612,7 @@ function AskUserQuestionsCard({
               <div className="flex flex-wrap items-start justify-between gap-3">
                 <div className="min-w-0 flex-1 basis-40">
                   <div className="text-(length:--text-micro) font-semibold uppercase tracking-(--tracking-eyebrow) text-muted-foreground">
-                    Question {index + 1}
+                    {t("loc.g25.questionNumber", { number: index + 1 })}
                   </div>
                   <div
                     id={`${interaction.id}-${question.id}-prompt`}
@@ -1621,8 +1634,8 @@ function AskUserQuestionsCard({
                   ) : null}
                 </div>
                 <TaskField
-                  label={question.selectionMode === "single" ? "Pick" : "Pick many"}
-                  value={question.required ? "Required" : "Optional"}
+                  label={question.selectionMode === "single" ? t("loc.g25.pickOne") : t("loc.g25.pickMany")}
+                  value={question.required ? t("loc.g25.required") : t("loc.g25.optional")}
                   tone="subtle"
                 />
               </div>
@@ -1665,7 +1678,7 @@ function AskUserQuestionsCard({
                   <div className="space-y-2">
                     <QuestionOptionButton
                       id={`${interaction.id}-${question.id}-other`}
-                      label="Other"
+                      label={t("loc.g25.other")}
                       selected={otherActiveQuestions[question.id] === true}
                       selectionMode={question.selectionMode}
                       onClick={() =>
@@ -1683,7 +1696,7 @@ function AskUserQuestionsCard({
           <DecisionCardFooter leading={footerSlot}>
             <div className={compact ? "flex flex-wrap items-center justify-end gap-3" : "flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-border/70 bg-background/75 p-4"}>
               {!compact ? <div className="text-sm text-muted-foreground">
-                Submit once after you finish the full form.
+                {t("loc.g25.submitOnceNote")}
               </div> : null}
               <div className="flex flex-wrap items-center gap-2">
                 {onCancelInteraction ? (
@@ -1696,10 +1709,10 @@ function AskUserQuestionsCard({
                     {cancelling ? (
                       <>
                         <Loader2 className="mr-2 h-3.5 w-3.5 animate-spin" />
-                        Cancelling...
+                        {t("loc.g25.cancellingEllipsis")}
                       </>
                     ) : (
-                      "Cancel question"
+                      t("loc.g25.cancelQuestion")
                     )}
                     </Button>
                   ) : null}
@@ -1712,10 +1725,10 @@ function AskUserQuestionsCard({
                   {working ? (
                     <>
                       <Loader2 className="mr-2 h-3.5 w-3.5 animate-spin" />
-                      Submitting...
+                      {t("loc.g25.submittingEllipsis")}
                     </>
                   ) : (
-                    interaction.payload.submitLabel ?? "Submit answers"
+                    interaction.payload.submitLabel ?? t("loc.g25.submitAnswers")
                   )}
                 </Button>
               </div>
@@ -1728,15 +1741,15 @@ function AskUserQuestionsCard({
         <div className={uiStyle("rounded-2xl border border-rose-300/60 bg-rose-50/85 p-4 text-sm leading-6 text-rose-950 dark:border-rose-500/40 dark:bg-rose-500/10 dark:text-rose-100", "rounded-2xl border border-destructive/40 bg-danger-surface p-4 text-sm leading-6 text-destructive")}>
           <div className="font-semibold">
             {interaction.result?.outcome === "withdrawn"
-              ? questions.length === 1 ? "Question withdrawn" : "Questions withdrawn"
-              : "Question cancelled"}
+              ? questions.length === 1 ? t("loc.g25.questionWithdrawn") : t("loc.g25.questionsWithdrawn")
+              : t("loc.g25.questionCancelled")}
           </div>
           {interaction.result?.cancellationReason ? (
             <p className="mt-1">{interaction.result.cancellationReason}</p>
           ) : interaction.result?.reason ? (
             <p className="mt-1">{interaction.result.reason}</p>
           ) : (
-            <p className="mt-1">No answer was recorded.</p>
+            <p className="mt-1">{t("loc.g25.noAnswerRecorded")}</p>
           )}
         </div>
       ) : interaction.status === "expired" ? (
@@ -1745,23 +1758,23 @@ function AskUserQuestionsCard({
             <AlertTriangle className="h-4 w-4" />
             {interaction.result?.outcome === "issue_closed"
               ? questions.length === 1
-                ? "Question expired when the issue closed"
-                : "Questions expired when the issue closed"
+                ? t("loc.g25.questionExpiredIssueClosed")
+                : t("loc.g25.questionsExpiredIssueClosed")
               : questions.length === 1
-                ? "Question expired by comment"
-                : "Questions expired by comment"}
+                ? t("loc.g25.questionExpiredByComment")
+                : t("loc.g25.questionsExpiredByComment")}
           </div>
           <p className="mt-1">
             {interaction.result?.outcome === "issue_closed"
-              ? "This question request expired automatically when the issue reached a terminal state."
-              : "A later user comment superseded this question request. Create a fresh request if answers are still needed."}
+              ? t("loc.g25.questionExpiredIssueClosedDetail")
+              : t("loc.g25.questionSupersededByComment")}
           </p>
           {interaction.result?.commentId ? (
             <a
               href={`#comment-${interaction.result.commentId}`}
               className="mt-3 inline-flex text-sm font-medium underline underline-offset-4"
             >
-              Jump to comment
+              {t("loc.g25.jumpToComment")}
             </a>
           ) : null}
         </div>
@@ -1789,7 +1802,7 @@ function AskUserQuestionsCard({
           {interaction.result?.summaryMarkdown ? (
             <div className={`rounded-2xl border ${uiStyle("border-emerald-300/60 bg-emerald-50/85", "border-success/40 bg-success-surface")} p-4`}>
               <div className={`mb-2 text-(length:--text-micro) font-semibold uppercase tracking-(--tracking-eyebrow) ${uiStyle("text-emerald-700", "text-success")}`}>
-                Submitted summary
+                {t("loc.g25.submittedSummary")}
               </div>
               <MarkdownBody externalReferences={externalReferences}>{interaction.result.summaryMarkdown}</MarkdownBody>
             </div>
@@ -1822,10 +1835,10 @@ function isDisplayableRequestConfirmationTarget(
 
 function requestConfirmationTargetLabel(target: RequestConfirmationTarget) {
   if (target.label) return target.label;
-  if (target.type === "issue_attachment") return "Attachment";
+  if (target.type === "issue_attachment") return t("loc.g25.attachment");
   const revision = target.revisionNumber ? ` v${target.revisionNumber}` : "";
   if (target.type === "issue_document" && target.key === "plan") {
-    return `Plan${revision}`;
+    return t("loc.g25.planWithRevision", { revision });
   }
   return `${target.key}${revision}`;
 }
@@ -1908,21 +1921,21 @@ function RequestConfirmationResolution({
       return (
         <div className="space-y-2">
           <div className="flex flex-wrap items-center gap-2 text-sm leading-6 text-foreground">
-            <span className="font-medium">Confirmed</span>
+            <span className="font-medium">{t("loc.g25.confirmed")}</span>
             <RequestConfirmationTargetChip interaction={interaction} target={target} />
           </div>
           <div className={uiStyle("rounded-sm border border-amber-500/60 bg-amber-500/10 px-4 py-3 text-sm text-amber-900 dark:text-amber-100", "rounded-sm border border-warning/40 bg-warning-surface px-4 py-3 text-sm text-warning")}>
             <div className={`text-(length:--text-micro) font-semibold uppercase tracking-(--tracking-eyebrow) ${uiStyle("text-amber-700", "text-warning")}`}>
-              Agent resume failed
+              {t("loc.g25.agentResumeFailed")}
             </div>
             <p className="mt-1 leading-6">
               {resumeFailure.status === "retrying"
-                ? `Paperclip is retrying the agent resume after approval (attempt ${resumeFailure.attempt}/${resumeFailure.maxAttempts}).`
-                : "Paperclip needs attention before the agent can resume this approved work."}
+                ? t("loc.g25.retryingResume", { attempt: resumeFailure.attempt, maxAttempts: resumeFailure.maxAttempts })
+                : t("loc.g25.resumeNeedsAttention")}
             </p>
             {resumeFailure.errorCode ? (
               <p className="mt-1 leading-6">
-                Latest cause: <code className="font-mono text-(length:--text-micro)">{resumeFailure.errorCode}</code>
+                {t("loc.g25.latestCause")} <code className="font-mono text-(length:--text-micro)">{resumeFailure.errorCode}</code>
               </p>
             ) : null}
           </div>
@@ -1931,7 +1944,7 @@ function RequestConfirmationResolution({
     }
     return (
       <div className="flex flex-wrap items-center gap-2 text-sm leading-6 text-foreground">
-        <span className="font-medium">Confirmed</span>
+        <span className="font-medium">{t("loc.g25.confirmed")}</span>
         <RequestConfirmationTargetChip interaction={interaction} target={target} />
       </div>
     );
@@ -1941,7 +1954,7 @@ function RequestConfirmationResolution({
     return (
       <div className="space-y-2">
         <div className="flex flex-wrap items-center gap-2 text-sm leading-6 text-foreground">
-          <span className="font-medium">Declined</span>
+          <span className="font-medium">{t("loc.g25.declined")}</span>
           <RequestConfirmationTargetChip interaction={interaction} target={target} />
         </div>
         {interaction.result?.reason ? (
@@ -1960,7 +1973,7 @@ function RequestConfirmationResolution({
     // and no duplicated reason text.
     return (
       <div className="flex flex-wrap items-center gap-2 text-sm leading-6 text-foreground">
-        <span className="font-medium">Withdrawn</span>
+        <span className="font-medium">{t("loc.g25.withdrawn")}</span>
         <RequestConfirmationTargetChip interaction={interaction} target={target} />
       </div>
     );
@@ -1980,19 +1993,19 @@ function RequestConfirmationResolution({
          */}
         {expiredByIssueClosed ? null : (
           <div className={`text-(length:--text-micro) font-semibold uppercase tracking-(--tracking-eyebrow) ${uiStyle("text-amber-700", "text-warning")}`}>
-            {expiredByComment ? "Expired by comment" : "Expired by target change"}
+            {expiredByComment ? t("loc.g25.expiredByComment") : t("loc.g25.expiredByTargetChange")}
           </div>
         )}
         <p className="leading-6">
           {expiredByComment
-            ? "A user comment superseded this confirmation before it was resolved."
+            ? t("loc.g25.confirmationSupersededByComment")
             : expiredByIssueClosed
-              ? "This confirmation expired automatically when the issue reached a terminal state."
-              : "The requested target changed before this confirmation was resolved."}
+              ? t("loc.g25.confirmationExpiredIssueClosed")
+              : t("loc.g25.confirmationTargetChanged")}
         </p>
         {expiredByComment && interaction.result?.commentId ? (
           <Button asChild size="sm" variant="ghost" className={uiStyle("h-7 px-2 text-amber-950 hover:bg-amber-500/15 dark:text-amber-50", "h-7 px-2 text-warning hover:bg-warning/15")}>
-            <a href={`#comment-${interaction.result.commentId}`}>Jump to comment</a>
+            <a href={`#comment-${interaction.result.commentId}`}>{t("loc.g25.jumpToComment")}</a>
           </Button>
         ) : null}
         {expiredByTargetChange ? (
@@ -2016,7 +2029,7 @@ function RequestConfirmationResolution({
   if (interaction.status === "failed") {
     return (
       <p className="text-sm leading-6 text-muted-foreground">
-        This request could not be resolved. Try again or create a new request.
+        {t("loc.g25.requestFailed")}
       </p>
     );
   }
@@ -2039,64 +2052,64 @@ function ToolActionResolution({
     try { formattedOutput = JSON.stringify(JSON.parse(output), null, 2); } catch { /* Plain-text results remain readable. */ }
   }
   const labels = {
-    pending: "Waiting for approval",
-    waiting_connection: "Approved · Sign-in needed",
-    running: "Approved · Running…",
-    executed: "Succeeded",
-    failed: "Execution failed",
-    declined: "Declined",
-    expired: "Expired",
-    cancelled: "Cancelled",
+    get pending() { return t("loc.g25.waitingForApproval"); },
+    get waiting_connection() { return t("loc.g25.approvedSignInNeeded"); },
+    get running() { return t("loc.g25.approvedRunning"); },
+    get executed() { return t("loc.g25.succeeded"); },
+    get failed() { return t("loc.g25.executionFailed"); },
+    get declined() { return t("loc.g25.declined"); },
+    get expired() { return t("loc.g25.expired"); },
+    get cancelled() { return t("loc.g25.cancelled"); },
   };
   const Icon = state === "running" ? Loader2 : state === "executed" ? CheckCircle2 : state === "failed" ? AlertTriangle : state === "expired" ? Clock : MinusCircle;
-  const detail = state === "failed" ? result?.errorMessage?.trim() || "The action could not complete."
+  const detail = state === "failed" ? result?.errorMessage?.trim() || t("loc.g25.actionCouldNotComplete")
     : state === "declined" ? interaction.result?.reason?.trim()
     : null;
   if (state === "waiting_connection") {
     const connectionId = interaction.payload.toolAction?.connectionId;
-    const appName = interaction.payload.toolAction?.appDisplayName || "app";
+    const appName = interaction.payload.toolAction?.appDisplayName || t("loc.g25.appLowercase");
     return <div role="status" className="space-y-2 text-sm text-muted-foreground">
-      <p className="font-medium text-foreground">Approved · Sign-in needed</p>
-      <p>Your approval is saved. Reconnect the app to continue. Paperclip will check the account and action again before it runs.</p>
-      {connectionId ? <Button asChild size="sm" variant="outline"><Link to={appTabHref(connectionId, "permissions")}>Reconnect {appName}</Link></Button> : null}
+      <p className="font-medium text-foreground">{t("loc.g25.approvedSignInNeeded")}</p>
+      <p>{t("loc.g25.approvalSavedReconnect")}</p>
+      {connectionId ? <Button asChild size="sm" variant="outline"><Link to={appTabHref(connectionId, "permissions")}>{t("loc.g25.reconnectApp", { appName })}</Link></Button> : null}
     </div>;
   }
   if (state === "failed" && result?.errorCode === "github_access_denied") {
     const connectionId = interaction.payload.toolAction?.connectionId;
     return <div role="alert" className="space-y-2 rounded-lg bg-destructive/10 p-3 text-sm text-foreground">
-      <p className="flex items-center gap-2 font-medium"><AlertTriangle className="size-4 shrink-0 text-destructive" aria-hidden="true" />GitHub access needed</p>
-      <p>This GitHub connection cannot access the requested account or repository. Check the connected account and Paperclip’s repository access, then ask the agent to continue.</p>
-      {connectionId ? <Button asChild size="sm" variant="outline"><Link to={appTabHref(connectionId, "permissions")}>Manage GitHub access</Link></Button> : null}
-      {detail ? <details className="text-xs text-muted-foreground"><summary className="cursor-pointer">Error details</summary><p className="mt-2 break-words">{detail}</p></details> : null}
+      <p className="flex items-center gap-2 font-medium"><AlertTriangle className="size-4 shrink-0 text-destructive" aria-hidden="true" />{t("loc.g25.githubAccessNeeded")}</p>
+      <p>{t("loc.g25.githubAccessDeniedDetail")}</p>
+      {connectionId ? <Button asChild size="sm" variant="outline"><Link to={appTabHref(connectionId, "permissions")}>{t("loc.g25.manageGithubAccess")}</Link></Button> : null}
+      {detail ? <details className="text-xs text-muted-foreground"><summary className="cursor-pointer">{t("loc.g25.errorDetails")}</summary><p className="mt-2 break-words">{detail}</p></details> : null}
     </div>;
   }
   if (state === "failed" && result?.errorCode === "github_app_installation_suspended") {
     const connectionId = interaction.payload.toolAction?.connectionId;
     return <div role="alert" className="space-y-2 rounded-lg bg-destructive/10 p-3 text-sm text-foreground">
-      <p className="flex items-center gap-2 font-medium"><AlertTriangle className="size-4 shrink-0 text-destructive" aria-hidden="true" />GitHub App installation suspended</p>
-      <p>The Paperclip GitHub App installation for this account or organization is suspended. Ask an administrator to unsuspend it on GitHub, refresh access on the Permissions page, then ask the agent to continue.</p>
-      {connectionId ? <Button asChild size="sm" variant="outline"><Link to={appTabHref(connectionId, "permissions")}>Manage GitHub access</Link></Button> : null}
-      {detail ? <details className="text-xs text-muted-foreground"><summary className="cursor-pointer">Error details</summary><p className="mt-2 break-words">{detail}</p></details> : null}
+      <p className="flex items-center gap-2 font-medium"><AlertTriangle className="size-4 shrink-0 text-destructive" aria-hidden="true" />{t("loc.g25.githubAppSuspended")}</p>
+      <p>{t("loc.g25.githubAppSuspendedDetail")}</p>
+      {connectionId ? <Button asChild size="sm" variant="outline"><Link to={appTabHref(connectionId, "permissions")}>{t("loc.g25.manageGithubAccess")}</Link></Button> : null}
+      {detail ? <details className="text-xs text-muted-foreground"><summary className="cursor-pointer">{t("loc.g25.errorDetails")}</summary><p className="mt-2 break-words">{detail}</p></details> : null}
     </div>;
   }
   if (state === "failed" && result?.errorCode === "github_repo_outside_app_installations") {
     return <div role="alert" className="space-y-2 rounded-lg bg-destructive/10 p-3 text-sm text-foreground">
-      <p className="flex items-center gap-2 font-medium"><AlertTriangle className="size-4 shrink-0 text-destructive" aria-hidden="true" />Repository outside GitHub App access</p>
-      <p>The Paperclip GitHub App is not installed on this repository’s organization or account, so refreshing access cannot grant write permission here. Post on GitHub directly, use a personal access token connection, or have an administrator of that organization install the Paperclip GitHub App.</p>
-      {detail ? <details className="text-xs text-muted-foreground"><summary className="cursor-pointer">Error details</summary><p className="mt-2 break-words">{detail}</p></details> : null}
+      <p className="flex items-center gap-2 font-medium"><AlertTriangle className="size-4 shrink-0 text-destructive" aria-hidden="true" />{t("loc.g25.githubRepoOutsideAccess")}</p>
+      <p>{t("loc.g25.githubRepoOutsideAccessDetail")}</p>
+      {detail ? <details className="text-xs text-muted-foreground"><summary className="cursor-pointer">{t("loc.g25.errorDetails")}</summary><p className="mt-2 break-words">{detail}</p></details> : null}
     </div>;
   }
   const status = <>
     <Icon className={cn("h-3.5 w-3.5 shrink-0", state === "running" && "animate-spin", state === "failed" && "text-destructive")} />
     {labels[state]}
-    {result?.rememberedAction ? " · Always allowed" : ""}
+    {result?.rememberedAction ? t("loc.g25.alwaysAllowedSuffix") : ""}
   </>;
   return (
     <div className="space-y-1 text-sm text-muted-foreground" aria-live="polite">
       {output ? (
         <Collapsible open={resultOpen} onOpenChange={setResultOpen}>
           <CollapsibleTrigger asChild>
-            <button type="button" className="flex items-center gap-1.5 rounded-sm hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring" aria-label={resultOpen ? "Hide result details" : "Show result details"}>
+            <button type="button" className="flex items-center gap-1.5 rounded-sm hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring" aria-label={resultOpen ? t("loc.g25.hideResultDetails") : t("loc.g25.showResultDetails")}>
               {status}<ChevronDown className={cn("h-3 w-3", resultOpen && "rotate-180")} />
             </button>
           </CollapsibleTrigger>
@@ -2107,7 +2120,7 @@ function ToolActionResolution({
       ) : <p className="flex items-center gap-1.5">{status}</p>}
       {detail ? <p className={cn("break-words", state === "failed" && "text-destructive")}>{detail}</p> : null}
       {state === "executed" && safeNavigableUrl(result?.resultHref) ? (
-        <a className="inline-flex items-center gap-1 underline underline-offset-4 hover:text-foreground" href={safeNavigableUrl(result?.resultHref) ?? undefined} target="_blank" rel="noreferrer">View result<ExternalLink className="h-3 w-3" /></a>
+        <a className="inline-flex items-center gap-1 underline underline-offset-4 hover:text-foreground" href={safeNavigableUrl(result?.resultHref) ?? undefined} target="_blank" rel="noreferrer">{t("loc.g25.viewResult")}<ExternalLink className="h-3 w-3" /></a>
       ) : null}
     </div>
   );
@@ -2183,7 +2196,7 @@ function RequestToolActionCard({
     // Paper "Approve tool or secret access": the tool and its target in the
     // panel, Deny and Allow once in the footer.
     const appName = payload.appDisplayName || null;
-    const ask = interaction.title ?? `Allow ${appName ? `${appName} · ` : ""}${payload.toolDisplayName}?`;
+    const ask = interaction.title ?? t("loc.g25.allowToolQuestion", { target: `${appName ? `${appName} · ` : ""}${payload.toolDisplayName}` });
     // A one-line preview names the target, so it is the row's meta.
     const preview = payload.previewMarkdown?.trim() ?? "";
     const previewIsLine = Boolean(preview) && !preview.includes("\n") && preview.length <= 120;
@@ -2203,13 +2216,14 @@ function RequestToolActionCard({
               </div>
             ) : null}
             {isPending ? inspectableArguments ? <details>
-              <summary className="cursor-pointer text-xs font-medium text-muted-foreground">Arguments</summary>
+              <summary className="cursor-pointer text-xs font-medium text-muted-foreground">{t("loc.g25.arguments")}</summary>
               <pre className={cn("mt-2 max-h-72 overflow-auto overscroll-y-contain whitespace-pre-wrap break-words font-mono text-xs text-foreground", ANALYTICS_MASK_CLASS)}>{formatBoundedJsonText(inspectableArguments)}</pre>
               <ToolActionAuditHashCopy hash={payload.argumentsHash} />
-            </details> : <p className="text-xs text-muted-foreground">Request arguments are unavailable.</p> : null}
+            </details> : <p className="text-xs text-muted-foreground">{t("loc.g25.requestArgumentsUnavailable")}</p> : null}
             {isPending ? (
               <NeedsYouPanelNote>
-                {payload.risk === "destructive" ? "Destructive action. " : ""}Runs once when you allow it · {payload.expiresAt ? <>Expires {formatShortDate(payload.expiresAt)}</> : null}
+                {payload.risk === "destructive" ? t("loc.g25.destructiveActionPrefix") : ""}{t("loc.g25.runsOnceWhenAllowed")}
+                {payload.expiresAt ? <> · {t("loc.g25.expiresDate", { date: formatShortDate(payload.expiresAt) })}</> : null}
               </NeedsYouPanelNote>
             ) : null}
           </DecisionPanel>
@@ -2217,22 +2231,22 @@ function RequestToolActionCard({
         {isPending ? (
           <DecisionCardFooter leading={footerSlot}>
             <Button size="sm" variant="ghost" disabled={!onRejectInteraction || working !== null} onClick={() => void decide("reject")}>
-              {working === "reject" ? "Denying…" : "Deny"}
+              {working === "reject" ? t("loc.g25.denyingEllipsis") : t("loc.g25.deny")}
             </Button>
-            <div className="inline-flex" role="group" aria-label="Approve request">
+            <div className="inline-flex" role="group" aria-label={t("loc.g25.approveRequest")}>
               <Button size="sm" variant={isDestructive ? "destructive" : "default"} className={canRememberAction ? "rounded-r-none" : undefined} disabled={!onAcceptInteraction || working !== null} onClick={() => void decide("accept")}>
-                {working === "accept" || working === "always" ? <><Loader2 className="h-3.5 w-3.5 animate-spin" />{working === "always" ? "Saving…" : "Allowing…"}</> : "Allow once"}
+                {working === "accept" || working === "always" ? <><Loader2 className="h-3.5 w-3.5 animate-spin" />{working === "always" ? t("loc.g25.savingEllipsis") : t("loc.g25.allowingEllipsis")}</> : t("loc.g25.allowOnce")}
               </Button>
               {canRememberAction ? (
                 <DropdownMenu>
                   <DropdownMenuTrigger asChild>
-                    <Button size="icon-sm" variant={isDestructive ? "destructive" : "default"} className="rounded-l-none border-l border-background/30" aria-label="Approval options" disabled={!onAcceptInteraction || working !== null}>
+                    <Button size="icon-sm" variant={isDestructive ? "destructive" : "default"} className="rounded-l-none border-l border-background/30" aria-label={t("loc.g25.approvalOptions")} disabled={!onAcceptInteraction || working !== null}>
                       <ChevronDown className="h-4 w-4" />
                     </Button>
                   </DropdownMenuTrigger>
                   <DropdownMenuContent align="end">
                     <DropdownMenuItem onSelect={() => void decide("always")} title={payload.rememberActionScope} aria-description={payload.rememberActionScope}>
-                      Always allow
+                      {t("loc.g25.alwaysAllow")}
                     </DropdownMenuItem>
                   </DropdownMenuContent>
                 </DropdownMenu>
@@ -2261,34 +2275,34 @@ function RequestToolActionCard({
       {isPending ? inspectableArguments ? (
         <details className="mt-3">
           <summary className="cursor-pointer text-xs font-medium text-muted-foreground">
-            Arguments
+            {t("loc.g25.arguments")}
           </summary>
           <pre className={cn("mt-2 max-h-72 overflow-auto overscroll-y-contain whitespace-pre-wrap break-words font-mono text-xs text-foreground", ANALYTICS_MASK_CLASS)}>
             {formatBoundedJsonText(inspectableArguments)}
           </pre>
           <ToolActionAuditHashCopy hash={payload.argumentsHash} />
         </details>
-      ) : <p className="mt-3 text-xs text-muted-foreground">Request arguments are unavailable.</p> : null}
+      ) : <p className="mt-3 text-xs text-muted-foreground">{t("loc.g25.requestArgumentsUnavailable")}</p> : null}
       {isPending ? (
         <DecisionCardFooter leading={footerSlot} className="mt-3">
           <div className={cn(!footerSlot && "mt-3", "flex flex-wrap items-center justify-end gap-2")}>
           <Button size="sm" variant="ghost" disabled={!onRejectInteraction || working !== null} onClick={() => void decide("reject")}>
-            {working === "reject" ? "Declining…" : "Decline"}
+            {working === "reject" ? t("loc.g25.decliningEllipsis") : t("loc.g25.decline")}
           </Button>
-          <div className="inline-flex" role="group" aria-label="Approve request">
-            <Button size="sm" variant={variant} className={canRememberAction ? "rounded-r-none" : undefined} aria-description={isDestructive ? "Destructive action — runs once immediately when approved." : undefined} disabled={!onAcceptInteraction || working !== null} onClick={() => void decide("accept")}>
-              {working === "accept" || working === "always" ? <><Loader2 className="h-3.5 w-3.5 animate-spin" />{working === "always" ? "Saving…" : "Approving…"}</> : "Approve & run"}
+          <div className="inline-flex" role="group" aria-label={t("loc.g25.approveRequest")}>
+            <Button size="sm" variant={variant} className={canRememberAction ? "rounded-r-none" : undefined} aria-description={isDestructive ? t("loc.g25.destructiveActionDescription") : undefined} disabled={!onAcceptInteraction || working !== null} onClick={() => void decide("accept")}>
+              {working === "accept" || working === "always" ? <><Loader2 className="h-3.5 w-3.5 animate-spin" />{working === "always" ? t("loc.g25.savingEllipsis") : t("loc.g25.approvingEllipsis")}</> : t("loc.g25.approveAndRun")}
             </Button>
             {canRememberAction ? (
               <DropdownMenu>
                 <DropdownMenuTrigger asChild>
-                  <Button size="icon-sm" variant={variant} className="rounded-l-none border-l border-background/30" aria-label="Approval options" disabled={!onAcceptInteraction || working !== null}>
+                  <Button size="icon-sm" variant={variant} className="rounded-l-none border-l border-background/30" aria-label={t("loc.g25.approvalOptions")} disabled={!onAcceptInteraction || working !== null}>
                     <ChevronDown className="h-4 w-4" />
                   </Button>
                 </DropdownMenuTrigger>
                 <DropdownMenuContent align="end">
                   <DropdownMenuItem onSelect={() => void decide("always")} title={payload.rememberActionScope} aria-description={payload.rememberActionScope}>
-                    Always allow
+                    {t("loc.g25.alwaysAllow")}
                   </DropdownMenuItem>
                 </DropdownMenuContent>
               </DropdownMenu>
@@ -2325,12 +2339,12 @@ function secretProposalCardState(
   return "running";
 }
 
-function secretProposalStatusClasses(state: SecretProposalCardState) {
+function secretProposalStatusClasses(state: SecretProposalCardState): ReturnType<typeof toolActionStatusClasses> {
   if (state === "failed") {
     return {
       shell: uiStyle("border-2 border-red-500/80 bg-transparent", "border-2 border-destructive/40 bg-transparent"),
       badge: uiStyle("border-red-500/60 bg-red-500/10 text-red-900 dark:bg-red-500/15 dark:text-red-100", brandChipBadge.red),
-      label: "FAILED",
+      get label() { return t("loc.g25.failedUppercase"); },
       Icon: XCircle,
     };
   }
@@ -2353,7 +2367,7 @@ function SecretProposalIdentityHeader({
       </div>
       <div className="min-w-0 flex-1">
         <div className="text-base font-bold leading-tight text-foreground">
-          Bind an existing secret
+          {t("loc.g25.bindExistingSecret")}
         </div>
       </div>
     </div>
@@ -2369,19 +2383,19 @@ function SecretProposalDetails({
     <dl className="grid gap-3 rounded-sm border border-border/70 bg-muted/30 p-3 sm:grid-cols-2">
       <div className="min-w-0 space-y-1">
         <dt className="text-(length:--text-micro) font-semibold uppercase tracking-(--tracking-eyebrow) text-muted-foreground">
-          Source secret
+          {t("loc.g25.sourceSecret")}
         </dt>
         <dd className="truncate text-sm font-medium text-foreground">{payload.sourceSecretLabel}</dd>
       </div>
       <div className="min-w-0 space-y-1">
         <dt className="text-(length:--text-micro) font-semibold uppercase tracking-(--tracking-eyebrow) text-muted-foreground">
-          Target agent
+          {t("loc.g25.targetAgent")}
         </dt>
         <dd className="truncate text-sm font-medium text-foreground">{payload.targetAgentName}</dd>
       </div>
       <div className="min-w-0 space-y-1 sm:col-span-2">
         <dt className="text-(length:--text-micro) font-semibold uppercase tracking-(--tracking-eyebrow) text-muted-foreground">
-          New config path
+          {t("loc.g25.newConfigPath")}
         </dt>
         <dd className="break-all font-mono text-sm text-foreground">{payload.configPath}</dd>
       </div>
@@ -2399,7 +2413,7 @@ function SecretProposalResolution({
   resolvedByLabel: string | null;
 }) {
   const result = interaction.result?.secretProposal ?? null;
-  const who = resolvedByLabel ?? "a user";
+  const who = resolvedByLabel ?? t("loc.g25.aUser");
   const when = interaction.resolvedAt
     ? formatDateTime(interaction.resolvedAt)
     : result?.updatedAt
@@ -2411,9 +2425,9 @@ function SecretProposalResolution({
       <div aria-live="polite" className={`flex items-start gap-2 rounded-sm border ${uiStyle("border-amber-500/50 bg-amber-500/10 px-4 py-3 text-sm text-amber-900 dark:text-amber-100", "border-warning/40 bg-warning-surface px-4 py-3 text-sm text-warning")}`}>
         <Loader2 className="mt-0.5 h-4 w-4 shrink-0 animate-spin" />
         <div>
-          <div className="font-medium">Approved by {who} — creating the binding</div>
+          <div className="font-medium">{t("loc.g25.approvedByCreatingBinding", { who })}</div>
           <p className={uiStyle("mt-1 text-amber-900/80 dark:text-amber-100/80", "mt-1 text-warning")}>
-            Paperclip is re-checking authority and the proposal snapshot before writing.
+            {t("loc.g25.recheckingAuthority")}
           </p>
         </div>
       </div>
@@ -2425,9 +2439,9 @@ function SecretProposalResolution({
       <div aria-live="polite" className={`flex items-start gap-2 rounded-sm border ${uiStyle("border-green-500/50 bg-green-500/10 px-4 py-3 text-sm text-green-900 dark:text-green-100", "border-success/40 bg-success-surface px-4 py-3 text-sm text-success")}`}>
         <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0" />
         <div>
-          <div className="font-medium">Binding created · approved by {who}</div>
+          <div className="font-medium">{t("loc.g25.bindingCreatedApprovedBy", { who })}</div>
           <p className={uiStyle("mt-1 text-green-900/80 dark:text-green-100/80", "mt-1 text-success")}>
-            The target agent can now use the proposed config path{when ? ` · ${when}` : ""}.
+            {t("loc.g25.targetAgentCanUseConfigPath", { when: when ? ` · ${when}` : "" })}
           </p>
         </div>
       </div>
@@ -2442,17 +2456,17 @@ function SecretProposalResolution({
           <XCircle className="mt-0.5 h-4 w-4 shrink-0" />
           <div>
             <div className="font-semibold uppercase tracking-(--tracking-eyebrow)">
-              FAILED · binding was not created
+              {t("loc.g25.failedBindingNotCreated")}
             </div>
             <p className={uiStyle("mt-1 text-red-900/80 dark:text-red-100/80", "mt-1 text-destructive")}>
-              The request was accepted, but execution failed closed. No secret value was exposed.
+              {t("loc.g25.failedClosedNoSecretExposed")}
             </p>
           </div>
         </div>
         {errorCode ? (
           <div className={`rounded-sm border ${uiStyle("border-red-500/50", "border-destructive/40")} bg-background/60 px-3 py-2`}>
             <span className="text-(length:--text-nano) font-semibold uppercase tracking-(--tracking-eyebrow)">
-              Error code
+              {t("loc.g25.errorCode")}
             </span>{" "}
             <code className="font-mono text-foreground">{errorCode}</code>
           </div>
@@ -2468,8 +2482,8 @@ function SecretProposalResolution({
         <div className="flex items-start gap-2">
           <XCircle className="mt-0.5 h-4 w-4 shrink-0" />
           <div>
-            <div className="font-medium">Rejected by {who}</div>
-            <p className={uiStyle("mt-1 text-red-900/80 dark:text-red-100/80", "mt-1 text-destructive")}>The binding was not created.</p>
+            <div className="font-medium">{t("loc.g25.rejectedBy", { who })}</div>
+            <p className={uiStyle("mt-1 text-red-900/80 dark:text-red-100/80", "mt-1 text-destructive")}>{t("loc.g25.bindingNotCreated")}</p>
           </div>
         </div>
         {reason ? (
@@ -2485,8 +2499,8 @@ function SecretProposalResolution({
     <div className="flex items-start gap-2 rounded-sm border border-border bg-muted/50 px-4 py-3 text-sm text-muted-foreground">
       <Clock className="mt-0.5 h-4 w-4 shrink-0" />
       <div>
-        <div className="font-medium text-foreground">Proposal expired{when ? ` · ${when}` : ""}</div>
-        <p className="mt-1">The binding was not created. A fresh proposal is required.</p>
+        <div className="font-medium text-foreground">{t("loc.g25.proposalExpired", { when: when ? ` · ${when}` : "" })}</div>
+        <p className="mt-1">{t("loc.g25.bindingNotCreatedFreshProposal")}</p>
       </div>
     </div>
   );
@@ -2550,27 +2564,28 @@ function RequestSecretProposalCard({
   }
 
   if (compact) {
-    const denyLabel = interaction.payload.rejectLabel ?? "Deny";
+    const denyLabel = interaction.payload.rejectLabel ?? t("loc.g25.deny");
     return (
       <div className="space-y-4">
         <DecisionPanel>
-          <NeedsYouPanelRow icon={<Lock />} title={`Bind ${payload.sourceSecretLabel}`} meta={`${payload.targetAgentName} · ${payload.configPath}`} />
+          <NeedsYouPanelRow icon={<Lock />} title={t("loc.g25.bindSecret", { secret: payload.sourceSecretLabel })} meta={`${payload.targetAgentName} · ${payload.configPath}`} />
           <NeedsYouPanelNote>
-            Credential: {payload.sourceSecretLabel} (hidden). Reason given: “{payload.justification}” · {payload.expiresAt ? <>Expires {formatShortDate(payload.expiresAt)}</> : null}
+            {t("loc.g25.credentialHiddenReason", { secret: payload.sourceSecretLabel, reason: payload.justification })}
+            {payload.expiresAt ? <> · {t("loc.g25.expiresDate", { date: formatShortDate(payload.expiresAt) })}</> : null}
           </NeedsYouPanelNote>
         </DecisionPanel>
         {isPending ? (
           <ConfirmationActionRow
             footerSlot={footerSlot}
             resetKey={`${interaction.id}:${interaction.status}`}
-            approveLabel={interaction.payload.acceptLabel ?? "Approve & bind"}
+            approveLabel={interaction.payload.acceptLabel ?? t("loc.g25.approveAndBind")}
             rejectLabel={denyLabel}
             reviseLabel={`${denyLabel}…`}
             sendLabel={denyLabel}
             compact
             allowRevise={interaction.payload.rejectRequiresReason === true}
             rejectRequiresReason={interaction.payload.rejectRequiresReason === true}
-            reasonPlaceholder={interaction.payload.declineReasonPlaceholder ?? "Optional: explain why this binding should not be created."}
+            reasonPlaceholder={interaction.payload.declineReasonPlaceholder ?? t("loc.g25.bindingReasonPlaceholder")}
             working={working}
             actionError={actionError}
             preparingApproval={isInteractionPreparingApproval(interaction)}
@@ -2593,20 +2608,20 @@ function RequestSecretProposalCard({
       <ProposalJustification justification={payload.justification} />
       <div className="flex items-center gap-2 text-(length:--text-micro) text-muted-foreground">
         <Clock className="h-3.5 w-3.5" />
-        Expires {formatDateTime(payload.expiresAt)}
+        {t("loc.g25.expiresDateTime", { date: formatDateTime(payload.expiresAt) })}
       </div>
 
       {isPending ? (
         <ConfirmationActionRow
           footerSlot={footerSlot}
           resetKey={`${interaction.id}:${interaction.status}`}
-          approveLabel={interaction.payload.acceptLabel ?? "Approve & bind"}
-          reviseLabel="Add reason…"
-          rejectLabel={interaction.payload.rejectLabel ?? "Reject"}
+          approveLabel={interaction.payload.acceptLabel ?? t("loc.g25.approveAndBind")}
+          reviseLabel={t("loc.g25.addReasonEllipsis")}
+          rejectLabel={interaction.payload.rejectLabel ?? t("loc.g25.reject")}
           approveVariant="cta"
           allowRevise={interaction.payload.allowDeclineReason !== false}
           rejectRequiresReason={interaction.payload.rejectRequiresReason === true}
-          reasonPlaceholder={interaction.payload.declineReasonPlaceholder ?? "Optional: explain why this binding should not be created."}
+          reasonPlaceholder={interaction.payload.declineReasonPlaceholder ?? t("loc.g25.bindingReasonPlaceholder")}
           working={working}
           actionError={actionError}
           preparingApproval={isInteractionPreparingApproval(interaction)}
@@ -2635,10 +2650,6 @@ function RequestSecretProposalCard({
  * producers may still override the accept/reject labels for domain-specific
  * confirmations (e.g. "Delete selected"), but the shape stays consistent.
  */
-const CONFIRMATION_APPROVE_LABEL = "Approve";
-const CONFIRMATION_REVISE_LABEL = "Revise…";
-const CONFIRMATION_REJECT_LABEL = "Reject";
-
 /**
  * The one action control every confirmation card renders (PAP-418), collapsing
  * what used to be a two-button card plus a separate sticky Plan-pane bar into a
@@ -2651,7 +2662,7 @@ function ConfirmationActionRow({
   footerSlot,
   resetKey,
   approveLabel,
-  reviseLabel = CONFIRMATION_REVISE_LABEL,
+  reviseLabel = t("loc.g25.reviseEllipsis"),
   rejectLabel,
   approveVariant = "default",
   primaryActionOnRight = false,
@@ -2673,7 +2684,7 @@ function ConfirmationActionRow({
   draftKey = null,
   compact = false,
   showReject = true,
-  sendLabel = "Send revision",
+  sendLabel = t("loc.g25.sendRevision"),
 }: {
   footerSlot?: ReactNode;
   /** A Needs You card (PAP-775): ghost, outline, then the one primary on the right. */
@@ -2751,7 +2762,7 @@ function ConfirmationActionRow({
       {working === "accept" ? (
         <>
           <Loader2 className="mr-2 h-3.5 w-3.5 animate-spin" />
-          Approving…
+          {t("loc.g25.approvingEllipsis")}
         </>
       ) : (
         approveLabel
@@ -2783,7 +2794,7 @@ function ConfirmationActionRow({
       {working === "reject" && !revising ? (
         <>
           <Loader2 className="mr-2 h-3.5 w-3.5 animate-spin" />
-          Rejecting…
+          {t("loc.g25.rejectingEllipsis")}
         </>
       ) : (
         rejectLabel
@@ -2825,7 +2836,7 @@ function ConfirmationActionRow({
             )}
           />
           {attempted && reasonMissing ? (
-            <p className="text-xs text-destructive">Add a note describing the changes you want.</p>
+            <p className="text-xs text-destructive">{t("loc.g25.addNoteChanges")}</p>
           ) : null}
           {revisePanelChildren}
           <DecisionCardFooter leading={footerSlot}>
@@ -2842,7 +2853,7 @@ function ConfirmationActionRow({
                   setAttempted(false);
                 }}
               >
-                Cancel
+                {t("loc.g25.cancel")}
               </Button>
               <Button
                 size="sm"
@@ -2853,7 +2864,7 @@ function ConfirmationActionRow({
                 {working === "reject" ? (
                   <>
                     <Loader2 className="mr-2 h-3.5 w-3.5 animate-spin" />
-                    Sending…
+                    {t("loc.g25.sendingEllipsis")}
                   </>
                 ) : (
                   sendLabel
@@ -2883,7 +2894,7 @@ function connectionAuthorizationStatusClasses(
       return {
         shell: uiStyle("border-2 border-sky-500/70 bg-transparent", "border-2 border-info/40 bg-transparent"),
         badge: uiStyle("border-sky-500/60 bg-sky-500/10 text-sky-900 dark:bg-sky-500/15 dark:text-sky-100", brandChipBadge.blue),
-        label: "Action required",
+        get label() { return t("loc.g25.actionRequired"); },
         Icon: KeyRound,
       };
     case "waiting":
@@ -2892,21 +2903,21 @@ function connectionAuthorizationStatusClasses(
       return {
         shell: "border-border bg-transparent",
         badge: "border-border bg-muted/60 text-muted-foreground",
-        label: `Waiting for ${copy.addresseeLabel}`,
+        get label() { return t("loc.g25.waitingFor", { name: copy.addresseeLabel }); },
         Icon: Clock,
       };
     case "connected":
       return {
         shell: uiStyle("border-2 border-green-500/80 bg-transparent", "border-2 border-success/40 bg-transparent"),
         badge: uiStyle("border-green-500/60 bg-green-500/10 text-green-900 dark:bg-green-500/15 dark:text-green-100", brandChipBadge.green),
-        label: `${copy.providerName} connected`,
+        get label() { return t("loc.g25.providerConnected", { provider: copy.providerName }); },
         Icon: CheckCircle2,
       };
     case "declined":
       return {
         shell: "border-border bg-transparent",
         badge: "border-border bg-muted/60 text-muted-foreground",
-        label: "Not connected",
+        get label() { return t("loc.g25.notConnected"); },
         Icon: MinusCircle,
       };
     case "expired":
@@ -2914,7 +2925,7 @@ function connectionAuthorizationStatusClasses(
       return {
         shell: "border-border bg-transparent",
         badge: "border-border bg-muted/60 text-muted-foreground",
-        label: "Authorization expired",
+        get label() { return t("loc.g25.authorizationExpired"); },
         Icon: CircleDashed,
       };
   }
@@ -3002,14 +3013,16 @@ function RequestConnectionAuthorizationCard({
   // person. Shown to a teammate it names the wrong account, so a reader who is
   // not the addressee gets the same fact stated about them. Caught by rendering
   // the card, not by reading it.
-  const agentLabel = requestingAgentLabel ?? "An agent";
+  const agentLabel = requestingAgentLabel ?? t("loc.g25.anAgent");
   const lead = isAddressee
     ? interaction.summary?.trim()
-      || `${agentLabel} needs your ${providerName} identity for work running as you.`
-    : `${agentLabel} ${state === "connected" ? "needed" : "needs"} ${addresseeLabel}'s ${providerName} identity for work running as them.`;
+      || t("loc.g25.agentNeedsYourIdentity", { agent: agentLabel, provider: providerName })
+    : state === "connected"
+      ? t("loc.g25.agentNeededTheirIdentity", { agent: agentLabel, name: addresseeLabel, provider: providerName })
+      : t("loc.g25.agentNeedsTheirIdentity", { agent: agentLabel, name: addresseeLabel, provider: providerName });
   // Only the actionable state needs the consent boundary spelled out; the other
   // states carry it in their own status line.
-  const consentSentence = state === "actionable" ? "No one else can complete this step." : null;
+  const consentSentence = state === "actionable" ? t("loc.g25.noOneElseCanComplete") : null;
 
   if (compact && state === "actionable") {
     // Paper "Connect a service": only the addressed person ever sees this state.
@@ -3019,7 +3032,7 @@ function RequestConnectionAuthorizationCard({
         <div className="space-y-3">
           <p className="text-sm text-muted-foreground" data-testid="connection-authorization-body">{lead}</p>
           <DecisionPanel>
-            <NeedsYouPanelRow icon={<Lock />} title={connectionName && connectionName !== providerName ? <>{providerName} · <span className={ANALYTICS_MASK_CLASS}>{connectionName}</span></> : providerName} meta="Not connected" />
+            <NeedsYouPanelRow icon={<Lock />} title={connectionName && connectionName !== providerName ? <>{providerName} · <span className={ANALYTICS_MASK_CLASS}>{connectionName}</span></> : providerName} meta={t("loc.g25.notConnected")} />
             <NeedsYouPanelNote>{consentSentence}</NeedsYouPanelNote>
           </DecisionPanel>
         </div>
@@ -3027,10 +3040,10 @@ function RequestConnectionAuthorizationCard({
           <DecisionCardFooter leading={footerSlot}>
             <div data-testid="connection-authorization-actions" className="flex flex-wrap items-center justify-end gap-1.5">
               <Button size="sm" variant="ghost" disabled={!onRejectInteraction || working} onClick={() => void handleNotNow()}>
-                {working ? <><Loader2 className="h-3.5 w-3.5 animate-spin" />Saving…</> : "Not now"}
+                {working ? <><Loader2 className="h-3.5 w-3.5 animate-spin" />{t("loc.g25.savingEllipsis")}</> : t("loc.g25.notNow")}
               </Button>
               <Button asChild size="sm">
-                <a href={href} target="_blank" rel="noreferrer">Connect {providerName}<ArrowUpRight className="h-3.5 w-3.5" /></a>
+                <a href={href} target="_blank" rel="noreferrer">{t("loc.g25.connectProvider", { provider: providerName })}<ArrowUpRight className="h-3.5 w-3.5" /></a>
               </Button>
             </div>
           </DecisionCardFooter>
@@ -3038,8 +3051,8 @@ function RequestConnectionAuthorizationCard({
           <ConnectionAuthorizationStatusLine
             Icon={TriangleAlert}
             testId="connection-authorization-no-target"
-            headline="This authorization link is unavailable"
-            detail={`Ask ${requestingAgentLabel ?? "the agent"} to send a fresh ${providerName} authorization link.`}
+            headline={t("loc.g25.authorizationLinkUnavailable")}
+            detail={t("loc.g25.askAgentForFreshLink", { agent: requestingAgentLabel ?? t("loc.g25.theAgent"), provider: providerName })}
           />
         )}
         <InteractionActionError message={actionError} />
@@ -3066,7 +3079,7 @@ function RequestConnectionAuthorizationCard({
               >
                 <Button asChild size="sm" variant="cta" className="w-full sm:w-auto">
                   <a href={href} target="_blank" rel="noreferrer">
-                    Connect {providerName}
+                    {t("loc.g25.connectProvider", { provider: providerName })}
                     <ArrowUpRight className="ml-1.5 h-3.5 w-3.5" />
                   </a>
                 </Button>
@@ -3080,10 +3093,10 @@ function RequestConnectionAuthorizationCard({
                   {working ? (
                     <>
                       <Loader2 className="mr-2 h-3.5 w-3.5 animate-spin" />
-                      Saving…
+                      {t("loc.g25.savingEllipsis")}
                     </>
                   ) : (
-                    "Not now"
+                    t("loc.g25.notNow")
                   )}
                 </Button>
               </div>
@@ -3094,8 +3107,8 @@ function RequestConnectionAuthorizationCard({
             <ConnectionAuthorizationStatusLine
               Icon={TriangleAlert}
               testId="connection-authorization-no-target"
-              headline="This authorization link is unavailable"
-              detail={`Ask ${requestingAgentLabel ?? "the agent"} to send a fresh ${providerName} authorization link.`}
+              headline={t("loc.g25.authorizationLinkUnavailable")}
+              detail={t("loc.g25.askAgentForFreshLink", { agent: requestingAgentLabel ?? t("loc.g25.theAgent"), provider: providerName })}
             />
           )}
           <InteractionActionError message={actionError} />
@@ -3104,23 +3117,23 @@ function RequestConnectionAuthorizationCard({
         <ConnectionAuthorizationStatusLine
           Icon={Clock}
           testId="connection-authorization-waiting"
-          headline={`Waiting for ${addresseeLabel}`}
-          detail={`Only ${addresseeLabel} can connect their own ${providerName} account.`}
+          headline={t("loc.g25.waitingFor", { name: addresseeLabel })}
+          detail={t("loc.g25.onlyCanConnectOwn", { name: addresseeLabel, provider: providerName })}
         />
       ) : state === "connected" ? (
         <ConnectionAuthorizationStatusLine
           Icon={CheckCircle2}
           testId="connection-authorization-connected"
-          headline={`${providerName} connected`}
+          headline={t("loc.g25.providerConnected", { provider: providerName })}
           detail={
             <>
-              Connected by{" "}
+              {t("loc.g25.connectedBy")}{" "}
               <span className="font-medium text-foreground">
                 {/* "You" is display-cased for a badge; this is mid-sentence. */}
                 {(resolvedByLabel ?? addresseeLabel) === "You" ? "you" : resolvedByLabel ?? addresseeLabel}
               </span>
               {resolvedByAgent ? <ResolvedByAgentChip /> : null}
-              {interaction.resolvedAt ? ` on ${formatDateTime(interaction.resolvedAt)}` : ""}
+              {interaction.resolvedAt ? t("loc.g25.onDate", { date: formatDateTime(interaction.resolvedAt) }) : ""}
             </>
           }
         />
@@ -3131,10 +3144,10 @@ function RequestConnectionAuthorizationCard({
         <ConnectionAuthorizationStatusLine
           Icon={state === "declined" ? MinusCircle : CircleDashed}
           testId={state === "declined" ? "connection-authorization-declined" : "connection-authorization-expired"}
-          headline={state === "declined" ? `${providerName} was not connected` : "This authorization request expired"}
+          headline={state === "declined" ? t("loc.g25.providerNotConnected", { provider: providerName }) : t("loc.g25.authorizationRequestExpired")}
           detail={
             declineReason
-              ?? `${requestingAgentLabel ?? "The agent"} can ask again with a new ${providerName} authorization link.`
+              ?? t("loc.g25.agentCanAskAgain", { agent: requestingAgentLabel ?? t("loc.g25.theAgentCapitalized"), provider: providerName })
           }
         />
       )}
@@ -3220,8 +3233,8 @@ function RequestConfirmationCard({
   const reasonPlaceholder =
     interaction.payload.declineReasonPlaceholder
     ?? (interaction.payload.acceptLabel === "Approve plan"
-      ? "Optional: what would you like revised?"
-      : "Optional: tell the agent what you'd change.");
+      ? t("loc.g25.revisePlaceholderPlan")
+      : t("loc.g25.changePlaceholder"));
 
   useEffect(() => {
     setActionError(null);
@@ -3249,7 +3262,7 @@ function RequestConfirmationCard({
       }
       if (uploaded.length > 0) setShots((current) => [...current, ...uploaded]);
     } catch {
-      setUploadError("Couldn't upload that image. Try again.");
+      setUploadError(t("loc.g25.uploadImageFailed"));
     } finally {
       setUploading(false);
     }
@@ -3299,14 +3312,14 @@ function RequestConfirmationCard({
   const artifactRow = useContext(CompactArtifactRowContext);
   const deliverable = !isPlan && (target?.type === "issue_attachment" || target?.type === "issue_document");
   const compactActions = isPlan
-    ? { approveLabel: interaction.payload.acceptLabel ?? "Approve plan", rejectLabel: CONFIRMATION_REJECT_LABEL, reviseLabel: CONFIRMATION_REVISE_LABEL, allowRevise, showReject: true, sendLabel: "Send revision" }
+    ? { approveLabel: interaction.payload.acceptLabel ?? t("loc.g25.approvePlan"), get rejectLabel() { return t("loc.g25.reject"); }, reviseLabel: t("loc.g25.reviseEllipsis"), allowRevise, showReject: true, get sendLabel() { return t("loc.g25.sendRevision"); } }
     : deliverable
-      ? { approveLabel: interaction.payload.acceptLabel ?? CONFIRMATION_APPROVE_LABEL, rejectLabel: interaction.payload.rejectLabel ?? CONFIRMATION_REJECT_LABEL, reviseLabel: "Request changes", allowRevise, showReject: !allowRevise, sendLabel: "Request changes" }
-      : { approveLabel: interaction.payload.acceptLabel ?? "Confirm", rejectLabel: interaction.payload.rejectLabel ?? "Decline", reviseLabel: `${interaction.payload.rejectLabel ?? "Decline"}…`, allowRevise: rejectRequiresReason, showReject: true, sendLabel: interaction.payload.rejectLabel ?? "Decline" };
+      ? { approveLabel: interaction.payload.acceptLabel ?? t("loc.g25.approve"), rejectLabel: interaction.payload.rejectLabel ?? t("loc.g25.reject"), get reviseLabel() { return t("loc.g25.requestChanges"); }, allowRevise, showReject: !allowRevise, get sendLabel() { return t("loc.g25.requestChanges"); } }
+      : { approveLabel: interaction.payload.acceptLabel ?? t("loc.g25.confirm"), rejectLabel: interaction.payload.rejectLabel ?? t("loc.g25.decline"), reviseLabel: `${interaction.payload.rejectLabel ?? t("loc.g25.decline")}…`, allowRevise: rejectRequiresReason, showReject: true, sendLabel: interaction.payload.rejectLabel ?? t("loc.g25.decline") };
   const compactAsk = interaction.title?.trim() || interaction.payload.prompt;
   const targetHref = target && isDisplayableRequestConfirmationTarget(target) ? requestConfirmationTargetHref({ interaction, target }) : null;
-  const targetMeta = target?.type === "issue_attachment" ? "Attachment"
-    : target?.type === "issue_document" ? [isPlan ? "Plan" : "Document", target.revisionNumber ? `v${target.revisionNumber}` : null].filter(Boolean).join(" · ")
+  const targetMeta = target?.type === "issue_attachment" ? t("loc.g25.attachment")
+    : target?.type === "issue_document" ? [isPlan ? t("loc.g25.plan") : t("loc.g25.document"), target.revisionNumber ? `v${target.revisionNumber}` : null].filter(Boolean).join(" · ")
     : null;
 
   return (
@@ -3349,8 +3362,8 @@ function RequestConfirmationCard({
         <ConfirmationActionRow
           footerSlot={footerSlot}
           resetKey={`${interaction.id}:${interaction.status}`}
-          approveLabel={compact ? compactActions.approveLabel : interaction.payload.acceptLabel ?? CONFIRMATION_APPROVE_LABEL}
-          rejectLabel={compact ? compactActions.rejectLabel : CONFIRMATION_REJECT_LABEL}
+          approveLabel={compact ? compactActions.approveLabel : interaction.payload.acceptLabel ?? t("loc.g25.approve")}
+          rejectLabel={compact ? compactActions.rejectLabel : t("loc.g25.reject")}
           approveVariant={isPlan ? "cta" : "default"}
           primaryActionOnRight={primaryActionOnRight}
           compact={compact}
@@ -3385,7 +3398,7 @@ function RequestConfirmationCard({
                         />
                         <button
                           type="button"
-                          aria-label={`Remove ${shot.name}`}
+                          aria-label={t("loc.g25.removeNamed", { name: shot.name })}
                           className="absolute right-0.5 top-0.5 rounded-full bg-background/90 p-0.5 text-foreground opacity-0 transition-opacity group-hover:opacity-100"
                           onClick={() =>
                             setShots((current) => current.filter((_, i) => i !== index))
@@ -3418,12 +3431,12 @@ function RequestConfirmationCard({
                   {uploading ? (
                     <>
                       <Loader2 className="mr-2 h-3.5 w-3.5 animate-spin" />
-                      Uploading...
+                      {t("loc.g25.uploadingEllipsis")}
                     </>
                   ) : (
                     <>
                       <ImagePlus className="mr-2 h-3.5 w-3.5" />
-                      Attach screenshots
+                      {t("loc.g25.attachScreenshots")}
                     </>
                   )}
                 </Button>
@@ -3471,15 +3484,17 @@ function RequestCheckboxConfirmationResolution({
         <div className="flex flex-wrap items-center gap-2 text-sm leading-6 text-foreground">
           <span className="font-medium">
             {selectedCount === 0
-              ? "Confirmed with no options selected"
-              : `Confirmed ${selectedCount} of ${totalOptions} ${totalOptions === 1 ? "option" : "options"}`}
+              ? t("loc.g25.confirmedNoOptions")
+              : totalOptions === 1
+                ? t("loc.g25.confirmedOptionsOne", { selected: selectedCount })
+                : t("loc.g25.confirmedOptionsMany", { selected: selectedCount, total: totalOptions })}
           </span>
           <RequestConfirmationTargetChip interaction={interaction} target={target} />
         </div>
         {visibleLabels.length > 0 ? (
           <div className="flex flex-wrap gap-1.5">
             {visibleLabels.map((label, index) => (
-              <TaskField key={`${label}-${index}`} label="Selected" value={label} />
+              <TaskField key={`${label}-${index}`} label={t("loc.g25.selected")} value={label} />
             ))}
             {hasHiddenLabels ? (
               <button
@@ -3491,7 +3506,7 @@ function RequestCheckboxConfirmationResolution({
                 )}
                 aria-expanded={expanded}
               >
-                {expanded ? "Show less" : `+${hiddenCount} more`}
+                {expanded ? t("loc.g25.showLess") : t("loc.g25.moreCount", { count: hiddenCount })}
               </button>
             ) : null}
           </div>
@@ -3511,7 +3526,7 @@ function RequestCheckboxConfirmationResolution({
   if (interaction.status === "failed") {
     return (
       <p className="text-sm leading-6 text-muted-foreground">
-        This request could not be resolved. Try again or create a new request.
+        {t("loc.g25.requestFailed")}
       </p>
     );
   }
@@ -3619,7 +3634,7 @@ function RequestCheckboxConfirmationCard({
   const rejectRequiresReason = interaction.payload.rejectRequiresReason === true;
   const allowRevise = interaction.payload.allowDeclineReason !== false;
   const reasonPlaceholder =
-    interaction.payload.declineReasonPlaceholder ?? "Optional: tell the agent what you'd change.";
+    interaction.payload.declineReasonPlaceholder ?? t("loc.g25.changePlaceholder");
 
   const selectedCount = selectedOptionIds.size;
   const totalOptions = options.length;
@@ -3630,12 +3645,12 @@ function RequestCheckboxConfirmationCard({
 
   const validationMessage = belowMin
     ? minSelected === 1
-      ? "Select at least 1 option."
-      : `Select at least ${minSelected} options.`
+      ? t("loc.g25.selectAtLeastOne")
+      : t("loc.g25.selectAtLeast", { count: minSelected })
     : aboveMax && maxSelected != null
       ? maxSelected === 1
-        ? "Select at most 1 option."
-        : `Select at most ${maxSelected} options.`
+        ? t("loc.g25.selectAtMostOne")
+        : t("loc.g25.selectAtMost", { count: maxSelected })
       : null;
 
   function toggleOption(optionId: string, checked: boolean) {
@@ -3695,12 +3710,16 @@ function RequestCheckboxConfirmationCard({
   }
 
   const selectionSummary = totalOptions > 0 && selectedCount === totalOptions
-    ? `All ${totalOptions} options selected`
-    : `${selectedCount} of ${totalOptions} ${totalOptions === 1 ? "option" : "options"} selected`;
+    ? t("loc.g25.allOptionsSelected", { total: totalOptions })
+    : totalOptions === 1
+      ? t("loc.g25.optionsSelectedOne", { selected: selectedCount })
+      : t("loc.g25.optionsSelectedMany", { selected: selectedCount, total: totalOptions });
   const boundsHint = maxSelected != null
-    ? `Pick ${minSelected === maxSelected ? `exactly ${maxSelected}` : `${minSelected}-${maxSelected}`}.`
+    ? minSelected === maxSelected
+      ? t("loc.g25.pickExactly", { count: maxSelected })
+      : t("loc.g25.pickRange", { min: minSelected, max: maxSelected })
     : minSelected > 0
-      ? `Pick at least ${minSelected}.`
+      ? t("loc.g25.pickAtLeast", { count: minSelected })
       : null;
 
   if (compact) {
@@ -3714,7 +3733,7 @@ function RequestCheckboxConfirmationCard({
           {interaction.payload.detailsMarkdown ? (
             <DecisionPanelMarkdown markdown={interaction.payload.detailsMarkdown} lead={false} externalReferences={externalReferences} />
           ) : null}
-          <div role="group" aria-label="Selectable options" className="flex max-h-80 flex-col gap-2 overflow-y-auto">
+          <div role="group" aria-label={t("loc.g25.selectableOptions")} className="flex max-h-80 flex-col gap-2 overflow-y-auto">
             {options.map((option) => {
               const checked = selectedOptionIds.has(option.id);
               const disabled = working !== null || (!checked && atMax);
@@ -3740,11 +3759,11 @@ function RequestCheckboxConfirmationCard({
             <span>{selectionSummary}{boundsHint ? ` · ${boundsHint}` : ""}</span>
             <button type="button" className="rounded-sm underline-offset-4 hover:text-foreground hover:underline disabled:pointer-events-none disabled:opacity-50"
               disabled={working !== null || selectedCount === totalOptions || (maxSelected != null && selectedCount >= maxSelected)} onClick={handleSelectAll}>
-              Select all
+              {t("loc.g25.selectAll")}
             </button>
             <button type="button" className="rounded-sm underline-offset-4 hover:text-foreground hover:underline disabled:pointer-events-none disabled:opacity-50"
               disabled={working !== null || selectedCount === 0} onClick={handleClearSelection}>
-              Clear selection
+              {t("loc.g25.clearSelection")}
             </button>
           </div>
           {acceptAttempted && validationMessage ? (
@@ -3754,10 +3773,10 @@ function RequestCheckboxConfirmationCard({
         <ConfirmationActionRow
           footerSlot={footerSlot}
           resetKey={`${interaction.id}:${interaction.status}`}
-          approveLabel={interaction.payload.acceptLabel ?? "Confirm"}
-          rejectLabel={interaction.payload.rejectLabel ?? "Decline"}
-          reviseLabel={`${interaction.payload.rejectLabel ?? "Decline"}…`}
-          sendLabel={interaction.payload.rejectLabel ?? "Decline"}
+          approveLabel={interaction.payload.acceptLabel ?? t("loc.g25.confirm")}
+          rejectLabel={interaction.payload.rejectLabel ?? t("loc.g25.decline")}
+          reviseLabel={`${interaction.payload.rejectLabel ?? t("loc.g25.decline")}…`}
+          sendLabel={interaction.payload.rejectLabel ?? t("loc.g25.decline")}
           compact
           allowRevise={rejectRequiresReason}
           rejectRequiresReason={rejectRequiresReason}
@@ -3808,7 +3827,7 @@ function RequestCheckboxConfirmationCard({
               disabled={working !== null || selectedCount === totalOptions || (maxSelected != null && selectedCount >= maxSelected)}
               onClick={handleSelectAll}
             >
-              Select all
+              {t("loc.g25.selectAll")}
             </Button>
             <Button
               size="sm"
@@ -3816,14 +3835,14 @@ function RequestCheckboxConfirmationCard({
               disabled={working !== null || selectedCount === 0}
               onClick={handleClearSelection}
             >
-              Clear selection
+              {t("loc.g25.clearSelection")}
             </Button>
           </div>
         </div>
 
         <div
           role="group"
-          aria-label="Selectable options"
+          aria-label={t("loc.g25.selectableOptions")}
           className="max-h-80 overflow-y-auto rounded-sm border border-border/70"
         >
           {options.map((option) => {
@@ -3849,8 +3868,8 @@ function RequestCheckboxConfirmationCard({
         <ConfirmationActionRow
           footerSlot={footerSlot}
           resetKey={`${interaction.id}:${interaction.status}`}
-          approveLabel={interaction.payload.acceptLabel ?? CONFIRMATION_APPROVE_LABEL}
-          rejectLabel={interaction.payload.rejectLabel ?? CONFIRMATION_REJECT_LABEL}
+          approveLabel={interaction.payload.acceptLabel ?? t("loc.g25.approve")}
+          rejectLabel={interaction.payload.rejectLabel ?? t("loc.g25.reject")}
           primaryActionOnRight={primaryActionOnRight}
           allowRevise={allowRevise}
           rejectRequiresReason={rejectRequiresReason}
@@ -3871,16 +3890,22 @@ function RequestCheckboxConfirmationCard({
 // --- Per-item verdicts (C3) ---------------------------------------------
 
 const VERDICT_LABEL: Record<RequestItemVerdictValue, string> = {
-  approve: "Approve",
-  reject: "Reject",
-  defer: "Defer",
+  get approve() { return t("loc.g25.approve"); },
+  get reject() { return t("loc.g25.reject"); },
+  get defer() { return t("loc.g25.defer"); },
+};
+
+const VERDICT_REASON_REQUIRED_KEY: Record<RequestItemVerdictValue, string> = {
+  approve: "loc.g25.reasonRequiredApprove",
+  reject: "loc.g25.reasonRequiredReject",
+  defer: "loc.g25.reasonRequiredDefer",
 };
 
 /** Present-tense past-participle label for a resolved verdict chip. */
 const VERDICT_RESOLVED_LABEL: Record<RequestItemVerdictValue, string> = {
-  approve: "Approved",
-  reject: "Rejected",
-  defer: "Deferred",
+  get approve() { return t("loc.g25.approved"); },
+  get reject() { return t("loc.g25.rejected"); },
+  get defer() { return t("loc.g25.deferred"); },
 };
 
 function verdictChipClasses(verdict: RequestItemVerdictValue) {
@@ -3917,7 +3942,7 @@ function ItemVerdictDeepLink({ item, interaction }: { item: RequestItemVerdictsI
     "inline-flex items-center gap-1 text-xs font-medium text-primary hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-1";
   const label = (
     <>
-      Open
+      {t("loc.g25.open")}
       {isInternal ? <ArrowUpRight className="h-3 w-3" aria-hidden /> : <ExternalLink className="h-3 w-3" aria-hidden />}
     </>
   );
@@ -3953,7 +3978,7 @@ function ItemVerdictSegmentedControl({
   return (
     <div
       role="group"
-      aria-label="Choose a verdict"
+      aria-label={t("loc.g25.chooseVerdict")}
       className="flex shrink-0 flex-wrap items-center gap-2"
     >
       {verdicts.map((verdict) => {
@@ -3975,7 +4000,7 @@ function ItemVerdictSegmentedControl({
             variant={variant}
             disabled={disabled}
             aria-pressed={active}
-            aria-label={`${VERDICT_LABEL[verdict]} this item`}
+            aria-label={t("loc.g25.verdictThisItem", { verdict: VERDICT_LABEL[verdict] })}
             className={compact ? undefined : "min-h-11 min-w-24"}
             onClick={() => onSelect(verdict)}
             data-verdict={verdict}
@@ -4023,7 +4048,7 @@ function RequestItemVerdictsCard({
     [payload.requireReasonOn],
   );
   const allowBulkApprove = payload.allowBulkApprove !== false && enabledVerdicts.includes("approve");
-  const reasonLabel = payload.reasonLabel ?? "Reason";
+  const reasonLabel = payload.reasonLabel ?? t("loc.g25.reason");
 
   const resolvedById = useMemo(
     () => new Map<string, RequestItemVerdictsResultItem>((interaction.result?.items ?? []).map((item) => [item.id, item])),
@@ -4132,8 +4157,10 @@ function RequestItemVerdictsCard({
   }
 
   const applyLabel = draftCount === 0
-    ? "Apply 0 decisions"
-    : `Apply ${draftCount} decision${draftCount === 1 ? "" : "s"}`;
+    ? t("loc.g25.applyZeroDecisions")
+    : draftCount === 1
+      ? t("loc.g25.applyDecisionOne")
+      : t("loc.g25.applyDecisionMany", { count: draftCount });
 
   if (compact && !isTerminal) {
     return (
@@ -4145,7 +4172,7 @@ function RequestItemVerdictsCard({
           {payload.detailsMarkdown ? (
             <DecisionPanelMarkdown markdown={payload.detailsMarkdown} lead={false} externalReferences={externalReferences} />
           ) : null}
-          <ul className="flex flex-col gap-3" aria-label="Items to review">
+          <ul className="flex flex-col gap-3" aria-label={t("loc.g25.itemsToReview")}>
             {items.map((item) => {
               const resolved = resolvedById.get(item.id);
               const applying = applyingItemIds.has(item.id);
@@ -4162,7 +4189,7 @@ function RequestItemVerdictsCard({
                       {item.description ? <span className="text-xs leading-4.5 text-muted-foreground">{item.description}</span> : null}
                     </span>
                     {resolved ? <VerdictConsequenceChip verdict={resolved.verdict} />
-                      : applying ? <span className="inline-flex items-center gap-1.5 text-xs text-muted-foreground"><Loader2 className="h-3.5 w-3.5 motion-safe:animate-spin" aria-hidden />Applying…</span>
+                      : applying ? <span className="inline-flex items-center gap-1.5 text-xs text-muted-foreground"><Loader2 className="h-3.5 w-3.5 motion-safe:animate-spin" aria-hidden />{t("loc.g25.applyingEllipsis")}</span>
                       : <ItemVerdictSegmentedControl compact itemId={item.id} verdicts={enabledVerdicts} value={draft?.verdict ?? null} disabled={working} onSelect={(verdict) => toggleDraft(item.id, verdict)} />}
                   </div>
                   {!resolved && !applying && draft && requireReasonOn.has(draft.verdict) ? (
@@ -4172,12 +4199,12 @@ function RequestItemVerdictsCard({
                         id={`${interaction.id}-${item.id}-reason`}
                         value={draft.reason}
                         onChange={(event) => setDraftReason(item.id, event.target.value)}
-                        placeholder="Give the agent a reason so it can act on this item."
+                        placeholder={t("loc.g25.verdictReasonPlaceholder")}
                         aria-invalid={attempted && invalidDraftIds.has(item.id)}
                         className={cn("min-h-16 bg-card text-sm", attempted && invalidDraftIds.has(item.id) && uiStyle("border-rose-500 focus-visible:ring-rose-500/25", "border-destructive/40 focus-visible:ring-destructive/25"))}
                       />
                       {attempted && invalidDraftIds.has(item.id) ? (
-                        <span className="text-xs text-destructive">A reason is required to {VERDICT_LABEL[draft.verdict].toLowerCase()} this item.</span>
+                        <span className="text-xs text-destructive">{t(VERDICT_REASON_REQUIRED_KEY[draft.verdict])}</span>
                       ) : null}
                     </div>
                   ) : null}
@@ -4186,18 +4213,19 @@ function RequestItemVerdictsCard({
             })}
           </ul>
           <NeedsYouPanelNote>
-            {progress.decided} of {progress.total} decided{draftCount > 0 ? ` · ${draftCount} ready to submit` : ""}
+            {t("loc.g25.decidedOfTotal", { decided: progress.decided, total: progress.total })}
+            {draftCount > 0 ? t("loc.g25.readyToSubmitSuffix", { count: draftCount }) : ""}
           </NeedsYouPanelNote>
         </DecisionPanel>
         {progress.pendingItemIds.length > 0 ? (
           <DecisionCardFooter leading={footerSlot}>
             {allowBulkApprove ? (
               <Button type="button" size="sm" variant="outline" disabled={working || progress.pendingItemIds.length === 0} onClick={handleApproveAll}>
-                Approve all
+                {t("loc.g25.approveAll")}
               </Button>
             ) : null}
             <Button type="button" size="sm" aria-disabled={!canApply} disabled={!hasDrafts} onClick={() => void handleApply()}>
-              {working ? <><Loader2 className="h-4 w-4 motion-safe:animate-spin" aria-hidden />Submitting…</> : "Submit verdicts"}
+              {working ? <><Loader2 className="h-4 w-4 motion-safe:animate-spin" aria-hidden />{t("loc.g25.submittingEllipsis")}</> : t("loc.g25.submitVerdicts")}
             </Button>
           </DecisionCardFooter>
         ) : null}
@@ -4230,22 +4258,23 @@ function RequestItemVerdictsCard({
           <div className="flex items-center gap-2 font-medium">
             <AlertTriangle className="h-4 w-4" aria-hidden />
             {interaction.result?.outcome === "superseded_by_comment"
-              ? "This review expired after a later comment."
+              ? t("loc.g25.reviewExpiredByComment")
               : interaction.result?.outcome === "stale_target"
-                ? "This review expired after the target changed."
-                : "This review expired."}
+                ? t("loc.g25.reviewExpiredByTargetChange")
+                : t("loc.g25.reviewExpired")}
           </div>
           {progress.decided > 0 ? (
             <p className="mt-1 text-xs leading-5">
-              {progress.decided === 1 ? "1 item was" : `${progress.decided} items were`} already applied and cannot be
-              reverted. Remaining items were cancelled.
+              {progress.decided === 1
+                ? t("loc.g25.alreadyAppliedOne")
+                : t("loc.g25.alreadyAppliedMany", { count: progress.decided })}
             </p>
           ) : null}
         </div>
       ) : null}
 
       {/* Item list (S1/S2/S3/S4) */}
-      <ul className="space-y-2" aria-label="Items to review">
+      <ul className="space-y-2" aria-label={t("loc.g25.itemsToReview")}>
         {items.map((item) => {
           const resolved = resolvedById.get(item.id);
           const applying = applyingItemIds.has(item.id);
@@ -4288,12 +4317,12 @@ function RequestItemVerdictsCard({
                   ) : applying ? (
                     <span className="inline-flex items-center gap-1.5 rounded-sm border border-border/70 bg-muted/40 px-2 py-0.5 text-(length:--text-micro) font-semibold uppercase tracking-(--tracking-eyebrow) text-muted-foreground">
                       <Loader2 className="h-3.5 w-3.5 motion-safe:animate-spin" aria-hidden />
-                      Applying…
+                      {t("loc.g25.applyingEllipsis")}
                     </span>
                   ) : isTerminal ? (
                     <span className="inline-flex items-center gap-1 rounded-sm border border-border/70 bg-muted/30 px-2 py-0.5 text-(length:--text-micro) font-semibold uppercase tracking-(--tracking-eyebrow) text-muted-foreground">
                       <CircleDashed className="h-3.5 w-3.5" aria-hidden />
-                      Not decided
+                      {t("loc.g25.notDecided")}
                     </span>
                   ) : (
                     <ItemVerdictSegmentedControl
@@ -4320,7 +4349,7 @@ function RequestItemVerdictsCard({
                     id={`${interaction.id}-${item.id}-reason`}
                     value={draft.reason}
                     onChange={(event) => setDraftReason(item.id, event.target.value)}
-                    placeholder="Give the agent a reason so it can act on this item."
+                    placeholder={t("loc.g25.verdictReasonPlaceholder")}
                     aria-invalid={attempted && invalidDraftIds.has(item.id)}
                     className={cn(
                       "min-h-16 bg-background text-sm",
@@ -4328,7 +4357,7 @@ function RequestItemVerdictsCard({
                     )}
                   />
                   {attempted && invalidDraftIds.has(item.id) ? (
-                    <p className="text-xs text-destructive">A reason is required to {VERDICT_LABEL[draft.verdict].toLowerCase()} this item.</p>
+                    <p className="text-xs text-destructive">{t(VERDICT_REASON_REQUIRED_KEY[draft.verdict])}</p>
                   ) : null}
                 </div>
               ) : null}
@@ -4342,8 +4371,8 @@ function RequestItemVerdictsCard({
         <div className={`flex flex-wrap items-center gap-2 rounded-sm border ${uiStyle("border-emerald-500/50 bg-emerald-500/10 px-3 py-2 text-sm text-emerald-900 dark:text-emerald-100", "border-success/40 bg-success-surface px-3 py-2 text-sm text-success")}`}>
           <CheckCircle2 className="h-4 w-4" aria-hidden />
           <span className="font-medium">
-            {progress.decided} decided · {progress.approved} approved · {progress.rejected} rejected
-            {progress.deferred > 0 ? ` · ${progress.deferred} deferred` : ""}
+            {t("loc.g25.decidedApprovedRejected", { decided: progress.decided, approved: progress.approved, rejected: progress.rejected })}
+            {progress.deferred > 0 ? t("loc.g25.deferredSuffix", { count: progress.deferred }) : ""}
           </span>
         </div>
       ) : null}
@@ -4354,8 +4383,10 @@ function RequestItemVerdictsCard({
           <div className="flex flex-wrap items-center justify-between gap-2 border-t border-border/60 pt-3">
             <div className="text-xs text-muted-foreground">
               {draftCount > 0
-                ? `${draftCount} draft verdict${draftCount === 1 ? "" : "s"} ready to apply`
-                : "Mark verdicts, then apply them in one pass."}
+                ? draftCount === 1
+                  ? t("loc.g25.draftVerdictOne")
+                  : t("loc.g25.draftVerdictMany", { count: draftCount })
+                : t("loc.g25.markVerdictsThenApply")}
             </div>
             <div className="flex flex-wrap items-center gap-2">
               {allowBulkApprove ? (
@@ -4367,7 +4398,7 @@ function RequestItemVerdictsCard({
                   onClick={handleApproveAll}
                 >
                   <ThumbsUp className="h-4 w-4" aria-hidden />
-                  Approve all
+                  {t("loc.g25.approveAll")}
                 </Button>
               ) : null}
               <Button
@@ -4381,7 +4412,7 @@ function RequestItemVerdictsCard({
                 {working ? (
                   <>
                     <Loader2 className="h-4 w-4 motion-safe:animate-spin" aria-hidden />
-                    Applying…
+                    {t("loc.g25.applyingEllipsis")}
                   </>
                 ) : (
                   applyLabel
@@ -4411,7 +4442,7 @@ function VerdictProgressBadge({
       {pendingReason ? (
         <span className={`inline-flex items-center gap-1 rounded-sm border ${uiStyle("border-amber-500/60 bg-amber-500/10 px-1.5 py-0.5 text-(length:--text-nano) font-semibold uppercase tracking-(--tracking-eyebrow) text-amber-900 dark:text-amber-100", "border-warning/40 bg-warning-surface px-1.5 py-0.5 text-(length:--text-nano) font-semibold uppercase tracking-(--tracking-eyebrow) text-warning")}`}>
           <AlertTriangle className="h-3 w-3" aria-hidden />
-          Reason needed
+          {t("loc.g25.reasonNeeded")}
         </span>
       ) : null}
       <div
@@ -4420,7 +4451,7 @@ function VerdictProgressBadge({
         aria-valuemin={0}
         aria-valuemax={progress.total}
         aria-valuenow={progress.decided}
-        aria-label={`${progress.decided} of ${progress.total} decided`}
+        aria-label={t("loc.g25.decidedOfTotal", { decided: progress.decided, total: progress.total })}
       >
         <div className="h-1.5 w-16 overflow-hidden rounded-full bg-muted">
           <div
@@ -4429,7 +4460,7 @@ function VerdictProgressBadge({
           />
         </div>
         <span className="whitespace-nowrap text-xs font-medium text-muted-foreground">
-          {progress.decided} of {progress.total} decided
+          {t("loc.g25.decidedOfTotal", { decided: progress.decided, total: progress.total })}
         </span>
       </div>
     </div>
@@ -4518,7 +4549,7 @@ export function IssueThreadInteractionCard({
   const connectionAuthorizationStyles = connectionAuthorization && connectionAuthorizationState
     ? connectionAuthorizationStatusClasses(connectionAuthorizationState, {
         providerName: connectionAuthorization.providerName,
-        addresseeLabel: addresseeLabel ?? "the addressed person",
+        addresseeLabel: addresseeLabel ?? t("loc.g25.theAddressedPerson"),
       })
     : null;
   const activeStyles =
@@ -4603,7 +4634,7 @@ export function IssueThreadInteractionCard({
           footerSlot={footerSlot}
           interaction={interaction}
           currentUserId={currentUserId}
-          addresseeLabel={addresseeLabel ?? "the addressed person"}
+          addresseeLabel={addresseeLabel ?? t("loc.g25.theAddressedPerson")}
         />
       </div>
     );
@@ -4624,9 +4655,9 @@ export function IssueThreadInteractionCard({
   }
   const statusText =
     adminOutcome === "withdrawn"
-      ? "Withdrawn"
+      ? t("loc.g25.withdrawn")
       : adminOutcome === "issue_closed"
-        ? "Expired · issue closed"
+        ? t("loc.g25.expiredIssueClosed")
         : activeStyles
           ? activeStyles.label
           : statusLabel(interaction.status);
@@ -4639,36 +4670,36 @@ export function IssueThreadInteractionCard({
     ? [interaction.payload.questionSet?.description, ...interaction.payload.questions.flatMap(question => [question.prompt, question.helpText])]
     : interaction.kind === "request_confirmation" ? [interaction.payload.prompt, interaction.payload.detailsMarkdown] : [];
   const fallbackTitle = interaction.kind === "suggest_tasks"
-    ? "Suggested task tree"
+    ? t("loc.g25.suggestedTaskTree")
     : interaction.kind === "ask_user_questions"
       // Only a human-only card is genuinely "for the operator";
       // an open card is answerable by any teammate (PAP-17280).
       ? interaction.payload.title
         ?? (audience.policy === "human_only"
-          ? "Questions for the operator"
-          : "Questions to answer")
+          ? t("loc.g25.questionsForOperator")
+          : t("loc.g25.questionsToAnswer"))
     : interaction.kind === "request_checkbox_confirmation"
-      ? "Checkbox confirmation requested"
+      ? t("loc.g25.checkboxConfirmationRequested")
       : isSecretProposal
-        ? "Secret binding requested"
+        ? t("loc.g25.secretBindingRequested")
       : connectionAuthorization
-        ? `Connect your ${connectionAuthorization.providerName} to continue`
+        ? t("loc.g25.connectYourProvider", { provider: connectionAuthorization.providerName })
       : isToolAction
-        ? "Tool approval requested"
+        ? t("loc.g25.toolApprovalRequested")
         : interaction.kind === "request_item_verdicts"
-          ? "Review these items"
+          ? t("loc.g25.reviewTheseItems")
           : interaction.kind === "request_decision_view"
-            ? "Interactive review"
+            ? t("loc.g25.kindInteractiveReview")
             : isPlan
-              ? "Plan review"
-              : "Confirmation requested";
+              ? t("loc.g25.planReview")
+              : t("loc.g25.confirmationRequested");
   // A Needs You card's ask says what to decide, not what kind of record it is.
   const compactTitle = interaction.title ?? (
-    interaction.kind === "suggest_tasks" ? "Choose tasks to create"
+    interaction.kind === "suggest_tasks" ? t("loc.g25.chooseTasksToCreate")
       : interaction.kind === "request_checkbox_confirmation" || interaction.kind === "request_item_verdicts" || interaction.kind === "request_decision_view" ? interaction.payload.prompt
       : interaction.kind === "connection_intent" ? interaction.payload.accessRequest
-        ? `Grant ${interaction.payload.requestingAgentName} access to “${interaction.payload.accessRequest.connectionName}”?`
-        : `Connect ${interaction.payload.serviceName}`
+        ? t("loc.g25.grantAccessQuestion", { agent: interaction.payload.requestingAgentName, connection: interaction.payload.accessRequest.connectionName })
+        : t("loc.g25.connectService", { service: interaction.payload.serviceName })
       : fallbackTitle);
   const summaryIsRepeated = [...bodyContext, ...(compactDecision ? [compactTitle] : [])].some(text => text?.trim() === interaction.summary?.trim());
   const addressedElsewhere = Boolean(interaction.addresseeAgentId
@@ -4698,7 +4729,7 @@ export function IssueThreadInteractionCard({
                 <StatusIcon className={cn("h-3.5 w-3.5", iconSpin && "animate-spin")} />
                 {isSecretProposal ? (
                   <span className="flex flex-col sm:flex-row sm:items-center sm:gap-1">
-                    <span>Secret binding</span>
+                    <span>{t("loc.g25.secretBinding")}</span>
                     <span className="hidden text-current/60 sm:inline">/</span>
                     <span>{statusText}</span>
                   </span>
@@ -4709,7 +4740,7 @@ export function IssueThreadInteractionCard({
                   <span>{statusText}</span>
                 ) : (
                   <>
-                    {isPlan ? "Plan" : interactionKindLabel(interaction.kind)}
+                    {isPlan ? t("loc.g25.plan") : interactionKindLabel(interaction.kind)}
                     <span className="text-current/60">/</span>
                     {statusText}
                   </>
@@ -4724,11 +4755,11 @@ export function IssueThreadInteractionCard({
                       data-testid="interaction-addressee-badge"
                     >
                       <Bot className="h-3 w-3" />
-                      For {addresseeLabel}
+                      {t("loc.g25.forAddressee", { name: addresseeLabel })}
                     </Badge>
                   </TooltipTrigger>
                   <TooltipContent side="bottom" className="max-w-xs text-xs">
-                    Directed to {addresseeLabel}. Agent-addressed interactions are owned by that agent and are kept out of the open organization attention feed.
+                    {t("loc.g25.directedToTooltip", { name: addresseeLabel })}
                   </TooltipContent>
                 </Tooltip>
               ) : null}
@@ -4755,11 +4786,11 @@ export function IssueThreadInteractionCard({
             <TooltipTrigger asChild>
               <div className="rounded-sm border border-border/70 bg-transparent px-3 py-2 text-right text-xs text-muted-foreground">
                 <div className="font-medium text-foreground">{formatShortDate(interaction.createdAt)}</div>
-                <div>proposed by {createdByLabel}</div>
+                <div>{t("loc.g25.proposedBy", { name: createdByLabel })}</div>
               </div>
             </TooltipTrigger>
             <TooltipContent side="bottom" className="text-xs">
-              Created {formatDateTime(interaction.createdAt)}
+              {t("loc.g25.createdAt", { date: formatDateTime(interaction.createdAt) })}
             </TooltipContent>
           </Tooltip>
         </div>}
@@ -4814,7 +4845,7 @@ export function IssueThreadInteractionCard({
               compact={compactDecision}
               isAddressee={isConnectionAddressee}
               providerName={connectionAuthorization.providerName}
-              addresseeLabel={addresseeLabel ?? "the addressed person"}
+              addresseeLabel={addresseeLabel ?? t("loc.g25.theAddressedPerson")}
               requestingAgentLabel={connectionAuthorization.requestingAgentName ?? null}
               resolvedByLabel={resolvedByLabel}
               resolvedByAgent={resolvedByAgent}
@@ -4847,7 +4878,7 @@ export function IssueThreadInteractionCard({
               compact={compactDecision}
               artifactRow={compactDecision ? artifactRow : undefined}
               currentUserId={currentUserId}
-              addresseeLabel={addresseeLabel ?? "the addressed person"}
+              addresseeLabel={addresseeLabel ?? t("loc.g25.theAddressedPerson")}
               addresseeName={interaction.addresseeUserId ? userLabelMap?.get(interaction.addresseeUserId) : undefined}
             />
           ) : interaction.kind === "request_item_verdicts" ? (
@@ -4888,10 +4919,10 @@ export function IssueThreadInteractionCard({
             data-testid="interaction-withdrawn-footer"
           >
             <div>
-              Withdrawn by{" "}
-              <span className="font-medium text-foreground">{resolvedByLabel ?? "an agent"}</span>
+              {t("loc.g25.withdrawnBy")}{" "}
+              <span className="font-medium text-foreground">{resolvedByLabel ?? t("loc.g25.anAgent")}</span>
               {resolvedByAgent ? <ResolvedByAgentChip /> : null}
-              {interaction.resolvedAt ? ` on ${formatShortDate(interaction.resolvedAt)}` : ""}
+              {interaction.resolvedAt ? t("loc.g25.onDateShort", { date: formatShortDate(interaction.resolvedAt) }) : ""}
             </div>
             {adminReason ? (
               <div className="mt-1 italic text-muted-foreground/90">"{adminReason}"</div>
@@ -4914,9 +4945,9 @@ export function IssueThreadInteractionCard({
             className="mt-4 flex flex-wrap items-center gap-x-1 gap-y-0.5 border-t border-border/60 pt-3 text-xs text-muted-foreground"
             data-testid="interaction-resolved-footer"
           >
-            Resolved by <span className="font-medium text-foreground">{resolvedByLabel}</span>
+            {t("loc.g25.resolvedBy")}<span className="font-medium text-foreground">{resolvedByLabel}</span>
             {resolvedByAgent ? <ResolvedByAgentChip /> : null}
-            {interaction.resolvedAt ? ` on ${formatShortDate(interaction.resolvedAt)}` : ""}
+            {interaction.resolvedAt ? t("loc.g25.onDateShort", { date: formatShortDate(interaction.resolvedAt) }) : ""}
           </div>
         ) : null}
       </div>
@@ -4939,11 +4970,11 @@ function ResolvedByAgentChip() {
           data-testid="interaction-resolved-by-agent-chip"
         >
           <Bot className="h-3 w-3" />
-          Agent
+          {t("loc.g25.agent")}
         </Badge>
       </TooltipTrigger>
       <TooltipContent side="bottom" className="max-w-xs text-xs">
-        Resolved by an agent under the organization's interaction governance policy — audit-distinct from a human resolution.
+        {t("loc.g25.resolvedByAgentTooltip")}
       </TooltipContent>
     </Tooltip>
   );

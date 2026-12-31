@@ -27,7 +27,7 @@ export function TaskChatPlanView({ plan }: { plan: TaskChatPlan }) {
     <div className="flex flex-col gap-2 py-2">
       <div className="flex items-center gap-2 px-1 text-xs text-muted-foreground">
         <span className="font-medium text-foreground">{t("taskChat.plan.title")}</span>
-        <span>· rev {plan.revision}</span>
+        <span>{t("loc.g46.plan.rev", { revision: plan.revision })}</span>
         <span className="ml-auto">
           {t("taskChat.plan.doneCount", { done, total: plan.entries.length })}
         </span>
@@ -46,7 +46,7 @@ export function TaskChatPlanView({ plan }: { plan: TaskChatPlan }) {
                 {entry.content}
               </span>
               <span className={cn("shrink-0 text-(length:--text-nano) uppercase tracking-wide", PRIORITY_TONE[entry.priority])}>
-                {entry.priority}
+                {entry.priority === "high" ? t("priority.high") : entry.priority === "medium" ? t("priority.medium") : entry.priority === "low" ? t("priority.low") : entry.priority}
               </span>
             </li>
           );

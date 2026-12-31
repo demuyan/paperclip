@@ -19,6 +19,7 @@ import {
 import { ApiError } from "../../api/client";
 import { issuesApi } from "../../api/issues";
 import { queryKeys } from "../../lib/queryKeys";
+import { t } from "@/i18n";
 import { cn } from "../../lib/utils";
 import { PropertyRow } from "../issue-properties/primitives";
 import type { KvLabelMutationPayload } from "../issue-properties/structured-task-rows";
@@ -315,7 +316,7 @@ export function IssueUnifiedLabelsRow({
     } catch (err) {
       setLabelsState(previous);
       if (err instanceof ApiError && err.status === 409) {
-        setErrorMessage("Labels changed concurrently. Refresh and retry.");
+        setErrorMessage(t("loc.g50.labelsChangedConcurrently"));
       } else if (err instanceof Error && err.message) {
         setErrorMessage(err.message);
       } else if (onUpdateLegacyIssue) {
@@ -330,7 +331,7 @@ export function IssueUnifiedLabelsRow({
         });
         return true;
       } else {
-        setErrorMessage("Unable to update labels.");
+        setErrorMessage(t("loc.g50.unableToUpdateLabels"));
       }
       return false;
     } finally {
@@ -340,15 +341,15 @@ export function IssueUnifiedLabelsRow({
 
   const setSingleLabel = async (key: string, value: string): Promise<boolean> => {
     if (!isValidKvLabelKey(key)) {
-      setErrorMessage("Key must use lowercase letters, numbers, '.', '_', or '-'.");
+      setErrorMessage(t("loc.g50.invalidLabelKey"));
       return false;
     }
     if (isReservedKvLabelKey(key)) {
-      setErrorMessage("Keys starting with 'paperclip.' are reserved.");
+      setErrorMessage(t("loc.g50.reservedLabelKey"));
       return false;
     }
     if (!isValidKvLabelValue(value)) {
-      setErrorMessage("Value must be at most 256 bytes with no control characters.");
+      setErrorMessage(t("loc.g50.invalidLabelValue"));
       return false;
     }
     const existingValue = Object.prototype.hasOwnProperty.call(labelsState, key)
@@ -458,7 +459,7 @@ export function IssueUnifiedLabelsRow({
       if (err instanceof Error && err.message) {
         setErrorMessage(err.message);
       } else {
-        setErrorMessage("Unable to save label color.");
+        setErrorMessage(t("loc.g50.unableToSaveLabelColor"));
       }
     }
   };
@@ -492,7 +493,7 @@ export function IssueUnifiedLabelsRow({
     : null;
 
   return (
-    <PropertyRow label="Labels" wrap={entries.length > 0}>
+    <PropertyRow label={t("loc.g50.labels")} wrap={entries.length > 0}>
       <div
         className="flex w-full min-w-0 flex-col items-start gap-1.5"
         data-testid="issue-unified-labels-row"
@@ -542,22 +543,22 @@ export function IssueUnifiedLabelsRow({
                 {entries.length === 0 ? (
                   <button
                     type="button"
-                    aria-label="Add labels"
+                    aria-label={t("loc.g50.addLabels")}
                     data-testid="issue-unified-labels-empty-trigger"
                     className="inline-flex items-center gap-1.5 rounded-sm px-1 py-0.5 text-sm text-muted-foreground transition-colors hover:bg-accent/50 hover:text-foreground"
                   >
-                    <span>None</span>
+                    <span>{t("loc.g50.none")}</span>
                     <Plus className="h-3.5 w-3.5 opacity-70" aria-hidden="true" />
                   </button>
                 ) : (
                   <button
                     type="button"
-                    aria-label="Add or edit labels"
+                    aria-label={t("loc.g50.addOrEditLabels")}
                     data-testid="issue-unified-labels-add-trigger"
                     className="inline-flex h-6 items-center gap-0.5 rounded-sm border border-dashed border-border px-1.5 text-xs text-muted-foreground transition-colors hover:bg-accent/50 hover:text-foreground"
                   >
                     <Plus className="h-3 w-3 shrink-0" aria-hidden="true" />
-                    <span>Add</span>
+                    <span>{t("loc.g50.add")}</span>
                   </button>
                 )}
               </PopoverTrigger>
@@ -578,7 +579,7 @@ export function IssueUnifiedLabelsRow({
                         }}
                         className="text-xs text-muted-foreground hover:text-foreground"
                       >
-                        ← Back to labels
+                        {t("loc.g50.backToLabels")}
                       </button>
                       <UnifiedLabelPill
                         labelKey={colorTarget.key}
@@ -593,7 +594,7 @@ export function IssueUnifiedLabelsRow({
                           ? `${colorTarget.key}=${colorTarget.value}`
                           : colorTarget.key
                       }
-                      scopeHint={colorTarget.value ? "Option color" : "Label color"}
+                      scopeHint={colorTarget.value ? t("loc.g50.optionColor") : t("loc.g50.labelColor")}
                       onChange={(swatchId) => {
                         void upsertCatalogSwatch({
                           key: colorTarget.key,
@@ -618,8 +619,8 @@ export function IssueUnifiedLabelsRow({
                       />
                       <input
                         type="text"
-                        aria-label="Search labels or type key=value"
-                        placeholder="Tag or key=value (e.g. stage=verified)"
+                        aria-label={t("loc.g50.searchLabelsAria")}
+                        placeholder={t("loc.g50.tagOrKeyValuePlaceholder")}
                         value={query}
                         onChange={(e) => {
                           setQuery(e.target.value);
@@ -637,7 +638,7 @@ export function IssueUnifiedLabelsRow({
                       {query ? (
                         <button
                           type="button"
-                          aria-label="Clear label search"
+                          aria-label={t("loc.g50.clearLabelSearch")}
                           onClick={() => setQuery("")}
                           className="rounded p-0.5 text-muted-foreground hover:text-foreground"
                         >
@@ -650,7 +651,7 @@ export function IssueUnifiedLabelsRow({
                       {filteredTags.length > 0 ? (
                         <div className="space-y-0.5">
                           <div className="px-1.5 py-0.5 text-(length:--text-nano) font-medium uppercase tracking-wide text-muted-foreground">
-                            Tags
+                            {t("loc.g50.tags")}
                           </div>
                           {filteredTags.map((tag) => {
                             const tagKey = effectiveLabelCatalogKey(tag);
@@ -679,8 +680,8 @@ export function IssueUnifiedLabelsRow({
                               >
                                 <button
                                   type="button"
-                                  aria-label={`Color for ${visual.displayName}`}
-                                  title="Change color"
+                                  aria-label={t("loc.g50.colorFor", { name: visual.displayName })}
+                                  title={t("loc.g50.changeColor")}
                                   data-label-swatch={visual.swatch?.id}
                                   onClick={(e) => {
                                     e.stopPropagation();
@@ -729,7 +730,7 @@ export function IssueUnifiedLabelsRow({
                       {filteredKvGroups.length > 0 ? (
                         <div className="space-y-1.5">
                           <div className="px-1.5 py-0.5 text-(length:--text-nano) font-medium uppercase tracking-wide text-muted-foreground">
-                            Structured key-values
+                            {t("loc.g50.structuredKeyValues")}
                           </div>
                           {filteredKvGroups.map(([key, options]) => {
                             const currentVal = labelsState[key];
@@ -745,7 +746,7 @@ export function IssueUnifiedLabelsRow({
                                       onClick={() => void removeSingleLabel(key)}
                                       className="text-(length:--text-nano) text-muted-foreground hover:text-foreground"
                                     >
-                                      Clear
+                                      {t("loc.g50.clear")}
                                     </button>
                                   ) : null}
                                 </div>
@@ -796,8 +797,8 @@ export function IssueUnifiedLabelsRow({
                                         </button>
                                         <button
                                           type="button"
-                                          aria-label={`Recolor ${key}=${optVal}`}
-                                          title={`Color for ${key}=${optVal}`}
+                                          aria-label={t("loc.g50.recolor", { key, value: optVal })}
+                                          title={t("loc.g50.colorForKeyValue", { key, value: optVal })}
                                           onClick={() =>
                                             setColorTarget({ key, value: optVal })
                                           }
@@ -821,10 +822,10 @@ export function IssueUnifiedLabelsRow({
                       {filteredTags.length === 0 && filteredKvGroups.length === 0 ? (
                         <p className="px-2 py-2 text-xs text-muted-foreground">
                           {parsedInput.mode === "key_prefix"
-                            ? `Type a value after "${parsedInput.normalizedKey}=" and press Enter.`
+                            ? t("loc.g50.typeValueAfterPrefix", { key: parsedInput.normalizedKey })
                             : query.trim()
-                              ? "Press Enter below to apply this label."
-                              : "Type a tag (e.g. urgent) or key=value (e.g. stage=verified)."}
+                              ? t("loc.g50.pressEnterToApply")
+                              : t("loc.g50.typeTagOrKeyValue")}
                         </p>
                       ) : null}
                     </div>
@@ -843,15 +844,15 @@ export function IssueUnifiedLabelsRow({
                             <Tag className="h-3 w-3 shrink-0 text-muted-foreground" />
                             <span className="truncate">
                               {parsedInput.mode === "tag"
-                                ? `Apply tag "${parsedInput.displayName ?? parsedInput.normalizedKey}"`
-                                : `Set ${parsedInput.normalizedKey} = ${parsedInput.value}`}
+                                ? t("loc.g50.applyTag", { tag: parsedInput.displayName ?? parsedInput.normalizedKey })
+                                : t("loc.g50.setKeyValue", { key: parsedInput.normalizedKey, value: parsedInput.value })}
                             </span>
                           </Button>
                           <Button
                             type="button"
                             variant="ghost"
                             size="sm"
-                            aria-label="Pick swatch color"
+                            aria-label={t("loc.g50.pickSwatchColor")}
                             aria-expanded={draftPaletteOpen}
                             onClick={() => setDraftPaletteOpen((v) => !v)}
                             className="h-7 px-2"
@@ -897,7 +898,7 @@ export function IssueUnifiedLabelsRow({
               </PopoverContent>
             </Popover>
           ) : entries.length === 0 ? (
-            <span className="text-sm text-muted-foreground">None</span>
+            <span className="text-sm text-muted-foreground">{t("loc.g50.none")}</span>
           ) : null}
         </div>
         {!open && errorMessage ? (

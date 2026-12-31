@@ -1,4 +1,5 @@
 import { useId, useMemo, useState } from "react";
+import { t } from "@/i18n";
 import { useQuery } from "@tanstack/react-query";
 import { ChevronDown, ChevronRight } from "lucide-react";
 import type { ToolCatalogEntry, ToolConnection } from "@paperclipai/shared";
@@ -25,7 +26,7 @@ import { useConnectionPermissionSave } from "./app-detail/useConnectionPermissio
 export type ActionPolicy = "allowed" | "ask" | "off";
 
 const POLICY_ORDER: ActionPolicy[] = ["allowed", "ask", "off"];
-const POLICY_LABEL: Record<ActionPolicy, string> = { allowed: "Allowed", ask: "Ask first", off: "Off" };
+const POLICY_LABEL: Record<ActionPolicy, string> = { get allowed() { return t("loc.g67.policyAllowed"); }, ask: t("loc.g67.policyAskFirst"), get off() { return t("loc.g67.policyOff"); } };
 const TONE: Record<ActionPolicy | "custom", string> = {
   allowed: "text-foreground",
   ask: "text-(--status-task-icon-todo)",
@@ -46,12 +47,12 @@ export function groupPolicy(ids: readonly string[], enabledIds: ReadonlySet<stri
 }
 
 function PolicyMenu({ value, label, disabled, onChange }: { value: ActionPolicy | "custom"; label: string; disabled: boolean; onChange: (next: ActionPolicy) => void }) {
-  const text = value === "custom" ? "Custom" : POLICY_LABEL[value];
+  const text = value === "custom" ? t("loc.g67.policyCustom") : POLICY_LABEL[value];
   if (disabled) return <span className={cn("shrink-0 text-sm", TONE[value])}>{text}</span>;
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
-        <Button type="button" variant="ghost" size="sm" className={cn("-mr-2 h-8 shrink-0", TONE[value])} aria-label={`${label}: ${text}`}>
+        <Button type="button" variant="ghost" size="sm" className={cn("-mr-2 h-8 shrink-0", TONE[value])} aria-label={t("loc.g67.policyMenuAria", { label, text })}>
           {text}
           <ChevronDown className="text-muted-foreground" aria-hidden />
         </Button>
@@ -104,7 +105,7 @@ function ActionBlock({
           {title}
           <span className="count-badge font-normal text-muted-foreground tabular-nums">{entries.length}</span>
         </button>
-        <PolicyMenu value={groupPolicy(ids, enabledIds, askFirstIds)} label={`All ${title.toLowerCase()}`} disabled={disabled} onChange={(next) => onChange(ids, next)} />
+        <PolicyMenu value={groupPolicy(ids, enabledIds, askFirstIds)} label={t("loc.g67.allActionsAria", { title })} disabled={disabled} onChange={(next) => onChange(ids, next)} />
       </div>
       <ul id={region} hidden={!open} className="flex flex-col pb-2">
         {entries.map((entry) => {
@@ -191,15 +192,15 @@ function ConnectionPermissions({ companyId, connection }: { companyId: string; c
     return (
       <QueryErrorState
         error={unloaded[0].error}
-        action="load this account’s actions"
+        action={t("loc.g67.loadAccountActionsAction")}
         onRetry={() => unloaded.forEach((query) => void query.refetch())}
         retrying={unloaded.some((query) => query.isFetching)}
       />
     );
   }
   const loaded = queries.every((query) => query.data !== undefined);
-  if (!loaded) return <p className={NOTE}>Loading actions…</p>;
-  if (reads.length + writes.length === 0) return <p className={NOTE}>This account hasn’t listed any actions yet.</p>;
+  if (!loaded) return <p className={NOTE}>{t("loc.g67.loadingActions")}</p>;
+  if (reads.length + writes.length === 0) return <p className={NOTE}>{t("loc.g67.noActionsListed")}</p>;
 
   // After a failed refresh the values on screen may be out of date, and a save replaces what is stored,
   // so changes wait until every read succeeds again.
@@ -211,19 +212,19 @@ function ConnectionPermissions({ companyId, connection }: { companyId: string; c
   };
   return (
     <>
-      {reads.length > 0 ? <ActionBlock title="Reads" entries={reads} enabledIds={enabledIds} askFirstIds={askFirstIds} extraApprovalById={extraApprovalById} disabled={!canConfigure || pending} onChange={change} /> : null}
-      {writes.length > 0 ? <ActionBlock title="Writes" entries={writes} enabledIds={enabledIds} askFirstIds={askFirstIds} extraApprovalById={extraApprovalById} disabled={!canConfigure || pending} onChange={change} /> : null}
+      {reads.length > 0 ? <ActionBlock title={t("loc.g67.reads")} entries={reads} enabledIds={enabledIds} askFirstIds={askFirstIds} extraApprovalById={extraApprovalById} disabled={!canConfigure || pending} onChange={change} /> : null}
+      {writes.length > 0 ? <ActionBlock title={t("loc.g67.writes")} entries={writes} enabledIds={enabledIds} askFirstIds={askFirstIds} extraApprovalById={extraApprovalById} disabled={!canConfigure || pending} onChange={change} /> : null}
       {stale.length > 0 ? (
         <p role="status" className="flex flex-wrap items-center gap-x-2 px-4 text-sm text-muted-foreground">
-          Couldn’t refresh these permissions, so changes are paused.
+          {t("loc.g67.refreshPermissionsPaused")}
           <Button type="button" variant="link" size="sm" className="h-auto p-0" disabled={stale.some((query) => query.isFetching)} onClick={() => stale.forEach((query) => void query.refetch())}>
-            Try again
+            {t("common.retry")}
           </Button>
         </p>
       ) : null}
       {saveError ? (
         <p role="alert" className="px-4 text-sm text-destructive">
-          Couldn’t save that. {saveError}
+          {t("loc.g67.saveFailedWithError", { error: saveError })}
         </p>
       ) : null}
     </>
@@ -255,12 +256,12 @@ export function PluginPermissions({
     <section aria-labelledby="plugin-permissions-title" className="flex flex-col gap-2">
       <div className="flex min-h-8 items-center justify-between gap-4 px-4">
         <h2 id="plugin-permissions-title" className="text-sm text-muted-foreground">
-          Tool permissions
+          {t("loc.g67.toolPermissions")}
         </h2>
         {tools.length > 1 ? (
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
-              <Button type="button" variant="ghost" size="sm" className="-mr-2 h-8 max-w-64 text-muted-foreground" aria-label={`Account: ${accountName(selected)}`}>
+              <Button type="button" variant="ghost" size="sm" className="-mr-2 h-8 max-w-64 text-muted-foreground" aria-label={t("loc.g67.accountAria", { name: accountName(selected) })}>
                 <span className="truncate">{accountName(selected)}</span>
                 <ChevronDown aria-hidden />
               </Button>
@@ -279,9 +280,9 @@ export function PluginPermissions({
       </div>
       <ConnectionPermissions key={selected.id} companyId={companyId} connection={selected} />
       <p className="px-4 text-xs text-muted-foreground">
-        Ask first sends the action to Review before it runs.{" "}
+        {t("loc.g67.askFirstReviewNote")}{" "}
         <button type="button" className="underline underline-offset-2 hover:text-foreground" onClick={() => onNavigate(`/apps/${selected.id}/permissions`)}>
-          Agent access and more settings
+          {t("loc.g67.agentAccessMoreSettings")}
         </button>
       </p>
     </section>

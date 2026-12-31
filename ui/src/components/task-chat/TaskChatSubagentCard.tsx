@@ -33,10 +33,10 @@ function formatElapsed(ms: number | null): string | null {
 }
 
 const STATUS_LABEL: Record<TaskChatSubagentStatus, string> = {
-  running: "Running",
-  completed: "Done",
-  failed: "Failed",
-  cancelled: "Stopped",
+  get running() { return t("loc.g47.statusRunning"); },
+  completed: t("loc.g47.statusDone"),
+  get failed() { return t("loc.g47.statusFailed"); },
+  cancelled: t("loc.g47.statusStopped"),
 };
 
 export function TaskChatSubagentStatusDot({ status }: { status: TaskChatSubagentStatus }) {
@@ -75,7 +75,14 @@ function useElapsed(subagent: TaskChatSubagent): string | null {
 function SubagentMeta({ subagent }: { subagent: TaskChatSubagent }) {
   const elapsed = useElapsed(subagent);
   const tools = toolCount(subagent);
-  const parts = [tools > 0 ? `${tools} ${tools === 1 ? "tool" : "tools"}` : null, elapsed].filter(Boolean);
+  const parts = [
+    tools > 0
+      ? tools === 1
+        ? t("loc.g47.subagentToolCountOne", { count: tools })
+        : t("loc.g47.subagentToolCountMany", { count: tools })
+      : null,
+    elapsed,
+  ].filter(Boolean);
   if (parts.length === 0) return null;
   return <span className="shrink-0 font-mono text-xs tabular-nums text-muted-foreground">{parts.join(" · ")}</span>;
 }
@@ -95,7 +102,7 @@ function SubagentBody({ subagent }: { subagent: TaskChatSubagent }) {
         <details className="group min-w-0 text-xs text-muted-foreground">
           <summary className="flex cursor-pointer list-none items-center gap-1 hover:text-foreground">
             <ChevronRight className="size-3.5 shrink-0 group-open:rotate-90" aria-hidden />
-            Prompt{subagent.model ? <span className="font-mono"> · {subagent.model}</span> : null}
+            {t("loc.g47.prompt")}{subagent.model ? <span className="font-mono"> · {subagent.model}</span> : null}
           </summary>
           <div className="mt-1 whitespace-pre-wrap break-words rounded-md bg-muted/40 p-2 leading-relaxed">{subagent.prompt}</div>
         </details>

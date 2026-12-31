@@ -19,6 +19,7 @@ import { useAccountSessionQuery } from "@/api/companies-query";
 import { useAiConnectionDefaults } from "./useAiConnectionDefaults";
 import { AiDefaultError } from "./AiConnectionDefault";
 import { AI_PROVIDERS } from "./model";
+import { t } from "@/i18n";
 
 function routingLabel(metadata: AiConnectionMetadata) {
   const route = metadata.routing;
@@ -29,7 +30,7 @@ function routingLabel(metadata: AiConnectionMetadata) {
     case "microsoft-foundry": return route.foundry?.projectEndpoint ? `Microsoft Foundry · ${route.foundry.projectEndpoint.split("/").pop()}` : "Microsoft Foundry";
     case "openrouter": return "OpenRouter";
     case "youcom-inference": return aiConnectionProviderName(metadata);
-    case "plugin": return "Managed provider";
+    case "plugin": return t("loc.g06.details.managedProvider");
     default: return route.baseUrl;
   }
 }
@@ -45,8 +46,8 @@ export function ManagedAiConnectionRow({
     <p className="text-xs text-muted-foreground">
       {routingLabel(metadata)} ·{" "}
       {connection.credentialPolicy === "per_user"
-        ? "Personal"
-        : "Company shared"}
+        ? t("loc.g06.pool.personal")
+        : t("loc.g06.picker.companyShared")}
     </p>
   );
 }
@@ -84,7 +85,7 @@ export function ManagedAiConnectionDetails({
       toolsApi.revokeConnectionGrant(connection.id, id),
     onSuccess: (revoked) => {
       const notice = aiSignInRemovalNotice(revoked.signInRemoval);
-      if (notice) pushToast({ title: "Account disconnected", body: notice.body, tone: notice.tone, ...(notice.action ? { action: notice.action } : {}) });
+      if (notice) pushToast({ get title() { return t("loc.g06.details.accountDisconnected"); }, body: notice.body, tone: notice.tone, ...(notice.action ? { action: notice.action } : {}) });
       return refresh();
     },
   });
@@ -122,7 +123,7 @@ export function ManagedAiConnectionDetails({
           if (grants.error) void grants.refetch();
         }}
       >
-        Retry
+        {t("loc.g06.details.retry")}
       </Button>
     </div>
   ) : null;
@@ -131,8 +132,8 @@ export function ManagedAiConnectionDetails({
     return (
       <p role="status" className="text-sm text-muted-foreground">
         {accounts.isPending || grants.isPending || sessionView.kind === "reconnecting" || accountsView.kind === "reconnecting" || grantsView.kind === "reconnecting"
-          ? "Loading AI account…"
-          : "This account is not available to you."}
+          ? t("loc.g06.details.loadingAccount")
+          : t("loc.g06.details.accountUnavailable")}
       </p>
     );
   return (
@@ -144,9 +145,9 @@ export function ManagedAiConnectionDetails({
       <AiConnectionAccountDetails account={account} grant={grant} />
       {account.routing && (
         <details className="rounded-lg border border-border p-4">
-          <summary className="cursor-pointer text-sm font-medium">Provider settings</summary>
+          <summary className="cursor-pointer text-sm font-medium">{t("loc.g06.details.providerSettings")}</summary>
           <dl className="mt-4 grid grid-cols-2 gap-3 text-sm">
-            <dt className="text-muted-foreground">Destination</dt>
+            <dt className="text-muted-foreground">{t("loc.g06.details.destination")}</dt>
             <dd className="break-all">
               {account.routing.kind === "youcom-inference" ? YOUCOM_API_ORIGIN
                 : account.routing.kind === "bedrock" ? account.routing.region
@@ -154,13 +155,13 @@ export function ManagedAiConnectionDetails({
                 : account.routing.kind === "microsoft-foundry" ? (account.routing.foundry?.projectEndpoint ?? "Microsoft Foundry")
                 : routingLabel(account)}
             </dd>
-            <dt className="text-muted-foreground">API format</dt>
+            <dt className="text-muted-foreground">{t("loc.g06.providerSetup.apiFormat")}</dt>
             <dd>{["youcom-inference", "openrouter", "boundless", "microsoft-foundry"].includes(account.routing.kind)
-              ? "Selected by harness" : account.routing.protocol}</dd>
-            <dt className="text-muted-foreground">Authentication</dt>
+              ? t("loc.g06.details.selectedByHarness") : account.routing.protocol}</dd>
+            <dt className="text-muted-foreground">{t("loc.g06.providerSetup.authentication")}</dt>
             <dd>{account.routing.auth}</dd>
-            <dt className="text-muted-foreground">Models</dt>
-            <dd>{account.routing.models.map(m => m.label ?? m.id).join(", ") || "Enter a model ID on the agent"}</dd>
+            <dt className="text-muted-foreground">{t("loc.g06.details.models")}</dt>
+            <dd>{account.routing.models.map(m => m.label ?? m.id).join(", ") || t("loc.g06.details.enterModelId")}</dd>
           </dl>
         </details>
       )}
@@ -184,7 +185,7 @@ export function ManagedAiConnectionDetails({
               <QueryErrorState
                 size="inline"
                 error={runs.error}
-                action="load active runs"
+                action={t("loc.g06.details.loadActiveRuns")}
                 onRetry={runsView.retry}
                 retrying={runsView.isFetching}
               />
@@ -203,7 +204,7 @@ export function ManagedAiConnectionDetails({
                   disabled={stop.isPending}
                   onClick={() => stop.mutate(run.id)}
                 >
-                  Stop run
+                  {t("loc.g06.details.stopRun")}
                 </Button>
               </div>
             ))}

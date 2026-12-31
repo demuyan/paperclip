@@ -8,6 +8,7 @@ import {
   type PointerEvent as ReactPointerEvent,
   type ReactNode,
 } from "react";
+import { t } from "@/i18n";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import {
   ArrowLeft,
@@ -59,29 +60,29 @@ export function ChecklistStatusGlyph({
   className?: string;
 }) {
   if (outcome === "met") {
-    return <StatusGlyph status="done" size="md" className={className} title="Met" />;
+    return <StatusGlyph status="done" size="md" className={className} title={t("loc.g12.met")} />;
   }
   if (outcome === "waived" || outcome === "not_applicable") {
-    return <StatusGlyph status="cancelled" size="md" className={className} title="Skipped or waived" />;
+    return <StatusGlyph status="cancelled" size="md" className={className} title={t("loc.g12.skippedOrWaived")} />;
   }
   if (reviewPhase === "stale" || reviewPhase === "changes_requested") {
-    return <StatusGlyph status="blocked" size="md" className={className} title="Needs revision or re-approval" />;
+    return <StatusGlyph status="blocked" size="md" className={className} title={t("loc.g12.needsRevisionOrReapproval")} />;
   }
   if (reviewPhase === "pending_review") {
     return (
       <Clock
         size={16}
         role="img"
-        aria-label="Waiting on review"
+        aria-label={t("loc.g12.waitingOnReview")}
         className={cn("inline-block shrink-0 align-middle", className)}
         style={{ color: "var(--status-task-icon-todo)" }}
       />
     );
   }
   if (hasActiveTask) {
-    return <StatusGlyph status="in_progress" size="md" className={className} title="Task in progress" />;
+    return <StatusGlyph status="in_progress" size="md" className={className} title={t("loc.g12.taskInProgress")} />;
   }
-  return <StatusGlyph status="in_review" size="md" className={className} title="Pending" />;
+  return <StatusGlyph status="in_review" size="md" className={className} title={t("loc.g12.pending")} />;
 }
 
 function stageToneStatus(tone: NonNullable<Extract<CoordinationRuleSegment, { kind: "stage" }>["tone"]>): string {
@@ -167,7 +168,7 @@ export function RuleSegmentsLine({ segments }: { segments: readonly Coordination
  */
 export function VisualRuleCard({
   rule,
-  title = "Enforced rule",
+  title = t("loc.g12.enforcedRule"),
   children,
 }: {
   rule: StructuredHumanRule;
@@ -274,7 +275,7 @@ export function AskPrimaryAgentInput({
 
   const sendMutation = useMutation({
     mutationFn: async (userMessage: string) => {
-      if (!targetAgent) throw new Error("No active agent available in this company");
+      if (!targetAgent) throw new Error(t("loc.g12.noActiveAgentAvailable"));
       const ref = agentRouteRef(targetAgent);
       const chatIssue = await agentChatsApi.ensure(companyId, ref);
       const body =
@@ -298,7 +299,7 @@ export function AskPrimaryAgentInput({
     sendMutation.mutate(trimmed);
   };
 
-  const agentName = targetAgent?.name ?? "agent";
+  const agentName = targetAgent?.name ?? t("loc.g12.agentFallback");
 
   return (
     <div className="flex flex-col gap-1">
@@ -311,7 +312,7 @@ export function AskPrimaryAgentInput({
           <Input
             value={text}
             onChange={(event) => setText(event.target.value)}
-            placeholder={placeholder ?? `Ask ${agentName} to update rules, triggers, or setup…`}
+            placeholder={placeholder ?? t("loc.g12.askAgentUpdateRules", { agent: agentName })}
             aria-label={ariaLabel}
             disabled={!targetAgent || sendMutation.isPending}
             className={cn("pl-8 text-base", compact ? "h-8 md:text-xs" : "md:text-sm")}
@@ -324,7 +325,7 @@ export function AskPrimaryAgentInput({
           disabled={!text.trim() || !targetAgent || sendMutation.isPending}
         >
           <Send className="h-3 w-3" />
-          <span>{sendMutation.isPending ? "Sending…" : `Send to ${agentName}`}</span>
+          <span>{sendMutation.isPending ? t("loc.g12.sending") : t("loc.g12.sendToAgent", { agent: agentName })}</span>
         </Button>
       </form>
       {sendMutation.error ? (
@@ -343,14 +344,14 @@ export function CoordinationMarkdownSection({
   value,
   placeholder,
   ariaLabel,
-  saveLabel = "Save",
+  saveLabel = t("loc.g12.save"),
   editing,
   onEditingChange,
   onSave,
   saving = false,
   mentions,
   minHeightClass = "min-h-36",
-  emptyLabel = "Nothing written yet.",
+  emptyLabel = t("loc.g12.nothingWrittenYet"),
 }: {
   value: string;
   placeholder?: string;
@@ -406,7 +407,7 @@ export function CoordinationMarkdownSection({
             onEditingChange(false);
           }}
         >
-          Cancel
+          {t("loc.g12.cancel")}
         </Button>
         <Button
           type="button"
@@ -416,7 +417,7 @@ export function CoordinationMarkdownSection({
             void Promise.resolve(onSave(draft)).then(() => onEditingChange(false));
           }}
         >
-          {saving ? "Saving…" : saveLabel}
+          {saving ? t("loc.g12.saving") : saveLabel}
         </Button>
       </div>
     </div>
@@ -484,7 +485,7 @@ export function ResizableSlideOverDrawer({
   backLabel,
   fullPageHref,
   onExpandFullPage,
-  expandLabel = "Open full page",
+  expandLabel = t("loc.g12.openFullPage"),
   children,
 }: {
   open: boolean;
@@ -587,7 +588,7 @@ export function ResizableSlideOverDrawer({
         <div
           role="separator"
           aria-orientation="vertical"
-          aria-label="Resize drawer"
+          aria-label={t("loc.g12.resizeDrawer")}
           aria-valuemin={minDrawerWidth}
           aria-valuemax={Math.max(minDrawerWidth, viewportWidth - viewportMargin)}
           aria-valuenow={displayedWidth}
@@ -623,7 +624,7 @@ export function ResizableSlideOverDrawer({
                 className="h-7 gap-1 px-2 text-muted-foreground"
               >
                 <ArrowLeft className="h-3.5 w-3.5" />
-                <span>{backLabel ?? "Back"}</span>
+                <span>{backLabel ?? t("loc.g12.back")}</span>
               </Button>
             ) : null}
             <div className="min-w-0 truncate text-xs text-muted-foreground">{headerLabel}</div>
@@ -657,8 +658,8 @@ export function ResizableSlideOverDrawer({
               type="button"
               variant="ghost"
               size="icon-xs"
-              aria-label="Close drawer"
-              title="Close"
+              aria-label={t("loc.g12.closeDrawer")}
+              title={t("loc.g12.close")}
               onClick={() => onOpenChange(false)}
             >
               <X className="h-3.5 w-3.5" />

@@ -1,4 +1,5 @@
 import { Fragment, useEffect, useMemo, useState, type ReactNode } from "react";
+import { t } from "@/i18n";
 import { Building2, Loader2, Lock, RefreshCw, TriangleAlert, UserRound } from "lucide-react";
 import type {
   ConnectionAudienceMember,
@@ -203,7 +204,7 @@ export function IdentitiesSection({
       : sharedWithAgents;
     return (
       <section className="flex flex-col gap-3">
-        <h2 className={GROUP_LABEL}>GitHub ID</h2>
+        <h2 className={GROUP_LABEL}>{t("loc.g65.githubId")}</h2>
         <p className="px-4 text-sm text-muted-foreground">
           {identityAgents.length > 1
             ? "これらのエージェントは、指示を出した人ではなく、この GitHub アカウントを全員の作業に使用します。"

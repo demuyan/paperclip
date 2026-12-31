@@ -17,13 +17,14 @@ import { Button } from "@/components/ui/button";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
+import { t } from "@/i18n";
 
 export const GITHUB_APP_AGENT_SETUP_STEPS: AgentSetupStep[] = [
-  { key: "check-github", title: "Open GitHub App settings" },
-  { key: "create-app", title: "Create GitHub App with least-privilege permissions" },
-  { key: "install-app", title: "Install App on target repositories" },
-  { key: "generate-key", title: "Generate and download .pem private key" },
-  { key: "send-credentials", title: "Send App ID and private key to Paperclip" },
+  { key: "check-github", get title() { return t("loc.g55.ghStepOpenSettings"); } },
+  { key: "create-app", get title() { return t("loc.g55.ghStepCreateApp"); } },
+  { key: "install-app", get title() { return t("loc.g55.ghStepInstallApp"); } },
+  { key: "generate-key", get title() { return t("loc.g55.ghStepGenerateKey"); } },
+  { key: "send-credentials", get title() { return t("loc.g55.ghStepSendCredentials"); } },
 ];
 
 export function buildGitHubAppAgentSetupPrompt({
@@ -144,7 +145,7 @@ export function GitHubAppAgentSetup({
       },
       () => {
         if (cancelled) return;
-        setAgentCredentialsError("Paperclip received your agent's GitHub App credentials, but couldn't load them.");
+        setAgentCredentialsError(t("loc.g55.ghCredentialsLoadFailed"));
         setAdvancedOpen(true);
       },
     );
@@ -171,36 +172,37 @@ export function GitHubAppAgentSetup({
       <div className="rounded-xl border border-border bg-card p-6 space-y-5">
         <div>
           <div className="flex items-center justify-between gap-2">
-            <h2 className="text-lg font-semibold text-foreground">GitHub App (Bot identity)</h2>
+            <h2 className="text-lg font-semibold text-foreground">{t("loc.g55.ghAppHeading")}</h2>
             <a
               href="https://github.com/settings/apps/new"
               target="_blank"
               rel="noopener noreferrer"
               className="inline-flex items-center gap-1 text-xs text-muted-foreground underline underline-offset-2 hover:text-foreground"
             >
-              GitHub App settings
+              {t("loc.g55.ghAppSettingsLink")}
               <ExternalLink className="h-3 w-3" />
             </a>
           </div>
           <p className="mt-1.5 text-sm text-muted-foreground">
-            Give an agent its own GitHub bot identity (<code className="text-xs">my-bot[bot]</code>) instead of your personal account, so GitHub branch protection blocks it from merging its own PRs.
+            {t("loc.g55.ghBotIdentityIntro")}<code className="text-xs">my-bot[bot]</code>{t("loc.g55.ghBotIdentityOutro")}
           </p>
         </div>
 
         <div className="space-y-3">
           <p className="text-sm text-muted-foreground">
-            <span className="text-foreground">Have your desktop agent create and wire this GitHub App for you.</span>{" "}
-            Paste this prompt into an agent such as Claude Code, Codex, or Antigravity.
+            <span className="text-foreground">{t("loc.g55.ghHaveDesktopAgent")}</span>{" "}
+            {t("loc.g55.ghPastePromptIntoAgent")}
+            {" "}
             {agentProgress.handoff
-              ? " It will create the least-privilege App on GitHub, report live progress here, and send the App ID and private key back to Paperclip automatically."
-              : " It will walk through creating the App and give you the App ID and .pem key to paste under Advanced."}
+              ? t("loc.g55.ghAgentHandoffIntro")
+              : t("loc.g55.ghAgentManualIntro")}
           </p>
 
           {agentProgress.error ? (
-            <InlineBanner tone="warning" title="Live progress isn’t available">
-              {agentProgress.error} The prompt still works; your agent just won’t send credentials automatically.{" "}
+            <InlineBanner tone="warning" title={t("loc.g55.liveProgressUnavailable")}>
+              {agentProgress.error} {t("loc.g55.ghPromptStillWorks")}{" "}
               <Button type="button" variant="outline" size="sm" className="ml-1" onClick={agentProgress.renew}>
-                Try again
+                {t("common.retry")}
               </Button>
             </InlineBanner>
           ) : null}
@@ -208,18 +210,18 @@ export function GitHubAppAgentSetup({
           {promptReady ? (
             <AgentSetupPrompt
               prompt={prompt}
-              label="Set it up with your agent"
-              title="Set up GitHub App (Bot identity) with your agent"
+              label={t("loc.g55.setItUpWithYourAgent")}
+              title={t("loc.g55.ghSetupPromptTitle")}
               description={
                 agentProgress.handoff
-                  ? "Paste this into your desktop agent. It includes a short-lived link that lets your agent send the GitHub App credentials straight back to Paperclip, so don’t share it."
-                  : "Paste this into your desktop agent, then enter the App ID and .pem key under Advanced."
+                  ? t("loc.g55.ghSetupPromptDescriptionHandoff")
+                  : t("loc.g55.ghSetupPromptDescriptionManual")
               }
               side="bottom"
             />
           ) : (
             <p className="flex items-center gap-2 text-sm text-muted-foreground">
-              <Loader2 className="h-4 w-4 animate-spin" /> Preparing the setup prompt…
+              <Loader2 className="h-4 w-4 animate-spin" /> {t("loc.g55.ghPreparingPrompt")}
             </p>
           )}
 
@@ -236,7 +238,7 @@ export function GitHubAppAgentSetup({
 
           {agentCredentialsReady ? (
             <InlineBanner tone="info" data-testid="agent-github-app-ready">
-              Your agent sent the GitHub App credentials (App ID {appId}). Choose the owning agent below and click Connect.
+              {t("loc.g55.ghAgentCredentialsReady", { appId })}
             </InlineBanner>
           ) : null}
 
@@ -255,13 +257,13 @@ export function GitHubAppAgentSetup({
               data-testid="github-app-advanced-toggle"
             >
               <ChevronRight className={`mr-1 h-3.5 w-3.5 transition-transform ${advancedOpen ? "rotate-90" : ""}`} />
-              Advanced — enter App ID &amp; private key manually
+              {t("loc.g55.ghAdvancedToggle")}
             </Button>
           </CollapsibleTrigger>
           <CollapsibleContent className="mt-3 space-y-4 border-t border-border pt-4">
             <div>
               <label htmlFor="github-app-id" className="text-sm font-medium text-foreground">
-                GitHub App ID
+                {t("loc.g55.ghAppId")}
               </label>
               <Input
                 id="github-app-id"
@@ -272,13 +274,13 @@ export function GitHubAppAgentSetup({
                 className="mt-1.5 h-10 font-mono"
               />
               <p className="mt-1.5 text-xs text-muted-foreground">
-                Numeric App ID from your GitHub App settings page (not the Client ID or Installation ID).
+                {t("loc.g55.ghAppIdHelp")}
               </p>
             </div>
 
             <div>
               <label htmlFor="github-app-installation-id" className="text-sm font-medium text-foreground">
-                Installation ID (optional)
+                {t("loc.g55.ghInstallationIdOptional")}
               </label>
               <Input
                 id="github-app-installation-id"
@@ -289,14 +291,14 @@ export function GitHubAppAgentSetup({
                 className="mt-1.5 h-10 font-mono"
               />
               <p className="mt-1.5 text-xs text-muted-foreground">
-                Leave blank to auto-resolve the installation for each target repository, or pin a specific installation ID.
+                {t("loc.g55.ghInstallationIdHelp")}
               </p>
             </div>
 
             <div>
               <div className="flex items-center justify-between gap-2">
                 <label htmlFor="github-app-private-key" className="text-sm font-medium text-foreground">
-                  GitHub App Private Key (PEM)
+                  {t("loc.g55.ghPrivateKeyLabel")}
                 </label>
                 <div className="flex items-center gap-1.5">
                   {privateKey.trim() ? (
@@ -306,18 +308,18 @@ export function GitHubAppAgentSetup({
                         variant="ghost"
                         size="sm"
                         className="h-7 px-2 text-xs text-muted-foreground"
-                        aria-label={showPrivateKey ? "Hide private key" : "Show private key"}
+                        aria-label={showPrivateKey ? t("loc.g55.hidePrivateKey") : t("loc.g55.showPrivateKey")}
                         onClick={() => setShowPrivateKey((prev) => !prev)}
                       >
                         {showPrivateKey ? <EyeOff className="mr-1 h-3 w-3" /> : <Eye className="mr-1 h-3 w-3" />}
-                        {showPrivateKey ? "Hide" : "Show"}
+                        {showPrivateKey ? t("loc.g55.hide") : t("loc.g55.show")}
                       </Button>
                       <Button
                         type="button"
                         variant="ghost"
                         size="sm"
                         className="h-7 px-2 text-xs text-muted-foreground"
-                        aria-label="Clear private key"
+                        aria-label={t("loc.g55.clearPrivateKey")}
                         onClick={() => {
                           setShowPrivateKey(false);
                           setEditingPrivateKey(false);
@@ -325,7 +327,7 @@ export function GitHubAppAgentSetup({
                         }}
                       >
                         <X className="mr-1 h-3 w-3" />
-                        Clear
+                        {t("common.clear")}
                       </Button>
                     </>
                   ) : null}
@@ -349,7 +351,7 @@ export function GitHubAppAgentSetup({
                     onClick={() => fileInputRef.current?.click()}
                   >
                     <Upload className="mr-1.5 h-3 w-3" />
-                    Load .pem file
+                    {t("loc.g55.loadPemFile")}
                   </Button>
                 </div>
               </div>
@@ -361,11 +363,11 @@ export function GitHubAppAgentSetup({
                     type="password"
                     readOnly
                     value="••••••••••••••••••••••••••••••••"
-                    aria-label="GitHub App Private Key (PEM)"
+                    aria-label={t("loc.g55.ghPrivateKeyLabel")}
                     className="w-full bg-transparent font-mono text-xs text-foreground outline-none"
                   />
                   <span className="shrink-0 text-xs text-muted-foreground">
-                    PEM key loaded
+                    {t("loc.g55.pemKeyLoaded")}
                   </span>
                 </div>
               ) : (
@@ -375,7 +377,7 @@ export function GitHubAppAgentSetup({
                   onFocus={() => setEditingPrivateKey(true)}
                   onBlur={() => setEditingPrivateKey(false)}
                   onChange={(event) => onPrivateKeyChange(event.target.value)}
-                  placeholder={"Paste PEM private key or click Load .pem file"}
+                  placeholder={t("loc.g55.ghPrivateKeyPlaceholder")}
                   autoComplete="off"
                   spellCheck={false}
                   style={
@@ -387,7 +389,7 @@ export function GitHubAppAgentSetup({
                 />
               )}
               <p className="mt-1.5 text-xs text-muted-foreground">
-                Stored encrypted in the Paperclip vault. Paperclip mints short-lived 1-hour installation tokens server-side and never exposes the key or raw tokens to low-trust sandboxes.
+                {t("loc.g55.ghPrivateKeyVaultNote")}
               </p>
             </div>
           </CollapsibleContent>
@@ -399,7 +401,7 @@ export function GitHubAppAgentSetup({
 
         <div className="flex items-center justify-between gap-3 pt-1">
           <Button type="button" variant="ghost" onClick={onBack} disabled={submitting}>
-            Back
+            {t("common.back")}
           </Button>
           <Button
             type="button"
@@ -407,7 +409,7 @@ export function GitHubAppAgentSetup({
             onClick={onSubmit}
           >
             {submitting ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : null}
-            Connect
+            {t("loc.g55.connect")}
           </Button>
         </div>
       </div>

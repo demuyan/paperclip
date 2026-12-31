@@ -11,6 +11,7 @@ import {
 import { cn } from "@/lib/utils";
 import { usePaneWidthReset } from "@/hooks/usePaneWidthReset";
 import { DEVICE_STORAGE_KEYS } from "@/lib/device-storage";
+import { t } from "@/i18n";
 
 const DEFAULT_SIDEBAR_WIDTH = 240;
 const MIN_SIDEBAR_WIDTH = 208;
@@ -162,7 +163,7 @@ export function SidebarShell({
       {canResize ? (
         <div
           role="separator"
-          aria-label="Resize sidebar"
+          aria-label={t("loc.g42.resizeSidebar")}
           aria-orientation="vertical"
           aria-valuemin={MIN_SIDEBAR_WIDTH}
           aria-valuemax={MAX_SIDEBAR_WIDTH}

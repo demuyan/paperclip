@@ -1,10 +1,9 @@
 import type { HeartbeatRun } from "@paperclipai/shared";
 import { ApiError } from "../api/client";
 import { heartbeatsApi } from "../api/heartbeats";
+import { t } from "@/i18n";
 
 const STOPPED_STATUSES = new Set(["succeeded", "interrupted", "failed", "cancelled", "timed_out"]);
-
-const VERIFICATION_ERROR = "The stop was requested, but stopping could not be verified. Refresh and try Stop again if work is still running.";
 
 type StopRunEvidence = Pick<HeartbeatRun, "id" | "companyId" | "resultJson"> & {
   status: string;
@@ -53,8 +52,8 @@ export async function waitForStoppedRuns(
   let transientFailure = false;
   while (remaining.length > 0) {
     if (Date.now() >= deadline) {
-      throw new StopVerificationError(transientFailure ? VERIFICATION_ERROR
-        : "The stop was requested, but work is still stopping. Try Stop again if it continues.", targets);
+      throw new StopVerificationError(transientFailure ? t("loc.g63.stopVerifyFailed")
+        : t("loc.g63.stopStillStopping"), targets);
     }
     let states;
     let timeout: ReturnType<typeof setTimeout> | undefined;
@@ -63,21 +62,21 @@ export async function waitForStoppedRuns(
         Promise.all(remaining.map((id) => getRun(id))),
         new Promise<never>((_resolve, reject) => {
           timeout = setTimeout(
-            () => reject(new Error("Stop verification timed out")),
+            () => reject(new Error(t("loc.g63.stopVerifyTimedOut"))),
             Math.max(0, deadline - Date.now()),
           );
         }),
       ]);
     } catch (error) {
       const transient = error instanceof TypeError || (error instanceof ApiError && error.status >= 500);
-      if (!transient || Date.now() >= deadline) throw new StopVerificationError(VERIFICATION_ERROR, targets);
+      if (!transient || Date.now() >= deadline) throw new StopVerificationError(t("loc.g63.stopVerifyFailed"), targets);
       transientFailure = true;
     } finally {
       clearTimeout(timeout);
     }
     if (states) {
       if (states.some((run, index) => !run || run.id !== remaining[index])) {
-        throw new StopVerificationError(VERIFICATION_ERROR, targets);
+        throw new StopVerificationError(t("loc.g63.stopVerifyFailed"), targets);
       }
       transientFailure = false;
       remaining = remaining.filter((_id, index) => !isRunStopConfirmed(states[index]!));
@@ -85,7 +84,7 @@ export async function waitForStoppedRuns(
     if (remaining.length === 0) return;
     if (Date.now() >= deadline) {
       throw new StopVerificationError(
-        "The stop was requested, but work is still stopping. Try Stop again if it continues.",
+        t("loc.g63.stopStillStopping"),
         targets,
       );
     }

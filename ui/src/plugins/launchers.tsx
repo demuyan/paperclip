@@ -31,6 +31,7 @@ import { Button } from "@/components/ui/button";
 import { useNavigate, useLocation } from "@/lib/router";
 import { queryKeys } from "@/lib/queryKeys";
 import { cn } from "@/lib/utils";
+import { t } from "@/i18n";
 import {
   PluginBridgeContext,
   type PluginHostContext,
@@ -423,7 +424,7 @@ class LauncherErrorBoundary extends Component<LauncherErrorBoundaryProps, Launch
     if (this.state.hasError) {
       return (
         <div className="rounded-md border border-destructive/30 bg-destructive/5 p-3 text-sm text-destructive">
-          {this.props.launcher.pluginDisplayName}: failed to render
+          {this.props.launcher.pluginDisplayName}: {t("loc.g73.launchers.failedToRender")}
         </div>
       );
     }
@@ -462,7 +463,7 @@ function LauncherRenderContent({
 
     return (
       <div className="rounded-md border border-destructive/30 bg-destructive/5 p-3 text-sm text-destructive">
-        {instance.launcher.pluginDisplayName}: could not resolve launcher target "{instance.launcher.action.target}".
+        {instance.launcher.pluginDisplayName}: {t("loc.g73.launchers.couldNotResolveTarget", { target: instance.launcher.action.target })}
       </div>
     );
   }
@@ -602,7 +603,7 @@ function LauncherModalShell({
             className="ml-auto"
             onClick={() => void closeLauncher(instance.key, { reason: "programmatic" })}
           >
-            Close
+            {t("loc.g73.launchers.close")}
           </Button>
         </div>
         <div

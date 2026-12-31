@@ -19,6 +19,7 @@ import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/component
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { copyTextToClipboard } from "@/lib/clipboard";
+import { t } from "@/i18n";
 
 /** The call this step makes. Stories and tests pass in-memory fakes. */
 export interface AwsRoleSetupClient {
@@ -30,11 +31,11 @@ export const awsRoleSetupApiClient: AwsRoleSetupClient = {
 };
 
 const UNAVAILABLE_REASON: Record<Extract<AwsConnectionSetup, { available: false }>["reason"], string> = {
-  no_public_url: "This Paperclip instance has no public address, so AWS cannot reach it.",
-  not_https: "This Paperclip instance is not served over HTTPS, which AWS requires.",
-  has_port: "This Paperclip instance's address includes a port, which AWS does not allow.",
-  loopback: "This Paperclip instance runs on this computer only, so AWS cannot reach it.",
-  address_changed: "This Paperclip instance’s address changed after this connection was saved, so AWS would be set up for the old address.",
+  get no_public_url() { return t("loc.g53.awsUnavailableNoPublicUrl"); },
+  not_https: t("loc.g53.awsUnavailableNotHttps"),
+  get has_port() { return t("loc.g53.awsUnavailableHasPort"); },
+  loopback: t("loc.g53.awsUnavailableLoopback"),
+  get address_changed() { return t("loc.g53.awsUnavailableAddressChanged"); },
 };
 
 /**
@@ -78,10 +79,10 @@ export interface AwsRoleSetupProps {
 
 /** The steps the agent is asked to report; it may adjust them. */
 export const AWS_AGENT_SETUP_STEPS: AgentSetupStep[] = [
-  { key: "check-account", title: "Check the AWS account" },
-  { key: "check-provider", title: "Check the identity provider" },
-  { key: "deploy-stack", title: "Create the role with CloudFormation" },
-  { key: "report-role", title: "Report the role ARN" },
+  { key: "check-account", get title() { return t("loc.g53.awsStepCheckAccount"); } },
+  { key: "check-provider", get title() { return t("loc.g53.awsStepCheckProvider"); } },
+  { key: "deploy-stack", get title() { return t("loc.g53.awsStepDeployStack"); } },
+  { key: "report-role", get title() { return t("loc.g53.awsStepReportRole"); } },
 ];
 
 /**
@@ -153,36 +154,35 @@ export function AwsRoleSetup({
   return (
     <div className="space-y-5" data-testid="aws-role-setup">
       <p className="text-sm text-foreground">
-        Paperclip saved this connection. Now create a role in your AWS account that trusts this connection only.
-        Paperclip stores no AWS keys: it proves who it is each time it needs access.
+        {t("loc.g53.awsRoleIntro")}
       </p>
 
-      {error ? <InlineBanner tone="warning" title="AWS didn’t accept the connection yet">{error}</InlineBanner> : null}
-      {loadError ? <InlineBanner tone="danger" title="Couldn’t load the AWS setup">{loadError}</InlineBanner> : null}
+      {error ? <InlineBanner tone="warning" title={t("loc.g53.awsNotAcceptedYet")}>{error}</InlineBanner> : null}
+      {loadError ? <InlineBanner tone="danger" title={t("loc.g53.awsCouldNotLoadSetup")}>{loadError}</InlineBanner> : null}
       {setup?.available === false ? (
         setup.reason === "address_changed" ? (
-          <InlineBanner tone="warning" title="Save the connection again">
-            {UNAVAILABLE_REASON[setup.reason]} Go back and click Connect to use the current address.
+          <InlineBanner tone="warning" title={t("loc.g53.saveConnectionAgain")}>
+            {UNAVAILABLE_REASON[setup.reason]} {t("loc.g53.goBackClickConnect")}
           </InlineBanner>
         ) : (
           <InlineBanner
             tone="warning"
-            title="Use an access key instead"
+            title={t("loc.g53.useAccessKeyInstead")}
             actions={onUseAccessKey ? (
-              <Button size="sm" variant="outline" onClick={onUseAccessKey} disabled={testing}>Use an access key</Button>
+              <Button size="sm" variant="outline" onClick={onUseAccessKey} disabled={testing}>{t("loc.g53.useAccessKey")}</Button>
             ) : undefined}
           >
             {UNAVAILABLE_REASON[setup.reason]}{" "}
             {onUseAccessKey
-              ? "Connect with an AWS access key instead."
-              : "Go back and choose Access key."}
+              ? t("loc.g53.connectWithAwsAccessKeyInstead")
+              : t("loc.g53.goBackChooseAccessKey")}
           </InlineBanner>
         )
       ) : null}
 
       {!setup && !loadError ? (
         <p className="flex items-center gap-2 text-sm text-muted-foreground">
-          <Loader2 className="h-4 w-4 animate-spin" /> Preparing the AWS setup…
+          <Loader2 className="h-4 w-4 animate-spin" /> {t("loc.g53.preparingAwsSetup")}
         </p>
       ) : null}
 
@@ -190,29 +190,28 @@ export function AwsRoleSetup({
         <>
           <div className="space-y-3">
             <p className="text-sm text-muted-foreground">
-              <span className="text-foreground">Give this prompt to an agent on a computer signed in to your AWS account.</span>{" "}
-              {ready.savedRoleArn ? "It updates the existing role" : "It creates the role"} with the AWS CLI
+              <span className="text-foreground">{t("loc.g53.awsGivePromptToAgent")}</span>{" "}
               {agentProgress.handoff
-                ? ", shows its progress here, and hands back the role when it finishes."
-                : " and tells you the role ARN to paste under Or do it by hand."}
+                ? t(ready.savedRoleArn ? "loc.g53.awsPromptHandoffUpdatesRole" : "loc.g53.awsPromptHandoffCreatesRole")
+                : t(ready.savedRoleArn ? "loc.g53.awsPromptManualUpdatesRole" : "loc.g53.awsPromptManualCreatesRole")}
             </p>
             {agentProgress.error ? (
-              <InlineBanner tone="warning" title="Live progress isn’t available">
-                {agentProgress.error} The prompt still works; your agent just won’t show its steps here.{" "}
-                <Button type="button" variant="outline" size="sm" className="ml-1" onClick={agentProgress.renew}>Try again</Button>
+              <InlineBanner tone="warning" title={t("loc.g53.awsLiveProgressUnavailable")}>
+                {agentProgress.error} {t("loc.g53.awsPromptStillWorks")}{" "}
+                <Button type="button" variant="outline" size="sm" className="ml-1" onClick={agentProgress.renew}>{t("loc.g53.tryAgain")}</Button>
               </InlineBanner>
             ) : null}
             {promptReady ? (
               <AgentSetupPrompt
                 prompt={awsAgentSetupPrompt(ready, agentProgress.handoff ? agentSetupProgressInstructions(agentProgress.handoff, AWS_AGENT_SETUP_STEPS) : null)}
-                label="Set it up with your agent"
-                title="Set up AWS with your agent"
-                description="Paste this into your own agent, such as Claude Code or Codex, on a computer signed in to the AWS account agents should use. It includes a short-lived link for this setup, so don’t share it."
+                label={t("loc.g53.awsSetItUpWithAgentLabel")}
+                title={t("loc.g53.awsSetUpWithAgentTitle")}
+                description={t("loc.g53.awsSetUpWithAgentDescription")}
                 side="bottom"
               />
             ) : (
               <p className="flex items-center gap-2 text-sm text-muted-foreground">
-                <Loader2 className="h-4 w-4 animate-spin" /> Preparing the prompt…
+                <Loader2 className="h-4 w-4 animate-spin" /> {t("loc.g53.preparingPrompt")}
               </p>
             )}
             {agentProgress.handoff ? (
@@ -228,30 +227,30 @@ export function AwsRoleSetup({
           </div>
 
           {reportedArn && trimmedArn === reportedArn ? (
-            <p className="text-sm text-muted-foreground">Your agent’s role is ready. Test the connection to finish.</p>
+            <p className="text-sm text-muted-foreground">{t("loc.g53.awsAgentRoleReady")}</p>
           ) : agentFinished && !reportedArn ? (
             <p className="text-sm text-muted-foreground">
-              Your agent finished without a role ARN Paperclip could use. Paste it under Or do it by hand.
+              {t("loc.g53.awsAgentFinishedWithoutArn")}
             </p>
           ) : null}
 
           <Collapsible open={byHandOpen} onOpenChange={setByHandOpen}>
             <CollapsibleTrigger className="group flex items-center gap-1 text-sm font-medium text-foreground">
               <ChevronRight className="h-4 w-4 transition-transform group-data-[state=open]:rotate-90" />
-              Or do it by hand
+              {t("loc.g53.orDoItByHand")}
             </CollapsibleTrigger>
             <CollapsibleContent className="mt-3 space-y-6">
               <section className="space-y-3" aria-labelledby="aws-role-cloudformation">
-                <h3 id="aws-role-cloudformation" className="text-sm font-medium text-foreground">With CloudFormation</h3>
+                <h3 id="aws-role-cloudformation" className="text-sm font-medium text-foreground">{t("loc.g53.withCloudFormation")}</h3>
                 <ol className="list-decimal space-y-2 pl-5 text-sm text-muted-foreground">
                   <li>
-                    <span className="text-foreground">Download the template.</span>{" "}
+                    <span className="text-foreground">{t("loc.g53.downloadTheTemplate")}</span>{" "}
                     {ready.accessLevel === "read_only"
-                      ? "It is made for this connection, so it needs no edits."
-                      : "It is made for this connection; it only needs the access policy you choose in step 3."}
+                      ? t("loc.g53.templateReadOnlyNoEdits")
+                      : t("loc.g53.templateNeedsAccessPolicy")}
                     <div className="mt-2">
                       <Button type="button" variant="outline" size="sm" onClick={() => downloadTemplate(ready)}>
-                        <Download className="mr-2 h-4 w-4" /> Download template
+                        <Download className="mr-2 h-4 w-4" /> {t("loc.g53.downloadTemplate")}
                       </Button>
                     </div>
                   </li>
@@ -262,48 +261,44 @@ export function AwsRoleSetup({
                       rel="noreferrer"
                       className="inline-flex items-center gap-1 text-foreground underline underline-offset-4"
                     >
-                      Open CloudFormation <ArrowUpRight className="h-3.5 w-3.5" />
+                      {t("loc.g53.openCloudFormation")} <ArrowUpRight className="h-3.5 w-3.5" />
                     </a>{" "}
-                    in the AWS account agents should use, create a stack, choose Upload a template file, and select the downloaded file.
+                    {t("loc.g53.openCloudFormationInstructions")}
                   </li>
                   <li>
                     {ready.accessLevel === "read_only"
-                      ? "Keep the defaults: AccessPolicyArn is ReadOnlyAccess, matching this read-only connection."
-                      : "Set AccessPolicyArn to the managed policy agents should have. This connection has full access, so there is no default."}{" "}
-                    If this AWS account already has an identity provider for this Paperclip address, set
-                    CreateIdentityProvider to false. On the last page, tick the box that acknowledges the stack creates IAM
-                    resources.
+                      ? t("loc.g53.keepDefaultsReadOnly")
+                      : t("loc.g53.setAccessPolicyArn")}{" "}
+                    {t("loc.g53.identityProviderNote")}
                   </li>
                   <li>
-                    When the stack finishes, copy RoleArn from its Outputs tab into the Role ARN field below. If this role came from
-                    this template before, update that stack (<span className="font-mono text-foreground">{ready.roleName}</span>)
-                    with the new template instead of creating another.
+                    {t("loc.g53.copyRoleArnInstructionsBefore")}<span className="font-mono text-foreground">{ready.roleName}</span>{t("loc.g53.copyRoleArnInstructionsAfter")}
                   </li>
                 </ol>
               </section>
 
               <section className="space-y-3" aria-labelledby="aws-role-manual">
-                <h3 id="aws-role-manual" className="text-sm font-medium text-foreground">In the IAM console or AWS CLI</h3>
+                <h3 id="aws-role-manual" className="text-sm font-medium text-foreground">{t("loc.g53.inIamConsoleOrAwsCli")}</h3>
                 <ol className="list-decimal space-y-2 pl-5 text-sm text-muted-foreground">
-                  <li>Add an OpenID Connect identity provider with the provider URL and audience below, unless the account already has one for it.</li>
+                  <li>{t("loc.g53.addIdentityProviderStep")}</li>
                   <li>
-                    {ready.savedRoleArn ? "Update the role " : "Create the role "}
+                    {ready.savedRoleArn ? t("loc.g53.updateTheRole") : t("loc.g53.createTheRole")}{" "}
                     <span className="font-mono text-foreground">{ready.savedRoleArn ?? ready.roleName}</span>{" "}
-                    {ready.savedRoleArn ? "so its trust policy is the one below" : "with the trust policy below"}, replacing
-                    ACCOUNT_ID with your AWS account ID. The CLI commands do either.
+                    {ready.savedRoleArn ? t("loc.g53.roleTrustPolicyBelow") : t("loc.g53.roleWithTrustPolicyBelow")}{" "}
+                    {t("loc.g53.replaceAccountIdNote")}
                   </li>
-                  <li>Attach AWSMCPSignInOAuthAccessPolicy and the permissions agents should have, then paste the role ARN below.</li>
+                  <li>{t("loc.g53.attachPoliciesStep")}</li>
                 </ol>
-                <CopyRow label="Provider URL" value={ready.issuer} />
-                <CopyRow label="Audience" value={ready.audience} />
-                <CopyRow label="Role name" value={ready.roleName} />
-                <CopyRow label="Connection subject" value={ready.subject} />
-                <CopyBlock label="Trust policy" value={JSON.stringify(ready.trustPolicy, null, 2)} />
-                <CopyBlock label="AWS CLI commands" value={awsCliCommands(ready)} />
+                <CopyRow label={t("loc.g53.providerUrl")} value={ready.issuer} />
+                <CopyRow label={t("loc.g53.audience")} value={ready.audience} />
+                <CopyRow label={t("loc.g53.roleName")} value={ready.roleName} />
+                <CopyRow label={t("loc.g53.connectionSubject")} value={ready.subject} />
+                <CopyBlock label={t("loc.g53.trustPolicy")} value={JSON.stringify(ready.trustPolicy, null, 2)} />
+                <CopyBlock label={t("loc.g53.awsCliCommands")} value={awsCliCommands(ready)} />
               </section>
 
-              <section className="space-y-2" aria-label="Role ARN">
-                <label htmlFor="aws-role-arn" className="text-sm font-medium text-foreground">Role ARN</label>
+              <section className="space-y-2" aria-label={t("loc.g53.roleArn")}>
+                <label htmlFor="aws-role-arn" className="text-sm font-medium text-foreground">{t("loc.g53.roleArn")}</label>
                 <Input
                   id="aws-role-arn"
                   value={roleArn}
@@ -315,7 +310,7 @@ export function AwsRoleSetup({
                   spellCheck={false}
                 />
                 {arnInvalid ? (
-                  <p className="text-xs text-destructive">Use the full role ARN, like arn:aws:iam::123456789012:role/{ready.roleName}.</p>
+                  <p className="text-xs text-destructive">{t("loc.g53.useFullRoleArnExample", { roleName: ready.roleName })}</p>
                 ) : null}
               </section>
             </CollapsibleContent>
@@ -326,10 +321,10 @@ export function AwsRoleSetup({
       {beforeFooter}
 
       <div className="flex items-center justify-between pt-3">
-        <Button variant="ghost" onClick={onBack} disabled={testing}>Back</Button>
+        <Button variant="ghost" onClick={onBack} disabled={testing}>{t("loc.g53.back")}</Button>
         <Button onClick={() => onTest(trimmedArn)} disabled={testing || !ready || !trimmedArn || arnInvalid}>
           {testing && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-          {testing ? "Testing…" : "Test connection"}
+          {testing ? t("loc.g53.testingEllipsis") : t("loc.g53.testConnection")}
         </Button>
       </div>
     </div>
@@ -424,12 +419,12 @@ function CopyButton({ value, label }: { value: string; label: string }) {
       type="button"
       variant="outline"
       size="sm"
-      aria-label={`Copy ${label}`}
+      aria-label={t("loc.g53.copyLabel", { label })}
       onClick={async () => {
         await copyTextToClipboard(value).then(() => setCopied(true), () => setCopied(false));
       }}
     >
-      {copied ? "Copied" : "Copy"}
+      {copied ? t("loc.g53.copied") : t("loc.g53.copy")}
     </Button>
   );
 }

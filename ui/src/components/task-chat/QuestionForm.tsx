@@ -121,12 +121,12 @@ function answerError(
       !Number.isFinite(numeric) ||
       (validation.inputType === "integer" && !Number.isInteger(numeric))
     ) {
-      return `Enter a valid ${validation.inputType}.`;
+      return t("loc.g45.enterValidInputType", { inputType: validation.inputType });
     }
     if (validation.minimum != null && numeric < validation.minimum)
-      return `Enter a value of at least ${validation.minimum}.`;
+      return t("loc.g45.minValue", { min: validation.minimum });
     if (validation.maximum != null && numeric > validation.maximum)
-      return `Enter a value no greater than ${validation.maximum}.`;
+      return t("loc.g45.maxValue", { max: validation.maximum });
   }
   return null;
 }
@@ -220,7 +220,7 @@ function SelectOption({
           </MarkdownBody>
           {recommended ? (
             <span className="rounded-sm bg-background/70 px-1.5 py-0.5 text-(length:--text-micro) font-medium text-muted-foreground">
-              Recommended
+              {t("loc.g45.recommended")}
             </span>
           ) : null}
         </span>
@@ -322,7 +322,7 @@ function QuestionFormForRequest({
         id: src,
         contentPath: src,
         contentType: "image/*",
-        originalFilename: element.alt || "Image",
+        originalFilename: element.alt || t("loc.g45.image"),
       });
     },
     [openGallery],
@@ -353,7 +353,7 @@ function QuestionFormForRequest({
   if (!question)
     return (
       <p className="text-sm text-muted-foreground">
-        No answerable questions were provided.
+        {t("loc.g45.noAnswerableQuestions")}
       </p>
     );
   const answer = answers[question.id] ?? {};
@@ -435,7 +435,7 @@ function QuestionFormForRequest({
       // question and say so rather than dropping the send.
       setPage(invalidIndex);
       setError({
-        message: `Question ${invalidIndex + 1} needs an answer before you can send.`,
+        get message() { return t("loc.g45.questionNeedsAnswer", { number: invalidIndex + 1 }); },
         fromMissingAnswer: true,
       });
       return;
@@ -459,7 +459,7 @@ function QuestionFormForRequest({
         message:
           cause instanceof Error
             ? cause.message
-            : "The answers could not be submitted.",
+            : t("loc.g45.answersCouldNotBeSubmitted"),
       });
     } finally {
       setWorking(null);
@@ -479,7 +479,7 @@ function QuestionFormForRequest({
         message:
           cause instanceof Error
             ? cause.message
-            : "The questions could not be cancelled.",
+            : t("loc.g45.questionsCouldNotBeCancelled"),
       });
     } finally {
       setWorking(null);
@@ -614,7 +614,7 @@ function QuestionFormForRequest({
             </MarkdownBody>
           </div>
           {decision ? <span aria-hidden className={cn("text-muted-foreground", uiRefresh && "text-xs")}>
-            {uiRefresh ? null : " · "}{question.required ? "Required" : "Optional"}
+            {uiRefresh ? null : " · "}{question.required ? t("loc.g45.required") : t("loc.g45.optional")}
           </span> : null}
         </div>
         {question.helpText ? (
@@ -640,7 +640,7 @@ function QuestionFormForRequest({
             value={answer.text ?? ""}
             disabled={disabled || working != null}
             onChange={(value) => updateAnswer({ text: value })}
-            placeholder={decision ? "Add context for the agent…" : "Write your answer"}
+            placeholder={decision ? t("loc.g45.addContextForAgent") : t("loc.g45.writeYourAnswer")}
             imageUploadHandler={imageUploadHandler && images.stage}
             imagePreviewHandler={images.preview}
             mentions={mentions}
@@ -649,7 +649,7 @@ function QuestionFormForRequest({
             onSubmit={() => {
               progressOrSubmit();
             }}
-            attachAriaLabel={`Attach image to answer for ${question.prompt}`}
+            attachAriaLabel={t("loc.g45.attachImageToAnswerFor", { prompt: question.prompt })}
           />
         </div>
       ) : (
@@ -708,7 +708,7 @@ function QuestionFormForRequest({
               mentions={mentions}
               onUploadingChange={setInputUploading}
               onSubmit={progressOrSubmit}
-              attachAriaLabel={`Attach image to answer for ${inlineField.prompt}`}
+              attachAriaLabel={t("loc.g45.attachImageToAnswerFor", { prompt: inlineField.prompt })}
             />
           ) : null}
           {allowsCustom ? (
@@ -729,7 +729,7 @@ function QuestionFormForRequest({
                   testId="question-other-answer-composer"
                   value={answer.customText ?? ""}
                   placeholder={
-                    question.customAnswer?.placeholder ?? "Type your answer"
+                    question.customAnswer?.placeholder ?? t("loc.g45.typeYourAnswer")
                   }
                   disabled={disabled || working != null}
                   onChange={(value) =>
@@ -743,7 +743,7 @@ function QuestionFormForRequest({
                   onSubmit={() => {
                     progressOrSubmit();
                   }}
-                  attachAriaLabel={`Attach image to other answer for ${question.prompt}`}
+                  attachAriaLabel={t("loc.g45.attachImageToOtherAnswerFor", { prompt: question.prompt })}
                 />
               ) : null}
             </div>

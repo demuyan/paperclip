@@ -10,6 +10,7 @@ import { Link } from "@/lib/router";
 import { cn, formatDateTime } from "@/lib/utils";
 import { formatProviderLimitTime } from "@/lib/provider-limit-message";
 import { useProviderLimitClock } from "@/hooks/useProviderLimitMessage";
+import { t } from "@/i18n";
 
 type Tone = ProviderRateLimitSummary["tone"];
 
@@ -61,17 +62,17 @@ export function AgentRateLimitPanel({ snapshot, summary, now }: {
                 {Math.round(pct)}%
               </span>
             </div>
-            {window.resetsAt && <div className="text-xs tabular-nums text-muted-foreground">Resets {formatProviderLimitTime(window.resetsAt, now)}</div>}
+            {window.resetsAt && <div className="text-xs tabular-nums text-muted-foreground">{t("loc.g04.resets", { time: formatProviderLimitTime(window.resetsAt, now) })}</div>}
             <Bar pct={pct} tone={tone} className="w-full" />
           </div>
         );
       })}
       {summary.usingCredits && (
-        <div className="text-xs text-(--status-task-icon-todo)">Limit reached; work continues on account credits.</div>
+        <div className="text-xs text-(--status-task-icon-todo)">{t("loc.g04.limitReachedCredits")}</div>
       )}
       {credits && (credits.unlimited || credits.balance !== null || credits.hasCredits === false) && (
         <div className="text-xs text-muted-foreground">
-          {credits.unlimited ? "Unlimited credits" : credits.hasCredits === false ? "No credits remaining" : `${credits.balance} credits`}
+          {credits.unlimited ? t("loc.g04.unlimitedCredits") : credits.hasCredits === false ? t("loc.g04.noCreditsRemaining") : t("loc.g04.nCredits", { count: Number(credits.balance ?? 0) })}
         </div>
       )}
     </div>
@@ -98,11 +99,16 @@ export function AgentRateLimitPropertyValue({ snapshot, now: fixedNow, defaultOp
   const summary = summarizeProviderRateLimits(snapshot, now);
   if (!snapshot || !summary) return null;
   const { window, tone } = summary;
+  const usedPercent = Math.round(window!.usedPercent ?? 0);
   const label = summary.limited
-    ? `Limited${summary.limitedUntil ? ` · resets ${formatProviderLimitTime(summary.limitedUntil, now)}` : ""}`
+    ? summary.limitedUntil
+      ? t("loc.g04.limitedResets", { time: formatProviderLimitTime(summary.limitedUntil, now) })
+      : t("loc.g04.limited")
     : summary.usingCredits
-      ? `${window!.shortLabel} ${Math.round(window!.usedPercent ?? 0)}% · using credits`
-      : `${window!.shortLabel} ${Math.round(window!.usedPercent ?? 0)}%${window!.resetsAt ? ` · resets ${formatProviderLimitTime(window!.resetsAt, now)}` : ""}`;
+      ? t("loc.g04.usageUsingCredits", { label: window!.shortLabel, percent: usedPercent })
+      : window!.resetsAt
+        ? t("loc.g04.usageResets", { label: window!.shortLabel, percent: usedPercent, time: formatProviderLimitTime(window!.resetsAt, now) })
+        : t("loc.g04.usagePercent", { label: window!.shortLabel, percent: usedPercent });
   return (
     <Popover defaultOpen={defaultOpen}>
       <PopoverTrigger asChild>
@@ -113,7 +119,7 @@ export function AgentRateLimitPropertyValue({ snapshot, now: fixedNow, defaultOp
             textClass[tone],
             className,
           )}
-          aria-label={`Provider usage limit: ${label}`}
+          aria-label={t("loc.g04.providerUsageLimit", { label })}
           title={label}
         >
           {summary.limited
@@ -124,11 +130,11 @@ export function AgentRateLimitPropertyValue({ snapshot, now: fixedNow, defaultOp
         </button>
       </PopoverTrigger>
       <PopoverContent align="start" className="w-72 space-y-3 p-3">
-        <div className="text-xs font-medium">{snapshot.provider === "openai" ? "Codex" : "Claude"} usage limits</div>
+        <div className="text-xs font-medium">{t("loc.g04.providerUsageLimits", { provider: snapshot.provider === "openai" ? "Codex" : "Claude" })}</div>
         <AgentRateLimitPanel snapshot={snapshot} summary={summary} now={now} />
         <div className="flex flex-wrap items-center justify-between gap-3 text-(length:--text-micro) text-muted-foreground">
-          <span>Reported {formatDateTime(snapshot.observedAt, { includeTimeZone: true })}</span>
-          {detailsHref && <Link to={detailsHref} className="shrink-0 hover:text-foreground hover:underline">View agent</Link>}
+          <span>{t("loc.g04.reported", { date: formatDateTime(snapshot.observedAt, { includeTimeZone: true }) })}</span>
+          {detailsHref && <Link to={detailsHref} className="shrink-0 hover:text-foreground hover:underline">{t("loc.g04.viewAgent")}</Link>}
         </div>
       </PopoverContent>
     </Popover>

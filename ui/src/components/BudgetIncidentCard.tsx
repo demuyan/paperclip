@@ -7,6 +7,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
+import { t } from "@/i18n";
 
 function centsInputValue(value: number) {
   return (value / 100).toFixed(2);
@@ -27,15 +28,18 @@ function parseRunCapInput(value: string) {
 }
 
 function formatRunCount(value: number) {
-  return `${Math.round(value)} ${Math.round(value) === 1 ? "run" : "runs"}`;
+  const count = Math.round(value);
+  return count === 1
+    ? t("loc.g10.runCountOne", { count })
+    : t("loc.g10.runCountOther", { count });
 }
 
 function incidentStateLabel(incident: BudgetIncident) {
-  if (incident.status === "resolved") return "Resolved";
-  if (incident.status === "dismissed") return "Dismissed";
-  if (incident.approvalStatus === "revision_requested") return "Escalated";
-  if (incident.approvalStatus === "pending") return "Pending approval";
-  return "Open";
+  if (incident.status === "resolved") return t("loc.g10.incidentResolved");
+  if (incident.status === "dismissed") return t("loc.g10.incidentDismissed");
+  if (incident.approvalStatus === "revision_requested") return t("loc.g10.incidentEscalated");
+  if (incident.approvalStatus === "pending") return t("loc.g10.incidentPendingApproval");
+  return t("loc.g10.incidentOpen");
 }
 
 export function BudgetIncidentCard({
@@ -85,7 +89,7 @@ export function BudgetIncidentCard({
               <div className={isWarning
                 ? `text-(length:--text-micro) uppercase tracking-(--tracking-caps) ${uiStyle("text-amber-700 dark:text-amber-200", "text-warning")}`
                 : `text-(length:--text-micro) uppercase tracking-(--tracking-caps) ${uiStyle("text-red-700/90 dark:text-red-200/80", "text-destructive")}`}>
-                {incident.scopeType} {isWarning ? "budget warning" : "hard stop"}
+                {incident.scopeType} {isWarning ? t("loc.g10.budgetWarning") : t("loc.g10.hardStop")}
               </div>
               <Badge variant={incident.status === "resolved" ? "outline" : "secondary"}>
                 {stateLabel}
@@ -94,14 +98,14 @@ export function BudgetIncidentCard({
             <CardTitle className={isWarning ? "mt-1 text-base" : uiStyle("mt-1 text-base text-red-950 dark:text-red-50", "mt-1 text-base text-destructive")}>{incident.scopeName}</CardTitle>
             <CardDescription className={isWarning ? "mt-1" : uiStyle("mt-1 text-red-900/75 dark:text-red-100/70", "mt-1 text-destructive")}>
               {isIncompleteAccountingHardStop
-                ? `${formatCents(effectiveObserved)} of ${formatCents(effectiveLimit)} spent · paused on unpriced or pending usage.`
+                ? t("loc.g10.spentPausedUnpriced", { observed: formatCents(effectiveObserved), limit: formatCents(effectiveLimit) })
                 : isRunCap
                   ? isWarning
-                    ? `${formatAmount(effectiveObserved)} of ${formatAmount(effectiveLimit)} attempted · work continues.`
-                    : `${formatAmount(effectiveObserved)} of ${formatAmount(effectiveLimit)} attempted · paused pre-lease.`
+                    ? t("loc.g10.attemptedContinues", { observed: formatAmount(effectiveObserved), limit: formatAmount(effectiveLimit) })
+                    : t("loc.g10.attemptedPausedPreLease", { observed: formatAmount(effectiveObserved), limit: formatAmount(effectiveLimit) })
                   : isWarning
-                    ? `${formatCents(effectiveObserved)} of ${formatCents(effectiveLimit)} spent · work continues.`
-                    : `${formatCents(effectiveObserved)} of ${formatCents(effectiveLimit)} spent · paused.`}
+                    ? t("loc.g10.spentContinues", { observed: formatCents(effectiveObserved), limit: formatCents(effectiveLimit) })
+                    : t("loc.g10.spentPaused", { observed: formatCents(effectiveObserved), limit: formatCents(effectiveLimit) })}
             </CardDescription>
           </div>
           {isWarning ? (
@@ -119,7 +123,7 @@ export function BudgetIncidentCard({
         {isIncompleteAccountingHardStop ? null : (
           <div className="rounded-xl border border-border/60 bg-background/60 p-3">
             <label className="text-(length:--text-micro) uppercase tracking-(--tracking-caps) text-muted-foreground">
-              {isRunCap ? "New run cap (attempted runs)" : "New budget (USD)"}
+              {isRunCap ? t("loc.g10.newRunCap") : t("loc.g10.newBudget")}
             </label>
             <div className="mt-2 flex flex-col gap-3 sm:flex-row">
               <Input
@@ -137,19 +141,19 @@ export function BudgetIncidentCard({
               >
                 <ArrowUpRight className="h-4 w-4" />
                 {isMutating
-                  ? "Applying..."
+                  ? t("loc.g10.applying")
                   : isRunCap
                     ? isWarning
-                      ? "Raise run cap"
-                      : "Raise cap & resume"
+                      ? t("loc.g10.raiseRunCap")
+                      : t("loc.g10.raiseCapAndResume")
                     : isWarning
-                      ? "Raise budget"
-                      : "Raise budget & resume"}
+                      ? t("loc.g10.raiseBudget")
+                      : t("loc.g10.raiseBudgetAndResume")}
               </Button>
             </div>
             {parsed !== null && parsed <= effectiveObserved ? (
               <p className={uiStyle("mt-2 text-xs text-red-700 dark:text-red-200/80", "mt-2 text-xs text-destructive")}>
-                Must exceed current spend.
+                {t("loc.g10.mustExceedCurrentSpend")}
               </p>
             ) : null}
           </div>
@@ -158,20 +162,20 @@ export function BudgetIncidentCard({
         <div className="flex flex-wrap items-center justify-between gap-2">
           {isIncompleteAccountingHardStop && !onAllowUnpricedUsage ? (
             <p className="text-xs text-muted-foreground">
-              Allow unpriced usage in the budget policy to resume.
+              {t("loc.g10.allowUnpricedUsageHint")}
             </p>
           ) : (
             <Button variant="ghost" size="sm" className="text-muted-foreground" disabled={isMutating} onClick={onKeepPaused}>
-              {isWarning ? "Dismiss warning" : "Keep paused"}
+              {isWarning ? t("loc.g10.dismissWarning") : t("loc.g10.keepPaused")}
             </Button>
           )}
           {isIncompleteAccountingHardStop && onAllowUnpricedUsage ? (
             <Button size="sm" disabled={isMutating} onClick={onAllowUnpricedUsage}>
-              {isMutating ? "Applying..." : "Allow unpriced usage"}
+              {isMutating ? t("loc.g10.applying") : t("loc.g10.allowUnpricedUsage")}
             </Button>
           ) : isIncompleteAccountingHardStop ? (
             <Button variant="ghost" size="sm" className="text-muted-foreground" disabled={isMutating} onClick={onKeepPaused}>
-              Keep paused
+              {t("loc.g10.keepPaused")}
             </Button>
           ) : null}
         </div>

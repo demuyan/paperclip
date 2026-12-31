@@ -1,5 +1,6 @@
 import { createContext, useContext, useCallback, useMemo, type ReactNode } from "react";
 import { useLocation, useNavigate, type NavigateOptions } from "@/lib/router";
+import { t } from "@/i18n";
 import type { WorkspaceFileSelector } from "@paperclipai/shared";
 import type { ParsedWorkspaceFileRef } from "@/lib/workspace-file-parser";
 import {
@@ -344,7 +345,7 @@ export function useFileViewer(): FileViewerContextValue | null {
 export function useRequiredFileViewer(): FileViewerContextValue {
   const ctx = useContext(FileViewerContext);
   if (!ctx) {
-    throw new Error("useRequiredFileViewer must be used within a FileViewerProvider");
+    throw new Error(t("loc.g52.fileViewerProviderError"));
   }
   return ctx;
 }

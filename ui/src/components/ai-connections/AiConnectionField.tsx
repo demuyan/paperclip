@@ -1,4 +1,5 @@
 import { useLayoutEffect, useRef, useState, type ReactNode } from "react";
+import { t } from "@/i18n";
 import { AnimatePresence, MotionConfig, motion, useIsPresent, useReducedMotion } from "motion/react";
 import { CARD_ENTER, CARD_EXIT } from "../onboarding/onboarding-motion";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
@@ -189,21 +190,20 @@ export function AiConnectionField({
     <div className="space-y-4">
       {value && value.mode !== "router" && !isAiConnectionCompatibleForSelection(value, adapterType, model) && (
         <p role="alert" className="text-sm text-destructive">
-          This connection does not support the current harness and model. Choose
-          a compatible connection before saving.
+          {t("loc.g05.aiField.incompatible")}
         </p>
       )}
       {(compatiblePools.length > 0 || value?.mode === "router") && <label className="block space-y-1 text-sm">
-        AI connection
+        {t("loc.g05.aiField.aiConnection")}
         <select className={cn("block w-full rounded-md border bg-background px-3 py-2", ANALYTICS_MASK_CLASS)} disabled={readOnly} value={value?.mode === "router" ? value.connectionId : ""} onChange={event => {
           if (event.target.value) onChange({ mode: "router", connectionId: event.target.value });
           else onChange({ mode: "responsible_user", provider, method });
         }}>
-          <option value="">Individual account</option>
-          {compatiblePools.map(pool => <option key={pool.id} value={pool.id}>{pool.name} · Experimental pool</option>)}
-          {value?.mode === "router" && !compatiblePools.some(pool => pool.id === value.connectionId) && <option value={value.connectionId}>Pool unavailable — enable routing and the pool</option>}
+          <option value="">{t("loc.g05.aiField.individualAccount")}</option>
+          {compatiblePools.map(pool => <option key={pool.id} value={pool.id}>{pool.name} · {t("loc.g05.aiField.experimentalPool")}</option>)}
+          {value?.mode === "router" && !compatiblePools.some(pool => pool.id === value.connectionId) && <option value={value.connectionId}>{t("loc.g05.aiField.poolUnavailable")}</option>}
         </select>
-        {value?.mode === "router" && <span className="text-muted-foreground">New tasks rotate. Existing tasks keep their account.</span>}
+        {value?.mode === "router" && <span className="text-muted-foreground">{t("loc.g05.aiField.routerRotation")}</span>}
       </label>}
       {value?.mode !== "router" && <AiConnectionSelect
         allowYouCom={allowYouCom}
@@ -230,9 +230,9 @@ export function AiConnectionField({
       <Dialog open={connecting} onOpenChange={(open) => { if (!open && !selectDefault.isPending) closeConnection(); }}>
         <DialogContent className={cn("max-h-(--sz-85vh) overflow-y-auto scrollbar-none connect-account-dialog gap-6 p-6 sm:max-w-2xl sm:p-10", ANALYTICS_MASK_CLASS)} onCloseAutoFocus={restoreFocus}>
           <DialogHeader className="items-center gap-1 text-center sm:text-center">
-            <DialogTitle className="text-2xl font-normal text-foreground">{reconnecting ? "Reconnect account" : "Connect account"}</DialogTitle>
+            <DialogTitle className="text-2xl font-normal text-foreground">{reconnecting ? t("loc.g05.aiField.reconnectAccount") : t("loc.g05.aiField.connectAccount")}</DialogTitle>
             <DialogDescription className="text-base leading-relaxed">
-              {advancedSetup ? "Choose a provider connection for this agent." : reconnecting ? "Sign in again to repair your current default account. Its agent access stays the same." : <>This account will become your default for this provider.<br />Your tasks will use it. Other users keep their own default.</>}
+              {advancedSetup ? t("loc.g05.aiField.chooseProvider") : reconnecting ? t("loc.g05.aiField.reconnectDescription") : <>{t("loc.g05.aiField.newAccountLine1")}<br />{t("loc.g05.aiField.newAccountLine2")}</>}
             </DialogDescription>
           </DialogHeader>
           <MotionConfig reducedMotion="user">
@@ -255,22 +255,25 @@ export function AiConnectionField({
           {savedAccount ? <div className="space-y-4">
             {selectDefault.error ? <>
               <p role="alert" className="text-sm text-destructive">{describeError(selectDefault.error).body}</p>
-              <Button onClick={() => selectDefault.mutate(savedAccount)}>Retry default selection</Button>
-            </> : <p role="status" className="text-sm text-muted-foreground">Selecting your default account…</p>}
+              <Button onClick={() => selectDefault.mutate(savedAccount)}>{t("loc.g05.aiField.retryDefaultSelection")}</Button>
+            </> : <p role="status" className="text-sm text-muted-foreground">{t("loc.g05.aiField.selectingDefault")}</p>}
           </div> :
           <AiConnectionCredentialStep
             defaultAccountDialog
             onOtherModels={() => { setReconnecting(undefined); showSetup(true); }}
             defaults={!reconnecting && <label className="flex items-center gap-2 text-sm">
             <Checkbox checked={allAgents} disabled={!accounts.data?.canManageConnections} onCheckedChange={(checked) => setAllAgents(checked === true)} />
-            Allow all agents in this company to use this account for my tasks
+            {t("loc.g05.aiField.allowAllAgents")}
           </label>}
             companyId={companyId}
             provider={provider}
             initialMethod={reconnecting?.method ?? method}
             fixedMethod={Boolean(reconnecting) || apiKeyOnlyHarness}
             connectionId={reconnecting?.id}
-            name={reconnecting?.name ?? `My ${provider === "anthropic" ? "Claude" : provider === "openai" ? "OpenAI" : provider === "xai" ? "Grok" : provider === "google" ? "Antigravity" : provider === "github" ? "GitHub Copilot" : "OpenRouter"} ${method === "subscription" ? "subscription" : "API"}`}
+            name={reconnecting?.name ?? t("loc.g05.aiField.defaultConnectionName", {
+              provider: provider === "anthropic" ? "Claude" : provider === "openai" ? "OpenAI" : provider === "xai" ? "Grok" : provider === "google" ? "Antigravity" : provider === "github" ? "GitHub Copilot" : "OpenRouter",
+              method: method === "subscription" ? t("loc.g05.aiField.kindSubscription") : t("loc.g05.aiField.kindApi"),
+            })}
             ownership="personal"
             agentIds={agentId ? [agentId] : []}
             allAgents={allAgents}

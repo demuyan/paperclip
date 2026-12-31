@@ -4,6 +4,7 @@ import { useId, useState } from "react";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import type { ExecutionBlocker } from "@paperclipai/shared";
 import { issuesApi } from "../api/issues";
+import { t } from "@/i18n";
 import { queryKeys } from "../lib/queryKeys";
 import { Button } from "./ui/button";
 import { Checkbox } from "./ui/checkbox";
@@ -31,40 +32,40 @@ export function WorkspaceReconstructionRecovery({ issueId, blocker, canManage, o
     }), onSuccess: onRecorded,
   });
   return <details className="w-full">
-    <summary className="cursor-pointer">Continue from saved sources</summary>
-    <p>The original workspace was destroyed before its edits were saved. Its last run will remain failed.</p>
+    <summary className="cursor-pointer">{t("loc.g51.continueFromSavedSources")}</summary>
+    <p>{t("loc.g51.originalWorkspaceDestroyed")}</p>
     {canManage ? <div className="flex flex-col gap-2">
-      <p>Select task attachments to rebuild from and record what remains missing. Paperclip starts a fresh session through its normal execution checks. Existing work limits still apply.</p>
+      <p>{t("loc.g51.reconstructionInstructions")}</p>
       <fieldset disabled={submit.isPending} className="flex flex-col gap-2">
-        <legend>Saved source attachments</legend>
+        <legend>{t("loc.g51.savedSourceAttachments")}</legend>
         {files.data?.map(file => <div key={file.id} className="flex items-center gap-2">
           <Checkbox id={`${id}-${file.id}`} checked={selected.includes(file.id)} onCheckedChange={checked =>
             setSelected(current => checked === true ? [...current, file.id] : current.filter(value => value !== file.id))} />
-          <Label htmlFor={`${id}-${file.id}`}>{file.originalFilename ?? "Attachment"} ({file.byteSize} bytes)</Label>
+          <Label htmlFor={`${id}-${file.id}`}>{file.originalFilename ?? t("loc.g51.attachment")} ({t("loc.g51.bytes", { size: file.byteSize })})</Label>
         </div>)}
-        {files.isPending && <p>Loading saved attachments…</p>}
-        {files.data?.length === 0 && <p>Attach the surviving source files to this task first.</p>}
-        <Label htmlFor={`${id}-missing`}>Missing work and reconstruction plan</Label>
+        {files.isPending && <p>{t("loc.g51.loadingSavedAttachments")}</p>}
+        {files.data?.length === 0 && <p>{t("loc.g51.attachSurvivingSourceFiles")}</p>}
+        <Label htmlFor={`${id}-missing`}>{t("loc.g51.missingWorkAndPlan")}</Label>
         <Textarea id={`${id}-missing`} maxLength={12000} value={missingWork} onChange={event => setMissingWork(event.target.value)} />
-        <Label htmlFor={`${id}-outcome`}>Previously completed external actions</Label>
+        <Label htmlFor={`${id}-outcome`}>{t("loc.g51.previouslyCompletedExternalActions")}</Label>
         <NativeSelect id={`${id}-outcome`} value={actionOutcome} onChange={event => setActionOutcome(event.target.value as typeof actionOutcome)}>
-          <option value="mixed">Some completed, some not performed</option>
-          <option value="not_performed">None performed</option>
-          <option value="completed">All completed</option>
+          <option value="mixed">{t("loc.g51.outcomeMixed")}</option>
+          <option value="not_performed">{t("loc.g51.outcomeNonePerformed")}</option>
+          <option value="completed">{t("loc.g51.outcomeAllCompleted")}</option>
         </NativeSelect>
-        <Label htmlFor={`${id}-evidence`}>Evidence and actions that must not be repeated</Label>
+        <Label htmlFor={`${id}-evidence`}>{t("loc.g51.evidenceAndActionsNotRepeated")}</Label>
         <Textarea id={`${id}-evidence`} maxLength={12000} value={outcomeEvidence} onChange={event => setOutcomeEvidence(event.target.value)} />
         <div className="flex items-center gap-2">
           <Checkbox id={`${id}-ack`} checked={acknowledged} onCheckedChange={checked => setAcknowledged(checked === true)} />
-          <Label htmlFor={`${id}-ack`}>Continue from these sources. The missing edits have not been recovered.</Label>
+          <Label htmlFor={`${id}-ack`}>{t("loc.g51.continueFromSourcesAcknowledgement")}</Label>
         </div>
       </fieldset>
       <div className="flex justify-end">
         <Button disabled={submit.isPending || !acknowledged || currentSelection.length === 0 || missingWork.trim().length < 20 || outcomeEvidence.trim().length < 20}
-          onClick={() => submit.mutate()}>{submit.isPending ? "Queuing…" : "Rebuild and continue"}</Button>
+          onClick={() => submit.mutate()}>{submit.isPending ? t("loc.g51.queuing") : t("loc.g51.rebuildAndContinue")}</Button>
       </div>
       {(filesView.kind === "error") && <p role="alert" className="text-destructive">{describeError(files.error).body}</p>}
       {submit.error && <p role="alert" className="text-destructive">{describeError(submit.error).body}</p>}
-    </div> : <p>A user with runtime access can continue from the surviving task attachments.</p>}
+    </div> : <p>{t("loc.g51.runtimeAccessCanContinue")}</p>}
   </details>;
 }

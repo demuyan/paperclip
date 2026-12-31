@@ -1,6 +1,7 @@
 import { useEffect, useRef } from "react";
 import { describeError } from "@/api/errors";
 import { Button } from "./ui/button";
+import { t } from "@/i18n";
 
 export function TaskListPagination({ hasMore, isLoadingMore, error, loadMore, autoLoad = true }: {
   hasMore: boolean;
@@ -21,10 +22,10 @@ export function TaskListPagination({ hasMore, isLoadingMore, error, loadMore, au
 
   if (!hasMore && !isLoadingMore && !error) return null;
   return <div ref={sentinel} className="flex flex-wrap items-center gap-3 py-2 text-sm text-muted-foreground">
-    {error ? <p role="alert">Couldn’t load more tasks. {describeError(error).body}</p> : null}
-    {isLoadingMore ? <p role="status">Loading more tasks…</p> : null}
+    {error ? <p role="alert">{t("loc.g48.couldNotLoadMoreTasks")} {describeError(error).body}</p> : null}
+    {isLoadingMore ? <p role="status">{t("loc.g48.loadingMoreTasks")}</p> : null}
     <Button variant="outline" size="sm" disabled={isLoadingMore} onClick={loadMore}>
-      {isLoadingMore ? "Loading…" : error ? "Retry loading tasks" : "Load more tasks"}
+      {isLoadingMore ? t("loc.g48.loading") : error ? t("loc.g48.retryLoadingTasks") : t("loc.g48.loadMoreTasks")}
     </Button>
   </div>;
 }

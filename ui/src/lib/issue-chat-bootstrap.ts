@@ -2,6 +2,7 @@ import type { QueryClient, QueryKey } from "@tanstack/react-query";
 import { ISSUE_CHAT_BOOTSTRAP_MAX_IDS } from "@paperclipai/shared";
 import { api } from "@/api/client";
 import { issuesApi } from "@/api/issues";
+import { t } from "@/i18n";
 import {
   CHAT_BACKGROUND_WARMUP_DEFER_MS,
   createBackgroundWarmupScheduler,
@@ -703,9 +704,9 @@ let inFlightFallbacks = new WeakMap<QueryClient, Map<string, InFlightFallback>>(
 function createAbortError(reason?: unknown): Error {
   if (reason instanceof Error) return reason;
   if (typeof DOMException !== "undefined") {
-    return new DOMException("The operation was aborted.", "AbortError");
+    return new DOMException(t("loc.g59.operationAborted"), "AbortError");
   }
-  const error = new Error("The operation was aborted.");
+  const error = new Error(t("loc.g59.operationAborted"));
   error.name = "AbortError";
   return error;
 }

@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 import { ResponsibleUserDenialNotice } from "@/components/ResponsibleUserDenialNotice";
 import { cn } from "@/lib/utils";
 import { Card } from "@/components/ui/card";
+import { t } from "@/i18n";
 
 /**
  * UX lab for PAP-12462 (P7): run "on behalf of {user}" surfacing + responsible-user
@@ -51,28 +52,28 @@ function RunLedgerRow({
   return (
     <article className="space-y-1.5 rounded-lg border border-border/60 px-3 py-2 text-xs text-muted-foreground">
       <div className="flex flex-wrap items-center gap-1.5">
-        <span className="font-medium text-foreground">Run</span>
+        <span className="font-medium text-foreground">{t("loc.g74.runLabel")}</span>
         <span className="min-w-0 max-w-full truncate font-mono text-foreground">a1b2c3d4</span>
-        <span>by CodexCoder</span>
+        <span>{t("loc.g74.byAgent", { agentName: "CodexCoder" })}</span>
         {onBehalfOf ? (
           <span className="min-w-0 max-w-full truncate text-muted-foreground">
-            on behalf of <span className="text-foreground">{onBehalfOf}</span>
+            {t("loc.g74.onBehalfOf", { userName: onBehalfOf })}
           </span>
         ) : null}
         <span className="rounded-md border border-border px-1.5 py-0.5 text-(length:--text-micro) capitalize text-muted-foreground">
-          {denial ? "Failed" : "Succeeded"}
+          {denial ? t("loc.g74.failed") : t("loc.g74.succeeded")}
         </span>
-        <span className="ml-auto shrink-0">2m ago</span>
+        <span className="ml-auto shrink-0">{t("loc.g74.twoMinutesAgo")}</span>
       </div>
       <div className="grid gap-2 text-xs text-muted-foreground sm:grid-cols-3">
         <div className="min-w-0">
-          <span className="text-foreground">Elapsed</span> 1m 4s
+          <span className="text-foreground">{t("loc.g74.elapsed")}</span> {t("loc.g74.duration1m4s")}
         </div>
         <div className="min-w-0">
-          <span className="text-foreground">Last useful action</span> 2m ago
+          <span className="text-foreground">{t("loc.g74.lastUsefulAction")}</span> {t("loc.g74.twoMinutesAgo")}
         </div>
         <div className="min-w-0">
-          <span className="text-foreground">Stop</span> {denial ? "Denied" : "Completed"}
+          <span className="text-foreground">{t("loc.g74.stopLabel")}</span> {denial ? t("loc.g74.denied") : t("loc.g74.completed")}
         </div>
       </div>
       {denial}
@@ -85,9 +86,9 @@ function RunDetailHeader({ onBehalfOf, denial }: { onBehalfOf?: string | null; d
   return (
     <div className="space-y-2">
       <div className="flex items-center gap-2">
-        <span className="text-lg font-semibold text-foreground">Run a1b2c3d4</span>
+        <span className="text-lg font-semibold text-foreground">{t("loc.g74.runIdTitle", { runId: "a1b2c3d4" })}</span>
         <span className="rounded-md border border-border px-1.5 py-0.5 text-(length:--text-micro) capitalize text-muted-foreground">
-          {denial ? "failed" : "succeeded"}
+          {denial ? t("loc.g74.failedLower") : t("loc.g74.succeededLower")}
         </span>
       </div>
       <div className="flex flex-wrap items-center gap-1.5 font-mono text-(length:--text-micro) text-muted-foreground">
@@ -98,7 +99,7 @@ function RunDetailHeader({ onBehalfOf, denial }: { onBehalfOf?: string | null; d
       </div>
       {onBehalfOf ? (
         <div className="text-xs text-muted-foreground">
-          On behalf of <span className="text-foreground">{onBehalfOf}</span>
+          {t("loc.g74.onBehalfOfCapitalized", { userName: onBehalfOf })}
         </div>
       ) : null}
       {denial}
@@ -115,44 +116,44 @@ export function ResponsibleUserDenialUxLab() {
             PAP-12462 · P7
           </div>
           <h1 className="mt-1 text-xl font-semibold text-foreground">
-            Run "on behalf of" surfacing + denial copy
+            {t("loc.g74.labTitle")}
           </h1>
           <p className="mt-1 text-sm text-muted-foreground">
-            Before/after of the two run surfaces and the four denial-related states.
+            {t("loc.g74.labDesc")}
           </p>
         </header>
 
         <LabSection
-          title="1 · Run identity — “on behalf of {user}”"
-          description="A run acting for a human now names that user on both the issue run ledger and the run detail header."
+          title={t("loc.g74.section1Title")}
+          description={t("loc.g74.section1Desc")}
         >
-          <BeforeAfter label="Before — run ledger">
+          <BeforeAfter label={t("loc.g74.beforeRunLedgerLabel")}>
             <RunLedgerRow />
           </BeforeAfter>
-          <BeforeAfter label="After — run ledger">
+          <BeforeAfter label={t("loc.g74.afterRunLedgerLabel")}>
             <RunLedgerRow onBehalfOf="Ada Lovelace" />
           </BeforeAfter>
-          <BeforeAfter label="Before — run detail">
+          <BeforeAfter label={t("loc.g74.beforeRunDetailLabel")}>
             <RunDetailHeader />
           </BeforeAfter>
-          <BeforeAfter label="After — run detail">
+          <BeforeAfter label={t("loc.g74.afterRunDetailLabel")}>
             <RunDetailHeader onBehalfOf="Ada Lovelace" />
           </BeforeAfter>
         </LabSection>
 
         <LabSection
-          title="2 · Denial state — responsible user not authorized"
-          description="The agent is allowed, but the user the run acts for is not. Distinct from a plain agent-lacks-permission failure."
+          title={t("loc.g74.section2Title")}
+          description={t("loc.g74.section2Desc")}
         >
-          <BeforeAfter label="Before — generic failure text">
+          <BeforeAfter label={t("loc.g74.beforeGenericFailureLabel")}>
             <div className="text-xs">
               <span className="text-red-600 dark:text-red-400">
-                Forbidden: action not permitted
+                {t("loc.g74.forbiddenActionNotPermitted")}
               </span>
               <span className="ml-1 text-muted-foreground">(RESPONSIBLE_USER_UNAUTHORIZED)</span>
             </div>
           </BeforeAfter>
-          <BeforeAfter label="After — actionable denial copy">
+          <BeforeAfter label={t("loc.g74.afterActionableDenialLabel")}>
             <ResponsibleUserDenialNotice
               code="RESPONSIBLE_USER_UNAUTHORIZED"
               userName="Ada Lovelace"
@@ -161,37 +162,37 @@ export function ResponsibleUserDenialUxLab() {
         </LabSection>
 
         <LabSection
-          title="3 · Denial state — agent lacks permission (unchanged)"
-          description="A denial that is NOT a responsible-user code keeps the existing generic error copy — no responsible-user notice."
+          title={t("loc.g74.section3Title")}
+          description={t("loc.g74.section3Desc")}
         >
-          <BeforeAfter label="Agent-lacks-permission failure">
+          <BeforeAfter label={t("loc.g74.agentLacksPermissionFailureLabel")}>
             <div className="text-xs">
               <span className="text-red-600 dark:text-red-400">
-                Forbidden: agent is not permitted to perform this action
+                {t("loc.g74.forbiddenAgentNotPermitted")}
               </span>
               <span className="ml-1 text-muted-foreground">(deny_missing_membership)</span>
             </div>
           </BeforeAfter>
-          <BeforeAfter label="No responsible-user notice rendered">
+          <BeforeAfter label={t("loc.g74.noResponsibleUserNoticeRenderedLabel")}>
             <div className="text-xs text-muted-foreground">
-              Responsible-user denial notice intentionally absent for non-responsible-user codes.
+              {t("loc.g74.noResponsibleUserNoticeRenderedDesc")}
             </div>
           </BeforeAfter>
         </LabSection>
 
         <LabSection
-          title="4 · Denial state — responsible user unavailable"
-          description="The user this run acts for was removed or deactivated. Steers the agent to mark work blocked."
+          title={t("loc.g74.section4Title")}
+          description={t("loc.g74.section4Desc")}
         >
-          <BeforeAfter label="Before — generic failure text">
+          <BeforeAfter label={t("loc.g74.beforeGenericFailureLabel")}>
             <div className="text-xs">
               <span className="text-red-600 dark:text-red-400">
-                Forbidden: responsible user unavailable
+                {t("loc.g74.forbiddenResponsibleUserUnavailable")}
               </span>
               <span className="ml-1 text-muted-foreground">(RESPONSIBLE_USER_UNAVAILABLE)</span>
             </div>
           </BeforeAfter>
-          <BeforeAfter label="After — actionable denial copy">
+          <BeforeAfter label={t("loc.g74.afterActionableDenialLabel")}>
             <ResponsibleUserDenialNotice
               code="RESPONSIBLE_USER_UNAVAILABLE"
               userName="Grace Hopper"
@@ -200,10 +201,10 @@ export function ResponsibleUserDenialUxLab() {
         </LabSection>
 
         <LabSection
-          title="In-context — denial inside a failed run ledger row"
-          description="How the notice reads within a run row on the issue timeline."
+          title={t("loc.g74.inContextTitle")}
+          description={t("loc.g74.inContextDesc")}
         >
-          <BeforeAfter label="Unauthorized">
+          <BeforeAfter label={t("loc.g74.unauthorized")}>
             <RunLedgerRow
               onBehalfOf="Ada Lovelace"
               denial={
@@ -214,7 +215,7 @@ export function ResponsibleUserDenialUxLab() {
               }
             />
           </BeforeAfter>
-          <BeforeAfter label="Unavailable">
+          <BeforeAfter label={t("loc.g74.unavailable")}>
             <RunLedgerRow
               onBehalfOf="Grace Hopper"
               denial={
@@ -228,7 +229,7 @@ export function ResponsibleUserDenialUxLab() {
         </LabSection>
 
         <p className={cn("text-center text-(length:--text-micro) text-muted-foreground")}>
-          Copy is sourced from the shared <code>describeResponsibleUserDenial</code> contract.
+          {t("loc.g74.copySourcedPrefix")} <code>describeResponsibleUserDenial</code> {t("loc.g74.copySourcedSuffix")}
         </p>
       </div>
     </div>

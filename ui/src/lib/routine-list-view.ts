@@ -1,12 +1,14 @@
+import { t } from "@/i18n";
+
 export type RoutineGroupBy = "folder" | "none" | "project" | "assignee";
 export type RoutineSortField = "updated" | "created" | "title" | "lastRun";
 export type RoutineSortDir = "asc" | "desc";
 export const routineColumns = [
-  { id: "project", label: "Project" },
-  { id: "assignee", label: "Agent" },
-  { id: "responsibleUser", label: "Responsible user" },
-  { id: "lastRun", label: "Last run" },
-  { id: "enabled", label: "Enabled" },
+  { id: "project", get label() { return t("loc.g61.columnProject"); } },
+  { id: "assignee", get label() { return t("loc.g61.columnAgent"); } },
+  { id: "responsibleUser", get label() { return t("loc.g61.columnResponsibleUser"); } },
+  { id: "lastRun", get label() { return t("loc.g61.columnLastRun"); } },
+  { id: "enabled", get label() { return t("loc.g61.columnEnabled"); } },
 ] as const;
 export type RoutineColumn = typeof routineColumns[number]["id"];
 export const routineFilterKeys = ["projects", "agents", "statuses", "responsibleUsers", "origins"] as const;

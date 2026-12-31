@@ -1,6 +1,7 @@
 import { useId, useState } from "react";
 import { Download, ExternalLink, Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { t } from "@/i18n";
 
 export interface TelegramAvatarProps {
   agentName: string;
@@ -32,7 +33,7 @@ export function TelegramAvatarContent({
         !response.ok ||
         !response.headers.get("content-type")?.startsWith("image/png")
       ) {
-        throw new Error("Avatar unavailable");
+        throw new Error(t("loc.g66.avatarUnavailable"));
       }
       const blob = await response.blob();
       const url = URL.createObjectURL(blob);

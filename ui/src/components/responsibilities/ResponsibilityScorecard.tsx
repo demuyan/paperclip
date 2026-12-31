@@ -2,6 +2,7 @@ import { Fragment, useMemo, type ReactNode } from "react";
 import type { ResponsibilityDetail } from "@paperclipai/shared";
 import { RESPONSIBILITY_ARTIFACT_COUNT_LIMIT } from "@paperclipai/shared";
 import { Card } from "@/components/ui/card";
+import { t } from "@/i18n";
 import { skillRoute } from "@/lib/company-skill-routes";
 import { describeMetricReading, describeStale } from "@/lib/responsibilities";
 import { responsibilityWorkCounts, type WorkCount } from "@/lib/responsibility-views";
@@ -30,15 +31,15 @@ export function ScoreHero({ responsibility, now, className }: { responsibility: 
               </>
             ) : (
               <>
-                <span className="text-2xl font-semibold text-muted-foreground">No reading yet</span>
+                <span className="text-2xl font-semibold text-muted-foreground">{t("loc.g36.noReadingYet")}</span>
                 <span className="text-lg text-muted-foreground">{reading.targetLabel}</span>
               </>
             )}
           </p>
-          <MetricMeter reading={reading} health={rollup.health} label={`${metric.name}, toward its bar`} className="h-2" />
+          <MetricMeter reading={reading} health={rollup.health} label={t("loc.g36.towardBar", { title: metric.name })} className="h-2" />
         </div>
       ) : (
-        <p className="text-2xl font-semibold text-muted-foreground">No number to track yet</p>
+        <p className="text-2xl font-semibold text-muted-foreground">{t("loc.g36.noNumberToTrackYet")}</p>
       )}
       <div className="flex flex-col gap-1.5">
         <div className="flex flex-wrap items-center gap-2">
@@ -51,9 +52,9 @@ export function ScoreHero({ responsibility, now, className }: { responsibility: 
   );
 }
 
-function CountCell({ label, count }: { label: string; count: WorkCount }) {
+function CountCell({ label, count, dataKey }: { label: string; count: WorkCount; dataKey: string }) {
   return (
-    <div className="flex min-w-0 flex-col gap-1 px-5 py-4" data-count={label.toLowerCase()}>
+    <div className="flex min-w-0 flex-col gap-1 px-5 py-4" data-count={dataKey}>
       <dt className="text-sm text-muted-foreground">{label}</dt>
       <dd className="text-2xl font-semibold tabular-nums text-foreground">{count.value}</dd>
       <dd className={cn("text-sm", count.alert ? "text-(--status-task-icon-blocked)" : "text-muted-foreground")}>{count.line}</dd>
@@ -61,9 +62,9 @@ function CountCell({ label, count }: { label: string; count: WorkCount }) {
   );
 }
 
-function CompactCount({ label, value, children }: { label: string; value: string; children: ReactNode }) {
+function CompactCount({ label, value, dataKey, children }: { label: string; value: string; dataKey: string; children: ReactNode }) {
   return (
-    <Card elevation="low" className="min-w-0 gap-0.5 px-4 py-3" data-count={label.toLowerCase()}>
+    <Card elevation="low" className="min-w-0 gap-0.5 px-4 py-3" data-count={dataKey}>
       <dt className="flex items-baseline gap-2 text-sm text-muted-foreground">
         {label} <span className="font-semibold tabular-nums text-foreground">{value}</span>
       </dt>
@@ -90,36 +91,37 @@ export function ResponsibilityScorecard({ responsibility, now, notices, onReview
         <ScoreHero responsibility={responsibility} now={now} />
 
         <Card elevation="low" className="gap-0 py-0">
-          <dl className="grid grid-cols-1 divide-y divide-border sm:grid-cols-3 sm:divide-x sm:divide-y-0" aria-label="The work">
-            <CountCell label="Routines" count={counts.routines} />
-            <CountCell label="Projects" count={counts.projects} />
-            <CountCell label="Tasks" count={counts.tasks} />
+          <dl className="grid grid-cols-1 divide-y divide-border sm:grid-cols-3 sm:divide-x sm:divide-y-0" aria-label={t("loc.g36.theWork")}>
+            <CountCell label={t("loc.g36.routines")} count={counts.routines} dataKey="routines" />
+            <CountCell label={t("loc.g36.projects")} count={counts.projects} dataKey="projects" />
+            <CountCell label={t("loc.g36.tasks")} count={counts.tasks} dataKey="tasks" />
           </dl>
         </Card>
 
         <dl className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-          <CompactCount label="Skills" value={String(skills.length)}>
+          <CompactCount label={t("loc.g36.skills")} value={String(skills.length)} dataKey="skills">
             {skills.length === 0
-              ? "None yet"
+              ? t("loc.g36.noneYetShort")
               : skills.slice(0, 3).map((skill, index) => (
                   <Fragment key={skill.id}>
                     {index > 0 ? ", " : null}
                     <Link to={skillRoute(skill)} className="underline-offset-4 hover:text-foreground hover:underline">{skill.name}</Link>
                   </Fragment>
                 ))}
-            {skills.length > 3 ? ` and ${skills.length - 3} more` : null}
+            {skills.length > 3 ? t("loc.g36.andMoreSuffix", { count: skills.length - 3 }) : null}
           </CompactCount>
           <CompactCount
-            label="Artifacts"
+            label={t("loc.g36.artifacts")}
             value={artifactsTotal >= RESPONSIBILITY_ARTIFACT_COUNT_LIMIT ? `${RESPONSIBILITY_ARTIFACT_COUNT_LIMIT.toLocaleString("en-US")}+` : artifactsTotal.toLocaleString("en-US")}
+            dataKey="artifacts"
           >
             {newest ? (
               <>
-                Newest:{" "}
+                {t("loc.g36.newest")}{" "}
                 <Link to={newest.href} className="underline-offset-4 hover:text-foreground hover:underline">{newest.title}</Link>
               </>
             ) : (
-              "None yet"
+              t("loc.g36.noneYetShort")
             )}
           </CompactCount>
         </dl>

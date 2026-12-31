@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { t } from "@/i18n";
 import type { CompanyStopStatus } from "@paperclipai/shared";
 import {
   Activity,
@@ -121,14 +122,17 @@ export function CompanyEmergencyStopCard({
             <div>
               <div className="text-sm font-semibold">
                 {isVerified
-                  ? "Company stopped — verified zero active runs, leases, and sandboxes"
+                  ? t("loc.g12.companyStoppedVerified")
                   : isDraining
-                    ? "Emergency STOP in progress — cancelling runs and terminating sandboxes..."
-                    : `Company stopped — ${unconfirmedLeaseCount} provider sandbox termination ${unconfirmedLeaseCount === 1 ? "receipt" : "receipts"} still unconfirmed`}
+                    ? t("loc.g12.emergencyStopInProgress")
+                    : unconfirmedLeaseCount === 1
+                      ? t("loc.g12.companyStoppedUnconfirmedOne", { count: unconfirmedLeaseCount })
+                      : t("loc.g12.companyStoppedUnconfirmedOther", { count: unconfirmedLeaseCount })}
               </div>
               <div className="mt-0.5 text-xs text-muted-foreground">
-                Persisted across restarts{stoppedAtFormatted ? ` since ${stoppedAtFormatted}` : ""}
-                {status.stopReason ? ` · Reason: ${status.stopReason}` : ""}
+                {t("loc.g12.persistedAcrossRestarts")}
+                {stoppedAtFormatted ? t("loc.g12.persistedSince", { time: stoppedAtFormatted }) : ""}
+                {status.stopReason ? t("loc.g12.stopReasonSuffix", { reason: status.stopReason }) : ""}
               </div>
             </div>
           </div>
@@ -141,7 +145,7 @@ export function CompanyEmergencyStopCard({
               disabled={isStopping || isResuming}
             >
               <Play className="mr-1.5 h-3.5 w-3.5" />
-              {isResuming ? "Resuming..." : "Resume company"}
+              {isResuming ? t("loc.g12.resuming") : t("loc.g12.resumeCompany")}
             </Button>
           )}
         </div>
@@ -153,7 +157,7 @@ export function CompanyEmergencyStopCard({
             <div>
               <div className="flex items-center gap-2">
                 <span className="text-(length:--text-micro) uppercase tracking-(--tracking-caps) text-muted-foreground">
-                  Execution kill switch
+                  {t("loc.g12.executionKillSwitch")}
                 </span>
                 <Badge
                   variant="outline"
@@ -166,28 +170,28 @@ export function CompanyEmergencyStopCard({
                   )}
                 >
                   {!status.admissionBlocked
-                    ? "Active"
+                    ? t("loc.g12.active")
                     : isOtherNonActive
                       ? status.companyStatus === "archived"
-                        ? "Archived"
-                        : `Paused (${status.pauseReason ?? "manual"})`
+                        ? t("loc.g12.archived")
+                        : t("loc.g12.pausedWithReason", { reason: status.pauseReason ?? t("loc.g12.manual") })
                       : isDraining
-                        ? "Stopping..."
+                        ? t("loc.g12.stopping")
                         : isVerified
-                          ? "Verified stopped"
-                          : `Stopped (${unconfirmedLeaseCount} unconfirmed)`}
+                          ? t("loc.g12.verifiedStopped")
+                          : t("loc.g12.stoppedUnconfirmed", { count: unconfirmedLeaseCount })}
                 </Badge>
               </div>
               <CardTitle className="mt-1 text-base">{companyName}</CardTitle>
               <CardDescription className="mt-1">
-                Blocks all new starts and retries, cancels queued and running work, terminates active Daytona sandboxes, and keeps the UI online so you can verify stop proof.
+                {t("loc.g12.killSwitchDescription")}
               </CardDescription>
             </div>
 
             {!isStopped && !isOtherNonActive && !confirming && onEmergencyStop && (
               <Button variant="destructive" size="sm" onClick={() => setConfirming(true)} disabled={isStopping}>
                 <OctagonX className="mr-1.5 h-4 w-4" />
-                Emergency STOP
+                {t("loc.g12.emergencyStop")}
               </Button>
             )}
           </div>
@@ -198,17 +202,19 @@ export function CompanyEmergencyStopCard({
             <div className="space-y-3 rounded-xl border border-destructive/40 bg-destructive/5 p-4">
               <div className="flex items-center gap-2 text-sm font-semibold text-destructive">
                 <AlertOctagon className="h-4 w-4" />
-                Confirm immediate Emergency STOP
+                {t("loc.g12.confirmImmediateEmergencyStop")}
               </div>
               <p className="text-xs text-muted-foreground">
-                This will immediately block all manual, scheduled, webhook, and retry starts, cancel{" "}
-                <strong>{activeWorkTotal} active</strong> and <strong>{queuedTotal} queued</strong> runs, and terminate{" "}
-                <strong>{status.liveProviderSandboxes} active sandboxes</strong>. The company stays stopped across restarts until you click Resume.
+                {t("loc.g12.confirmStopBody", {
+                  active: activeWorkTotal,
+                  queued: queuedTotal,
+                  sandboxes: status.liveProviderSandboxes,
+                })}
               </p>
               <Input
                 value={reasonDraft}
                 onChange={(e) => setReasonDraft(e.target.value)}
-                placeholder="Optional audit reason (e.g., pilot stop verification)"
+                placeholder={t("loc.g12.auditReasonPlaceholder")}
               />
               <div className="flex flex-wrap gap-2">
                 <Button
@@ -220,10 +226,10 @@ export function CompanyEmergencyStopCard({
                     onEmergencyStop(reasonDraft.trim() || null);
                   }}
                 >
-                  {isStopping ? "Stopping..." : "Stop everything now"}
+                  {isStopping ? t("loc.g12.stopping") : t("loc.g12.stopEverythingNow")}
                 </Button>
                 <Button variant="outline" size="sm" onClick={() => setConfirming(false)} disabled={isStopping}>
-                  Cancel
+                  {t("loc.g12.cancel")}
                 </Button>
               </div>
             </div>
@@ -238,51 +244,55 @@ export function CompanyEmergencyStopCard({
           <div className="space-y-2">
             <div className="flex items-center justify-between">
               <div className="text-xs font-medium text-muted-foreground">
-                Live stop-verification proof
+                {t("loc.g12.liveStopVerificationProof")}
               </div>
               {onRefresh && (
                 <Button size="sm" variant="outline" className="h-7 text-xs" onClick={onRefresh} disabled={isRefreshing}>
                   <RefreshCw className={cn("mr-1.5 h-3 w-3", isRefreshing && "animate-spin")} />
-                  {hasUnconfirmedLeases ? "Re-check leases" : "Refresh proof"}
+                  {hasUnconfirmedLeases ? t("loc.g12.recheckLeases") : t("loc.g12.refreshProof")}
                 </Button>
               )}
             </div>
 
             <div className="divide-y divide-border/60 rounded-xl border border-border/70">
               <VerificationRow
-                label="Admission gate (manual, scheduled, webhook, retries)"
-                value={status.admissionBlocked ? "Blocked · persisted in Postgres" : "Accepting work"}
+                label={t("loc.g12.admissionGateLabel")}
+                value={status.admissionBlocked ? t("loc.g12.admissionBlockedValue") : t("loc.g12.acceptingWorkValue")}
                 ok={status.admissionBlocked}
                 neutral={!status.admissionBlocked}
               />
               <VerificationRow
-                label="Queued & scheduled-retry runs"
-                value={queuedTotal === 0 ? "0 queued" : `${status.queuedRuns} queued · ${status.scheduledRetryRuns} retry`}
+                label={t("loc.g12.queuedRetryRunsLabel")}
+                value={queuedTotal === 0 ? t("loc.g12.zeroQueued") : t("loc.g12.queuedRetryValue", { queued: status.queuedRuns, retry: status.scheduledRetryRuns })}
                 ok={queuedTotal === 0}
                 neutral={!isStopped}
               />
               <VerificationRow
-                label="Active heartbeat runs & browser sessions"
-                value={activeWorkTotal === 0 ? "0 active" : `${status.activeRuns} runs · ${status.activeBrowserSessions} browser`}
+                label={t("loc.g12.activeHeartbeatRunsLabel")}
+                value={activeWorkTotal === 0 ? t("loc.g12.zeroActive") : t("loc.g12.activeBrowserValue", { runs: status.activeRuns, browser: status.activeBrowserSessions })}
                 ok={activeWorkTotal === 0}
                 loading={isDraining && activeWorkTotal > 0}
                 neutral={!isStopped}
               />
               <VerificationRow
-                label="Native runner controller leases"
-                value={status.activeControllerLeases === 0 ? "0 active · all finalized" : `${status.activeControllerLeases} held`}
+                label={t("loc.g12.nativeRunnerLeasesLabel")}
+                value={status.activeControllerLeases === 0 ? t("loc.g12.zeroActiveAllFinalized") : t("loc.g12.heldCountValue", { count: status.activeControllerLeases })}
                 ok={status.activeControllerLeases === 0}
                 loading={isDraining && status.activeControllerLeases > 0}
                 neutral={!isStopped}
               />
               <VerificationRow
-                label="Provider sandboxes (Daytona environment_leases)"
+                label={t("loc.g12.providerSandboxesLabel")}
                 value={
                   unconfirmedLeaseCount === 0
-                    ? `0 live · ${status.terminationReceipts} termination ${status.terminationReceipts === 1 ? "receipt" : "receipts"}`
+                    ? status.terminationReceipts === 1
+                      ? t("loc.g12.zeroLiveReceiptOne", { count: status.terminationReceipts })
+                      : t("loc.g12.zeroLiveReceiptOther", { count: status.terminationReceipts })
                     : hasUnconfirmedLeases
-                      ? `${unconfirmedLeaseCount} unconfirmed · ${status.terminationReceipts} ${status.terminationReceipts === 1 ? "receipt" : "receipts"}`
-                      : `${status.liveProviderSandboxes} live`
+                      ? status.terminationReceipts === 1
+                        ? t("loc.g12.unconfirmedReceiptOne", { unconfirmed: unconfirmedLeaseCount, receipts: status.terminationReceipts })
+                        : t("loc.g12.unconfirmedReceiptOther", { unconfirmed: unconfirmedLeaseCount, receipts: status.terminationReceipts })
+                      : t("loc.g12.liveCountValue", { count: status.liveProviderSandboxes })
                 }
                 ok={unconfirmedLeaseCount === 0}
                 warning={hasUnconfirmedLeases}

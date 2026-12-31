@@ -3,6 +3,7 @@ import { Loader2, ShieldCheck, Terminal, TriangleAlert } from "lucide-react";
 import { BOOTSTRAP_FALLBACK_COMMAND } from "@/bootstrapSetup";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
+import { t } from "@/i18n";
 
 type LabFixtureKey =
   | "signed-out-private"
@@ -13,12 +14,12 @@ type LabFixtureKey =
   | "public-invite-only";
 
 const FIXTURE_LABELS: Record<LabFixtureKey, string> = {
-  "signed-out-private": "1 · authenticated/private — signed out (browser claim available)",
-  "signed-in-private": "2 · authenticated/private — signed in (claim CTA primary)",
-  claiming: "3 · authenticated/private — claim in flight",
-  "claim-error": "4 · authenticated/private — claim error (e.g. 409 already claimed)",
-  "claim-success": "5 · authenticated/private — claim succeeded, redirect pending",
-  "public-invite-only": "6 · authenticated/public — invite-only (no browser claim)",
+  get "signed-out-private"() { return t("loc.g74.fixtureSignedOutPrivate"); },
+  "signed-in-private": t("loc.g74.fixtureSignedInPrivate"),
+  get claiming() { return t("loc.g74.fixtureClaiming"); },
+  "claim-error": t("loc.g74.fixtureClaimError"),
+  get "claim-success"() { return t("loc.g74.fixtureClaimSuccess"); },
+  "public-invite-only": t("loc.g74.fixturePublicInviteOnly"),
 };
 
 const FIXTURE_ORDER: LabFixtureKey[] = [
@@ -35,12 +36,12 @@ function CliFallback({ hasActiveInvite }: { hasActiveInvite: boolean }) {
     <div className="mt-6 border-t border-border pt-5">
       <div className="flex items-center gap-2 text-sm font-medium">
         <Terminal className="size-4 text-muted-foreground" aria-hidden />
-        <span>Prefer to finish setup from the host?</span>
+        <span>{t("loc.g74.preferHostSetup")}</span>
       </div>
       <p className="mt-2 text-sm text-muted-foreground">
         {hasActiveInvite
-          ? "A bootstrap invite is already active. Check your Paperclip startup logs for the first‑admin URL, or run this command on the host to rotate it:"
-          : "Run this command on the host that runs Paperclip to print a one‑time first‑admin invite URL:"}
+          ? t("loc.g74.activeInviteHint")
+          : t("loc.g74.runHostCommandHint")}
       </p>
       <pre className="mt-3 overflow-x-auto rounded-md border border-border bg-muted/30 p-3 font-mono text-xs">
 {BOOTSTRAP_FALLBACK_COMMAND}
@@ -60,14 +61,13 @@ function StateChrome({ children }: { children: ReactNode }) {
 function SignedOutPrivate() {
   return (
     <StateChrome>
-      <h1 className="text-xl font-semibold">Finish setting up this Paperclip</h1>
+      <h1 className="text-xl font-semibold">{t("loc.g74.finishSetupTitle")}</h1>
       <p className="mt-2 text-sm text-muted-foreground">
-        No admin has claimed this instance yet. Sign in or create your Paperclip account to become the first
-        admin from this browser.
+        {t("loc.g74.signedOutDescription")}
       </p>
       <div className="mt-5">
         <Button asChild>
-          <a href="/auth?next=/">Sign in / Create account</a>
+          <a href="/auth?next=/">{t("loc.g74.signInOrCreateAccount")}</a>
         </Button>
       </div>
       <CliFallback hasActiveInvite={false} />
@@ -78,20 +78,20 @@ function SignedOutPrivate() {
 function SignedInPrivate() {
   return (
     <StateChrome>
-      <h1 className="text-xl font-semibold">Finish setting up this Paperclip</h1>
+      <h1 className="text-xl font-semibold">{t("loc.g74.finishSetupTitle")}</h1>
       <p className="mt-2 text-sm text-muted-foreground">
-        No admin has claimed this instance yet. Claim it now to become the first admin and start onboarding.
+        {t("loc.g74.claimInstanceDescription")}
       </p>
       <div className="mt-5 flex flex-wrap items-center gap-3">
-        <Button>Claim this instance</Button>
+        <Button>{t("loc.g74.claimThisInstance")}</Button>
         <span className="text-sm text-muted-foreground">
-          Signed in as <span className="font-medium text-foreground">jane@appliance.local</span>
+          {t("loc.g74.signedInAs")} <span className="font-medium text-foreground">jane@appliance.local</span>
         </span>
       </div>
       <p className="mt-3 text-xs text-muted-foreground">
-        Wrong account?{" "}
+        {t("loc.g74.wrongAccount")}{" "}
         <a href="/auth?next=/" className="underline underline-offset-2">
-          Switch account
+          {t("loc.g74.switchAccount")}
         </a>
         .
       </p>
@@ -103,17 +103,17 @@ function SignedInPrivate() {
 function ClaimingPrivate() {
   return (
     <StateChrome>
-      <h1 className="text-xl font-semibold">Finish setting up this Paperclip</h1>
+      <h1 className="text-xl font-semibold">{t("loc.g74.finishSetupTitle")}</h1>
       <p className="mt-2 text-sm text-muted-foreground">
-        No admin has claimed this instance yet. Claim it now to become the first admin and start onboarding.
+        {t("loc.g74.claimInstanceDescription")}
       </p>
       <div className="mt-5 flex flex-wrap items-center gap-3">
         <Button disabled>
           <Loader2 className="mr-2 size-4 animate-spin" aria-hidden />
-          Claiming…
+          {t("loc.g74.claiming")}
         </Button>
         <span className="text-sm text-muted-foreground">
-          Signed in as <span className="font-medium text-foreground">jane@appliance.local</span>
+          {t("loc.g74.signedInAs")} <span className="font-medium text-foreground">jane@appliance.local</span>
         </span>
       </div>
       <CliFallback hasActiveInvite={false} />
@@ -124,14 +124,14 @@ function ClaimingPrivate() {
 function ClaimErrorPrivate() {
   return (
     <StateChrome>
-      <h1 className="text-xl font-semibold">Finish setting up this Paperclip</h1>
+      <h1 className="text-xl font-semibold">{t("loc.g74.finishSetupTitle")}</h1>
       <p className="mt-2 text-sm text-muted-foreground">
-        No admin has claimed this instance yet. Claim it now to become the first admin and start onboarding.
+        {t("loc.g74.claimInstanceDescription")}
       </p>
       <div className="mt-5 flex flex-wrap items-center gap-3">
-        <Button>Claim this instance</Button>
+        <Button>{t("loc.g74.claimThisInstance")}</Button>
         <span className="text-sm text-muted-foreground">
-          Signed in as <span className="font-medium text-foreground">jane@appliance.local</span>
+          {t("loc.g74.signedInAs")} <span className="font-medium text-foreground">jane@appliance.local</span>
         </span>
       </div>
       <div
@@ -140,9 +140,9 @@ function ClaimErrorPrivate() {
       >
         <TriangleAlert className="mt-0.5 size-4 flex-shrink-0" aria-hidden />
         <div>
-          <p className="font-medium">Someone else has already claimed this instance.</p>
+          <p className="font-medium">{t("loc.g74.alreadyClaimedTitle")}</p>
           <p className="mt-1 text-destructive/90">
-            Refresh to sign in, or ask the existing admin to invite you from{" "}
+            {t("loc.g74.alreadyClaimedDescription")}{" "}
             <span className="font-mono">Settings → Access</span>.
           </p>
         </div>
@@ -160,19 +160,19 @@ function ClaimSuccess() {
           <ShieldCheck className="size-5" aria-hidden />
         </div>
         <div>
-          <h1 className="text-xl font-semibold">You&rsquo;re the instance admin</h1>
+          <h1 className="text-xl font-semibold">{t("loc.g74.youreInstanceAdmin")}</h1>
           <p className="mt-2 text-sm text-muted-foreground">
-            Setup is complete. Taking you to onboarding to create your first organization&hellip;
+            {t("loc.g74.setupCompleteRedirect")}
           </p>
         </div>
       </div>
       <div className="mt-5 flex items-center gap-3">
         <Loader2 className="size-4 animate-spin text-muted-foreground" aria-hidden />
-        <span className="text-sm text-muted-foreground">Redirecting&hellip;</span>
+        <span className="text-sm text-muted-foreground">{t("loc.g74.redirecting")}</span>
       </div>
       <div className="mt-5">
         <Button asChild variant="outline">
-          <a href="/">Continue to dashboard</a>
+          <a href="/">{t("loc.g74.continueToDashboard")}</a>
         </Button>
       </div>
     </StateChrome>
@@ -182,15 +182,13 @@ function ClaimSuccess() {
 function PublicInviteOnly() {
   return (
     <StateChrome>
-      <h1 className="text-xl font-semibold">This Paperclip is waiting on its first admin</h1>
+      <h1 className="text-xl font-semibold">{t("loc.g74.waitingForFirstAdminTitle")}</h1>
       <p className="mt-2 text-sm text-muted-foreground">
-        This instance runs in invite‑only mode. The operator must generate a one‑time first‑admin invite URL
-        from the host. Once you have the link, open it from this browser to finish setup.
+        {t("loc.g74.inviteOnlyDescription")}
       </p>
       <CliFallback hasActiveInvite />
       <p className="mt-4 text-xs text-muted-foreground">
-        Browser‑based claim is intentionally disabled in public mode so anyone on the network can&rsquo;t
-        promote themselves.
+        {t("loc.g74.browserClaimDisabledPublic")}
       </p>
     </StateChrome>
   );
@@ -210,20 +208,20 @@ export function BootstrapSetupUxLab() {
     <div className="bg-background min-h-screen pb-16">
       <header className="border-b border-border bg-muted/20">
         <div className="mx-auto max-w-3xl px-6 py-6">
-          <p className="text-xs font-medium uppercase tracking-wider text-muted-foreground">UX Lab</p>
-          <h1 className="mt-1 text-2xl font-semibold">Bootstrap-pending setup states</h1>
+          <p className="text-xs font-medium uppercase tracking-wider text-muted-foreground">{t("loc.g74.uxLab")}</p>
+          <h1 className="mt-1 text-2xl font-semibold">{t("loc.g74.bootstrapPendingSetupStates")}</h1>
           <p className="mt-2 max-w-2xl text-sm text-muted-foreground">
-            Fixtures for the bootstrap-pending screen in <span className="font-mono">CloudAccessGate</span>. Used
-            as the UX spec for{" "}
+            {t("loc.g74.fixturesForBootstrapPending")} <span className="font-mono">CloudAccessGate</span>
+            {t("loc.g74.usedAsUxSpecFor")}{" "}
             <a className="underline underline-offset-2" href="/PAP/issues/PAP-10113">
               PAP-10113
             </a>{" "}
-            and the implementation reference for{" "}
+            {t("loc.g74.andImplementationReferenceFor")}{" "}
             <a className="underline underline-offset-2" href="/PAP/issues/PAP-10114">
               PAP-10114
             </a>
-            . The browser claim CTA only appears when{" "}
-            <span className="font-mono">deploymentMode === &quot;authenticated&quot;</span> and{" "}
+            {t("loc.g74.browserClaimCtaOnlyWhen")}{" "}
+            <span className="font-mono">deploymentMode === &quot;authenticated&quot;</span> {t("loc.g74.and")}{" "}
             <span className="font-mono">deploymentExposure === &quot;private&quot;</span>.
           </p>
         </div>

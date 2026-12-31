@@ -198,10 +198,10 @@ describe("MarkdownBody", () => {
 
     expect(html).toContain("<h1>Plan</h1>");
     expect(html).toContain("<strong>Keep this step.</strong>");
-    expect(html).toContain("Image: Evidence (https://provider.invalid/track.png)");
+    expect(html).toContain("画像: Evidence (https://provider.invalid/track.png)");
     expect(html).toContain('title="Provider image"');
-    expect(html).toContain("Image: Relative (images/proof.png)");
-    expect(html).toContain("Image: Protocol relative (//provider.invalid/other.png)");
+    expect(html).toContain("画像: Relative (images/proof.png)");
+    expect(html).toContain("画像: Protocol relative (//provider.invalid/other.png)");
     expect(html).not.toMatch(/<(?:img|link|iframe|video|audio)\b/);
     expect(resolveImageSrc).not.toHaveBeenCalled();
   });
@@ -659,7 +659,7 @@ describe("MarkdownBody", () => {
     ].join("\n"));
 
     expect(html).toContain('class="paperclip-markdown-table-scroll max-w-full overflow-x-auto"');
-    expect(html).toContain('aria-label="Scrollable table"');
+    expect(html).toContain('aria-label="スクロール可能なテーブル"');
     expect(html).toContain('tabindex="0"');
     expect(html).toContain("<table>");
     expect(html).toContain('style="overflow-wrap:anywhere;word-break:normal"');
@@ -796,10 +796,10 @@ describe("MarkdownBody", () => {
     expect(html).toContain("paperclip-markdown-codeblock-actions");
     expect(html).toContain("position:absolute;top:0.4rem;right:0.4rem;display:inline-flex");
     expect(html).toContain("paperclip-markdown-codeblock-wrap");
-    expect(html).toContain('aria-label="Wrap lines"');
+    expect(html).toContain('aria-label="行の折り返し"');
     expect(html).toContain("position:static;opacity:1;display:inline-flex");
     expect(html).toContain("paperclip-markdown-codeblock-copy");
-    expect(html).toContain('aria-label="Copy code"');
+    expect(html).toContain('aria-label="コードをコピー"');
     expect(html).toContain("lucide-copy");
   });
 
@@ -808,7 +808,7 @@ describe("MarkdownBody", () => {
 
     expect(html).toContain("paperclip-markdown-codeblock");
     expect(html).toContain("paperclip-markdown-codeblock-wrap");
-    expect(html).toContain('aria-label="Wrap lines"');
+    expect(html).toContain('aria-label="行の折り返し"');
     expect(html).toContain("paperclip-markdown-codeblock-copy");
   });
 

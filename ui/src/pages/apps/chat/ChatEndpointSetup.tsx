@@ -1,3 +1,4 @@
+import { t } from "@/i18n";
 import { SpekoProviderSetup } from "@/components/voice/SpekoProviderSetup";
 import { NativeVoiceConversation } from "@/components/voice/NativeVoiceConversation";
 import { buildSlackAppManifest, defaultSlackAppConfiguration } from "@paperclipai/shared";
@@ -858,15 +859,15 @@ function ProviderConnectStep({
               commands: [
                 {
                   title: "/status",
-                  description: "Show the active Paperclip task status",
+                  get description() { return t("loc.g65.teamsCommandStatusDescription"); },
                 },
                 {
                   title: "/new",
-                  description: "Start a new Paperclip task in this chat",
+                  get description() { return t("loc.g65.teamsCommandNewDescription"); },
                 },
                 {
                   title: "/close",
-                  description: "Close the active chat conversation",
+                  get description() { return t("loc.g65.teamsCommandCloseDescription"); },
                 },
               ],
             },
@@ -1423,7 +1424,7 @@ function ProviderConnectStep({
   const slackRequestUrlInstructions = <ol className="list-decimal space-y-2 pl-5 text-sm">
       <li><a className="underline underline-offset-4" href={endpoint.setup?.slackRegistration?.appId ? `https://api.slack.com/apps/${encodeURIComponent(endpoint.setup.slackRegistration.appId)}/event-subscriptions` : "https://api.slack.com/apps"} target="_blank" rel="noopener noreferrer">Slack アプリ設定を開く <ExternalLink className="inline size-3" /></a> から <strong>{slackApp.appName}</strong> を選択します。</li>
       <li><strong>Event Subscriptions</strong> を選択します。</li>
-      <li>入力済みの <strong>Request URL</strong> の横で、検証されていない場合は <strong>Retry</strong> をクリックします。Slack から保存を求められた場合は変更を保存してください。</li>
+      <li>入力済みの <strong>Request URL</strong> の横で、検証されていない場合は <strong>{t("common.retry")}</strong> をクリックします。Slack から保存を求められた場合は変更を保存してください。</li>
     </ol>;
   if (slackStage === "finish")
     return (

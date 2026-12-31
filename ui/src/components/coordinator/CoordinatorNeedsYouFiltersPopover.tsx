@@ -173,7 +173,7 @@ export function CoordinatorNeedsYouFiltersPopover({
                 className="text-xs text-muted-foreground hover:text-foreground"
                 onClick={handleClear}
               >
-                Clear
+                {t("loc.g12.clear")}
               </button>
             ) : null}
           </div>

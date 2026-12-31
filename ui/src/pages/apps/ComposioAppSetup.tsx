@@ -13,6 +13,7 @@ import { COMPOSIO_APP_MANAGEMENT_URL } from "@/lib/aggregator-app-setup";
 import { Link } from "@/lib/router";
 import { cn } from "@/lib/utils";
 import { ANALYTICS_MASK_CLASS } from "@/lib/analytics/privacy";
+import { t } from "@/i18n";
 
 /** Provider authorization is performed by the backend; no task or agent run. */
 export function ComposioAppSetup({ name, toolkit, connections, onClose, onBack, onConnectNew }: {
@@ -42,7 +43,7 @@ export function ComposioAppSetup({ name, toolkit, connections, onClose, onBack, 
       await queries.invalidateQueries({ queryKey: queryKeys.tools.composioApps(connection.id), exact: true });
       await queries.invalidateQueries({ queryKey: queryKeys.tools.aggregatorApps(connection.id, userId), exact: true });
       if (next.status === "connected") {
-        pushToast({ title: `${name} is connected through Composio.`, tone: "success" });
+        pushToast({ get title() { return t("loc.g66.appConnectedThroughComposio", { name }); }, tone: "success" });
         onClose();
       }
     } catch (cause) {
@@ -52,37 +53,37 @@ export function ComposioAppSetup({ name, toolkit, connections, onClose, onBack, 
 
   return <div className="space-y-4">
     <div className="space-y-2">
-      <Label htmlFor="composio-app-account">Composio account</Label>
+      <Label htmlFor="composio-app-account">{t("loc.g66.composioAccount")}</Label>
       <select id="composio-app-account" value={connectionId} disabled={busy} onChange={event => {
         setConnectionId(event.target.value); setResult(null); setError(null);
       }} className={cn("h-9 w-full rounded-md border border-input bg-background px-3 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring", ANALYTICS_MASK_CLASS)}>
         {connections.map(candidate => <option key={candidate.id} value={candidate.id}>{candidate.name}</option>)}
-        <option value="__new__">Connect a new account…</option>
+        <option value="__new__">{t("loc.g66.connectNewAccountEllipsis")}</option>
       </select>
     </div>
     {error ? <div className="space-y-2">
       <p role="alert" className="text-sm text-destructive">{offerDirectBuffer
-        ? "Buffer requires a custom OAuth app in Composio. Connect directly to Buffer in Paperclip with browser sign-in or a personal API key."
+        ? t("loc.g66.bufferRequiresCustomOAuth")
         : error.message}</p>
       {offerDirectBuffer ? <Button asChild variant="outline" className="w-full">
-        <Link to="/apps/connect?source=buffer" onClick={onClose}>Connect directly to Buffer</Link>
+        <Link to="/apps/connect?source=buffer" onClick={onClose}>{t("loc.g66.connectDirectlyToBuffer")}</Link>
       </Button> : error.missingSignInLink ? <Button asChild variant="outline" className="w-full">
-        <a href={COMPOSIO_APP_MANAGEMENT_URL} target="_blank" rel="noopener noreferrer">Manage apps in Composio<ExternalLink className="size-4" /></a>
+        <a href={COMPOSIO_APP_MANAGEMENT_URL} target="_blank" rel="noopener noreferrer">{t("loc.g66.manageAppsInComposio")}<ExternalLink className="size-4" /></a>
       </Button> : null}
     </div> : null}
-    {result ? <p role="status" className="text-sm text-muted-foreground">Finish connecting {name} in Composio, then return here.</p> : null}
+    {result ? <p role="status" className="text-sm text-muted-foreground">{t("loc.g66.finishConnectingInComposio", { name })}</p> : null}
     {result?.authorizationUrl ? <Button asChild variant="outline" className="w-full">
-      <a href={result.authorizationUrl} target="_blank" rel="noopener noreferrer">Connect {name} in Composio<ExternalLink className="size-4" /></a>
+      <a href={result.authorizationUrl} target="_blank" rel="noopener noreferrer">{t("loc.g66.connectAppInComposio", { name })}<ExternalLink className="size-4" /></a>
     </Button> : null}
     <div className="flex items-center justify-between gap-2">
-      <Button variant="ghost" disabled={busy} onClick={onBack ?? onClose}>{onBack ? "Back" : "Cancel"}</Button>
+      <Button variant="ghost" disabled={busy} onClick={onBack ?? onClose}>{onBack ? t("loc.g66.back") : t("loc.g66.cancel")}</Button>
       <div className="flex items-center gap-2">
-      {result && result.status !== "connected" ? <Button variant="ghost" disabled={busy} onClick={() => void submit({ action: "start" })}>Get a new link</Button> : null}
+      {result && result.status !== "connected" ? <Button variant="ghost" disabled={busy} onClick={() => void submit({ action: "start" })}>{t("loc.g66.getNewLink")}</Button> : null}
       <Button disabled={!settled || busy || (!connection && connectionId !== "__new__")} onClick={() => {
         if (connectionId === "__new__") onConnectNew();
         else void submit(result ? { action: "complete" } : { action: "start" });
       }}>
-        {busy ? "Checking…" : connectionId === "__new__" ? "Connect new account" : result ? "I’ve connected it" : "Continue"}
+        {busy ? t("loc.g66.checking") : connectionId === "__new__" ? t("loc.g66.connectNewAccount") : result ? t("loc.g66.iveConnectedIt") : t("loc.g66.continue")}
       </Button>
       </div>
     </div>

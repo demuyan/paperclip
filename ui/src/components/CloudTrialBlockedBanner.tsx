@@ -1,3 +1,4 @@
+import { t } from "@/i18n";
 import { ArrowRight, Sparkles } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import type {
@@ -30,18 +31,22 @@ export function CloudTrialBlockedBanner({
   const heldCount = heldIssues.length;
 
   const title = isWorkRequiresModel
-    ? "Connect a model to run tasks and keep chatting"
-    : "Connect a model to keep chatting";
+    ? t("loc.g11.connectModelToRunTasksTitle")
+    : t("loc.g11.connectModelToChatTitle");
 
   const description = !canMigrate
-    ? "Ask a company administrator to connect a model provider before agents can continue."
+    ? t("loc.g11.connectModelAdminRequired")
     : isWorkRequiresModel
       ? heldCount === 1
-        ? `${heldIssues[0]?.identifier ? `${heldIssues[0].identifier} (${heldIssues[0].title})` : heldIssues[0]?.title || "Your subtask"} is waiting to run once you connect a model provider.`
+        ? t("loc.g11.subtaskWaitingToRun", {
+            task: heldIssues[0]?.identifier
+              ? `${heldIssues[0].identifier} (${heldIssues[0].title})`
+              : heldIssues[0]?.title || t("loc.g11.yourSubtask"),
+          })
         : heldCount > 1
-          ? `${heldCount} tasks are waiting to run once you connect a model provider.`
-          : "Connect a model provider to run waiting tasks and resume chatting."
-      : "Connect a model provider to continue chatting with your agents.";
+          ? t("loc.g11.tasksWaitingToRun", { count: heldCount })
+          : t("loc.g11.connectModelToRunWaitingTasks")
+      : t("loc.g11.connectModelToContinueChatting");
 
   return (
     <div
@@ -68,7 +73,7 @@ export function CloudTrialBlockedBanner({
           onClick={onConnect}
           className="shrink-0"
         >
-          Connect a model
+          {t("loc.g11.connectModel")}
           <ArrowRight className="ml-1.5 size-3.5" aria-hidden="true" />
         </Button>
       )}

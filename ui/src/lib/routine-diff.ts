@@ -9,6 +9,7 @@ import type {
 } from "@paperclipai/shared";
 import type { DiffRow } from "@/lib/line-diff";
 import type { TaskChatDiffLine } from "@/components/task-chat/task-chat-model";
+import { t } from "@/i18n";
 
 export type RoutineFieldChangeKind =
   | "schedule"
@@ -64,13 +65,13 @@ function readLookup(id: string | null | undefined, lookup: NameLookup | undefine
 }
 
 export function resolveAgentName(agentId: string | null, lookup?: NameLookup): string {
-  if (!agentId) return "Unassigned";
-  return readLookup(agentId, lookup) ?? "Unknown agent";
+  if (!agentId) return t("loc.g61.unassigned");
+  return readLookup(agentId, lookup) ?? t("loc.g61.unknownAgent");
 }
 
 export function resolveProjectName(projectId: string | null, lookup?: NameLookup): string {
-  if (!projectId) return "No project";
-  return readLookup(projectId, lookup) ?? "Unknown project";
+  if (!projectId) return t("loc.g61.noProject");
+  return readLookup(projectId, lookup) ?? t("loc.g61.unknownProject");
 }
 
 export function formatRoutineStatusLabel(status: string): string {
@@ -93,18 +94,18 @@ export function formatCronCadence(cronExpression: string | null | undefined, tim
   const tzSuffix = timezone && timezone !== "UTC" ? ` ${timezone.split("/").pop()?.replaceAll("_", " ") ?? timezone}` : timezone === "UTC" ? " UTC" : "";
 
   if (dom === "*" && mon === "*" && dow === "*") {
-    if (min === "*" && hour === "*") return "Every minute";
+    if (min === "*" && hour === "*") return t("loc.g61.cadenceEveryMinute");
     const everyMin = /^\*\/(\d+)$/.exec(min);
-    if (everyMin && hour === "*") return `Every ${everyMin[1]} minutes`;
-    if (min === "0" && hour === "*") return "Every hour";
+    if (everyMin && hour === "*") return t("loc.g61.cadenceEveryNMinutes", { minutes: everyMin[1] });
+    if (min === "0" && hour === "*") return t("loc.g61.cadenceEveryHour");
     const everyHour = /^\*\/(\d+)$/.exec(hour);
-    if (min === "0" && everyHour) return `Every ${everyHour[1]} hours`;
+    if (min === "0" && everyHour) return t("loc.g61.cadenceEveryNHours", { hours: everyHour[1] });
     if (/^\d+$/.test(min) && /^\d+$/.test(hour)) {
-      return `Daily at ${formatHourMinute(Number(hour), Number(min))}${tzSuffix}`;
+      return t("loc.g61.cadenceDailyAt", { time: `${formatHourMinute(Number(hour), Number(min))}${tzSuffix}` });
     }
   }
   if (dom === "*" && mon === "*" && dow === "1-5" && /^\d+$/.test(min) && /^\d+$/.test(hour)) {
-    return `Weekdays at ${formatHourMinute(Number(hour), Number(min))}${tzSuffix}`;
+    return t("loc.g61.cadenceWeekdaysAt", { time: `${formatHourMinute(Number(hour), Number(min))}${tzSuffix}` });
   }
   return [cronExpression.trim(), timezone].filter(Boolean).join(" · ");
 }
@@ -120,10 +121,12 @@ export function summarizeTriggerSnapshot(trigger: RoutineRevisionSnapshotTrigger
     return [trigger.cronExpression, trigger.timezone].filter(Boolean).join(" · ");
   }
   if (trigger.kind === "webhook") {
-    const replay = trigger.replayWindowSec != null ? `replay ${trigger.replayWindowSec}s` : "";
+    const replay = trigger.replayWindowSec != null
+      ? t("loc.g61.webhookReplayWindow", { seconds: trigger.replayWindowSec })
+      : "";
     return [trigger.signingMode, replay].filter(Boolean).join(" · ");
   }
-  if (trigger.kind === "heartbeat") return "Standing check on each wake-up";
+  if (trigger.kind === "heartbeat") return t("loc.g61.standingCheckEachWakeup");
   return "API";
 }
 
@@ -133,7 +136,7 @@ export function formatVariableDefault(variable: RoutineVariable): string {
 }
 
 export function summarizeVariables(variables: readonly RoutineVariable[]): string {
-  if (variables.length === 0) return "(none)";
+  if (variables.length === 0) return t("loc.g61.noneParens");
   return variables
     .map((variable) => `${variable.name}=${formatVariableDefault(variable)}`)
     .join(", ");
@@ -161,12 +164,12 @@ export function asSecretRef(binding: EnvBinding): EnvSecretRefBinding | null {
 }
 
 function formatVersionSelector(version: SecretVersionSelector | undefined): string {
-  if (version == null || version === "latest") return "latest";
+  if (version == null || version === "latest") return t("loc.g61.versionLatest");
   return `v${version}`;
 }
 
 export function describeSecretRef(ref: EnvSecretRefBinding, secrets?: NameLookup): string {
-  const name = readLookup(ref.secretId, secrets) ?? "<missing-secret>";
+  const name = readLookup(ref.secretId, secrets) ?? t("loc.g61.missingSecret");
   return `${name} ${formatVersionSelector(ref.version)}`;
 }
 
@@ -174,16 +177,18 @@ export function describeEnvBinding(binding: EnvBinding | undefined, secrets?: Na
   if (binding === undefined) return "—";
   const ref = asSecretRef(binding);
   if (ref) return `secret_ref → ${describeSecretRef(ref, secrets)}`;
-  return "plain (set)";
+  return t("loc.g61.plainSet");
 }
 
 export function summarizeEnv(env: RoutineEnvConfig | null): string {
   const entries = Object.entries(normalizeEnv(env));
   if (entries.length === 0) return "";
   const secretCount = entries.filter(([, binding]) => envBindingKind(binding) === "secret_ref").length;
-  const keyLabel = entries.length === 1 ? "key" : "keys";
-  if (secretCount === 0) return `${entries.length} ${keyLabel}`;
-  return `${entries.length} ${keyLabel} (${secretCount} secret ${secretCount === 1 ? "ref" : "refs"})`;
+  const keys = entries.length === 1
+    ? t("loc.g61.envKeyCountOne", { count: entries.length })
+    : t("loc.g61.envKeyCountMany", { count: entries.length });
+  if (secretCount === 0) return keys;
+  return t("loc.g61.envSummaryWithSecrets", { keys, secrets: secretCount });
 }
 
 export function summarizeEnvDiffCounts(
@@ -216,9 +221,9 @@ export function summarizeEnvDiffCounts(
 
 export function formatEnvDiffCounts(counts: EnvDiffCounts): string {
   const parts: string[] = [];
-  if (counts.added > 0) parts.push(`${counts.added} ${counts.added === 1 ? "key" : "keys"} added`);
-  if (counts.removed > 0) parts.push(`${counts.removed} ${counts.removed === 1 ? "key" : "keys"} removed`);
-  if (counts.changed > 0) parts.push(`${counts.changed} ${counts.changed === 1 ? "key" : "keys"} changed`);
+  if (counts.added > 0) parts.push(t(counts.added === 1 ? "loc.g61.envDiffAddedOne" : "loc.g61.envDiffAddedMany", { count: counts.added }));
+  if (counts.removed > 0) parts.push(t(counts.removed === 1 ? "loc.g61.envDiffRemovedOne" : "loc.g61.envDiffRemovedMany", { count: counts.removed }));
+  if (counts.changed > 0) parts.push(t(counts.changed === 1 ? "loc.g61.envDiffChangedOne" : "loc.g61.envDiffChangedMany", { count: counts.changed }));
   return parts.join(", ");
 }
 
@@ -240,16 +245,14 @@ export function collectRoutineRestoreWarnings(
   const warnings: string[] = [];
   const recreatedWebhooks = collectWebhookTriggerDifferences(target, current);
   for (const label of recreatedWebhooks) {
-    warnings.push(
-      `Webhook trigger "${label}" will be recreated with a new URL and signing secret.`,
-    );
+    warnings.push(t("loc.g61.webhookRecreatedWarning", { label }));
   }
   const envCounts = summarizeEnvDiffCounts(
     current.snapshot.routine.env ?? null,
     target.snapshot.routine.env ?? null,
   );
   if (envCounts.total > 0) {
-    warnings.push(`Routine environment bindings will revert (${formatEnvDiffCounts(envCounts)}).`);
+    warnings.push(t("loc.g61.envBindingsRevertWarning", { changes: formatEnvDiffCounts(envCounts) }));
   }
   return warnings;
 }
@@ -272,7 +275,7 @@ export function computeRoutineFieldChanges(
   if (oldRoutine.title !== newRoutine.title) {
     changes.push({
       key: "title",
-      label: "Title",
+      get label() { return t("loc.g61.fieldTitle"); },
       kind: "title",
       before: oldRoutine.title,
       after: newRoutine.title,
@@ -281,7 +284,7 @@ export function computeRoutineFieldChanges(
   if (oldRoutine.status !== newRoutine.status) {
     changes.push({
       key: "status",
-      label: "Status",
+      get label() { return t("loc.g61.fieldStatus"); },
       kind: "status",
       before: formatRoutineStatusLabel(oldRoutine.status),
       after: formatRoutineStatusLabel(newRoutine.status),
@@ -290,7 +293,7 @@ export function computeRoutineFieldChanges(
   if (oldRoutine.priority !== newRoutine.priority) {
     changes.push({
       key: "priority",
-      label: "Priority",
+      get label() { return t("loc.g61.fieldPriority"); },
       kind: "priority",
       before: formatRoutineStatusLabel(oldRoutine.priority),
       after: formatRoutineStatusLabel(newRoutine.priority),
@@ -299,7 +302,7 @@ export function computeRoutineFieldChanges(
   if (oldRoutine.assigneeAgentId !== newRoutine.assigneeAgentId) {
     changes.push({
       key: "assigneeAgentId",
-      label: "Assignee",
+      get label() { return t("loc.g61.fieldAssignee"); },
       kind: "assignee",
       before: resolveAgentName(oldRoutine.assigneeAgentId, lookups.agents),
       after: resolveAgentName(newRoutine.assigneeAgentId, lookups.agents),
@@ -308,7 +311,7 @@ export function computeRoutineFieldChanges(
   if (oldRoutine.projectId !== newRoutine.projectId) {
     changes.push({
       key: "projectId",
-      label: "Project",
+      get label() { return t("loc.g61.fieldProject"); },
       kind: "project",
       before: resolveProjectName(oldRoutine.projectId, lookups.projects),
       after: resolveProjectName(newRoutine.projectId, lookups.projects),
@@ -317,7 +320,7 @@ export function computeRoutineFieldChanges(
   if (oldRoutine.concurrencyPolicy !== newRoutine.concurrencyPolicy) {
     changes.push({
       key: "concurrencyPolicy",
-      label: "Concurrency",
+      get label() { return t("loc.g61.fieldConcurrency"); },
       kind: "status",
       before: oldRoutine.concurrencyPolicy.replaceAll("_", " "),
       after: newRoutine.concurrencyPolicy.replaceAll("_", " "),
@@ -326,7 +329,7 @@ export function computeRoutineFieldChanges(
   if (oldRoutine.catchUpPolicy !== newRoutine.catchUpPolicy) {
     changes.push({
       key: "catchUpPolicy",
-      label: "Catch-up",
+      get label() { return t("loc.g61.fieldCatchUp"); },
       kind: "status",
       before: oldRoutine.catchUpPolicy.replaceAll("_", " "),
       after: newRoutine.catchUpPolicy.replaceAll("_", " "),
@@ -337,7 +340,7 @@ export function computeRoutineFieldChanges(
   if (oldActivityGatePolicy !== newActivityGatePolicy) {
     changes.push({
       key: "activityGatePolicy",
-      label: "Activity gate",
+      get label() { return t("loc.g61.fieldActivityGate"); },
       kind: "status",
       before: oldActivityGatePolicy.replaceAll("_", " "),
       after: newActivityGatePolicy.replaceAll("_", " "),
@@ -348,7 +351,7 @@ export function computeRoutineFieldChanges(
   if (oldActivityGateScope !== newActivityGateScope) {
     changes.push({
       key: "activityGateScope",
-      label: "Activity gate scope",
+      get label() { return t("loc.g61.fieldActivityGateScope"); },
       kind: "status",
       before: oldActivityGateScope.replaceAll("_", " "),
       after: newActivityGateScope.replaceAll("_", " "),
@@ -357,36 +360,36 @@ export function computeRoutineFieldChanges(
   if (oldRoutine.goalId !== newRoutine.goalId) {
     changes.push({
       key: "goalId",
-      label: "Goal",
+      get label() { return t("loc.g61.fieldGoal"); },
       kind: "project",
-      before: oldRoutine.goalId ?? "None",
-      after: newRoutine.goalId ?? "None",
+      before: oldRoutine.goalId ?? t("loc.g61.noneValue"),
+      after: newRoutine.goalId ?? t("loc.g61.noneValue"),
       mono: Boolean(oldRoutine.goalId || newRoutine.goalId),
     });
   }
   if (oldRoutine.parentIssueId !== newRoutine.parentIssueId) {
     changes.push({
       key: "parentIssueId",
-      label: "Parent issue",
+      get label() { return t("loc.g61.fieldParentIssue"); },
       kind: "project",
-      before: oldRoutine.parentIssueId ?? "None",
-      after: newRoutine.parentIssueId ?? "None",
+      before: oldRoutine.parentIssueId ?? t("loc.g61.noneValue"),
+      after: newRoutine.parentIssueId ?? t("loc.g61.noneValue"),
       mono: Boolean(oldRoutine.parentIssueId || newRoutine.parentIssueId),
     });
   }
   if (oldRoutine.responsibleUserId !== newRoutine.responsibleUserId) {
     changes.push({
       key: "responsibleUserId",
-      label: "Responsible person",
+      get label() { return t("loc.g61.fieldResponsiblePerson"); },
       kind: "assignee",
-      before: oldRoutine.responsibleUserId ?? "None",
-      after: newRoutine.responsibleUserId ?? "None",
+      before: oldRoutine.responsibleUserId ?? t("loc.g61.noneValue"),
+      after: newRoutine.responsibleUserId ?? t("loc.g61.noneValue"),
     });
   }
   if (JSON.stringify(oldRoutine.variables) !== JSON.stringify(newRoutine.variables)) {
     changes.push({
       key: "variables",
-      label: "Variables",
+      get label() { return t("loc.g61.fieldVariables"); },
       kind: "variables",
       before: summarizeVariables(oldRoutine.variables),
       after: summarizeVariables(newRoutine.variables),
@@ -406,10 +409,10 @@ export function computeRoutineFieldChanges(
     if (inNew && !inOld) {
       changes.push({
         key: `env:${key}`,
-        label: `Env (${key})`,
+        get label() { return t("loc.g61.envFieldLabel", { key }); },
         kind: "secrets",
         before: null,
-        after: `Added · ${describeEnvBinding(newBinding, lookups.secrets)}`,
+        get after() { return t("loc.g61.addedWithValue", { value: describeEnvBinding(newBinding, lookups.secrets) }); },
         mono: true,
       });
       continue;
@@ -417,10 +420,10 @@ export function computeRoutineFieldChanges(
     if (!inNew && inOld) {
       changes.push({
         key: `env:${key}`,
-        label: `Env (${key})`,
+        get label() { return t("loc.g61.envFieldLabel", { key }); },
         kind: "secrets",
         before: describeEnvBinding(oldBinding, lookups.secrets),
-        after: "Removed",
+        get after() { return t("loc.g61.removed"); },
         mono: true,
       });
       continue;
@@ -431,17 +434,17 @@ export function computeRoutineFieldChanges(
     if (oldKind === "plain" && newKind === "plain") {
       changes.push({
         key: `env:${key}`,
-        label: `Env (${key})`,
+        get label() { return t("loc.g61.envFieldLabel", { key }); },
         kind: "secrets",
-        before: "plain (set)",
-        after: "plain (changed)",
+        get before() { return t("loc.g61.plainSet"); },
+        after: t("loc.g61.plainChanged"),
         mono: true,
       });
       continue;
     }
     changes.push({
       key: `env:${key}`,
-      label: `Env (${key})`,
+      get label() { return t("loc.g61.envFieldLabel", { key }); },
       kind: "secrets",
       before: describeEnvBinding(oldBinding, lookups.secrets),
       after: describeEnvBinding(newBinding, lookups.secrets),
@@ -461,23 +464,26 @@ export function computeRoutineFieldChanges(
       const isSchedule = pair.old.kind === "schedule";
       changes.push({
         key: `trigger:${id}`,
-        label: isSchedule ? "Schedule" : `Trigger`,
+        label: isSchedule ? t("loc.g61.fieldSchedule") : t("loc.g61.fieldTrigger"),
         kind: isSchedule ? "schedule" : "triggers",
         before: isSchedule
           ? formatCronCadence(pair.old.cronExpression, pair.old.timezone) ?? summarizeTriggerSnapshot(pair.old)
           : `${pair.old.label ?? pair.old.kind} (${summarizeTriggerSnapshot(pair.old)})`,
-        after: "Removed",
+        get after() { return t("loc.g61.removed"); },
       });
     } else if (!pair.old && pair.next) {
       const isSchedule = pair.next.kind === "schedule";
       changes.push({
         key: `trigger:${id}`,
-        label: isSchedule ? "Schedule" : "Trigger",
+        label: isSchedule ? t("loc.g61.fieldSchedule") : t("loc.g61.fieldTrigger"),
         kind: isSchedule ? "schedule" : "triggers",
         before: null,
         after: isSchedule
           ? formatCronCadence(pair.next.cronExpression, pair.next.timezone) ?? summarizeTriggerSnapshot(pair.next)
-          : `Added ${pair.next.label ?? pair.next.kind} (${summarizeTriggerSnapshot(pair.next)})`,
+          : t("loc.g61.triggerAddedWithSummary", {
+            label: pair.next.label ?? pair.next.kind,
+            summary: summarizeTriggerSnapshot(pair.next),
+          }),
         ...(isSchedule && pair.next.cronExpression ? { detail: pair.next.cronExpression } : {}),
       });
     } else if (pair.old && pair.next) {
@@ -494,10 +500,22 @@ export function computeRoutineFieldChanges(
         const statusChanged = pair.old.enabled !== pair.next.enabled;
         changes.push({
           key: `trigger:${id}`,
-          label: isSchedule ? "Schedule" : `Trigger (${pair.next.label ?? pair.next.kind})`,
+          label: isSchedule
+            ? t("loc.g61.fieldSchedule")
+            : t("loc.g61.triggerWithName", { name: pair.next.label ?? pair.next.kind }),
           kind: isSchedule ? "schedule" : "triggers",
-          before: statusChanged ? `${oldText} (${pair.old.enabled ? "enabled" : "disabled"})` : oldText,
-          after: statusChanged ? `${newText} (${pair.next.enabled ? "enabled" : "disabled"})` : newText,
+          before: statusChanged
+            ? t("loc.g61.triggerWithState", {
+              text: oldText,
+              state: pair.old.enabled ? t("loc.g61.enabled") : t("loc.g61.disabled"),
+            })
+            : oldText,
+          after: statusChanged
+            ? t("loc.g61.triggerWithState", {
+              text: newText,
+              state: pair.next.enabled ? t("loc.g61.enabled") : t("loc.g61.disabled"),
+            })
+            : newText,
           ...(isSchedule && pair.next.cronExpression ? { detail: pair.next.cronExpression } : {}),
         });
       }
@@ -525,24 +543,24 @@ export function computeRoutineHistoryFieldChanges(
       changes.push({ field: label, oldValue: transform(oldVal), newValue: transform(newVal) });
     }
   };
-  compareScalar("Title", oldRoutine.title, newRoutine.title);
-  compareScalar("Priority", oldRoutine.priority, newRoutine.priority);
+  compareScalar(t("loc.g61.fieldTitle"), oldRoutine.title, newRoutine.title);
+  compareScalar(t("loc.g61.fieldPriority"), oldRoutine.priority, newRoutine.priority);
   compareScalar(
-    "Default agent",
+    t("loc.g61.fieldDefaultAgent"),
     resolveAgentName(oldRoutine.assigneeAgentId, lookups.agents),
     resolveAgentName(newRoutine.assigneeAgentId, lookups.agents),
   );
   compareScalar(
-    "Project",
+    t("loc.g61.fieldProject"),
     resolveProjectName(oldRoutine.projectId, lookups.projects),
     resolveProjectName(newRoutine.projectId, lookups.projects),
   );
-  compareScalar("Concurrency", oldRoutine.concurrencyPolicy, newRoutine.concurrencyPolicy);
-  compareScalar("Catch-up", oldRoutine.catchUpPolicy, newRoutine.catchUpPolicy);
-  compareScalar("Status", oldRoutine.status, newRoutine.status);
+  compareScalar(t("loc.g61.fieldConcurrency"), oldRoutine.concurrencyPolicy, newRoutine.concurrencyPolicy);
+  compareScalar(t("loc.g61.fieldCatchUp"), oldRoutine.catchUpPolicy, newRoutine.catchUpPolicy);
+  compareScalar(t("loc.g61.fieldStatus"), oldRoutine.status, newRoutine.status);
   if (JSON.stringify(oldRoutine.variables) !== JSON.stringify(newRoutine.variables)) {
     changes.push({
-      field: "Variables",
+      get field() { return t("loc.g61.fieldVariables"); },
       oldValue: summarizeVariables(oldRoutine.variables),
       newValue: summarizeVariables(newRoutine.variables),
     });
@@ -557,11 +575,11 @@ export function computeRoutineHistoryFieldChanges(
     const inOld = key in oldRec;
     const inNew = key in newRec;
     if (inNew && !inOld) {
-      changes.push({ field: `Env added (${key})`, oldValue: "—", newValue: describeEnvBinding(newBinding, lookups.secrets) });
+      changes.push({ get field() { return t("loc.g61.historyEnvAdded", { key }); }, oldValue: "—", newValue: describeEnvBinding(newBinding, lookups.secrets) });
       continue;
     }
     if (!inNew && inOld) {
-      changes.push({ field: `Env removed (${key})`, oldValue: describeEnvBinding(oldBinding, lookups.secrets), newValue: "—" });
+      changes.push({ get field() { return t("loc.g61.historyEnvRemoved", { key }); }, oldValue: describeEnvBinding(oldBinding, lookups.secrets), newValue: "—" });
       continue;
     }
     if (JSON.stringify(oldBinding) === JSON.stringify(newBinding)) continue;
@@ -569,7 +587,7 @@ export function computeRoutineHistoryFieldChanges(
     const newKind = envBindingKind(newBinding);
     if (oldKind !== newKind) {
       changes.push({
-        field: `Env ${key} binding kind`,
+        get field() { return t("loc.g61.historyEnvBindingKind", { key }); },
         oldValue: describeEnvBinding(oldBinding, lookups.secrets),
         newValue: describeEnvBinding(newBinding, lookups.secrets),
       });
@@ -580,20 +598,24 @@ export function computeRoutineHistoryFieldChanges(
       const newRef = asSecretRef(newBinding)!;
       if (oldRef.secretId !== newRef.secretId) {
         changes.push({
-          field: `Env ${key} secret`,
+          get field() { return t("loc.g61.historyEnvSecret", { key }); },
           oldValue: describeEnvBinding(oldBinding, lookups.secrets),
           newValue: describeEnvBinding(newBinding, lookups.secrets),
         });
         continue;
       }
       changes.push({
-        field: `Env ${key} version`,
+        get field() { return t("loc.g61.historyEnvVersion", { key }); },
         oldValue: describeSecretRef(oldRef, lookups.secrets),
         newValue: describeSecretRef(newRef, lookups.secrets),
       });
       continue;
     }
-    changes.push({ field: `Env ${key} value`, oldValue: "plain (set)", newValue: "plain (changed)" });
+    changes.push({
+      get field() { return t("loc.g61.historyEnvValue", { key }); },
+      oldValue: t("loc.g61.plainSet"),
+      get newValue() { return t("loc.g61.plainChanged"); },
+    });
   }
 
   const byId = new Map<string, { old?: RoutineRevisionSnapshotTriggerV1; next?: RoutineRevisionSnapshotTriggerV1 }>();
@@ -603,26 +625,34 @@ export function computeRoutineHistoryFieldChanges(
     byId.set(trigger.id, { ...existing, next: trigger });
   }
   for (const [, pair] of byId) {
-    if (pair.old && !pair.next) {
+    const oldTrigger = pair.old;
+    const nextTrigger = pair.next;
+    if (oldTrigger && !nextTrigger) {
       changes.push({
-        field: `Trigger removed (${pair.old.label ?? pair.old.kind})`,
-        oldValue: summarizeTriggerSnapshot(pair.old),
+        get field() { return t("loc.g61.historyTriggerRemoved", { label: oldTrigger.label ?? oldTrigger.kind }); },
+        oldValue: summarizeTriggerSnapshot(oldTrigger),
         newValue: null,
       });
-    } else if (!pair.old && pair.next) {
+    } else if (!oldTrigger && nextTrigger) {
       changes.push({
-        field: `Trigger added (${pair.next.label ?? pair.next.kind})`,
+        get field() { return t("loc.g61.historyTriggerAdded", { label: nextTrigger.label ?? nextTrigger.kind }); },
         oldValue: null,
-        newValue: summarizeTriggerSnapshot(pair.next),
+        newValue: summarizeTriggerSnapshot(nextTrigger),
       });
-    } else if (pair.old && pair.next) {
-      const oldSummary = summarizeTriggerSnapshot(pair.old);
-      const newSummary = summarizeTriggerSnapshot(pair.next);
-      if (oldSummary !== newSummary || pair.old.enabled !== pair.next.enabled) {
+    } else if (oldTrigger && nextTrigger) {
+      const oldSummary = summarizeTriggerSnapshot(oldTrigger);
+      const newSummary = summarizeTriggerSnapshot(nextTrigger);
+      if (oldSummary !== newSummary || oldTrigger.enabled !== nextTrigger.enabled) {
         changes.push({
-          field: `Trigger ${pair.next.label ?? pair.next.kind}`,
-          oldValue: `${oldSummary} (${pair.old.enabled ? "enabled" : "disabled"})`,
-          newValue: `${newSummary} (${pair.next.enabled ? "enabled" : "disabled"})`,
+          get field() { return t("loc.g61.triggerWithName", { name: nextTrigger.label ?? nextTrigger.kind }); },
+          oldValue: t("loc.g61.triggerWithState", {
+            text: oldSummary,
+            state: oldTrigger.enabled ? t("loc.g61.enabled") : t("loc.g61.disabled"),
+          }),
+          get newValue() { return t("loc.g61.triggerWithState", {
+            text: newSummary,
+            state: nextTrigger.enabled ? t("loc.g61.enabled") : t("loc.g61.disabled"),
+          }); },
         });
       }
     }

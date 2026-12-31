@@ -1,3 +1,4 @@
+import { t } from "@/i18n";
 import { uiRefresh, uiStyle } from "@/lib/ui-refresh";
 import { SkillsPageNavigation } from "@/components/skill-studio/SkillsNavigationTabs";
 import { interactionReadinessRefetchInterval } from "@/lib/issue-thread-interactions";
@@ -648,7 +649,7 @@ function StudioNewSkillPanel({
             id="skill-categories"
             value={categoryDraft}
             onChange={(event) => setCategoryDraft(event.target.value)}
-            placeholder="engineering, review, memory"
+            placeholder={t("loc.g72.categoryPlaceholder")}
           />
         </div>
       </section>

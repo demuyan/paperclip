@@ -2,6 +2,7 @@ import { useCallback, useRef, useState } from "react";
 import type { ToolOAuthStartResult } from "@paperclipai/shared";
 import { prepareOAuthNavigation, savePendingCloudHandoff } from "@/lib/oauthHandoff";
 import { Button } from "@/components/ui/button";
+import { t } from "@/i18n";
 
 /** Reserve during the click, before any request, and keep the connector page open. */
 export function useAuthorizationWindow() {
@@ -27,7 +28,7 @@ export function useAuthorizationWindow() {
       const target = await prepareOAuthNavigation(request);
       const destination = popup.current;
       if (target.kind === "reauthentication" && request.handoff) {
-        if (!destination || destination.closed) throw new Error("Allow a sign-in window and try again to refresh your account.");
+        if (!destination || destination.closed) throw new Error(t("loc.g56.allowSignInWindow"));
         const pendingHandoff = request.handoff.kind !== "paperclip_cloud"
           || request.handoff.handoffPath !== undefined
           || request.handoff.reauthPath !== undefined
@@ -45,7 +46,7 @@ export function useAuthorizationWindow() {
     } catch (error) { cancel(); throw error; }
   }, [cancel]);
   const fallback = fallbackUrl ? <Button variant="outline" asChild>
-    <a href={fallbackUrl} target="_blank" rel="noopener noreferrer">Open sign-in in a new tab</a>
+    <a href={fallbackUrl} target="_blank" rel="noopener noreferrer">{t("loc.g56.openSignInNewTab")}</a>
   </Button> : null;
   return { reserve, open, cancel, fallback, fallbackUrl, windowRef: popup };
 }

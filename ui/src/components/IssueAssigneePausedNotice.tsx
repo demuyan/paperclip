@@ -4,6 +4,7 @@ import { Link } from "@/lib/router";
 import { agentUrl } from "@/lib/utils";
 import { InlineBanner } from "./InlineBanner";
 import { Button } from "@/components/ui/button";
+import { t } from "@/i18n";
 
 function isTerminalIssueDisposition(issueStatus: string | undefined): boolean {
   return issueStatus === "done" || issueStatus === "cancelled";
@@ -40,22 +41,22 @@ export function IssueAssigneePausedNotice({
           compact
           title={
             <>
-              <span className="font-medium">{agent.name}</span> is still being set up.
+              <span className="font-medium">{agent.name}</span>{t("loc.g21.paused.isBeingSetUp")}
             </>
           }
           actions={
             stillPreparing ? undefined : (
               <Button size="sm" variant="outline" asChild>
                 <Link to={agentUrl(agent)} data-testid="issue-assignee-finish-setup">
-                  Finish setup
+                  {t("loc.g21.paused.finishSetup")}
                 </Link>
               </Button>
             )
           }
         >
           {stillPreparing
-            ? "Its computer is being prepared. Runs start automatically when setup finishes."
-            : "Its setup isn't finished yet. Finish setup to let it start runs."}
+            ? t("loc.g21.paused.computerBeingPrepared")
+            : t("loc.g21.paused.setupNotFinished")}
         </InlineBanner>
       </div>
     );
@@ -66,26 +67,26 @@ export function IssueAssigneePausedNotice({
 
   const title = isBudgetPause ? (
     <>
-      <span className="font-medium">{agent.name}</span> is paused (budget).
+      <span className="font-medium">{agent.name}</span>{t("loc.g21.paused.isPausedBudget")}
     </>
   ) : (
     <>
-      <span className="font-medium">{agent.name}</span> is paused.
+      <span className="font-medium">{agent.name}</span>{t("loc.g21.paused.isPaused")}
     </>
   );
 
   const body = isBudgetPause
-    ? "Messages won’t get a reply until this is resolved."
+    ? t("loc.g21.paused.budgetBody")
     : agent.pauseReason === "company_archived"
-      ? "Messages won’t get a reply while this company is archived."
+      ? t("loc.g21.paused.archivedBody")
       : agent.pauseReason === "import"
-        ? "Imported paused — resume to get replies."
-        : "Messages won’t get a reply until resumed.";
+        ? t("loc.g21.paused.importBody")
+        : t("loc.g21.paused.pausedBody");
 
   const actions = isBudgetPause ? (
     <Button size="sm" variant="outline" asChild>
       <Link to={`${agentUrl(agent)}/budgets`} data-testid="issue-assignee-paused-budget">
-        Review budget
+        {t("loc.g21.paused.reviewBudget")}
       </Link>
     </Button>
   ) : canResume ? (
@@ -96,7 +97,7 @@ export function IssueAssigneePausedNotice({
       disabled={resuming}
       data-testid="issue-assignee-paused-resume"
     >
-      {resuming ? "Resuming…" : "Resume agent"}
+      {resuming ? t("loc.g21.paused.resuming") : t("loc.g21.paused.resumeAgent")}
     </Button>
   ) : undefined;
 

@@ -11,6 +11,7 @@ import { ProjectRepositoryInput, repositoryOptionsKey } from "./ProjectRepositor
 import { Dialog, DialogContent, DialogTitle } from "./ui/dialog";
 import { Button } from "./ui/button";
 import { QueryErrorState, QueryPlaceholder, useQueryView } from "./QueryView";
+import { t } from "@/i18n";
 
 export function ProjectRepositories({ project }: { project: Project }) {
   const client = useQueryClient();
@@ -57,22 +58,22 @@ export function ProjectRepositories({ project }: { project: Project }) {
       setGitGrantId("");
     },
   });
-  return <section aria-label="Repositories" className="flex min-w-0 flex-col gap-4 py-4">
+  return <section aria-label={t("loc.g30.repositories")} className="flex min-w-0 flex-col gap-4 py-4">
     <ProjectRepositoryInput companyId={project.companyId} selected={current} onChange={(repos) => { setDraft(repos); setGitGrantId(""); save.reset(); }}
       defaultId={shownDefaultId} onDefaultChange={(id) => { setDefaultDraft(id); save.reset(); }} onConnect={() => setConnecting(true)} disabled={save.isPending} />
-    {dirty && needsBackgroundAccess && (authorizationView.kind === "loading" || authorizationView.kind === "reconnecting") && <QueryPlaceholder size="inline" label="Checking GitHub access" />}
-    {dirty && needsBackgroundAccess && authorizationView.kind === "error" && <QueryErrorState size="inline" error={authorizationView.error} action="check GitHub access" onRetry={authorizationView.retry} retrying={authorizationView.isFetching} />}
+    {dirty && needsBackgroundAccess && (authorizationView.kind === "loading" || authorizationView.kind === "reconnecting") && <QueryPlaceholder size="inline" label={t("loc.g30.checkingGitHubAccess")} />}
+    {dirty && needsBackgroundAccess && authorizationView.kind === "error" && <QueryErrorState size="inline" error={authorizationView.error} action={t("loc.g30.checkGitHubAccessAction")} onRetry={authorizationView.retry} retrying={authorizationView.isFetching} />}
     {dirty && needsGitConsent && <ProjectGitConnectionChoice companyId={project.companyId} value={gitGrantId} onChange={setGitGrantId} onConnect={() => setConnecting(true)}
       repositoryIds={current.filter(repo => repo.private).map(repo => repo.id)} disabled={save.isPending} />}
     {project.workspaces.filter((workspace) => workspace.repoUrl && !workspace.metadata?.githubRepositoryId).map((workspace) => <LegacyProjectRepository key={workspace.id} workspace={workspace} projectRef={project.urlKey} />)}
     <div className="flex flex-wrap items-center justify-end gap-2 border-t border-border pt-4">
       {save.status === "error" && <p role="alert" className="mr-auto text-sm text-destructive">{describeError(save.error).body}</p>}
-      {save.isSuccess && <span role="status" className="mr-auto text-sm text-muted-foreground">Changes saved</span>}
-      {dirty && <Button type="button" variant="ghost" disabled={save.isPending} onClick={() => { setDraft(null); setDefaultDraft(null); save.reset(); }}>Discard changes</Button>}
-      <Button type="button" disabled={!dirty || save.isPending || (needsBackgroundAccess && !authorizationReady) || (needsGitConsent && !gitGrantId)} onClick={() => save.mutate()}>{save.isPending ? "Saving…" : "Save changes"}</Button>
+      {save.isSuccess && <span role="status" className="mr-auto text-sm text-muted-foreground">{t("loc.g30.changesSaved")}</span>}
+      {dirty && <Button type="button" variant="ghost" disabled={save.isPending} onClick={() => { setDraft(null); setDefaultDraft(null); save.reset(); }}>{t("loc.g30.discardChanges")}</Button>}
+      <Button type="button" disabled={!dirty || save.isPending || (needsBackgroundAccess && !authorizationReady) || (needsGitConsent && !gitGrantId)} onClick={() => save.mutate()}>{save.isPending ? t("loc.g30.saving") : t("loc.g30.saveChanges")}</Button>
     </div>
     <Dialog open={connecting} onOpenChange={setConnecting}><DialogContent showCloseButton={false} aria-describedby={undefined} className="max-h-(--sz-calc-18) overflow-y-auto sm:max-w-2xl">
-      <DialogTitle className="sr-only">Connect GitHub</DialogTitle>
+      <DialogTitle className="sr-only">{t("loc.g30.connectGitHub")}</DialogTitle>
       <ConnectionSetupFlow host="dialog" serviceSlug="github" forceNewConnection onCancel={() => setConnecting(false)} onComplete={() => {
         void client.invalidateQueries({ queryKey: repositoryOptionsKey(project.companyId) });
         void client.invalidateQueries({ queryKey: ["project-git-authorization-options", project.companyId] });

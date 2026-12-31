@@ -1,5 +1,6 @@
 import { queryOptions } from "@tanstack/react-query";
 import { accessApi } from "@/api/access";
+import { t } from "@/i18n";
 import { queryKeys } from "@/lib/queryKeys";
 
 export const COMPANY_USER_DIRECTORY_STALE_TIME_MS = 2 * 60_000;
@@ -12,7 +13,7 @@ export function companyUserDirectoryQueryOptions(
     queryKey: queryKeys.access.companyUserDirectory(companyId ?? ""),
     queryFn: ({ signal }) => {
       if (!companyId) {
-        throw new Error("companyId is required to load company user directory");
+        throw new Error(t("loc.g59.companyIdRequiredForUserDirectory"));
       }
       return accessApi.listUserDirectory(companyId, { signal });
     },

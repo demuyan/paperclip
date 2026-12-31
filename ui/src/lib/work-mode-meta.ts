@@ -1,3 +1,4 @@
+import { t } from "@/i18n";
 import { brandChipBadge } from "./status-colors";
 import { uiStyle } from "./ui-refresh";
 import type { IssueWorkMode } from "@paperclipai/shared";
@@ -47,21 +48,21 @@ export function workModeMetaList(): WorkModeMeta[] {
   return [
     {
       value: "standard",
-      label: "Auto mode",
+      get label() { return t("loc.g63.autoMode"); },
       icon: Hammer,
       tone: "neutral",
       classes: STANDARD_CLASSES,
     },
     {
       value: "planning",
-      label: "Plan mode",
+      get label() { return t("loc.g63.planMode"); },
       icon: ClipboardList,
       tone: "planning",
       classes: PLANNING_CLASSES,
     },
     {
       value: "ask",
-      label: "Ask mode",
+      get label() { return t("loc.g63.askMode"); },
       icon: MessageCircleQuestion,
       tone: "ask",
       classes: ASK_CLASSES,
@@ -82,10 +83,10 @@ export function nextWorkMode(mode: IssueWorkMode): IssueWorkMode {
 
 export function titleForPendingWorkMode(mode: IssueWorkMode): string {
   if (mode === "ask") {
-    return "Ask mode for this submission. Click to change. The responsible will answer in this thread; no implementation work.";
+    return t("loc.g63.askModePendingTitle");
   }
   if (mode === "planning") {
-    return "Plan mode is on for this submission. Click to change.";
+    return t("loc.g63.planModePendingTitle");
   }
-  return "Auto mode for this submission. Click to change.";
+  return t("loc.g63.autoModePendingTitle");
 }

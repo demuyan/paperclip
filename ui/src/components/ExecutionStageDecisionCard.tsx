@@ -1,4 +1,5 @@
 import { useEffect, useId, useRef, useState, type Ref } from "react";
+import { t } from "@/i18n";
 import { CheckCircle2, Loader2 } from "lucide-react";
 import type { Issue } from "@paperclipai/shared";
 import {
@@ -58,6 +59,9 @@ export function ExecutionStageDecisionCard({
   const locked = submittedStageKey === stageKey;
   const isApproval = pendingStage.stageType === "approval";
   const compact = variant === "compact";
+  const requiredTitle = isApproval
+    ? t("loc.g16.executionStage.approvalRequired")
+    : t("loc.g16.executionStage.reviewRequired");
 
   const handleSubmit = async (decision: "approve" | "request_changes") => {
     if (noteEmpty || inFlightStageKeyRef.current === stageKey || submittedStageKey === stageKey) {
@@ -91,7 +95,7 @@ export function ExecutionStageDecisionCard({
 
   return (
     <section
-      aria-label={isApproval ? "Approval required" : "Review required"}
+      aria-label={requiredTitle}
       data-testid="execution-stage-decision-card"
       data-stage-id={pendingStage.stageId}
       className={cn(
@@ -106,26 +110,26 @@ export function ExecutionStageDecisionCard({
         <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-muted-foreground" aria-hidden="true" />
         <div className="min-w-0 space-y-0.5">
           <p className="text-sm font-medium leading-tight text-foreground">
-            {isApproval ? "Approval required" : "Review required"}
+            {requiredTitle}
           </p>
           <p className="text-xs leading-snug text-muted-foreground">
             {pendingStage.canRequestChanges
-              ? "Add a decision note to record your approval or request changes."
-              : "Add a decision note to record your approval."}
+              ? t("loc.g16.executionStage.noteDescriptionCanRequest")
+              : t("loc.g16.executionStage.noteDescriptionApprove")}
           </p>
         </div>
       </div>
 
       <div className="flex flex-col gap-1.5">
         <label htmlFor={noteId} className="sr-only">
-          Decision note
+          {t("loc.g16.executionStage.decisionNote")}
         </label>
         <Textarea
           ref={noteRef}
           id={noteId}
           value={note}
           onChange={(event) => setNote(event.target.value)}
-          placeholder="Add your decision note…"
+          placeholder={t("loc.g16.executionStage.decisionNotePlaceholder")}
           className={cn(
             "text-base sm:text-sm",
             compact ? "min-h-14" : "min-h-16",
@@ -142,28 +146,28 @@ export function ExecutionStageDecisionCard({
             variant="outline"
             size="sm"
             disabled={locked || noteEmpty}
-            title={noteEmpty ? "Add a decision note to request changes" : undefined}
+            title={noteEmpty ? t("loc.g16.executionStage.noteToRequestChanges") : undefined}
             onClick={() => void handleSubmit("request_changes")}
             data-testid="execution-stage-request-changes"
           >
             {submittingAction === "request_changes" ? (
               <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />
             ) : null}
-            Request changes
+            {t("loc.g16.executionStage.requestChanges")}
           </Button>
         ) : null}
         <Button
           type="button"
           size="sm"
           disabled={locked || noteEmpty}
-          title={noteEmpty ? "Add a decision note to approve" : undefined}
+          title={noteEmpty ? t("loc.g16.executionStage.noteToApprove") : undefined}
           onClick={() => void handleSubmit("approve")}
           data-testid="execution-stage-approve"
         >
           {submittingAction === "approve" ? (
             <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />
           ) : null}
-          Approve
+          {t("loc.g16.executionStage.approve")}
         </Button>
       </DecisionCardFooter>
     </section>

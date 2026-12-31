@@ -1,3 +1,4 @@
+import { t } from "@/i18n";
 import { uiStyle } from "@/lib/ui-refresh";
 import { brandChipBadge } from "../lib/status-colors";
 import { AgentAvatar } from "./AgentAvatar";
@@ -111,7 +112,7 @@ const TOAST_MARKDOWN_COMPONENTS: Components = {
     <div
       className="paperclip-markdown-table-scroll max-w-full overflow-x-auto"
       role="region"
-      aria-label="Scrollable table"
+      aria-label={t("loc.g49.scrollableTable")}
       tabIndex={0}
     >
       <table {...tableProps}>{tableChildren}</table>
@@ -119,7 +120,7 @@ const TOAST_MARKDOWN_COMPONENTS: Components = {
   ),
   img: ({ src, alt, title }) => (
     <span data-markdown-image-reference title={title}>
-      Image: {alt || "Untitled image"}
+      {t("loc.g49.imageLabel")} {alt || t("loc.g49.untitledImage")}
       {src ? ` (${src})` : ""}
     </span>
   ),
@@ -246,7 +247,7 @@ function AnimatedToast({
             {actorAvatar}
             <button
               type="button"
-              aria-label="Dismiss notification"
+              aria-label={t("loc.g49.dismissNotification")}
               onClick={() => onDismiss(toast.id)}
               className={`shrink-0 rounded p-1 ${uiStyle("opacity-50 hover:bg-black/10 hover:opacity-100 dark:hover:bg-white/10", "hover:bg-current/10")}`}
             >
@@ -256,7 +257,7 @@ function AnimatedToast({
         ) : (
           <button
             type="button"
-            aria-label="Dismiss notification"
+            aria-label={t("loc.g49.dismissNotification")}
             onClick={() => onDismiss(toast.id)}
             className={`mt-0.5 shrink-0 rounded p-1 ${uiStyle("opacity-50 hover:bg-black/10 hover:opacity-100 dark:hover:bg-white/10", "hover:bg-current/10")}`}
           >

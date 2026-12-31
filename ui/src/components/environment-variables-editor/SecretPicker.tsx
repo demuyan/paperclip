@@ -1,4 +1,5 @@
 import { uiStyle } from "@/lib/ui-refresh";
+import { t } from "@/i18n";
 import { useCallback, useMemo, useState } from "react";
 import { CornerUpLeft, Folder, KeyRound, Plus } from "lucide-react";
 import type { CompanySecret, SecretStatus } from "@paperclipai/shared";
@@ -108,7 +109,7 @@ function buildFolderGroup(
     options.push({
       key: `folder-up-${pathKey(currentPath)}`,
       value: folderValue(parentPath),
-      label: "Up one folder",
+      get label() { return t("loc.g16.secretPicker.upOneFolder"); },
       title: pathLabel(parentPath),
       searchText: pathLabel(parentPath),
       kind: "back",
@@ -120,7 +121,7 @@ function buildFolderGroup(
 
   return {
     id: "browse-secrets",
-    label: currentPath.length > 0 ? pathLabel(currentPath) : "Browse secrets",
+    label: currentPath.length > 0 ? pathLabel(currentPath) : t("loc.g16.secretPicker.browseSecrets"),
     options,
   };
 }
@@ -172,13 +173,13 @@ export function SecretPicker({
     if (boundMissing) {
       result.push({
         id: "current-missing",
-        label: "Current",
+        get label() { return t("loc.g16.secretPicker.current"); },
         options: [
           {
             key: `missing-${secretId}`,
             value: secretId,
-            label: `Missing secret (${secretId.slice(0, 8)}…)`,
-            title: `Missing secret (${secretId})`,
+            get label() { return t("loc.g16.secretPicker.missingSecretShort", { id: secretId.slice(0, 8) }); },
+            title: t("loc.g16.secretPicker.missingSecretFull", { id: secretId }),
             missing: true,
             disabled: true,
           },
@@ -192,7 +193,7 @@ export function SecretPicker({
     if (recent.length > 0) {
       result.push({
         id: "recently-used",
-        label: "Recently used",
+        get label() { return t("loc.g16.secretPicker.recentlyUsed"); },
         options: recent.map((secret) => ({
           key: `recent-${secret.id}`,
           value: secret.id,
@@ -208,7 +209,7 @@ export function SecretPicker({
 
     result.push({
       id: "all-secrets",
-      label: recent.length > 0 ? "All secrets" : undefined,
+      label: recent.length > 0 ? t("loc.g16.secretPicker.allSecrets") : undefined,
       options: secrets.map((secret) => ({
         key: `all-${secret.id}`,
         value: secret.id,
@@ -254,9 +255,9 @@ export function SecretPicker({
       deriveGroups={deriveGroups}
       disabled={disabled}
       disablePortal={disablePortal}
-      placeholder="Select secret…"
-      searchPlaceholder="Search secrets…"
-      emptyMessage="No matching secrets"
+      placeholder={t("loc.g16.secretPicker.selectSecret")}
+      searchPlaceholder={t("loc.g16.secretPicker.searchSecrets")}
+      emptyMessage={t("loc.g16.secretPicker.noMatchingSecrets")}
       triggerClassName={cn(
         "h-(--sz-34px) min-h-(--sz-34px) font-mono text-sm",
         boundMissing && "border-destructive text-destructive",
@@ -265,7 +266,7 @@ export function SecretPicker({
       )}
       renderValue={(option) => {
         if (!option) {
-          return <span className="text-muted-foreground">Select secret…</span>;
+          return <span className="text-muted-foreground">{t("loc.g16.secretPicker.selectSecret")}</span>;
         }
         if (option.missing) {
           return (
@@ -324,11 +325,9 @@ export function SecretPicker({
               <span className="flex items-center gap-1.5 text-sm">
                 <Plus className="size-3.5 shrink-0" />
                 {query.trim() ? (
-                  <span>
-                    Create secret <span className="font-mono">&ldquo;{query.trim()}&rdquo;</span>…
-                  </span>
+                  <span>{t("loc.g16.secretPicker.createSecretWithQuery", { query: query.trim() })}</span>
                 ) : (
-                  <span>Create new secret…</span>
+                  <span>{t("loc.g16.secretPicker.createNewSecret")}</span>
                 )}
               </span>
             ),

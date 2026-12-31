@@ -1,4 +1,5 @@
 import { parseAgentMentionHref } from "@paperclipai/shared";
+import { t } from "@/i18n";
 
 /**
  * Shared logic for the "interrupt handoff" UX clarity surfaces (PAP-10669).
@@ -71,13 +72,13 @@ export function resolveRunStatusPresentation(
 ): RunStatusPresentation {
   if (status === "cancelled" && opts.operatorInterrupted) {
     return {
-      label: "interrupted",
+      get label() { return t("loc.g59.runStatusInterrupted"); },
       className: "text-amber-700 dark:text-amber-300",
-      srHint: "interrupted by a user comment",
+      get srHint() { return t("loc.g59.runStatusInterruptedHint"); },
     };
   }
   return {
-    label: status === "timed_out" ? "timed out" : status.replace(/_/g, " "),
+    label: status === "timed_out" ? t("loc.g59.runStatusTimedOut") : status.replace(/_/g, " "),
     className: runStatusClassName(status),
     srHint: null,
   };
@@ -225,13 +226,13 @@ export function computeComposerHandoffPreview(
         ? {
             kind: "interrupt_handoff_agent",
             tone: "neutral",
-            text: "Interrupt current run, hand off to",
+            get text() { return t("loc.g59.handoffInterruptCurrentRun"); },
             chip: { kind: "agent", id: target.id },
           }
         : {
             kind: "wake_agent",
             tone: "neutral",
-            text: "Wake",
+            get text() { return t("loc.g59.handoffWake"); },
             chip: { kind: "agent", id: target.id },
           };
     }
@@ -239,16 +240,16 @@ export function computeComposerHandoffPreview(
       return {
         kind: "user_handoff",
         tone: "neutral",
-        text: "Hand off to",
+        get text() { return t("loc.g59.handoffTo"); },
         chip: { kind: "user", id: target.id },
-        suffix: "— no agent will be notified",
+        get suffix() { return t("loc.g59.handoffNoAgentNotifiedSuffix"); },
       };
     }
     // Cleared / no target chosen for the mutation.
     return {
       kind: "clear_assignee",
       tone: "neutral",
-      text: "Clear responsible — no agent will be notified",
+      get text() { return t("loc.g59.handoffClearResponsible"); },
     };
   }
 
@@ -256,9 +257,9 @@ export function computeComposerHandoffPreview(
     return {
       kind: "notify_agent",
       tone: "neutral",
-      text: "Notify",
+      get text() { return t("loc.g59.handoffNotify"); },
       chip: input.mentionedAgentId ? { kind: "agent", id: input.mentionedAgentId } : undefined,
-      suffix: input.mentionedAgentId ? undefined : "the mentioned agent",
+      suffix: input.mentionedAgentId ? undefined : t("loc.g59.handoffTheMentionedAgent"),
     };
   }
 
@@ -266,7 +267,7 @@ export function computeComposerHandoffPreview(
     return {
       kind: "plain_text_only",
       tone: "warn",
-      text: "No agent will be notified. Use @ to mention an agent.",
+      get text() { return t("loc.g59.handoffNoAgentNotifiedUseAt"); },
     };
   }
 
@@ -298,19 +299,23 @@ export function classifyAssigneeHandoff(
   opts: { agentName?: string | null; interruptedRunAttached?: boolean } = {},
 ): AssigneeHandoffInfo {
   if (to.agentId) {
-    const who = opts.agentName ?? "the responsible agent";
-    const suffix = opts.interruptedRunAttached ? " (interrupted run attached)" : "";
-    return { kind: "agent_wake", wakeText: `queued for ${who}${suffix}` };
+    const who = opts.agentName ?? t("loc.g59.theResponsibleAgent");
+    return {
+      kind: "agent_wake",
+      wakeText: opts.interruptedRunAttached
+        ? t("loc.g59.wakeQueuedForWithInterrupted", { who })
+        : t("loc.g59.wakeQueuedFor", { who }),
+    };
   }
   if (to.userId) {
     return {
       kind: "user_handoff",
-      wakeText: "not created — this is a handoff to a user",
+      get wakeText() { return t("loc.g59.wakeNotCreatedUserHandoff"); },
     };
   }
   return {
     kind: "unassigned",
-    wakeText: "not created — no agent selected. Mention @agent or pick a responsible to dispatch.",
+    get wakeText() { return t("loc.g59.wakeNotCreatedNoAgent"); },
   };
 }
 
@@ -334,12 +339,12 @@ export interface ReassignInterruptCopy {
  * the interrupt consequence concrete instead of a bare "are you sure".
  */
 export function describeReassignInterrupt(opts: { runningAgentName?: string | null } = {}): ReassignInterruptCopy {
-  const who = opts.runningAgentName?.trim() || "An agent";
+  const who = opts.runningAgentName?.trim() || t("loc.g59.anAgent");
   return {
-    banner: `${who} is running — changing the responsible will interrupt this run.`,
-    confirmTitle: "Interrupt the current run?",
-    confirmAction: "Interrupt & assign",
-    cancelAction: "Cancel",
+    get banner() { return t("loc.g59.reassignBanner", { who }); },
+    confirmTitle: t("loc.g59.reassignConfirmTitle"),
+    get confirmAction() { return t("loc.g59.reassignConfirmAction"); },
+    cancelAction: t("common.cancel"),
   };
 }
 
@@ -375,20 +380,20 @@ export interface PauseAffectsSummary {
   nothingLive: boolean;
 }
 
-const PAUSE_BUCKET_LABEL: Record<PauseAffectsBucketKey, string> = {
-  live_runs: "Live agent runs",
-  queued_wakes: "Queued wakes",
-  agent_owned: "Agent-owned",
-  human_owned: "Human-owned",
-  static: "Static",
+const PAUSE_BUCKET_LABEL_KEYS: Record<PauseAffectsBucketKey, string> = {
+  live_runs: "loc.g59.pauseBucketLiveRuns",
+  queued_wakes: "loc.g59.pauseBucketQueuedWakes",
+  agent_owned: "loc.g59.pauseBucketAgentOwned",
+  human_owned: "loc.g59.pauseBucketHumanOwned",
+  static: "loc.g59.pauseBucketStatic",
 };
 
-const PAUSE_BUCKET_DETAIL: Record<PauseAffectsBucketKey, string> = {
-  live_runs: "interrupted now, re-queued when you resume",
-  queued_wakes: "held — they won't start until you resume",
-  agent_owned: "responsible agent; no run is live",
-  human_owned: "owned by a user; pausing won't notify them",
-  static: "no responsible; nothing was going to run",
+const PAUSE_BUCKET_DETAIL_KEYS: Record<PauseAffectsBucketKey, string> = {
+  live_runs: "loc.g59.pauseBucketLiveRunsDetail",
+  queued_wakes: "loc.g59.pauseBucketQueuedWakesDetail",
+  agent_owned: "loc.g59.pauseBucketAgentOwnedDetail",
+  human_owned: "loc.g59.pauseBucketHumanOwnedDetail",
+  static: "loc.g59.pauseBucketStaticDetail",
 };
 
 /**
@@ -429,9 +434,9 @@ export function computePauseAffectsSummary(
   return {
     buckets: order.map((key) => ({
       key,
-      label: PAUSE_BUCKET_LABEL[key],
+      label: t(PAUSE_BUCKET_LABEL_KEYS[key]),
       count: counts[key],
-      detail: PAUSE_BUCKET_DETAIL[key],
+      detail: t(PAUSE_BUCKET_DETAIL_KEYS[key]),
     })),
     affectedIssueCount,
     nothingLive: counts.live_runs === 0 && counts.queued_wakes === 0,

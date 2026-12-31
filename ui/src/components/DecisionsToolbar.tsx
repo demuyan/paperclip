@@ -19,11 +19,11 @@ import { Button } from "./ui/button";
 import { Checkbox } from "./ui/checkbox";
 import { Popover, PopoverContent, PopoverTrigger } from "./ui/popover";
 
-const SEVERITY_LABELS: Record<string, string> = {
-  critical: "Critical",
-  high: "High",
-  medium: "Medium",
-  low: "Low",
+const SEVERITY_LABEL_KEYS: Record<string, string> = {
+  critical: "loc.g14.severityCritical",
+  high: "loc.g14.severityHigh",
+  medium: "loc.g14.severityMedium",
+  low: "loc.g14.severityLow",
 };
 
 interface DecisionsToolbarProps {
@@ -98,9 +98,9 @@ export function DecisionsToolbar({
             variant="outline"
             size="icon"
             className={cn("h-8 w-8 shrink-0", groupBy !== "none" && "bg-accent")}
-            title="Group"
+            title={t("loc.g14.group")}
             data-active={groupBy !== "none"}
-            aria-label="Group"
+            aria-label={t("loc.g14.group")}
           >
             <Layers className="h-3.5 w-3.5" />
           </Button>
@@ -132,8 +132,8 @@ export function DecisionsToolbar({
             variant="outline"
             size="icon"
             className="h-8 w-8 shrink-0"
-            title="Sort"
-            aria-label="Sort"
+            title={t("common.sort")}
+            aria-label={t("common.sort")}
           >
             <ArrowUpDown className="h-3.5 w-3.5" />
           </Button>
@@ -163,13 +163,13 @@ export function DecisionsToolbar({
                 className="flex w-full items-center rounded-sm px-2 py-1.5 text-left text-xs text-muted-foreground hover:bg-accent/50 hover:text-foreground disabled:opacity-50"
                 onClick={onResetPrioritization}
               >
-                {resettingPrioritization ? "Resetting priorities…" : "Reset learned priorities"}
+                {resettingPrioritization ? t("loc.g14.resettingPriorities") : t("loc.g14.resetLearnedPriorities")}
               </button>
             </div>
           ) : null}
         </PopoverContent>
       </Popover>
-      <span data-toolbar-count className="w-full text-xs text-muted-foreground" aria-live="polite">{visibleCount} {visibleCount === 1 ? "decision" : "decisions"}</span>
+      <span data-toolbar-count className="w-full text-xs text-muted-foreground" aria-live="polite">{visibleCount} {visibleCount === 1 ? t("loc.g14.decision") : t("loc.g14.decisions")}</span>
     </div>
   );
 }
@@ -224,7 +224,7 @@ function FilterMenu({
           {options.severities.map((severity) => (
             <FilterRow
               key={severity}
-              label={SEVERITY_LABELS[severity] ?? severity}
+              label={t(SEVERITY_LABEL_KEYS[severity] ?? severity)}
               checked={filters.severities.includes(severity)}
               onToggle={() => toggle("severities", severity)}
             />
@@ -264,7 +264,7 @@ function FilterMenu({
           ))}
           {options.hasNoWorkspace && (
             <FilterRow
-              label="No workspace"
+              label={t("loc.g14.noWorkspace")}
               checked={filters.workspaceIds.includes(NO_GROUP_SENTINEL)}
               onToggle={() => toggle("workspaceIds", NO_GROUP_SENTINEL)}
             />

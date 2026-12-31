@@ -1,3 +1,4 @@
+import { t } from "@/i18n";
 import { TranscriptSequence } from "../../lib/transcript-sequence";
 import { useTranscriptLiveStream } from "../../context/LiveUpdatesProvider";
 import { usePageVisibility } from "../../lib/page-visibility";
@@ -270,7 +271,7 @@ export function useLiveRunTranscripts({
         (error) => {
           if (cancelled) return;
           setAdaptersLoadError(
-            error instanceof Error ? error : new Error("Run transcript parser could not be loaded"),
+            error instanceof Error ? error : new Error(t("loc.g49.transcriptParserLoadFailed")),
           );
         },
       );
@@ -604,7 +605,7 @@ export function useLiveRunTranscripts({
           setErrorsByRun((previous) => {
             if (previous.has(run.id)) return previous;
             const next = new Map(previous);
-            next.set(run.id, error instanceof Error ? error : new Error("Run history could not be loaded"));
+            next.set(run.id, error instanceof Error ? error : new Error(t("loc.g49.runHistoryLoadFailed")));
             return next;
           });
         }

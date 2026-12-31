@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { t } from "@/i18n";
 import type { RoutineTrigger } from "@paperclipai/shared";
 import { AlertCircle, Check, CheckCircle2, GitBranch, Globe, PauseCircle, Radio } from "lucide-react";
 import { webhookAgentInstructions, webhookInstructionSigningMode } from "@/components/routine-triggers/webhook-instructions";
@@ -35,7 +36,7 @@ export type RoutineWebhookDialogProps = {
 };
 
 const SENDERS = [
-  { sender: "custom", label: "Another app or script", Icon: Globe },
+  { sender: "custom", get label() { return t("loc.g37.anotherAppOrScript"); }, Icon: Globe },
   { sender: "github", label: "GitHub", Icon: GitBranch },
 ] as const;
 
@@ -89,17 +90,17 @@ export function RoutineWebhookDialog({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="flex max-h-(--sz-calc-18) flex-col gap-0 overflow-hidden p-0 sm:max-w-lg">
         <DialogHeader className="px-6 pb-4 pt-6">
-          <DialogTitle>{trigger ? webhookTitle(trigger) : "Add webhook"}</DialogTitle>
+          <DialogTitle>{trigger ? webhookTitle(trigger) : t("routineWebhookDialog.addTitle")}</DialogTitle>
           <DialogDescription>
             {trigger
-              ? `Starts “${routineTitle}” when ${github ? "GitHub" : "another app"} sends an event.`
-              : "Start this routine when something happens in another app."}
+              ? t("routineWebhookDialog.configuredDesc", { routine: routineTitle, sender: github ? "GitHub" : t("routineWebhookDialog.anotherApp") })
+              : t("routineWebhookDialog.addDesc")}
           </DialogDescription>
         </DialogHeader>
 
         <fieldset disabled={busy} className="flex min-h-0 min-w-0 flex-1 flex-col gap-5 overflow-y-auto px-6 pb-6">
           {!trigger ? (
-            <div role="radiogroup" aria-label="What’s sending the webhook?" className="flex flex-col gap-2">
+            <div role="radiogroup" aria-label={t("routineWebhookDialog.senderGroupAria")} className="flex flex-col gap-2">
               {SENDERS.map(({ sender: value, label, Icon }) => (
                 <label
                   key={value}
@@ -131,30 +132,29 @@ export function RoutineWebhookDialog({
                     <p className="text-xs text-muted-foreground">{statusDetail}</p>
                   </div>
                   {canTest ? (
-                    <Button variant="outline" size="sm" className="shrink-0" onClick={onStartTest}>Test webhook</Button>
+                    <Button variant="outline" size="sm" className="shrink-0" onClick={onStartTest}>{t("routineWebhookDialog.testWebhook")}</Button>
                   ) : null}
                 </div>
               ) : null}
               <WebhookUrlWarning url={url} />
-              <CopyField label={github ? "Payload URL" : "Webhook URL"} value={url} />
+              <CopyField label={github ? t("routineWebhookDialog.payloadUrl") : t("routineWebhookDialog.webhookUrl")} value={url} />
               {trigger.signingMode === "hmac_sha256" ? (
                 <p className="text-sm text-muted-foreground">
-                  Sign the timestamp, a period, and the exact JSON body with HMAC-SHA256. Send X-Paperclip-Timestamp and
-                  X-Paperclip-Signature: sha256=&lt;signature&gt;.
+                  {t("routineWebhookDialog.hmacInstructions")}
                 </p>
               ) : null}
               {trigger.signingMode === "none" ? (
-                <p className="text-sm text-muted-foreground">This webhook has no key. Its URL is the shared secret, so keep it private.</p>
+                <p className="text-sm text-muted-foreground">{t("routineWebhookDialog.noKeyWarning")}</p>
               ) : secret ? (
                 <CopyField
-                  label={github ? "Secret" : bearer ? "Authorization header value" : "Secret key"}
+                  label={github ? t("taskChat.compactInteraction.secret") : bearer ? t("routineWebhookDialog.authHeaderValue") : t("routineWebhookDialog.secretKey")}
                   value={!github && bearer ? `Bearer ${secret}` : secret}
-                  help="Copy it now. It’s hidden after you close this."
+                  help={t("routineWebhookDialog.copyNowHelp")}
                 />
               ) : (
                 <div className="flex items-center justify-between gap-3">
-                  <p className="text-sm text-muted-foreground">The secret key is hidden.</p>
-                  <Button variant="outline" size="sm" onClick={onReplaceKey}>Replace key</Button>
+                  <p className="text-sm text-muted-foreground">{t("routineWebhookDialog.secretHidden")}</p>
+                  <Button variant="outline" size="sm" onClick={onReplaceKey}>{t("routineWebhookDialog.replaceKey")}</Button>
                 </div>
               )}
               {/* Instructions follow the signing mode; with no known mode (a restored webhook before its refresh) none are shown. */}
@@ -178,26 +178,26 @@ export function RoutineWebhookDialog({
         <footer className="flex flex-wrap items-center justify-between gap-3 border-t border-border px-6 py-4">
           {!trigger ? (
             <>
-              <Button variant="ghost" onClick={() => onOpenChange(false)}>Cancel</Button>
-              <Button disabled={busy} onClick={() => onCreate(sender)}>{busy ? "Creating…" : "Create webhook"}</Button>
+              <Button variant="ghost" onClick={() => onOpenChange(false)}>{t("common.cancel")}</Button>
+              <Button disabled={busy} onClick={() => onCreate(sender)}>{busy ? t("loc.g37.creatingEllipsis") : t("loc.g37.createWebhook")}</Button>
             </>
           ) : inTest ? (
             <>
-              <p className="text-sm text-muted-foreground">Testing. No tasks are created.</p>
-              <Button disabled={busy} onClick={onFinishTest}>Finish testing</Button>
+              <p className="text-sm text-muted-foreground">{t("loc.g37.testingNoTasks")}</p>
+              <Button disabled={busy} onClick={onFinishTest}>{t("loc.g37.finishTesting")}</Button>
             </>
           ) : (
             <>
               <div className="flex items-center gap-1">
-                <Button variant="ghost" className="text-muted-foreground" disabled={busy} onClick={onRemove}>Remove</Button>
+                <Button variant="ghost" className="text-muted-foreground" disabled={busy} onClick={onRemove}>{t("common.remove")}</Button>
                 {trigger.setupPending ? null : (
                   <Button variant="ghost" className="text-muted-foreground" disabled={busy} onClick={() => onSetPaused(trigger.enabled)}>
-                    {trigger.enabled ? "Pause" : "Resume"}
+                    {trigger.enabled ? t("common.pause") : t("common.resume")}
                   </Button>
                 )}
               </div>
               <Button onClick={() => onOpenChange(false)}>
-                {trigger.setupPending && !testReceived ? "Finish without testing" : "Done"}
+                {trigger.setupPending && !testReceived ? t("loc.g37.finishWithoutTesting") : t("common.done")}
               </Button>
             </>
           )}

@@ -2,6 +2,7 @@ import { useMemo, useState } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import type { Routine } from "@paperclipai/shared";
 import { describeError } from "@/api/errors";
+import { t } from "@/i18n";
 import { routinesApi } from "@/api/routines";
 import { useToastActions } from "@/context/ToastContext";
 import { queryKeys } from "@/lib/queryKeys";
@@ -44,15 +45,15 @@ export function RoutineCreateDialog({
       // Anything after this point is best effort: the routine exists, so report what is missing instead of failing.
       const missing: string[] = [];
       if (draft.responsibleUserId && draft.responsibleUserId !== routine.responsibleUserId) {
-        await routinesApi.update(routine.id, { responsibleUserId: draft.responsibleUserId }).catch(() => missing.push("the responsible user"));
+        await routinesApi.update(routine.id, { responsibleUserId: draft.responsibleUserId }).catch(() => missing.push(t("loc.g37.missingResponsibleUser")));
       }
       if (draft.schedule) {
         await routinesApi
           .createTrigger(routine.id, { kind: "schedule", cronExpression: draft.schedule.cronExpression, timezone: draft.schedule.timezone })
-          .catch(() => missing.push("the schedule"));
+          .catch(() => missing.push(t("loc.g37.missingSchedule")));
       }
       if (options.responsibilitiesOn && draft.responsibilityId) {
-        await syncRoutineResponsibility(routine.id, "", draft.responsibilityId).catch(() => missing.push("the responsibility"));
+        await syncRoutineResponsibility(routine.id, "", draft.responsibilityId).catch(() => missing.push(t("loc.g37.missingResponsibility")));
       }
       return { routine, missing };
     },
@@ -61,13 +62,17 @@ export function RoutineCreateDialog({
       onOpenChange(false);
       pushToast(
         missing.length > 0
-          ? { title: "Routine created", body: `Couldn’t save ${missing.join(" and ")}. Open Edit to try again.`, tone: "warn" }
-          : { title: "Routine created", tone: "success" },
+          ? {
+              get title() { return t("loc.g37.routineCreatedTitle"); },
+              body: t("loc.g37.routineCreatedMissingBody", { items: missing.join(t("loc.g37.listSeparator")) }),
+              tone: "warn",
+            }
+          : { get title() { return t("loc.g37.routineCreatedTitle"); }, tone: "success" },
       );
       await queryClient.invalidateQueries({ queryKey: queryKeys.routines.list(companyId) });
       navigate(routinePath(routine.id));
     },
-    onError: (cause) => setError(describeError(cause, { action: "create the routine" }).body),
+    onError: (cause) => setError(describeError(cause, { get action() { return t("loc.g37.createRoutineAction"); } }).body),
   });
 
   return (
@@ -86,7 +91,7 @@ export function RoutineCreateDialog({
       responsibilities={options.responsibilities}
       mentions={options.mentions}
       saving={create.isPending}
-      error={error ?? (options.loadErrors.length > 0 ? "Some choices couldn’t be loaded. Close this and try again." : null)}
+      error={error ?? (options.loadErrors.length > 0 ? t("loc.g37.someChoicesLoadFailed") : null)}
       onSave={(draft) => create.mutate(draft)}
       onCreateSecret={options.createSecret}
     />

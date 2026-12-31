@@ -1,6 +1,7 @@
 import type { CSSProperties } from "react";
 import type { ResponsibilityHealth } from "@paperclipai/shared";
 import { Clock } from "lucide-react";
+import { t } from "@/i18n";
 import { RESPONSIBILITY_HEALTH_LABEL, RESPONSIBILITY_HEALTH_STATUS_VAR } from "@/lib/responsibilities";
 import { cn } from "@/lib/utils";
 
@@ -34,10 +35,10 @@ export function ResponsibilityHealthBadge({
         className,
       )}
       style={healthStatusStyle(health)}
-      title={overridden ? "Set by hand" : undefined}
+      title={overridden ? t("loc.g35.setByHand") : undefined}
     >
       {label ?? RESPONSIBILITY_HEALTH_LABEL[health]}
-      {overridden ? <span className="sr-only"> (set by hand)</span> : null}
+      {overridden ? <span className="sr-only"> {t("loc.g35.setByHandSr")}</span> : null}
     </span>
   );
 }

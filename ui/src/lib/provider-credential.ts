@@ -1,3 +1,4 @@
+import { t } from "@/i18n";
 import { secretsApi } from "../api/secrets";
 import { createUuid } from "./uuid";
 
@@ -23,10 +24,10 @@ export async function storeOrganizationApiKey(
   value: string,
 ) {
   const secret = await secretsApi.create(companyId, {
-    name: `${envKey} · agent setup`,
+    name: `${envKey} · ${t("loc.g60.agentSetup")}`,
     key: `${envKey}.setup.${createUuid()}`,
     value: value.trim(),
-    description: "Adapter credential supplied during agent setup.",
+    get description() { return t("loc.g60.adapterCredentialDescription"); },
   });
   return {
     binding: {
@@ -48,8 +49,8 @@ export async function storeProviderApiKey(
   const key = `${envKey}.setup.${createUuid()}`;
   const definition = await secretsApi.createUserSecretDefinition(companyId, {
     key,
-    name: `${envKey} · agent setup`,
-    description: "Model provider credential for a new agent setup.",
+    name: `${envKey} · ${t("loc.g60.agentSetup")}`,
+    get description() { return t("loc.g60.providerCredentialDescription"); },
   });
   const remove = () =>
     secretsApi.removeUserSecretDefinition(companyId, definition.id);

@@ -1,3 +1,4 @@
+import { t } from "@/i18n";
 import { uiStyle } from "@/lib/ui-refresh";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
@@ -97,11 +98,11 @@ function workspaceKindLabel(sourceType: ProjectWorkspace["sourceType"]): string 
     case "git_repo":
       return "git";
     case "local_path":
-      return "local";
+      return t("loc.g72.workspaceKindLocal");
     case "non_git_path":
-      return "folder";
+      return t("loc.g72.workspaceKindFolder");
     case "remote_managed":
-      return "remote";
+      return t("loc.g72.workspaceKindRemote");
     default:
       return sourceType;
   }
@@ -242,7 +243,7 @@ function CandidateStatusBadge({
           variant="outline"
           className="gap-1 px-1.5 py-0 font-normal text-muted-foreground border-border/60"
         >
-          <Link2 className="h-3 w-3" /> Imported
+          <Link2 className="h-3 w-3" /> {t("loc.g72.imported")}
         </Badge>
       );
     case "conflict":
@@ -251,7 +252,7 @@ function CandidateStatusBadge({
           variant="outline"
           className={`gap-1 px-1.5 py-0 font-normal ${uiStyle("text-amber-600 border-amber-500/40 dark:text-amber-400", "text-warning border-warning/30")}`}
         >
-          <AlertTriangle className="h-3 w-3" /> Conflict
+          <AlertTriangle className="h-3 w-3" /> {t("loc.g72.conflict")}
         </Badge>
       );
     case "skipped":
@@ -260,7 +261,7 @@ function CandidateStatusBadge({
           variant="outline"
           className="gap-1 px-1.5 py-0 font-normal text-muted-foreground border-border/60"
         >
-          <FileWarning className="h-3 w-3" /> Skipped
+          <FileWarning className="h-3 w-3" /> {t("loc.g72.skipped")}
         </Badge>
       );
     case "new":
@@ -270,7 +271,7 @@ function CandidateStatusBadge({
           variant="outline"
           className={`gap-1 px-1.5 py-0 font-normal ${uiStyle("text-emerald-600 border-emerald-500/40 dark:text-emerald-400", "text-success border-success/30")}`}
         >
-          <CheckCircle2 className="h-3 w-3" /> New
+          <CheckCircle2 className="h-3 w-3" /> {t("loc.g72.new")}
         </Badge>
       );
   }
@@ -351,7 +352,7 @@ export function ImportSkillsFromProjectDialog({
 
   const importMutation = useMutation({
     mutationFn: () => {
-      if (!selectedProject) throw new Error("No project selected.");
+      if (!selectedProject) throw new Error(t("loc.g72.noProjectSelected"));
       const selectionInput = Array.from(selection.values());
       return companySkillsApi.scanProjects(companyId, {
         projectIds: [selectedProject.id],
@@ -368,17 +369,20 @@ export function ImportSkillsFromProjectDialog({
       const importedCount = result.imported.length;
       toast.pushToast({
         tone: importedCount > 0 ? "success" : "warn",
-        title: importedCount > 0 ? "Skills imported" : "Nothing imported",
+        title: importedCount > 0 ? t("loc.g72.skillsImported") : t("loc.g72.nothingImported"),
         body:
           importedCount > 0
-            ? `${importedCount} skill${importedCount === 1 ? "" : "s"} imported as references from ${selectedProject?.name ?? "the project"}.`
-            : "No skills were imported.",
+            ? t(importedCount === 1 ? "loc.g72.importSuccessBodyOne" : "loc.g72.importSuccessBodyOther", {
+                count: importedCount,
+                name: selectedProject?.name ?? t("loc.g72.theProject"),
+              })
+            : t("loc.g72.noSkillsImported"),
       });
     },
     onError: (error) => {
       toast.pushToast({
         tone: "error",
-        title: "Import failed",
+        get title() { return t("loc.g72.importFailed"); },
         body: readableErrorMessage(error),
       });
     },
@@ -464,12 +468,12 @@ export function ImportSkillsFromProjectDialog({
       } else {
         toast.pushToast({
           tone: "warn",
-          title: candidate?.status === "already_imported" ? "Skill already imported" : "Skill could not be added",
-          body: candidate?.reason ?? "The selected folder does not contain a valid SKILL.md file.",
+          title: candidate?.status === "already_imported" ? t("loc.g72.skillAlreadyImported") : t("loc.g72.skillCouldNotBeAdded"),
+          body: candidate?.reason ?? t("loc.g72.invalidSkillFolder"),
         });
       }
     } catch (error) {
-      toast.pushToast({ tone: "error", title: "Could not inspect skill", body: readableErrorMessage(error) });
+      toast.pushToast({ tone: "error", get title() { return t("loc.g72.couldNotInspectSkill"); }, body: readableErrorMessage(error) });
     } finally {
       setBrowseAddingKey(null);
     }
@@ -514,17 +518,17 @@ export function ImportSkillsFromProjectDialog({
         <header className="flex shrink-0 items-start justify-between gap-3 border-b border-border/60 px-5 py-4">
           <div className="flex flex-col gap-1">
             <DialogTitle className="text-base font-semibold">
-              Import skills from project
+              {t("loc.g72.importSkillsFromProject")}
             </DialogTitle>
             <DialogDescription className="text-xs text-muted-foreground">
-              Pick a project, scan its workspaces for skills, and import them as references.
+              {t("loc.g72.importSkillsFromProjectDescription")}
             </DialogDescription>
           </div>
           <button
             type="button"
             className="rounded-sm text-muted-foreground opacity-70 transition-opacity hover:opacity-100"
             onClick={handleClose}
-            aria-label="Close import dialog"
+            aria-label={t("loc.g72.closeImportDialog")}
           >
             <X className="h-4 w-4" />
           </button>
@@ -573,7 +577,7 @@ export function ImportSkillsFromProjectDialog({
             <div className="min-w-0 flex-1 text-xs text-muted-foreground">
               <span className="flex items-center gap-1.5">
                 <Link2 className="h-3.5 w-3.5 shrink-0" />
-                Files stay in the project — Studio edits save directly to them.
+                {t("loc.g72.filesStayInProject")}
               </span>
             </div>
           ) : (
@@ -591,7 +595,7 @@ export function ImportSkillsFromProjectDialog({
                       disabled={selectableCandidates.length === 0}
                       data-testid="select-all"
                     >
-                      Select all
+                      {t("loc.g72.selectAll")}
                     </Button>
                     <Button
                       variant="ghost"
@@ -600,12 +604,12 @@ export function ImportSkillsFromProjectDialog({
                       disabled={selectedCount === 0}
                       data-testid="deselect-all"
                     >
-                      Deselect all
+                      {t("loc.g72.deselectAll")}
                     </Button>
                   </div>
                 )}
                 <Button variant="outline" size="sm" onClick={backToPick}>
-                  <ArrowLeft className="mr-1 h-3.5 w-3.5" /> Back
+                  <ArrowLeft className="mr-1 h-3.5 w-3.5" /> {t("loc.g72.back")}
                 </Button>
                 {!scanError && candidates.length > 0 && (
                   <Button
@@ -616,10 +620,10 @@ export function ImportSkillsFromProjectDialog({
                   >
                     {importMutation.isPending ? (
                       <>
-                        <Loader2 className="mr-1.5 h-3.5 w-3.5 animate-spin" /> Importing…
+                        <Loader2 className="mr-1.5 h-3.5 w-3.5 animate-spin" /> {t("loc.g72.importingEllipsis")}
                       </>
                     ) : (
-                      `Import ${selectedCount} skill${selectedCount === 1 ? "" : "s"}`
+                      t(selectedCount === 1 ? "loc.g72.importCountSkillsOne" : "loc.g72.importCountSkillsOther", { count: selectedCount })
                     )}
                   </Button>
                 )}
@@ -627,12 +631,12 @@ export function ImportSkillsFromProjectDialog({
             )}
             {step === "pick" && (
               <Button variant="ghost" size="sm" onClick={handleClose}>
-                Cancel
+                {t("loc.g72.cancel")}
               </Button>
             )}
             {step === "result" && (
               <Button size="sm" onClick={handleClose}>
-                Done
+                {t("loc.g72.done")}
               </Button>
             )}
           </div>
@@ -674,28 +678,28 @@ function PickProjectStep({
           <Input
             value={filter}
             onChange={(event) => onFilterChange(event.target.value)}
-            placeholder="Filter projects"
+            placeholder={t("loc.g72.filterProjects")}
             className="pl-7 text-xs"
-            aria-label="Filter projects"
+            aria-label={t("loc.g72.filterProjects")}
             data-testid="project-filter"
           />
         </div>
       </div>
       <div className="min-h-0 flex-1 overflow-y-auto">
         {loading ? (
-          <div className="p-6 text-center text-sm text-muted-foreground">Loading projects…</div>
+          <div className="p-6 text-center text-sm text-muted-foreground">{t("loc.g72.loadingProjects")}</div>
         ) : error ? (
           <QueryErrorState
             className="m-5"
             error={error}
-            action="load projects"
+            action={t("loc.g72.actionLoadProjects")}
             onRetry={onRetry}
             retrying={retrying}
           />
         ) : totalProjects === 0 ? (
-          <EmptyState icon={Layers} message="This organization has no projects yet." />
+          <EmptyState icon={Layers} message={t("loc.g72.noProjectsYet")} />
         ) : projects.length === 0 ? (
-          <EmptyState icon={Search} message={`No projects match "${filter}".`} />
+          <EmptyState icon={Search} message={t("loc.g72.noProjectsMatch", { filter })} />
         ) : (
           <ul className="divide-y divide-border/60" data-testid="project-list">
             {projects.map((project) => {
@@ -721,19 +725,18 @@ function PickProjectStep({
                     <div className="min-w-0 flex-1">
                       <div className="truncate text-sm font-medium">{project.name}</div>
                       <div className="mt-0.5 text-xs text-muted-foreground">
-                        {project.workspaces.length} workspace
-                        {project.workspaces.length === 1 ? "" : "s"}
+                        {t(project.workspaces.length === 1 ? "loc.g72.workspaceCountOne" : "loc.g72.workspaceCountOther", { count: project.workspaces.length })}
                         {kinds ? ` · ${kinds}` : ""}
                       </div>
                       {disabled && (
                         <div className="mt-1 text-(length:--text-micro) text-muted-foreground">
-                          Remote-only project — no locally scannable workspaces to import from.
+                          {t("loc.g72.remoteOnlyProject")}
                         </div>
                       )}
                     </div>
                     {!disabled && (
                       <Badge variant="outline" className="shrink-0 px-1.5 py-0 font-normal">
-                        {scannable.length} scannable
+                        {t("loc.g72.scannableCount", { count: scannable.length })}
                       </Badge>
                     )}
                   </button>
@@ -758,9 +761,9 @@ function ScanningStep({ projectName }: { projectName: string }) {
         <Loader2 className="h-5 w-5 animate-spin text-muted-foreground" />
       </div>
       <div>
-        <p className="text-sm font-medium">Scanning {projectName || "project"} for skills…</p>
+        <p className="text-sm font-medium">{t("loc.g72.scanningProjectForSkills", { project: projectName || t("loc.g72.projectFallback") })}</p>
         <p className="mt-1 text-xs text-muted-foreground">
-          Looking in well-known skill folders across each workspace.
+          {t("loc.g72.lookingInSkillFolders")}
         </p>
       </div>
       <div className="flex max-w-md flex-wrap justify-center gap-1.5">
@@ -777,7 +780,7 @@ function ScanningStep({ projectName }: { projectName: string }) {
           variant="outline"
           className="px-1.5 py-0 text-(length:--text-micro) font-normal text-muted-foreground"
         >
-          +{APPROX_TOTAL_SCAN_FOLDERS - HIGHLIGHTED_SCAN_FOLDERS.length} more
+          {t("loc.g72.moreFolders", { count: APPROX_TOTAL_SCAN_FOLDERS - HIGHLIGHTED_SCAN_FOLDERS.length })}
         </Badge>
       </div>
     </div>
@@ -824,15 +827,15 @@ function ProjectSkillBrowser({
       <div className="shrink-0 border-b border-border/60 px-5 py-3">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
-            <p className="text-sm font-medium">Browse project folders</p>
-            <p className="mt-0.5 text-xs text-muted-foreground">Open any folder and add directories or individual SKILL.md files.</p>
+            <p className="text-sm font-medium">{t("loc.g72.browseProjectFolders")}</p>
+            <p className="mt-0.5 text-xs text-muted-foreground">{t("loc.g72.browseProjectFoldersDescription")}</p>
           </div>
           <Button variant="outline" size="sm" onClick={onBack}>
-            <ArrowLeft className="mr-1 h-3.5 w-3.5" /> Discovered skills
+            <ArrowLeft className="mr-1 h-3.5 w-3.5" /> {t("loc.g72.discoveredSkills")}
           </Button>
         </div>
         {workspaces.length > 1 && (
-          <div className="mt-3 flex flex-wrap gap-1.5" aria-label="Project workspace">
+          <div className="mt-3 flex flex-wrap gap-1.5" aria-label={t("loc.g72.projectWorkspace")}>
             {workspaces.map((workspace) => (
               <Button
                 key={workspace.id}
@@ -853,7 +856,7 @@ function ProjectSkillBrowser({
           size="sm"
           onClick={() => result?.parentPath && setFolderPath(result.parentPath)}
           disabled={!result?.parentPath}
-          aria-label="Open parent folder"
+          aria-label={t("loc.g72.openParentFolder")}
         >
           <ArrowLeft className="h-3.5 w-3.5" />
         </Button>
@@ -862,13 +865,13 @@ function ProjectSkillBrowser({
       <div className="min-h-0 flex-1 overflow-y-auto">
         {browseQuery.isLoading || browseView.kind === "reconnecting" ? (
           <div className="flex items-center justify-center gap-2 p-8 text-sm text-muted-foreground">
-            <Loader2 className="h-4 w-4 animate-spin" /> Loading folder…
+            <Loader2 className="h-4 w-4 animate-spin" /> {t("loc.g72.loadingFolder")}
           </div>
         ) : browseView.kind === "error" ? (
           <QueryErrorState
             className="m-6"
             error={browseQuery.error}
-            action="load the folder"
+            action={t("loc.g72.actionLoadFolder")}
             onRetry={browseView.retry}
             retrying={browseView.isFetching}
           />
@@ -896,7 +899,7 @@ function ProjectSkillBrowser({
                   </button>
                   {entry.isSkill ? (
                     <Button size="sm" onClick={() => onAddSkill(workspaceId, entry.path)} disabled={addingKey === key}>
-                      {addingKey === key ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : "Add skill"}
+                      {addingKey === key ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : t("loc.g72.addSkill")}
                     </Button>
                   ) : entry.kind === "directory" ? (
                     <ChevronRight className="h-4 w-4 text-muted-foreground" />
@@ -906,10 +909,10 @@ function ProjectSkillBrowser({
             })}
           </ul>
         ) : (
-          <div className="p-8 text-center text-sm text-muted-foreground">This folder is empty.</div>
+          <div className="p-8 text-center text-sm text-muted-foreground">{t("loc.g72.thisFolderEmpty")}</div>
         )}
         {result?.truncated && (
-          <p className="border-t border-border/60 px-5 py-2 text-xs text-muted-foreground">Showing the first 250 entries.</p>
+          <p className="border-t border-border/60 px-5 py-2 text-xs text-muted-foreground">{t("loc.g72.showingFirst250")}</p>
         )}
       </div>
     </div>
@@ -966,16 +969,16 @@ function SelectStep({
             )}
           </div>
           <p className="text-base font-semibold">
-            {grant ? "You can't import skills here" : "Scan failed"}
+            {grant ? t("loc.g72.cannotImportSkillsHere") : t("loc.g72.scanFailed")}
           </p>
           <p className="mt-1.5 text-sm text-muted-foreground">
             {grant
-              ? "Your account doesn't have permission to add skills to this organization. Ask an owner to grant the skills permission, then try again."
+              ? t("loc.g72.noSkillsPermission")
               : readableErrorMessage(scanError)}
           </p>
           {!grant && (
             <Button variant="outline" size="sm" className="mt-4" onClick={onRetry}>
-              Try again
+              {t("loc.g72.tryAgain")}
             </Button>
           )}
         </div>
@@ -1005,13 +1008,14 @@ function SelectStep({
           <div className="mx-auto mb-4 w-fit bg-muted/50 p-4">
             <FolderSearch className="h-10 w-10 text-muted-foreground/50" />
           </div>
-          <p className="text-base font-semibold">No skills found</p>
+          <p className="text-base font-semibold">{t("loc.g72.noSkillsFound")}</p>
           <p className="mt-1.5 text-sm text-muted-foreground">
-            None of the well-known skill folders in this project's workspaces contain a{" "}
-            <code className="rounded bg-muted px-1 py-0.5 text-xs">SKILL.md</code>. We searched{" "}
-            {HIGHLIGHTED_SCAN_FOLDERS.join(", ")} and {APPROX_TOTAL_SCAN_FOLDERS -
-              HIGHLIGHTED_SCAN_FOLDERS.length}{" "}
-            other agent-harness folders.
+            {t("loc.g72.noneOfFoldersPrefix")}{" "}
+            <code className="rounded bg-muted px-1 py-0.5 text-xs">SKILL.md</code>
+            {t("loc.g72.noneOfFoldersSuffix", {
+              folders: HIGHLIGHTED_SCAN_FOLDERS.join(", "),
+              count: APPROX_TOTAL_SCAN_FOLDERS - HIGHLIGHTED_SCAN_FOLDERS.length,
+            })}
           </p>
           <Button
             variant="outline"
@@ -1020,19 +1024,19 @@ function SelectStep({
             onClick={() => onBrowseOpenChange(true)}
             data-testid="browse-project-folders-empty"
           >
-            <FolderOpen className="mr-1.5 h-3.5 w-3.5" /> Browse project folders
+            <FolderOpen className="mr-1.5 h-3.5 w-3.5" /> {t("loc.g72.browseProjectFolders")}
           </Button>
           {onImportFromPath && (
             <p className="mt-3 text-sm text-muted-foreground">
-              For skills in non-standard folders, use{" "}
+              {t("loc.g72.forSkillsInNonStandardFolders")}{" "}
               <button
                 type="button"
                 className="font-medium text-foreground underline underline-offset-2"
                 onClick={onImportFromPath}
               >
-                Import from path or URL
+                {t("loc.g72.importFromPathOrUrl")}
               </button>
-              .
+              {t("loc.g72.importFromPathSuffix")}
             </p>
           )}
         </div>
@@ -1043,9 +1047,9 @@ function SelectStep({
   return (
     <div className="flex min-h-0 flex-1 flex-col" data-testid="candidate-list">
       <div className="flex shrink-0 items-center justify-between gap-3 border-b border-border/60 px-5 py-2.5">
-        <p className="text-xs text-muted-foreground">Choose discovered skills, or browse any workspace folder.</p>
+        <p className="text-xs text-muted-foreground">{t("loc.g72.chooseDiscoveredSkills")}</p>
         <Button variant="outline" size="sm" onClick={() => onBrowseOpenChange(true)} data-testid="browse-project-folders">
-          <FolderOpen className="mr-1.5 h-3.5 w-3.5" /> Browse folders
+          <FolderOpen className="mr-1.5 h-3.5 w-3.5" /> {t("loc.g72.browseFolders")}
         </Button>
       </div>
       <div className="shrink-0 border-b border-border/60 px-5 py-2.5">
@@ -1054,30 +1058,30 @@ function SelectStep({
           <Input
             value={filter}
             onChange={(event) => onFilterChange(event.target.value)}
-            placeholder="Search discovered skills…"
+            placeholder={t("loc.g72.searchDiscoveredSkillsEllipsis")}
             className="h-8 pl-8 text-xs"
-            aria-label="Search discovered skills"
+            aria-label={t("loc.g72.searchDiscoveredSkills")}
           />
         </div>
       </div>
       {selection.size > RECOMMENDED_MAX_PINNED_SKILLS && (
         <div className="shrink-0 border-b border-border/60 px-5 py-2.5">
           <InlineBanner tone="warning" compact>
-            {selection.size} skills selected. Imported skills stay in the company library (discoverable on demand by supported Paperclip Runner agents) — keep always-on skills per agent to ≤{RECOMMENDED_MAX_PINNED_SKILLS} for fast startup and context quality.
+            {t("loc.g72.selectedSkillsWarning", { count: selection.size, max: RECOMMENDED_MAX_PINNED_SKILLS })}
           </InlineBanner>
         </div>
       )}
       <div className="min-h-0 flex-1 overflow-y-auto">
         {groups.length === 0 ? (
           <div className="flex h-full items-center justify-center p-6 text-sm text-muted-foreground">
-            No skills match “{filter.trim()}”.
+            {t("loc.g72.noSkillsMatch", { filter: filter.trim() })}
           </div>
         ) : (
           groups.map((group, groupIndex) => (
             <section key={group.key}>
               {groupIndex > 0 && !group.isPrimary && groups[groupIndex - 1]?.isPrimary && (
                 <header className="border-y border-border/60 bg-muted/30 px-5 py-2 text-xs uppercase tracking-wide text-muted-foreground">
-                  Other Workspaces
+                  {t("loc.g72.otherWorkspaces")}
                 </header>
               )}
               <header className="sticky top-0 z-10 border-b border-border/60 bg-background px-5 py-2 text-sm font-medium text-foreground">
@@ -1112,7 +1116,7 @@ function SelectStep({
                               checked={isSelected}
                               onCheckedChange={() => toggleCandidate(candidate)}
                               disabled={!selectable}
-                              aria-label={`Select ${candidate.name}`}
+                              aria-label={t("loc.g72.selectCandidate", { name: candidate.name })}
                             />
                           </div>
                           <div className="min-w-0 flex-1">
@@ -1151,7 +1155,7 @@ function SelectStep({
                                   htmlFor={`rename-${candidate.workspaceId}-${candidate.slug}`}
                                   className="shrink-0 text-xs text-muted-foreground"
                                 >
-                                  Import as
+                                  {t("loc.g72.importAs")}
                                 </label>
                                 <Input
                                   id={`rename-${candidate.workspaceId}-${candidate.slug}`}
@@ -1160,7 +1164,7 @@ function SelectStep({
                                     renameCandidate(candidate, event.target.value)
                                   }
                                   className="h-7 max-w-xs font-mono text-xs"
-                                  aria-label={`Rename ${candidate.name}`}
+                                  aria-label={t("loc.g72.renameCandidate", { name: candidate.name })}
                                   aria-invalid={
                                     selectedValue
                                       ? !isValidSelectionSlug(selectedValue)
@@ -1169,7 +1173,7 @@ function SelectStep({
                                 />
                                 {selectedValue && !isValidSelectionSlug(selectedValue) && (
                                   <span className="text-xs text-destructive">
-                                    Use a lowercase URL-safe slug.
+                                    {t("loc.g72.lowercaseUrlSafeSlug")}
                                   </span>
                                 )}
                               </div>
@@ -1205,24 +1209,23 @@ function ResultStep({ result }: ResultStepProps) {
         <div className={`flex items-start gap-3 rounded-md border ${uiStyle("border-emerald-500/30 bg-emerald-500/5", "border-success/30 bg-success-surface")} p-3`}>
           <Link2 className={uiStyle("mt-0.5 h-4 w-4 shrink-0 text-emerald-600 dark:text-emerald-400", "mt-0.5 h-4 w-4 shrink-0 text-success")} />
           <div className="text-xs leading-relaxed text-muted-foreground">
-            <span className="font-medium text-foreground">No files were copied.</span> These skills
-            reference the files in the project workspace — editing them in Skill Studio saves
-            directly back to those files.
+            <span className="font-medium text-foreground">{t("loc.g72.noFilesWereCopied")}</span>{" "}
+            {t("loc.g72.skillsReferenceFiles")}
           </div>
         </div>
         <div className="mt-3 flex flex-wrap items-center gap-3 text-xs text-muted-foreground">
           <span className={uiStyle("text-emerald-600 dark:text-emerald-400", "text-success")}>
-            ✓ {result.imported.length} imported
+            {t("loc.g72.resultImportedCount", { count: result.imported.length })}
           </span>
-          {result.updated.length > 0 && <span>↻ {result.updated.length} updated</span>}
-          {result.skipped.length > 0 && <span>⊘ {result.skipped.length} skipped</span>}
+          {result.updated.length > 0 && <span>{t("loc.g72.resultUpdatedCount", { count: result.updated.length })}</span>}
+          {result.skipped.length > 0 && <span>{t("loc.g72.resultSkippedCount", { count: result.skipped.length })}</span>}
         </div>
       </div>
       <div className="min-h-0 flex-1 overflow-y-auto">
         {importedSkills.length > 0 && (
           <section>
             <header className="bg-muted/30 px-5 py-1.5 text-xs uppercase tracking-wide text-muted-foreground">
-              Imported · {importedSkills.length}
+              {t("loc.g72.resultImportedHeader", { count: importedSkills.length })}
             </header>
             <ul className="divide-y divide-border/60" data-testid="result-imported">
               {importedSkills.map((skill) => (
@@ -1242,7 +1245,7 @@ function ResultStep({ result }: ResultStepProps) {
                     to={skillStudioRoute(skill.id)}
                     className="inline-flex shrink-0 items-center gap-1 text-xs font-medium text-foreground no-underline hover:underline"
                   >
-                    Open <ExternalLink className="h-3 w-3" />
+                    {t("loc.g72.open")} <ExternalLink className="h-3 w-3" />
                   </Link>
                 </li>
               ))}
@@ -1252,7 +1255,7 @@ function ResultStep({ result }: ResultStepProps) {
         {result.skipped.length > 0 && (
           <section>
             <header className="bg-muted/30 px-5 py-1.5 text-xs uppercase tracking-wide text-muted-foreground">
-              Skipped · {result.skipped.length}
+              {t("loc.g72.resultSkippedHeader", { count: result.skipped.length })}
             </header>
             <ul className="divide-y divide-border/60" data-testid="result-skipped">
               {result.skipped.map((row, index) => (
@@ -1275,7 +1278,7 @@ function ResultStep({ result }: ResultStepProps) {
         {result.warnings.length > 0 && (
           <section>
             <header className="bg-muted/30 px-5 py-1.5 text-xs uppercase tracking-wide text-muted-foreground">
-              Warnings · {result.warnings.length}
+              {t("loc.g72.resultWarningsHeader", { count: result.warnings.length })}
             </header>
             <ul className="divide-y divide-border/60" data-testid="result-warnings">
               {result.warnings.map((warning, index) => (

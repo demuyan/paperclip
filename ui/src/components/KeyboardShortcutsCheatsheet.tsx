@@ -1,3 +1,4 @@
+import { t } from "@/i18n";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { isMacPlatform } from "@/lib/keyboardShortcuts";
 
@@ -18,65 +19,65 @@ function buildSections(coordinatorDecisions: boolean): ShortcutSection[] {
   const modKey = isMacPlatform() ? "⌘" : "Ctrl";
   const decisionsShortcuts: ShortcutEntry[] = coordinatorDecisions
     ? [
-        { keys: ["j"], label: "Move down" },
-        { keys: ["↓"], label: "Move down" },
-        { keys: ["k"], label: "Move up" },
-        { keys: ["↑"], label: "Move up" },
-        { keys: [modKey, "Enter"], label: "Run primary card action", combo: true },
-        { keys: ["Enter"], label: "Preview artifact or open decision" },
-        { keys: ["o"], label: "Open linked task" },
-        { keys: ["y"], label: "Archive selected card" },
-        { keys: ["u"], label: "Undo last archive" },
-        { keys: ["m"], label: "Open card actions menu" },
-        { keys: ["Esc"], label: "Clear selection" },
-        { keys: [modKey], label: "Hold to show button shortcut badges" },
+        { keys: ["j"], get label() { return t("loc.g26.moveDown"); } },
+        { keys: ["↓"], get label() { return t("loc.g26.moveDown"); } },
+        { keys: ["k"], get label() { return t("loc.g26.moveUp"); } },
+        { keys: ["↑"], get label() { return t("loc.g26.moveUp"); } },
+        { keys: [modKey, "Enter"], get label() { return t("loc.g26.runPrimaryCardAction"); }, combo: true },
+        { keys: ["Enter"], get label() { return t("loc.g26.previewArtifactOrOpenDecision"); } },
+        { keys: ["o"], get label() { return t("loc.g26.openLinkedTask"); } },
+        { keys: ["y"], get label() { return t("loc.g26.archiveSelectedCard"); } },
+        { keys: ["u"], get label() { return t("loc.g26.undoLastArchive"); } },
+        { keys: ["m"], get label() { return t("loc.g26.openCardActionsMenu"); } },
+        { keys: ["Esc"], get label() { return t("loc.g26.clearSelection"); } },
+        { keys: [modKey], get label() { return t("loc.g26.holdToShowButtonShortcutBadges"); } },
       ]
     : [
-        { keys: ["j"], label: "Move down" },
-        { keys: ["↓"], label: "Move down" },
-        { keys: ["k"], label: "Move up" },
-        { keys: ["↑"], label: "Move up" },
-        { keys: ["Enter"], label: "Expand or collapse decision" },
-        { keys: ["x"], label: "Dismiss decision" },
-        { keys: ["y"], label: "Dismiss decision" },
+        { keys: ["j"], get label() { return t("loc.g26.moveDown"); } },
+        { keys: ["↓"], get label() { return t("loc.g26.moveDown"); } },
+        { keys: ["k"], get label() { return t("loc.g26.moveUp"); } },
+        { keys: ["↑"], get label() { return t("loc.g26.moveUp"); } },
+        { keys: ["Enter"], get label() { return t("loc.g26.expandOrCollapseDecision"); } },
+        { keys: ["x"], get label() { return t("loc.g26.dismissDecision"); } },
+        { keys: ["y"], get label() { return t("loc.g26.dismissDecision"); } },
       ];
   return [
     {
-      title: "Inbox",
+      get title() { return t("loc.g26.inbox"); },
       shortcuts: [
-        { keys: ["j"], label: "Move down" },
-        { keys: ["↓"], label: "Move down" },
-        { keys: ["k"], label: "Move up" },
-        { keys: ["↑"], label: "Move up" },
-        { keys: ["←"], label: "Collapse selected group" },
-        { keys: ["→"], label: "Expand selected group" },
-        { keys: ["Enter"], label: "Open selected item" },
-        { keys: ["a"], label: "Archive item" },
-        { keys: ["y"], label: "Archive item" },
-        { keys: ["r"], label: "Mark as read" },
-        { keys: ["U"], label: "Mark as unread" },
+        { keys: ["j"], get label() { return t("loc.g26.moveDown"); } },
+        { keys: ["↓"], get label() { return t("loc.g26.moveDown"); } },
+        { keys: ["k"], get label() { return t("loc.g26.moveUp"); } },
+        { keys: ["↑"], get label() { return t("loc.g26.moveUp"); } },
+        { keys: ["←"], get label() { return t("loc.g26.collapseSelectedGroup"); } },
+        { keys: ["→"], get label() { return t("loc.g26.expandSelectedGroup"); } },
+        { keys: ["Enter"], get label() { return t("loc.g26.openSelectedItem"); } },
+        { keys: ["a"], get label() { return t("loc.g26.archiveItem"); } },
+        { keys: ["y"], get label() { return t("loc.g26.archiveItem"); } },
+        { keys: ["r"], get label() { return t("loc.g26.markAsRead"); } },
+        { keys: ["U"], get label() { return t("loc.g26.markAsUnread"); } },
       ],
     },
     {
-      title: "Task detail",
+      get title() { return t("loc.g26.taskDetail"); },
       shortcuts: [
-        { keys: ["y"], label: "Quick-archive back to inbox" },
-        { keys: ["g", "i"], label: "Go to inbox" },
-        { keys: ["g", "c"], label: "Focus comment composer" },
+        { keys: ["y"], get label() { return t("loc.g26.quickArchiveBackToInbox"); } },
+        { keys: ["g", "i"], get label() { return t("loc.g26.goToInbox"); } },
+        { keys: ["g", "c"], get label() { return t("loc.g26.focusCommentComposer"); } },
       ],
     },
     {
-      title: "Decisions",
+      get title() { return t("loc.g26.decisions"); },
       shortcuts: decisionsShortcuts,
     },
     {
-      title: "Global",
+      get title() { return t("loc.g26.global"); },
       shortcuts: [
-        { keys: ["/"], label: "Search current page or quick search" },
-        { keys: ["c"], label: "New task" },
-        { keys: ["["], label: "Toggle sidebar" },
-        { keys: ["]"], label: "Toggle panel" },
-        { keys: ["?"], label: "Show keyboard shortcuts" },
+        { keys: ["/"], get label() { return t("loc.g26.searchCurrentPageOrQuickSearch"); } },
+        { keys: ["c"], get label() { return t("loc.g26.newTask"); } },
+        { keys: ["["], get label() { return t("loc.g26.toggleSidebar"); } },
+        { keys: ["]"], get label() { return t("loc.g26.togglePanel"); } },
+        { keys: ["?"], get label() { return t("loc.g26.showKeyboardShortcuts"); } },
       ],
     },
   ];
@@ -116,7 +117,7 @@ export function KeyboardShortcutsCheatsheetContent({
                       <span key={key} className="flex items-center gap-1">
                         {i > 0 && (
                           <span className="text-xs text-muted-foreground">
-                            {shortcut.combo ? "+" : "then"}
+                            {shortcut.combo ? "+" : t("loc.g26.then")}
                           </span>
                         )}
                         <KeyCap>{key}</KeyCap>
@@ -131,7 +132,7 @@ export function KeyboardShortcutsCheatsheetContent({
       </div>
       <div className="border-t border-border px-5 py-3">
         <p className="text-xs text-muted-foreground">
-          Press <KeyCap>Esc</KeyCap> to close &middot; Shortcuts are disabled in text fields
+          {t("loc.g26.pressPrefix")} <KeyCap>Esc</KeyCap> {t("loc.g26.pressSuffix")}
         </p>
       </div>
     </>
@@ -151,7 +152,7 @@ export function KeyboardShortcutsCheatsheet({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="sm:max-w-md gap-0 p-0 overflow-hidden" showCloseButton={false}>
         <DialogHeader className="px-5 pt-5 pb-3">
-          <DialogTitle className="text-base">Keyboard shortcuts</DialogTitle>
+          <DialogTitle className="text-base">{t("loc.g26.keyboardShortcuts")}</DialogTitle>
         </DialogHeader>
         <KeyboardShortcutsCheatsheetContent coordinatorDecisions={coordinatorDecisions} />
       </DialogContent>

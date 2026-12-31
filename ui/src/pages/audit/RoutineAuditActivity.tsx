@@ -6,6 +6,7 @@ import { isQueryViewSettled, QueryErrorState, useQueryView } from "@/components/
 import { usePageContentReady } from "@/hooks/usePageContentReady";
 import { RoutineActivityRow } from "@/components/RoutineActivityRow";
 import { queryKeys } from "@/lib/queryKeys";
+import { t } from "@/i18n";
 
 export function RoutineAuditActivity({
   companyId,
@@ -35,7 +36,7 @@ export function RoutineAuditActivity({
   if (activityView.kind === "loading" || activityView.kind === "reconnecting") {
     return (
       <div className="border-y border-border py-14 text-center text-sm text-muted-foreground">
-        Loading routine activity…
+        {t("loc.g68.loadingRoutineActivity")}
       </div>
     );
   }
@@ -44,7 +45,7 @@ export function RoutineAuditActivity({
     return (
       <QueryErrorState
         error={activityView.error}
-        action="load routine activity"
+        action={t("loc.g68.actionLoadRoutineActivity")}
         onRetry={activityView.retry}
         retrying={activityView.isFetching}
       />
@@ -53,11 +54,11 @@ export function RoutineAuditActivity({
 
   const events = activityView.data ?? [];
   if (events.length === 0) {
-    return <EmptyState icon={Activity} message="No routine activity yet." />;
+    return <EmptyState icon={Activity} message={t("loc.g68.noRoutineActivity")} />;
   }
 
   return (
-    <div className="border-y border-border" aria-label="Routine activity">
+    <div className="border-y border-border" aria-label={t("loc.g68.routineActivity")}>
       {events.map((event) => (
         <RoutineActivityRow key={event.id} event={event} />
       ))}

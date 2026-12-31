@@ -11,6 +11,7 @@ import { Link } from "@/lib/router";
 import { timeAgo } from "@/lib/timeAgo";
 import { ANALYTICS_MASK_CLASS } from "@/lib/analytics/privacy";
 import { cn } from "@/lib/utils";
+import { t } from "@/i18n";
 import {
   extractRecordPreviewProperties,
   extractRecordPreviewSnippet,
@@ -63,10 +64,10 @@ export function RecordLinkPreviewCard({
       >
         <div className="flex items-center gap-2 text-xs text-muted-foreground">
           <Lock aria-hidden="true" className="size-3.5 shrink-0" />
-          <span className="font-medium text-foreground">Record unavailable</span>
+          <span className="font-medium text-foreground">{t("loc.g27.recordUnavailable")}</span>
         </div>
         <p className="m-0 text-xs leading-relaxed text-muted-foreground">
-          This record does not exist or you do not have permission to view it.
+          {t("loc.g27.recordUnavailableDescription")}
         </p>
       </div>
     );
@@ -109,7 +110,7 @@ export function RecordLinkPreviewCard({
               ))}
               {updated ? (
                 <span className="text-(length:--text-micro) text-muted-foreground">
-                  Updated{" "}
+                  {t("common.updated")}{" "}
                   <time
                     className="font-mono"
                     dateTime={updated}
@@ -141,7 +142,7 @@ export function RecordLinkPreviewCard({
         </>
       ) : loading ? (
         <p className="m-0 text-xs text-muted-foreground" role="status">
-          Loading record…
+          {t("loc.g27.loadingRecord")}
         </p>
       ) : href ? (
         <span className="break-all font-mono text-xs text-muted-foreground">{href}</span>

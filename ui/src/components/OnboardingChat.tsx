@@ -1,3 +1,4 @@
+import { t } from "@/i18n";
 import { uiStyle } from "@/lib/ui-refresh";
 import { useState, useRef, useEffect, useCallback, useMemo } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
@@ -35,24 +36,24 @@ function detectHiringPlan(body: string): boolean {
 }
 
 const QUEUED_MESSAGES = [
-  "Heartbeat triggered, waking up...",
-  "Initializing...",
-  "Getting ready...",
+  t("loc.g28.queuedHeartbeatTriggered"),
+  t("loc.g28.queuedInitializing"),
+  t("loc.g28.queuedGettingReady"),
 ];
 
 const RUNNING_MESSAGES = [
-  "Working on a response...",
-  "Reading the conversation...",
-  "Thinking through the plan...",
-  "Drafting a response...",
-  "Still working...",
-  "Almost there...",
+  t("loc.g28.runningWorking"),
+  t("loc.g28.runningReading"),
+  t("loc.g28.runningThinking"),
+  t("loc.g28.runningDrafting"),
+  t("loc.g28.runningStillWorking"),
+  t("loc.g28.runningAlmostThere"),
 ];
 
 const WAITING_MESSAGES = [
-  "Waiting to wake up...",
-  "Heartbeat pending...",
-  "Should wake up soon...",
+  t("loc.g28.waitingWakeUp"),
+  t("loc.g28.waitingHeartbeatPending"),
+  t("loc.g28.waitingSoon"),
 ];
 
 function getCyclingMessage(messages: string[], elapsed: number, agentName: string): string {
@@ -68,15 +69,15 @@ function getRunStatusMessage(status: string, agentName: string, elapsed: number)
     case "running":
       return getCyclingMessage(RUNNING_MESSAGES, elapsed, agentName);
     case "succeeded":
-      return `${agentName} finished`;
+      return t("loc.g28.runFinished", { agentName });
     case "failed":
-      return `${agentName} encountered an error`;
+      return t("loc.g28.runFailed", { agentName });
     case "cancelled":
-      return `${agentName}'s run was cancelled`;
+      return t("loc.g28.runCancelled", { agentName });
     case "timed_out":
-      return `${agentName}'s run timed out`;
+      return t("loc.g28.runTimedOut", { agentName });
     default:
-      return `${agentName} is thinking...`;
+      return t("loc.g28.runThinking", { agentName });
   }
 }
 
@@ -243,14 +244,14 @@ export function OnboardingChat({
   }, [waitingSince]);
 
   const elapsedStr = elapsed >= 60
-    ? `${Math.floor(elapsed / 60)}m ${elapsed % 60}s`
-    : `${elapsed}s`;
+    ? t("loc.g28.elapsedMinutesSeconds", { minutes: Math.floor(elapsed / 60), seconds: elapsed % 60 })
+    : t("loc.g28.elapsedSeconds", { seconds: elapsed });
 
   if (isLoading) {
     return (
       <div className="flex items-center justify-center py-8 text-muted-foreground text-sm">
         <Loader2 className="h-4 w-4 mr-2 animate-spin" />
-        Loading conversation...
+        {t("loc.g28.loadingConversation")}
       </div>
     );
   }
@@ -269,10 +270,10 @@ export function OnboardingChat({
           companyGoal={companyGoal}
           hasComments={Boolean(comments?.length)}
           onDiscuss={() => {
-            setInput("I want to discuss the plan before you get started.");
+            setInput(t("loc.g28.discussPrompt"));
             inputRef.current?.focus();
           }}
-          onStart={() => sendMessage("Yes, get started on the hiring plan!")}
+          onStart={() => sendMessage(t("loc.g28.startPrompt"))}
         />
         {comments?.map((comment) => {
           const isAgent = Boolean(comment.authorAgentId);
@@ -297,12 +298,12 @@ export function OnboardingChat({
                       : "text-foreground/70",
                   )}
                 >
-                  {isAgent ? agentName : "You"}
+                  {isAgent ? agentName : t("loc.g28.you")}
                 </span>
                 {isPlan && (
                   <span className={`inline-flex items-center gap-0.5 text-(length:--text-nano) ${uiStyle("text-green-600 dark:text-green-400", "text-success")} font-medium`}>
                     <CheckCircle2 className="h-3 w-3" />
-                    Hiring plan detected
+                    {t("loc.g28.hiringPlanDetected")}
                   </span>
                 )}
               </div>
@@ -351,15 +352,15 @@ export function OnboardingChat({
               <CheckCircle2 className={uiStyle("h-4 w-4 text-green-500 shrink-0", "h-4 w-4 text-success shrink-0")} />
               <div>
                 <p className="text-sm font-medium">
-                  {agentName} has prepared a hiring plan
+                  {t("loc.g28.hasPreparedHiringPlan", { agentName })}
                 </p>
                 <p className="text-(length:--text-micro) text-muted-foreground">
-                  Review it, make edits, then approve.
+                  {t("loc.g28.reviewPlanHint")}
                 </p>
               </div>
             </div>
             <Button size="sm" onClick={onReviewPlan}>
-              Review plan
+              {t("loc.g28.reviewPlan")}
               <ArrowRight className="h-3.5 w-3.5 ml-1" />
             </Button>
           </div>
@@ -372,7 +373,7 @@ export function OnboardingChat({
           ref={inputRef}
           type="text"
           className={`flex-1 rounded-md border ${uiStyle("border-border bg-transparent px-3 py-2 text-sm outline-none focus:ring-1 focus:ring-ring placeholder:text-muted-foreground/50", "field-outline bg-transparent px-3 py-2 text-sm")}`}
-          placeholder={detectedPlanCommentId ? `Ask ${agentName} to revise the plan...` : `Message ${agentName}...`}
+          placeholder={detectedPlanCommentId ? t("loc.g28.askToRevisePlaceholder", { agentName }) : t("loc.g28.messagePlaceholder", { agentName })}
           value={input}
           onChange={(e) => setInput(e.target.value)}
           onKeyDown={handleKeyDown}
@@ -433,13 +434,13 @@ function WelcomeMessage({
             </span>
           </div>
           <p>
-            Hi! Thanks for bringing me on to lead <strong>{companyName}</strong>.
+            {t("loc.g28.welcomeHiPrefix")}<strong>{companyName}</strong>{t("loc.g28.welcomeHiSuffix")}
           </p>
           <p className="mt-1">
-            Our mission is: <em>{companyGoal}</em>
+            {t("loc.g28.welcomeMissionPrefix")}<em>{companyGoal}</em>
           </p>
           <p className="mt-1">
-            I'm ready to put together a plan for who we should bring on. Want me to get started?
+            {t("loc.g28.welcomePlanQuestion")}
           </p>
         </div>
       )}
@@ -451,13 +452,13 @@ function WelcomeMessage({
             className="rounded-full border border-border px-3 py-1 text-xs hover:bg-accent/50 transition-colors text-muted-foreground hover:text-foreground"
             onClick={onDiscuss}
           >
-            Let's discuss first
+            {t("loc.g28.discussFirst")}
           </button>
           <button
             className="rounded-full border border-foreground bg-foreground text-background px-3 py-1 text-xs hover:opacity-90 transition-opacity"
             onClick={onStart}
           >
-            Yes, get started!
+            {t("loc.g28.getStarted")}
           </button>
         </div>
       )}
@@ -473,8 +474,8 @@ function WelcomeMessage({
             <span className={`relative inline-flex rounded-full h-2.5 w-2.5 ${uiStyle("bg-blue-500", "bg-interactive")}`} />
           </span>
           {phase === "waking"
-            ? `${agentName} is waking up...`
-            : `${agentName} is composing a message...`}
+            ? t("loc.g28.wakingUp", { agentName })
+            : t("loc.g28.composingMessage", { agentName })}
         </div>
       )}
     </>

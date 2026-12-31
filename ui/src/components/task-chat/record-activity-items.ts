@@ -4,6 +4,7 @@ import type {
   RecordColumn,
   RecordDatabaseDetail,
 } from "@paperclipai/shared";
+import { t } from "@/i18n";
 import {
   buildColumnOptionsIndex,
   buildRecordDatabaseHref,
@@ -150,7 +151,7 @@ function buildRecordSummary(
           value:
             formatted.filenames.length === 1
               ? formatted.filenames[0]!
-              : `${formatted.filenames.length} files`,
+              : t("loc.g45.filesCount", { count: formatted.filenames.length }),
           mono: true,
         });
         break;
@@ -303,7 +304,7 @@ function buildTableRow(
           text:
             formatted.filenames.length === 1
               ? formatted.filenames[0]!
-              : `${formatted.filenames.length} files`,
+              : t("loc.g45.filesCount", { count: formatted.filenames.length }),
           mono: true,
         };
         break;
@@ -341,7 +342,7 @@ function buildUpdatedDiffs(
   if (receipt.fields.has("title")) {
     diffs.push({
       key: "title",
-      label: "Title",
+      get label() { return t("loc.g45.title"); },
       kind: "text",
       after: { text: record.title },
     });
@@ -359,8 +360,8 @@ function buildUpdatedDiffs(
             formatted.visible.length > 0
               ? formatted.visible.map((item) => item.title).join(", ")
               : formatted.hasRedacted
-                ? "Restricted record"
-                : "Cleared";
+                ? t("loc.g45.restrictedRecord")
+                : t("loc.g45.cleared");
           diffs.push({
             key: col.key,
             label: col.name,
@@ -394,7 +395,7 @@ function buildUpdatedDiffs(
               text:
                 formatted.filenames.length === 1
                   ? formatted.filenames[0]!
-                  : `${formatted.filenames.length} files`,
+                  : t("loc.g45.filesCount", { count: formatted.filenames.length }),
               mono: true,
             },
           });
@@ -412,7 +413,7 @@ function buildUpdatedDiffs(
             key: col.key,
             label: col.name,
             kind: col.kind,
-            after: { text: "Cleared", mono: col.kind === "number" || col.kind === "date" },
+            after: { get text() { return t("loc.g45.cleared"); }, mono: col.kind === "number" || col.kind === "date" },
           });
           break;
         case "opaque":
@@ -420,7 +421,7 @@ function buildUpdatedDiffs(
             key: col.key,
             label: col.name,
             kind: col.kind,
-            after: { text: "Updated", mono: col.kind === "number" || col.kind === "date" },
+            after: { get text() { return t("loc.g45.updated"); }, mono: col.kind === "number" || col.kind === "date" },
           });
           break;
       }
@@ -429,7 +430,7 @@ function buildUpdatedDiffs(
       const text =
         typeof raw === "string" || typeof raw === "number" || typeof raw === "boolean"
           ? String(raw)
-          : "Updated";
+          : t("loc.g45.updated");
       diffs.push({
         key: propKey,
         label: propKey.replace(/[-_]+/g, " ").replace(/\b\w/g, (ch) => ch.toUpperCase()),
@@ -442,15 +443,15 @@ function buildUpdatedDiffs(
   if (receipt.attachmentFilenames.length > 0) {
     diffs.push({
       key: "attachments",
-      label: "Attachments",
+      get label() { return t("loc.g45.attachments"); },
       kind: "files",
-      deltaLabel: `+${receipt.attachmentFilenames.length} attached (${receipt.attachmentFilenames[0]})`,
+      get deltaLabel() { return t("loc.g45.attachedCount", { count: receipt.attachmentFilenames.length, first: receipt.attachmentFilenames[0] }); },
     });
   }
 
   let notesSummary: string | undefined;
   if (receipt.documentUpdated || receipt.fields.has("body")) {
-    notesSummary = "Page body updated";
+    notesSummary = t("loc.g45.pageBodyUpdated");
   }
 
   return { diffs, notesSummary };
@@ -462,17 +463,17 @@ function buildRedactedCompanionNotice(
 ): Extract<TaskChatRecordActivityCompanionNotice, { variant: "redacted" }> {
   const detail = isCompanion
     ? count === 1
-      ? "1 additional record belongs to a restricted database. You don’t have read access to view its fields here."
-      : `${count} additional records belong to a restricted database. You don’t have read access to view their fields here.`
+      ? t("loc.g45.additionalRecordRestricted")
+      : t("loc.g45.additionalRecordsRestricted", { count })
     : count === 1
-      ? "This record belongs to a restricted database. You don’t have read access to view its fields here."
-      : `${count} records belong to a restricted database. You don’t have read access to view their fields here.`;
+      ? t("loc.g45.recordRestricted")
+      : t("loc.g45.recordsRestricted", { count });
   return {
     variant: "redacted",
     notice: {
       kind: "redacted",
-      databasePath: "Restricted database",
-      message: "Restricted record",
+      get databasePath() { return t("loc.g45.restrictedDatabase"); },
+      message: t("loc.g45.restrictedRecord"),
       detail,
     },
   };
@@ -495,12 +496,12 @@ function buildErrorCompanionNotice(
       databasePath: dbPath,
       message:
         failedEntries.length === 1
-          ? "Couldn’t load record"
-          : `Couldn’t load ${failedEntries.length} records`,
+          ? t("loc.g45.couldntLoadRecord")
+          : t("loc.g45.couldntLoadRecords", { count: failedEntries.length }),
       detail:
         firstError && firstError.trim().length > 0
           ? firstError
-          : "A network or server error prevented loading this record. Try again.",
+          : t("loc.g45.loadRecordError"),
     },
   };
 }
@@ -522,8 +523,8 @@ function buildReadablePresentation(
           databasesById.get(record.databaseId)?.path ??
           entry.databasePath ??
           "records",
-        reason: "Archived during this run",
-        archivedAt: formatShortTimestamp(record.archivedAt ?? entry.latestTimestamp) ?? "Just now",
+        get reason() { return t("loc.g45.archivedDuringRun"); },
+        archivedAt: formatShortTimestamp(record.archivedAt ?? entry.latestTimestamp) ?? t("loc.g45.justNow"),
         archived: record.archivedAt != null,
       })),
     };
@@ -597,13 +598,13 @@ function buildReadablePresentation(
     const allCreated = createdCount === totalCount;
     const allUpdated = updatedCount === totalCount;
     const headline = allCreated
-      ? `Created ${totalCount} ${dbRef.name.toLowerCase()}`
-      : `Updated ${totalCount} ${dbRef.name.toLowerCase()}`;
+      ? t("loc.g45.createdDatabaseRecords", { count: totalCount, name: dbRef.name.toLowerCase() })
+      : t("loc.g45.updatedDatabaseRecords", { count: totalCount, name: dbRef.name.toLowerCase() });
     const chipLabel = allCreated
-      ? `+${createdCount} created`
+      ? t("loc.g45.createdChip", { count: createdCount })
       : allUpdated
-        ? `${updatedCount} updated`
-        : `${totalCount} changed`;
+        ? t("loc.g45.updatedChip", { count: updatedCount })
+        : t("loc.g45.changedChip", { count: totalCount });
     const chipCssVar = allCreated
       ? "--status-task-done"
       : "--status-task-in_progress";
@@ -669,16 +670,27 @@ function buildReadablePresentation(
 
   const allCreated = readableEntries.every((entry) => entry.mutation === "created");
   const allArchived = readableEntries.every((entry) => entry.mutation === "archived");
-  const verb = allCreated ? "Created" : allArchived ? "Archived" : "Updated";
-  const recordNoun = readableEntries.length === 1 ? "record" : "records";
+  const verb = allCreated
+    ? t("loc.g45.bulkVerbCreated")
+    : allArchived
+      ? t("loc.g45.bulkVerbArchived")
+      : t("loc.g45.bulkVerbUpdated");
+  const recordNoun = readableEntries.length === 1
+    ? t("loc.g45.bulkRecordSingular")
+    : t("loc.g45.bulkRecordPlural");
   const scopeSuffix =
     groups.length === 1
-      ? `in ${groups[0]!.database.name}`
-      : `across ${groups.length} databases`;
+      ? t("loc.g45.bulkScopeInDatabase", { name: groups[0]!.database.name })
+      : t("loc.g45.bulkScopeAcrossDatabases", { count: groups.length });
 
   return {
     variant: "bulk",
-    headline: `${verb} ${readableEntries.length} ${recordNoun} ${scopeSuffix}`,
+    get headline() { return t("loc.g45.bulkHeadline", {
+      verb,
+      count: readableEntries.length,
+      recordNoun,
+      scope: scopeSuffix,
+    }); },
     groups,
   };
 }

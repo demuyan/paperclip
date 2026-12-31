@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useId, useMemo, useRef, useState } from "react";
 import { Maximize2 } from "lucide-react";
+import { t } from "@/i18n";
 import { ANALYTICS_MASK_CLASS, ANALYTICS_WORK_CONTENT_CLASS } from "@/lib/analytics/privacy";
 import { cn } from "../lib/utils";
 import { withStyleNonce } from "../lib/content-security-policy";
@@ -55,7 +56,7 @@ export function MermaidDiagramBlock({
         const message =
           err instanceof Error && err.message
             ? err.message
-            : "Failed to render Mermaid diagram.";
+            : t("loc.g28.mermaidRenderFailed");
         setError(message);
       });
 
@@ -69,7 +70,7 @@ export function MermaidDiagramBlock({
       id: `mermaid-${renderId}`,
       contentPath: "",
       contentType: "image/svg+xml",
-      originalFilename: "Mermaid diagram",
+      get originalFilename() { return t("loc.g28.mermaidDiagram"); },
       zoomable: true,
     }),
     [renderId],
@@ -99,7 +100,7 @@ export function MermaidDiagramBlock({
     return (
       <div className="paperclip-mermaid">
         <p className={cn("paperclip-mermaid-status", error && "paperclip-mermaid-status-error")}>
-          {error ? `Unable to render Mermaid diagram: ${error}` : "Rendering Mermaid diagram..."}
+          {error ? t("loc.g28.mermaidUnableToRender", { error }) : t("loc.g28.mermaidRendering")}
         </p>
         <pre className="paperclip-mermaid-source">
           <code className="language-mermaid">{source}</code>
@@ -113,8 +114,8 @@ export function MermaidDiagramBlock({
       <button
         ref={triggerRef}
         type="button"
-        aria-label="Expand Mermaid diagram"
-        title="Click to expand and zoom"
+        aria-label={t("loc.g28.mermaidExpand")}
+        title={t("loc.g28.mermaidExpandHint")}
         className="paperclip-mermaid paperclip-mermaid-interactive group relative block w-full text-left cursor-zoom-in focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
         onClick={handleOpenGallery}
       >
@@ -131,7 +132,7 @@ export function MermaidDiagramBlock({
           onOpenChange={setGalleryOpen}
           returnFocusRef={triggerRef}
           renderContent={renderGalleryDiagram}
-          title="Mermaid diagram"
+          title={t("loc.g28.mermaidDiagram")}
         />
       ) : null}
     </>

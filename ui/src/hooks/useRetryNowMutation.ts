@@ -1,6 +1,7 @@
 import { useCallback } from "react";
 import { useMutation, useQueryClient, type UseMutationResult } from "@tanstack/react-query";
 import type { IssueRetryNowOutcome, IssueRetryNowResponse } from "@paperclipai/shared";
+import { t } from "@/i18n";
 import { ApiError } from "../api/client";
 import { issuesApi } from "../api/issues";
 import { useToastActions } from "../context/ToastContext";
@@ -15,18 +16,18 @@ export type RetryNowError = {
 function readErrorMessage(error: unknown): string {
   if (error instanceof ApiError) {
     if (typeof error.message === "string" && error.message.trim().length > 0) return error.message;
-    return `Request failed (${error.status})`;
+    return t("loc.g57.requestFailedStatus", { status: error.status });
   }
   if (error instanceof Error && error.message) return error.message;
-  return "The request failed. Try again in a moment.";
+  return t("loc.g57.requestFailedRetryMoment");
 }
 
 export const RETRY_NOW_OUTCOME_HEADLINE: Record<IssueRetryNowOutcome, string> = {
-  promoted: "Retry promoted",
-  already_promoted: "Retry already running",
-  waiting: "Retry waiting",
-  no_scheduled_retry: "No scheduled retry",
-  gate_suppressed: "Couldn't retry now",
+  get promoted() { return t("loc.g57.retryPromoted"); },
+  already_promoted: t("loc.g57.retryAlreadyRunning"),
+  get waiting() { return t("loc.g57.retryWaiting"); },
+  no_scheduled_retry: t("loc.g57.noScheduledRetry"),
+  get gate_suppressed() { return t("loc.g57.couldNotRetryNow"); },
 };
 
 export function useRetryNowMutation(
@@ -39,7 +40,7 @@ export function useRetryNowMutation(
 
   const mutation = useMutation({
     mutationFn: () => {
-      if (!issueId) throw new Error("Missing issue id");
+      if (!issueId) throw new Error(t("loc.g57.missingIssueId"));
       return issuesApi.retryScheduledRetryNow(issueId);
     },
     onSuccess: (response) => {
@@ -59,7 +60,7 @@ export function useRetryNowMutation(
     },
     onError: (error) => {
       pushToast({
-        title: "Couldn't retry now",
+        get title() { return t("loc.g57.couldNotRetryNow"); },
         body: readErrorMessage(error),
         tone: "error",
       });

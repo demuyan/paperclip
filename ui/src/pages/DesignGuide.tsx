@@ -1,3 +1,4 @@
+import { t } from "@/i18n";
 import { ToolbarSearch } from "@/components/ToolbarSearch";
 import { uiRefresh, uiStyle } from "@/lib/ui-refresh";
 import { SpekoPhoneLineForm } from "@/components/voice/SpekoPhoneLine";
@@ -294,7 +295,7 @@ const DESIGN_GUIDE_DEGRADED_OUTPUTS: IssueWorkProduct[] = [
 const DESIGN_GUIDE_TASK = {
   id: "design-guide-task",
   identifier: "PAP-427",
-  title: "Reconcile the navigation model across operator surfaces",
+  get title() { return t("loc.g75.taskTitleReconcileNav"); },
   status: "in_progress",
   priority: "medium",
   blockerAttention: false,
@@ -454,9 +455,9 @@ function TaskExecutionControlsExample() {
         onPause={() => setRunning(false)} onResume={() => setDialogMode("resume")}
         onCancel={() => setDialogMode("cancel")} onRestore={() => setDialogMode("restore")} />
     </div>
-    <p className="text-sm text-muted-foreground">{running ? "Running: type to switch Stop to Send." : "Paused: resume from the menu."}</p>
-    <TaskChatProjectCreatedCard item={{ id: "design-project", kind: "project_created", projectId: "example-project", name: "Onboarding improvements", description: "Help new teams reach their first useful result.", timestamp: "2026-09-11T00:00:00Z", repositories: [{ id: "1", name: "paperclipai/paperclip", url: "https://github.com/paperclipai/paperclip" }] }} />
-    {!running ? <TaskChatMarker item={{ id: "design-cancelled", kind: "marker", variant: "interrupted", tone: "neutral", label: "Run cancelled", detail: "The run was cancelled before returning an answer.", collapsible: true }} /> : null}
+    <p className="text-sm text-muted-foreground">{running ? t("loc.g75.runningHint") : t("loc.g75.pausedHint")}</p>
+    <TaskChatProjectCreatedCard item={{ id: "design-project", kind: "project_created", projectId: "example-project", get name() { return t("loc.g75.onboardingImprovements"); }, description: t("loc.g75.onboardingImprovementsDesc"), timestamp: "2026-09-11T00:00:00Z", repositories: [{ id: "1", name: "paperclipai/paperclip", url: "https://github.com/paperclipai/paperclip" }] }} />
+    {!running ? <TaskChatMarker item={{ id: "design-cancelled", kind: "marker", variant: "interrupted", tone: "neutral", get label() { return t("loc.g75.runCancelled"); }, detail: t("loc.g75.runCancelledDetail"), collapsible: true }} /> : null}
     <TaskChatComposer pause={!running ? { scope: "subtree", onResume: () => setDialogMode("resume") } : null} onAdd={async () => {}} workMode="standard" stopScope="subtree" onStop={running ? async () => setRunning(false) : undefined} />
     <TaskTreeControlDialog open={dialogMode !== null} onOpenChange={(open) => { if (!open) setDialogMode(null); }}
       mode={dialogMode ?? "cancel"} scope="subtree" affectedCount={3} affectedAgentCount={2} loading={false} pending={false} valid
@@ -474,19 +475,19 @@ function TaskPendingInputExample() {
       workMode="standard"
       takeover={pending && open ? {
         id: "design-question",
-        label: "Question",
+        get label() { return t("loc.g75.question"); },
         pendingCount: 1,
         content: <div className="space-y-3 text-sm">
-          <p>Should the agent use the existing draft?</p>
+          <p>{t("loc.g75.useExistingDraftQuestion")}</p>
           <div className="flex gap-2">
-            <Button size="sm" onClick={() => setPending(false)}>Use draft</Button>
-            <Button size="sm" variant="outline" onClick={() => setPending(false)}>Start fresh</Button>
+            <Button size="sm" onClick={() => setPending(false)}>{t("loc.g75.useDraft")}</Button>
+            <Button size="sm" variant="outline" onClick={() => setPending(false)}>{t("loc.g75.startFresh")}</Button>
           </div>
         </div>,
         onDismiss: () => setOpen(false),
         onSkip: () => setPending(false),
       } : null}
-      pendingTakeover={pending ? { count: 1, label: "Question", onOpen: () => setOpen(true) } : null}
+      pendingTakeover={pending ? { count: 1, get label() { return t("loc.g75.question"); }, onOpen: () => setOpen(true) } : null}
     />
   </div>;
 }
@@ -494,11 +495,11 @@ function TaskPendingInputExample() {
 function AgentChatPickerExample() {
   const [state, setState] = useState<"closed" | "empty" | "loading" | "error">("closed");
   return <div className="flex flex-wrap gap-2">
-    <Button variant="outline" onClick={() => setState("empty")}>Empty picker</Button>
-    <Button variant="outline" onClick={() => setState("loading")}>Loading picker</Button>
-    <Button variant="outline" onClick={() => setState("error")}>Failed picker</Button>
+    <Button variant="outline" onClick={() => setState("empty")}>{t("loc.g75.emptyPicker")}</Button>
+    <Button variant="outline" onClick={() => setState("loading")}>{t("loc.g75.loadingPicker")}</Button>
+    <Button variant="outline" onClick={() => setState("error")}>{t("loc.g75.failedPicker")}</Button>
     <AgentChatPicker agents={[]} open={state !== "closed"} onOpenChange={(open) => { if (!open) setState("closed"); }} onSelect={() => {}}
-      loading={state === "loading"} error={state === "error" ? new Error("Unavailable") : null} onRetry={() => setState("empty")} />
+      loading={state === "loading"} error={state === "error" ? new Error(t("loc.g75.unavailable")) : null} onRetry={() => setState("empty")} />
   </div>;
 }
 
@@ -507,7 +508,7 @@ function ComposerActionsExample() {
   return <div className="flex max-w-xl items-center gap-2 rounded-xl border border-border bg-card p-3">
     <ComposerAddMenu mode={mode} onModeChange={setMode} onAttachFile={() => {}} onGoal={() => {}} />
     <ComposerModeChip mode={mode} onRemove={() => setMode("standard")} />
-    <span className="ml-auto text-xs text-muted-foreground">Plus menu · removable mode chip</span>
+    <span className="ml-auto text-xs text-muted-foreground">{t("loc.g75.plusMenuRemovableModeChip")}</span>
   </div>;
 }
 
@@ -520,16 +521,14 @@ export function DesignGuide() {
   const [selectValue, setSelectValue] = useState("in_progress");
   const [menuChecked, setMenuChecked] = useState(true);
   const [collapsibleOpen, setCollapsibleOpen] = useState(false);
-  const [inlineText, setInlineText] = useState("Click to edit this text");
-  const [inlineTitle, setInlineTitle] = useState("Editable Title");
-  const [inlineDesc, setInlineDesc] = useState(
-    "This is an editable description. Click to edit it — the textarea auto-sizes to fit the content without layout shift."
-  );
+  const [inlineText, setInlineText] = useState(t("loc.g75.inlineTextDefault"));
+  const [inlineTitle, setInlineTitle] = useState(t("loc.g75.inlineTitleDefault"));
+  const [inlineDesc, setInlineDesc] = useState(t("loc.g75.inlineDescDefault"));
   const [filters, setFilters] = useState<FilterValue[]>([
-    { key: "status", label: "Status", value: "Active" },
+    { key: "status", get label() { return t("loc.g75.status"); }, value: t("loc.g75.active") },
     // PAP-411: priority filter demo row suppressed while SHOW_TASK_PRIORITY_UI is off.
     ...(SHOW_TASK_PRIORITY_UI
-      ? [{ key: "priority", label: "Priority", value: "High" } as FilterValue]
+      ? [{ key: "priority", get label() { return t("loc.g75.priority"); }, value: t("loc.g75.priorityHigh") } as FilterValue]
       : []),
   ]);
   const [allowExternal, setAllowExternal] = useState(false);
@@ -540,21 +539,21 @@ export function DesignGuide() {
     <div className="space-y-10 max-w-4xl">
       {/* Page header */}
       <div>
-        <h2 className="text-xl font-bold">Design Guide</h2>
+        <h2 className="text-xl font-bold">{t("loc.g75.designGuide")}</h2>
         <p className="text-sm text-muted-foreground mt-1">
-          Every component, style, and pattern used across Paperclip.
+          {t("loc.g75.designGuideSubtitle")}
         </p>
       </div>
 
       {/* ============================================================ */}
       {/*  COVERAGE                                                     */}
       {/* ============================================================ */}
-      <Section title="Component Coverage">
+      <Section title={t("loc.g75.componentCoverage")}>
         <p className="text-sm text-muted-foreground">
-          This page should be updated when new UI primitives or app-level patterns ship.
+          {t("loc.g75.componentCoverageDesc")}
         </p>
         <div className="grid gap-6 md:grid-cols-2">
-          <SubSection title="UI primitives">
+          <SubSection title={t("loc.g75.uiPrimitives")}>
             <div className="flex flex-wrap gap-2">
               {[
                 "avatar", "badge", "breadcrumb", "button", "card", "checkbox", "collapsible",
@@ -567,7 +566,7 @@ export function DesignGuide() {
               ))}
             </div>
           </SubSection>
-          <SubSection title="App components">
+          <SubSection title={t("loc.g75.appComponents")}>
             <div className="flex flex-wrap gap-2">
               {[
                 "StatusBadge", "StatusIcon", "PriorityIcon", "EntityRow", "EmptyState", "MetricCard",
@@ -585,7 +584,7 @@ export function DesignGuide() {
         </div>
       </Section>
 
-      <Section title="Announcements">
+      <Section title={t("loc.g75.announcements")}>
         <div className="grid gap-4 md:grid-cols-2">
           <AnnouncementCard announcement={announcementAnimationPreview} imageSrc="/announcement-preview.svg" animationSrc={announcementAnimationPreviewSrc} onDismiss={() => {}} />
           <AnnouncementCard announcement={announcementPreview} imageSrc="/announcement-preview.svg" onDismiss={() => {}} />
@@ -593,42 +592,40 @@ export function DesignGuide() {
         </div>
       </Section>
 
-      <Section title="Task Execution Controls">
+      <Section title={t("loc.g75.taskExecutionControls")}>
         <TaskExecutionControlsExample />
       </Section>
 
-      <Section title="Composer actions">
+      <Section title={t("loc.g75.composerActions")}>
         <ComposerActionsExample />
       </Section>
 
-      <Section title="Task Collection">
+      <Section title={t("loc.g75.taskCollection")}>
         <p className="max-w-prose text-sm text-muted-foreground">
-          CollectionToolbar owns shared geometry while each page owns its state and behavior.
-          The canonical task row is opt-in during migration: status leads, unread work uses
-          title emphasis, metadata remains stable, and the task identifier trails.
+          {t("loc.g75.taskCollectionDesc")}
         </p>
         <CollectionToolbar
-          context={<span className="text-sm font-medium">Recent tasks</span>}
+          context={<span className="text-sm font-medium">{t("loc.g75.recentTasks")}</span>}
           search={uiRefresh
-            ? <ToolbarSearch query={taskQuery} onQueryChange={setTaskQuery} label="Search task collection example" placeholder="Search tasks…" />
-            : <Input aria-label="Search task collection example" placeholder="Search tasks..." />}
-          controls={<Button variant="outline" size="sm">Filter</Button>}
-          actions={<Button size="sm" data-toolbar-primary={uiRefresh || undefined}>New task</Button>}
-          feedback={<span className="text-xs text-muted-foreground">1 task · Updated newest first</span>}
+            ? <ToolbarSearch query={taskQuery} onQueryChange={setTaskQuery} label={t("loc.g75.searchTaskCollectionExample")} placeholder={t("loc.g75.searchTasksEllipsis")} />
+            : <Input aria-label={t("loc.g75.searchTaskCollectionExample")} placeholder={t("loc.g75.searchTasksDots")} />}
+          controls={<Button variant="outline" size="sm">{t("loc.g75.filter")}</Button>}
+          actions={<Button size="sm" data-toolbar-primary={uiRefresh || undefined}>{t("loc.g75.newTask")}</Button>}
+          feedback={<span className="text-xs text-muted-foreground">{t("loc.g75.taskCountFeedback")}</span>}
         />
         <div className="overflow-hidden rounded-lg border border-border">
           <IssueRow
             issue={DESIGN_GUIDE_TASK}
             presentation="task"
             unreadState="visible"
-            metadata={<span className="text-xs text-muted-foreground">Updated 12m ago</span>}
-            actions={<Button variant="ghost" size="xs">More</Button>}
+            metadata={<span className="text-xs text-muted-foreground">{t("loc.g75.updated12mAgo")}</span>}
+            actions={<Button variant="ghost" size="xs">{t("loc.g75.more")}</Button>}
           />
         </div>
       </Section>
 
-      <Section title="Theme Toggle">
-        <SubSection title="Variants">
+      <Section title={t("loc.g75.themeToggle")}>
+        <SubSection title={t("loc.g75.variants")}>
           <div className="flex max-w-sm flex-col items-start gap-3">
             <ThemeToggle />
             <ThemeToggle variant="menu-action" />
@@ -640,59 +637,57 @@ export function DesignGuide() {
       {/* ============================================================ */}
       {/*  COLORS                                                       */}
       {/* ============================================================ */}
-      <Section title="Colors">
-        <SubSection title="Core">
+      <Section title={t("loc.g75.colors")}>
+        <SubSection title={t("loc.g75.core")}>
           <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
-            <Swatch name="Background" cssVar="--background" />
-            <Swatch name="Foreground" cssVar="--foreground" />
-            <Swatch name="Card" cssVar="--card" />
-            <Swatch name="Primary" cssVar="--primary" />
-            <Swatch name="Primary foreground" cssVar="--primary-foreground" />
-            <Swatch name="Secondary" cssVar="--secondary" />
-            <Swatch name="Muted" cssVar="--muted" />
-            <Swatch name="Muted foreground" cssVar="--muted-foreground" />
-            <Swatch name="Accent" cssVar="--accent" />
-            <Swatch name="Destructive" cssVar="--destructive" />
-            <Swatch name="Border" cssVar="--border" />
-            <Swatch name="Ring" cssVar="--ring" />
+            <Swatch name={t("loc.g75.swatchBackground")} cssVar="--background" />
+            <Swatch name={t("loc.g75.swatchForeground")} cssVar="--foreground" />
+            <Swatch name={t("loc.g75.swatchCard")} cssVar="--card" />
+            <Swatch name={t("loc.g75.swatchPrimary")} cssVar="--primary" />
+            <Swatch name={t("loc.g75.swatchPrimaryForeground")} cssVar="--primary-foreground" />
+            <Swatch name={t("loc.g75.swatchSecondary")} cssVar="--secondary" />
+            <Swatch name={t("loc.g75.swatchMuted")} cssVar="--muted" />
+            <Swatch name={t("loc.g75.swatchMutedForeground")} cssVar="--muted-foreground" />
+            <Swatch name={t("loc.g75.swatchAccent")} cssVar="--accent" />
+            <Swatch name={t("loc.g75.swatchDestructive")} cssVar="--destructive" />
+            <Swatch name={t("loc.g75.swatchBorder")} cssVar="--border" />
+            <Swatch name={t("loc.g75.swatchRing")} cssVar="--ring" />
           </div>
         </SubSection>
 
         {uiRefresh && (
-          <SubSection title="Selection and feedback">
+          <SubSection title={t("loc.g75.selectionAndFeedback")}>
             <p className="text-sm text-muted-foreground">
-              Use gray for hover, keyboard highlights and selection in both themes. Keep focus rings blue.
-              Only the viewer’s own messages use the solid chat blue.
-              Primary actions use the foreground and background pair.
+              {t("loc.g75.selectionAndFeedbackDesc")}
             </p>
             <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
-              <Swatch name="Row hover" cssVar="--muted" />
-              <Swatch name="Selected item" cssVar="--selected" />
-              <Swatch name="Text selection and matches" cssVar="--selection" />
-              <Swatch name="Interactive" cssVar="--interactive" />
-              <Swatch name="Your message" cssVar="--liveness-blue" />
-              <Swatch name="Information" cssVar="--info" />
-              <Swatch name="Success" cssVar="--success" />
-              <Swatch name="Warning" cssVar="--warning" />
-              <Swatch name="Review" cssVar="--review" />
+              <Swatch name={t("loc.g75.swatchRowHover")} cssVar="--muted" />
+              <Swatch name={t("loc.g75.swatchSelectedItem")} cssVar="--selected" />
+              <Swatch name={t("loc.g75.swatchTextSelection")} cssVar="--selection" />
+              <Swatch name={t("loc.g75.swatchInteractive")} cssVar="--interactive" />
+              <Swatch name={t("loc.g75.swatchYourMessage")} cssVar="--liveness-blue" />
+              <Swatch name={t("loc.g75.swatchInformation")} cssVar="--info" />
+              <Swatch name={t("loc.g75.swatchSuccess")} cssVar="--success" />
+              <Swatch name={t("loc.g75.swatchWarning")} cssVar="--warning" />
+              <Swatch name={t("loc.g75.swatchReview")} cssVar="--review" />
             </div>
           </SubSection>
         )}
 
-        <SubSection title="Sidebar">
+        <SubSection title={t("loc.g75.sidebar")}>
           <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
-            <Swatch name="Sidebar" cssVar="--sidebar" />
-            <Swatch name="Sidebar border" cssVar="--sidebar-border" />
+            <Swatch name={t("loc.g75.sidebar")} cssVar="--sidebar" />
+            <Swatch name={t("loc.g75.sidebarBorder")} cssVar="--sidebar-border" />
           </div>
         </SubSection>
 
-        <SubSection title="Chart">
+        <SubSection title={t("loc.g75.chart")}>
           <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
-            <Swatch name="Chart 1" cssVar="--chart-1" />
-            <Swatch name="Chart 2" cssVar="--chart-2" />
-            <Swatch name="Chart 3" cssVar="--chart-3" />
-            <Swatch name="Chart 4" cssVar="--chart-4" />
-            <Swatch name="Chart 5" cssVar="--chart-5" />
+            <Swatch name={t("loc.g75.chart1")} cssVar="--chart-1" />
+            <Swatch name={t("loc.g75.chart2")} cssVar="--chart-2" />
+            <Swatch name={t("loc.g75.chart3")} cssVar="--chart-3" />
+            <Swatch name={t("loc.g75.chart4")} cssVar="--chart-4" />
+            <Swatch name={t("loc.g75.chart5")} cssVar="--chart-5" />
           </div>
         </SubSection>
       </Section>
@@ -700,49 +695,49 @@ export function DesignGuide() {
       {/* ============================================================ */}
       {/*  TYPOGRAPHY                                                   */}
       {/* ============================================================ */}
-      <Section title="Runner activity">
-        <TaskChatRunnerActivityGroup item={{ id: "design-runner-activity", kind: "activity_phase", active: true, summary: "", interstitial: { id: "design-runner-commentary", kind: "message", author: "agent", text: "I’ll inspect the activity feed and check the layout.", interstitial: true }, items: [
-          { id: "design-runner-read", kind: "tool", name: "read", target: "TaskChatRunnerTurn.tsx", status: "completed", detail: "Found the activity groups." },
+      <Section title={t("loc.g75.runnerActivity")}>
+        <TaskChatRunnerActivityGroup item={{ id: "design-runner-activity", kind: "activity_phase", active: true, summary: "", interstitial: { id: "design-runner-commentary", kind: "message", author: "agent", get text() { return t("loc.g75.runnerActivityText"); }, interstitial: true }, items: [
+          { id: "design-runner-read", kind: "tool", name: "read", target: "TaskChatRunnerTurn.tsx", status: "completed", get detail() { return t("loc.g75.runnerToolFound"); } },
           { id: "design-runner-check", kind: "tool", name: "exec_command", target: "pnpm check:token-gates", status: "in_progress" },
         ] }} />
         <TaskChatRunnerActivityGroup item={{ id: "design-runner-completed", kind: "activity_phase", active: false, summary: "", items: [
-          { id: "design-completed-read", kind: "tool", name: "read", target: "TaskChatRunnerTurn.tsx", status: "completed", detail: "Read the activity groups." },
-          { id: "design-completed-check", kind: "tool", name: "exec_command", target: "pnpm check:token-gates", status: "failed", detail: "A token check needs another pass." },
+          { id: "design-completed-read", kind: "tool", name: "read", target: "TaskChatRunnerTurn.tsx", status: "completed", get detail() { return t("loc.g75.runnerToolRead"); } },
+          { id: "design-completed-check", kind: "tool", name: "exec_command", target: "pnpm check:token-gates", status: "failed", get detail() { return t("loc.g75.runnerToolTokenCheck"); } },
         ] }} />
       </Section>
 
-      <Section title="Typography">
+      <Section title={t("loc.g75.typography")}>
         <div className="space-y-3">
           {uiRefresh ? <>
-            <h2 className="text-section font-semibold tracking-title">Page title</h2>
-            <p className="text-copy">Conversation text</p>
-            <p className="text-label font-label">Control label</p>
-          </> : <h2 className="text-xl font-bold">Page Title — text-xl font-bold</h2>}
-          <h2 className="text-lg font-semibold">Section Title — text-lg font-semibold</h2>
+            <h2 className="text-section font-semibold tracking-title">{t("loc.g75.pageTitle")}</h2>
+            <p className="text-copy">{t("loc.g75.conversationText")}</p>
+            <p className="text-label font-label">{t("loc.g75.controlLabel")}</p>
+          </> : <h2 className="text-xl font-bold">{t("loc.g75.typographyPageTitle")}</h2>}
+          <h2 className="text-lg font-semibold">{t("loc.g75.typographySectionTitle")}</h2>
           <h3 className="text-sm font-semibold text-muted-foreground uppercase tracking-wide">
-            Section Heading — text-sm font-semibold uppercase tracking-wide
+            {t("loc.g75.typographySectionHeading")}
           </h3>
-          <p className="text-sm font-medium">Card Title — text-sm font-medium</p>
-          <p className="text-sm font-semibold">Card Title Alt — text-sm font-semibold</p>
-          <p className="text-sm">Body text — text-sm</p>
+          <p className="text-sm font-medium">{t("loc.g75.typographyCardTitle")}</p>
+          <p className="text-sm font-semibold">{t("loc.g75.typographyCardTitleAlt")}</p>
+          <p className="text-sm">{t("loc.g75.typographyBodyText")}</p>
           <p className="text-sm text-muted-foreground">
-            Muted description — text-sm text-muted-foreground
+            {t("loc.g75.typographyMutedDescription")}
           </p>
           <p className="text-xs text-muted-foreground">
-            Tiny label — text-xs text-muted-foreground
+            {t("loc.g75.typographyTinyLabel")}
           </p>
           <p className="text-sm font-mono text-muted-foreground">
-            Mono identifier — text-sm font-mono text-muted-foreground
+            {t("loc.g75.typographyMonoIdentifier")}
           </p>
-          <p className="text-2xl font-bold">Large stat — text-2xl font-bold</p>
-          <p className="font-mono text-xs">Log/code text — font-mono text-xs</p>
+          <p className="text-2xl font-bold">{t("loc.g75.typographyLargeStat")}</p>
+          <p className="font-mono text-xs">{t("loc.g75.typographyLogCode")}</p>
         </div>
       </Section>
 
       {/* ============================================================ */}
       {/*  SPACING & RADIUS                                             */}
       {/* ============================================================ */}
-      <Section title="Radius">
+      <Section title={t("loc.g75.radius")}>
         <div className="flex items-end gap-4 flex-wrap">
           {[
             ["sm", "var(--radius-sm)"],
@@ -765,28 +760,28 @@ export function DesignGuide() {
       {/* ============================================================ */}
       {/*  BUTTONS                                                      */}
       {/* ============================================================ */}
-      <Section title="Buttons">
-        <SubSection title="Variants">
+      <Section title={t("loc.g75.buttons")}>
+        <SubSection title={t("loc.g75.variants")}>
           <div className="flex items-center gap-2 flex-wrap">
-            <Button variant="default">Default</Button>
-            <Button variant="secondary">Secondary</Button>
-            <Button variant="outline">Outline</Button>
-            <Button variant="ghost">Ghost</Button>
-            <Button variant="destructive">Destructive</Button>
-            <Button variant="link">Link</Button>
+            <Button variant="default">{t("loc.g75.default")}</Button>
+            <Button variant="secondary">{t("loc.g75.secondary")}</Button>
+            <Button variant="outline">{t("loc.g75.outline")}</Button>
+            <Button variant="ghost">{t("loc.g75.ghost")}</Button>
+            <Button variant="destructive">{t("loc.g75.destructive")}</Button>
+            <Button variant="link">{t("loc.g75.link")}</Button>
           </div>
         </SubSection>
 
-        <SubSection title="Sizes">
+        <SubSection title={t("loc.g75.sizes")}>
           <div className="flex items-center gap-2 flex-wrap">
-            <Button size="xs">Extra Small</Button>
-            <Button size="sm">Small</Button>
-            <Button size="default">Default</Button>
-            <Button size="lg">Large</Button>
+            <Button size="xs">{t("loc.g75.extraSmall")}</Button>
+            <Button size="sm">{t("loc.g75.small")}</Button>
+            <Button size="default">{t("loc.g75.default")}</Button>
+            <Button size="lg">{t("loc.g75.large")}</Button>
           </div>
         </SubSection>
 
-        <SubSection title="Icon buttons">
+        <SubSection title={t("loc.g75.iconButtons")}>
           <div className="flex items-center gap-2 flex-wrap">
             <Button variant="ghost" size="icon-xs"><Search /></Button>
             <Button variant="ghost" size="icon-sm"><Search /></Button>
@@ -795,19 +790,19 @@ export function DesignGuide() {
           </div>
         </SubSection>
 
-        <SubSection title="With icons">
+        <SubSection title={t("loc.g75.withIcons")}>
           <div className="flex items-center gap-2 flex-wrap">
-            <Button><Plus /> New Issue</Button>
-            <Button variant="outline"><Upload /> Upload</Button>
-            <Button variant="destructive"><Trash2 /> Delete</Button>
-            <Button size="sm"><Plus /> Add</Button>
+            <Button><Plus /> {t("loc.g75.newIssue")}</Button>
+            <Button variant="outline"><Upload /> {t("loc.g75.upload")}</Button>
+            <Button variant="destructive"><Trash2 /> {t("loc.g75.delete")}</Button>
+            <Button size="sm"><Plus /> {t("loc.g75.add")}</Button>
           </div>
         </SubSection>
 
-        <SubSection title="States">
+        <SubSection title={t("loc.g75.states")}>
           <div className="flex items-center gap-2 flex-wrap">
-            <Button disabled>Disabled</Button>
-            <Button variant="outline" disabled>Disabled Outline</Button>
+            <Button disabled>{t("loc.g75.disabled")}</Button>
+            <Button variant="outline" disabled>{t("loc.g75.disabledOutline")}</Button>
           </div>
         </SubSection>
       </Section>
@@ -815,9 +810,9 @@ export function DesignGuide() {
       {/* ============================================================ */}
       {/*  BADGES                                                       */}
       {/* ============================================================ */}
-      <Section title="Badges">
+      <Section title={t("loc.g75.badges")}>
         {uiRefresh && (
-          <SubSection title="Counts">
+          <SubSection title={t("loc.g75.counts")}>
             <div className="flex flex-wrap items-center gap-2">
               {[0, 1, 9, 16, "99+"].map(count => <Badge key={count} variant="secondary">{count}</Badge>)}
               <Badge className="count-unread">1</Badge>
@@ -826,13 +821,13 @@ export function DesignGuide() {
             </div>
           </SubSection>
         )}
-        <SubSection title="Variants">
+        <SubSection title={t("loc.g75.variants")}>
           <div className="flex items-center gap-2 flex-wrap">
-            <Badge variant="default">Default</Badge>
-            <Badge variant="secondary">Secondary</Badge>
-            <Badge variant="outline">Outline</Badge>
-            <Badge variant="destructive">Destructive</Badge>
-            <Badge variant="ghost">Ghost</Badge>
+            <Badge variant="default">{t("loc.g75.default")}</Badge>
+            <Badge variant="secondary">{t("loc.g75.secondary")}</Badge>
+            <Badge variant="outline">{t("loc.g75.outline")}</Badge>
+            <Badge variant="destructive">{t("loc.g75.destructive")}</Badge>
+            <Badge variant="ghost">{t("loc.g75.ghost")}</Badge>
           </div>
         </SubSection>
       </Section>
@@ -840,8 +835,8 @@ export function DesignGuide() {
       {/* ============================================================ */}
       {/*  STATUS BADGES & ICONS                                        */}
       {/* ============================================================ */}
-      <Section title="Status System">
-        <SubSection title="StatusBadge (all statuses)">
+      <Section title={t("loc.g75.statusSystem")}>
+        <SubSection title={t("loc.g75.statusBadgeAll")}>
           <div className="flex items-center gap-2 flex-wrap">
             {[
               "active", "running", "paused", "idle", "archived", "planned",
@@ -855,7 +850,7 @@ export function DesignGuide() {
           </div>
         </SubSection>
 
-        <SubSection title="IssueStatusBadge (brand chip + glyph — PAP-75)">
+        <SubSection title={t("loc.g75.issueStatusBadgeTitle")}>
           <div className="flex items-center gap-2 flex-wrap">
             {["backlog", "todo", "in_progress", "in_review", "done", "blocked", "cancelled"].map(
               (s) => (
@@ -865,15 +860,15 @@ export function DesignGuide() {
           </div>
         </SubSection>
 
-        <SubSection title="Monitoring task">
+        <SubSection title={t("loc.g75.monitoringTask")}>
           <StatusIcon status="in_progress" displayStatus="monitoring" showLabel />
           <IssueStatusBadge status="in_progress" displayStatus="monitoring" />
         </SubSection>
-        <SubSection title="Idle Slack conversation">
+        <SubSection title={t("loc.g75.idleSlackConversation")}>
           <StatusIcon status="in_review" externalConversationState="waiting" showLabel />
           <IssueStatusBadge status="in_review" externalConversationState="waiting" />
         </SubSection>
-        <SubSection title="StatusIcon (interactive)">
+        <SubSection title={t("loc.g75.statusIconInteractive")}>
           <div className="flex items-center gap-3 flex-wrap">
             {["backlog", "todo", "in_progress", "in_review", "done", "cancelled", "blocked"].map(
               (s) => (
@@ -886,13 +881,13 @@ export function DesignGuide() {
           </div>
           <div className="flex items-center gap-2 mt-2">
             <StatusIcon status={status} onChange={setStatus} />
-            <span className="text-sm">Click the icon to change status (current: {status})</span>
+            <span className="text-sm">{t("loc.g75.statusIconHint", { status })}</span>
           </div>
         </SubSection>
 
         {/* PAP-411: PriorityIcon showcase gated behind SHOW_TASK_PRIORITY_UI per board decision. */}
         {SHOW_TASK_PRIORITY_UI && (
-        <SubSection title="PriorityIcon (interactive)">
+        <SubSection title={t("loc.g75.priorityIconInteractive")}>
           <div className="flex items-center gap-3 flex-wrap">
             {["critical", "high", "medium", "low"].map((p) => (
               <div key={p} className="flex items-center gap-1.5">
@@ -903,12 +898,12 @@ export function DesignGuide() {
           </div>
           <div className="flex items-center gap-2 mt-2">
             <PriorityIcon priority={priority} onChange={setPriority} />
-            <span className="text-sm">Click the icon to change (current: {priority})</span>
+            <span className="text-sm">{t("loc.g75.priorityIconHint", { priority })}</span>
           </div>
         </SubSection>
         )}
 
-        <SubSection title="Agent status dots">
+        <SubSection title={t("loc.g75.agentStatusDots")}>
           <div className="flex items-center gap-4 flex-wrap">
             {(["running", "active", "paused", "error", "archived"] as const).map((label) => (
               <div key={label} className="flex items-center gap-2">
@@ -921,7 +916,7 @@ export function DesignGuide() {
           </div>
         </SubSection>
 
-        <SubSection title="Run invocation badges">
+        <SubSection title={t("loc.g75.runInvocationBadges")}>
           <div className="flex items-center gap-2 flex-wrap">
             {[
               ["timer", uiStyle("bg-blue-100 text-blue-700 dark:bg-blue-900/50 dark:text-blue-300", brandChipBadge.blue)],
@@ -938,28 +933,21 @@ export function DesignGuide() {
 
         <SubSection title="IssueReferencePill">
           <p className="text-xs text-muted-foreground">
-            Used wherever a task is referenced — in markdown, the Related Work tab, and activity summaries.
-            Pass <code className="font-mono">status</code> to show the target issue&apos;s state at a glance.
-            Use <code className="font-mono">variant="property"</code> for compact badges with direct navigation.
-            Pass <code className="font-mono">onRemove</code> for a separate blocker removal control with reserved space.
-            Use <code className="font-mono">strikethrough</code> for &quot;removed&quot; contexts.
+            {t("loc.g75.issueReferencePillDesc1")}<code className="font-mono">status</code>{t("loc.g75.issueReferencePillDesc2")}<code className="font-mono">variant="property"</code>{t("loc.g75.issueReferencePillDesc3")}<code className="font-mono">onRemove</code>{t("loc.g75.issueReferencePillDesc4")}<code className="font-mono">strikethrough</code>{t("loc.g75.issueReferencePillDesc5")}
           </p>
           <div className="flex items-center gap-2 flex-wrap">
-            <IssueReferencePill issue={{ id: "demo-1", identifier: "PAP-123", title: "Identifier only — no status yet" }} />
-            <IssueReferencePill issue={{ id: "demo-2", identifier: "PAP-456", title: "With in_progress status", status: "in_progress" }} />
-            <IssueReferencePill issue={{ id: "demo-3", identifier: "PAP-789", title: "Done status", status: "done" }} />
-            <IssueReferencePill issue={{ id: "demo-4", identifier: "PAP-101", title: "Blocked status", status: "blocked" }} />
-            <IssueReferencePill onRemove={() => window.alert("Blocker removed")} issue={{ id: "demo-blocker", identifier: "PAP-303", title: "Hover or focus to remove blocker", status: "in_review" }} />
-            <IssueReferencePill strikethrough issue={{ id: "demo-5", identifier: "PAP-202", title: "Removed (strikethrough)", status: "todo" }} />
+            <IssueReferencePill issue={{ id: "demo-1", identifier: "PAP-123", get title() { return t("loc.g75.issueRefIdentifierOnly"); } }} />
+            <IssueReferencePill issue={{ id: "demo-2", identifier: "PAP-456", get title() { return t("loc.g75.issueRefWithInProgress"); }, status: "in_progress" }} />
+            <IssueReferencePill issue={{ id: "demo-3", identifier: "PAP-789", get title() { return t("loc.g75.issueRefDone"); }, status: "done" }} />
+            <IssueReferencePill issue={{ id: "demo-4", identifier: "PAP-101", get title() { return t("loc.g75.issueRefBlocked"); }, status: "blocked" }} />
+            <IssueReferencePill onRemove={() => window.alert(t("loc.g75.blockerRemoved"))} issue={{ id: "demo-blocker", identifier: "PAP-303", get title() { return t("loc.g75.issueRefHoverRemove"); }, status: "in_review" }} />
+            <IssueReferencePill strikethrough issue={{ id: "demo-5", identifier: "PAP-202", get title() { return t("loc.g75.issueRefRemoved"); }, status: "todo" }} />
           </div>
         </SubSection>
 
         <SubSection title="LockedIssueChip">
           <p className="text-xs text-muted-foreground">
-            Existence-only reference to a private task shown from a surface the viewer can see
-            (a blocker edge, a mention). Mono id + lock, dashed muted border,{" "}
-            <strong>no title, never a link</strong>. Falls back to &quot;Private&quot; when even the
-            identifier is withheld.
+            {t("loc.g75.lockedIssueChipDesc1")}<strong>{t("loc.g75.lockedIssueNoTitle")}</strong>{t("loc.g75.lockedIssueChipDesc2")}
           </p>
           <div className="flex items-center gap-2 flex-wrap">
             <LockedIssueChip identifier="PAP-1234" />
@@ -971,15 +959,12 @@ export function DesignGuide() {
       {/* ============================================================ */}
       {/*  AGENT CAPSULE                                                */}
       {/* ============================================================ */}
-      <Section title="Agent Capsule">
+      <Section title={t("loc.g75.agentCapsule")}>
         <p className="text-sm text-muted-foreground max-w-prose">
-          The brand &quot;capsule is the agent&quot; motif. A single agent reads as a tall
-          pill that moves through three states as it comes to life. The online fill uses
-          the live brand agent-gradient tokens (<code className="font-mono">--agent-Na</code> →{" "}
-          <code className="font-mono">--agent-Nb</code>); <code className="font-mono">prefers-reduced-motion</code>{" "}
-          skips the liquid rise and pulses and renders the final state.
+          {t("loc.g75.agentCapsuleDesc1")}<code className="font-mono">--agent-Na</code> →{" "}
+          <code className="font-mono">--agent-Nb</code>{t("loc.g75.agentCapsuleDesc2")}<code className="font-mono">prefers-reduced-motion</code>{t("loc.g75.agentCapsuleDesc3")}
         </p>
-        <SubSection title="States">
+        <SubSection title={t("loc.g75.states")}>
           <div className="flex items-end gap-10">
             <div className="flex flex-col items-center gap-2">
               <AgentCapsule state="slot" />
@@ -995,11 +980,11 @@ export function DesignGuide() {
             </div>
             <div className="flex flex-col items-center gap-2">
               <AgentCapsule state="online" gradient={5} glow="blue" />
-              <span className="text-xs text-muted-foreground">online · blue glow</span>
+              <span className="text-xs text-muted-foreground">{t("loc.g75.onlineBlueGlow")}</span>
             </div>
           </div>
         </SubSection>
-        <SubSection title="Sizes">
+        <SubSection title={t("loc.g75.sizes")}>
           <div className="flex items-end gap-8">
             <div className="flex flex-col items-center gap-2">
               <AgentCapsule state="online" size="sm" gradient={1} />
@@ -1015,11 +1000,11 @@ export function DesignGuide() {
             </div>
             <div className="flex flex-col items-center gap-2">
               <AgentCapsule state="online" size={{ width: 28, height: 96 }} gradient={6} />
-              <span className="text-xs text-muted-foreground">custom px</span>
+              <span className="text-xs text-muted-foreground">{t("loc.g75.customPx")}</span>
             </div>
           </div>
         </SubSection>
-        <SubSection title="Gradients">
+        <SubSection title={t("loc.g75.gradients")}>
           <div className="flex items-end gap-3 flex-wrap">
             {Array.from({ length: AGENT_GRADIENT_COUNT }, (_, i) => (
               <div key={i} className="flex flex-col items-center gap-1.5">
@@ -1034,38 +1019,38 @@ export function DesignGuide() {
       {/* ============================================================ */}
       {/*  FORM ELEMENTS                                                */}
       {/* ============================================================ */}
-      <Section title="Form Elements">
+      <Section title={t("loc.g75.formElements")}>
         <div className="grid gap-6 md:grid-cols-2">
-          <SubSection title="Input">
-            <Input placeholder="Default input" />
-            <Input placeholder="Disabled input" disabled className="mt-2" />
+          <SubSection title={t("loc.g75.input")}>
+            <Input placeholder={t("loc.g75.defaultInput")} />
+            <Input placeholder={t("loc.g75.disabledInput")} disabled className="mt-2" />
           </SubSection>
 
-          <SubSection title="Textarea">
-            <Textarea placeholder="Write something..." />
+          <SubSection title={t("loc.g75.textarea")}>
+            <Textarea placeholder={t("loc.g75.writeSomething")} />
           </SubSection>
 
-          <SubSection title="Checkbox & Label">
+          <SubSection title={t("loc.g75.checkboxLabel")}>
             <div className="space-y-3">
               <div className="flex items-center gap-2">
                 <Checkbox id="check1" defaultChecked />
-                <Label htmlFor="check1">Checked item</Label>
+                <Label htmlFor="check1">{t("loc.g75.checkedItem")}</Label>
               </div>
               <div className="flex items-center gap-2">
                 <Checkbox id="check2" />
-                <Label htmlFor="check2">Unchecked item</Label>
+                <Label htmlFor="check2">{t("loc.g75.uncheckedItem")}</Label>
               </div>
               <div className="flex items-center gap-2">
                 <Checkbox id="check3" disabled />
-                <Label htmlFor="check3">Disabled item</Label>
+                <Label htmlFor="check3">{t("loc.g75.disabledItem")}</Label>
               </div>
             </div>
           </SubSection>
 
-          <SubSection title="Inline Editor">
+          <SubSection title={t("loc.g75.inlineEditor")}>
             <div className="space-y-4">
               <div>
-                <p className="text-xs text-muted-foreground mb-1">Title (single-line)</p>
+                <p className="text-xs text-muted-foreground mb-1">{t("loc.g75.titleSingleLine")}</p>
                 <InlineEditor
                   value={inlineTitle}
                   onSave={setInlineTitle}
@@ -1074,7 +1059,7 @@ export function DesignGuide() {
                 />
               </div>
               <div>
-                <p className="text-xs text-muted-foreground mb-1">Body text (single-line)</p>
+                <p className="text-xs text-muted-foreground mb-1">{t("loc.g75.bodySingleLine")}</p>
                 <InlineEditor
                   value={inlineText}
                   onSave={setInlineText}
@@ -1083,13 +1068,13 @@ export function DesignGuide() {
                 />
               </div>
               <div>
-                <p className="text-xs text-muted-foreground mb-1">Description (multiline, auto-sizing)</p>
+                <p className="text-xs text-muted-foreground mb-1">{t("loc.g75.descriptionMultiline")}</p>
                 <InlineEditor
                   value={inlineDesc}
                   onSave={setInlineDesc}
                   as="p"
                   className="text-sm text-muted-foreground"
-                  placeholder="Add a description..."
+                  placeholder={t("loc.g75.addDescription")}
                   multiline
                 />
               </div>
@@ -1101,34 +1086,34 @@ export function DesignGuide() {
       {/* ============================================================ */}
       {/*  SELECT                                                       */}
       {/* ============================================================ */}
-      <Section title="Select">
-        <p className="mb-4 text-sm text-muted-foreground">Native single-value dropdowns share an inset, theme-aware caret and reserve room for it in the base stylesheet. Multiple-selection lists and controls with a custom icon keep their own appearance.</p>
+      <Section title={t("loc.g75.select")}>
+        <p className="mb-4 text-sm text-muted-foreground">{t("loc.g75.selectDesc")}</p>
         <div className="grid gap-6 md:grid-cols-2">
-          <SubSection title="Default size">
+          <SubSection title={t("loc.g75.defaultSize")}>
             <Select value={selectValue} onValueChange={setSelectValue}>
               <SelectTrigger className="w-full">
-                <SelectValue placeholder="Select status" />
+                <SelectValue placeholder={t("loc.g75.selectStatus")} />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="backlog">Backlog</SelectItem>
-                <SelectItem value="todo">Todo</SelectItem>
-                <SelectItem value="in_progress">In Progress</SelectItem>
-                <SelectItem value="in_review">In Review</SelectItem>
-                <SelectItem value="done">Done</SelectItem>
+                <SelectItem value="backlog">{t("loc.g75.statusBacklog")}</SelectItem>
+                <SelectItem value="todo">{t("loc.g75.statusTodo")}</SelectItem>
+                <SelectItem value="in_progress">{t("loc.g75.statusInProgress")}</SelectItem>
+                <SelectItem value="in_review">{t("loc.g75.statusInReview")}</SelectItem>
+                <SelectItem value="done">{t("loc.g75.statusDone")}</SelectItem>
               </SelectContent>
             </Select>
-            <p className="text-xs text-muted-foreground">Current value: {selectValue}</p>
+            <p className="text-xs text-muted-foreground">{t("loc.g75.currentValue", { value: selectValue })}</p>
           </SubSection>
-          <SubSection title="Small trigger">
+          <SubSection title={t("loc.g75.smallTrigger")}>
             <Select defaultValue="high">
               <SelectTrigger size="sm" className="w-full">
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="critical">Critical</SelectItem>
-                <SelectItem value="high">High</SelectItem>
-                <SelectItem value="medium">Medium</SelectItem>
-                <SelectItem value="low">Low</SelectItem>
+                <SelectItem value="critical">{t("loc.g75.priorityCritical")}</SelectItem>
+                <SelectItem value="high">{t("loc.g75.priorityHigh")}</SelectItem>
+                <SelectItem value="medium">{t("loc.g75.priorityMedium")}</SelectItem>
+                <SelectItem value="low">{t("loc.g75.priorityLow")}</SelectItem>
               </SelectContent>
             </Select>
           </SubSection>
@@ -1138,34 +1123,34 @@ export function DesignGuide() {
       {/* ============================================================ */}
       {/*  DROPDOWN MENU                                                */}
       {/* ============================================================ */}
-      <Section title="Dropdown Menu">
+      <Section title={t("loc.g75.dropdownMenu")}>
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
             <Button variant="outline" size="sm">
-              Quick Actions
+              {t("loc.g75.quickActions")}
               <ChevronDown className="h-4 w-4" />
             </Button>
           </DropdownMenuTrigger>
           <DropdownMenuContent align="start" className="w-56">
             <DropdownMenuItem>
               <Check className="h-4 w-4" />
-              Mark as done
+              {t("loc.g75.markAsDone")}
               <DropdownMenuShortcut>⌘D</DropdownMenuShortcut>
             </DropdownMenuItem>
             <DropdownMenuItem>
               <BookOpen className="h-4 w-4" />
-              Open docs
+              {t("loc.g75.openDocs")}
             </DropdownMenuItem>
             <DropdownMenuSeparator />
             <DropdownMenuCheckboxItem
               checked={menuChecked}
               onCheckedChange={(value) => setMenuChecked(value === true)}
             >
-              Watch issue
+              {t("loc.g75.watchIssue")}
             </DropdownMenuCheckboxItem>
             <DropdownMenuItem variant="destructive">
               <Trash2 className="h-4 w-4" />
-              Delete issue
+              {t("loc.g75.deleteIssue")}
             </DropdownMenuItem>
           </DropdownMenuContent>
         </DropdownMenu>
@@ -1174,17 +1159,17 @@ export function DesignGuide() {
       {/* ============================================================ */}
       {/*  POPOVER                                                      */}
       {/* ============================================================ */}
-      <Section title="Popover">
+      <Section title={t("loc.g75.popover")}>
         <Popover>
           <PopoverTrigger asChild>
-            <Button variant="outline" size="sm">Open Popover</Button>
+            <Button variant="outline" size="sm">{t("loc.g75.openPopover")}</Button>
           </PopoverTrigger>
           <PopoverContent className="space-y-2">
-            <p className="text-sm font-medium">Agent heartbeat</p>
+            <p className="text-sm font-medium">{t("loc.g75.agentHeartbeat")}</p>
             <p className="text-xs text-muted-foreground">
-              Last run succeeded 24s ago. Next timer run in 9m.
+              {t("loc.g75.heartbeatPopoverDesc")}
             </p>
-            <Button size="xs">Wake now</Button>
+            <Button size="xs">{t("loc.g75.wakeNow")}</Button>
           </PopoverContent>
         </Popover>
       </Section>
@@ -1192,17 +1177,17 @@ export function DesignGuide() {
       {/* ============================================================ */}
       {/*  COLLAPSIBLE                                                  */}
       {/* ============================================================ */}
-      <Section title="Collapsible">
+      <Section title={t("loc.g75.collapsible")}>
         <Collapsible open={collapsibleOpen} onOpenChange={setCollapsibleOpen} className="space-y-2">
           <CollapsibleTrigger asChild>
             <Button variant="outline" size="sm">
-              {collapsibleOpen ? "Hide" : "Show"} advanced filters
+              {collapsibleOpen ? t("loc.g75.hide") : t("loc.g75.show")} {t("loc.g75.advancedFilters")}
             </Button>
           </CollapsibleTrigger>
           <CollapsibleContent className="rounded-md border border-border p-3">
             <div className="space-y-2">
-              <Label htmlFor="owner-filter">Owner</Label>
-              <Input id="owner-filter" placeholder="Filter by agent name" />
+              <Label htmlFor="owner-filter">{t("loc.g75.owner")}</Label>
+              <Input id="owner-filter" placeholder={t("loc.g75.filterByAgentName")} />
             </div>
           </CollapsibleContent>
         </Collapsible>
@@ -1211,29 +1196,29 @@ export function DesignGuide() {
       {/* ============================================================ */}
       {/*  SHEET                                                        */}
       {/* ============================================================ */}
-      <Section title="Sheet">
+      <Section title={t("loc.g75.sheet")}>
         <Sheet>
           <SheetTrigger asChild>
-            <Button variant="outline" size="sm">Open Side Panel</Button>
+            <Button variant="outline" size="sm">{t("loc.g75.openSidePanel")}</Button>
           </SheetTrigger>
           <SheetContent side="right">
             <SheetHeader>
-              <SheetTitle>Issue Properties</SheetTitle>
-              <SheetDescription>Edit metadata without leaving the current page.</SheetDescription>
+              <SheetTitle>{t("loc.g75.issueProperties")}</SheetTitle>
+              <SheetDescription>{t("loc.g75.issuePropertiesDesc")}</SheetDescription>
             </SheetHeader>
             <div className="space-y-4 px-4">
               <div className="space-y-1">
-                <Label htmlFor="sheet-title">Title</Label>
-                <Input id="sheet-title" defaultValue="Improve onboarding docs" />
+                <Label htmlFor="sheet-title">{t("loc.g75.title")}</Label>
+                <Input id="sheet-title" defaultValue={t("loc.g75.improveOnboardingDocs")} />
               </div>
               <div className="space-y-1">
-                <Label htmlFor="sheet-description">Description</Label>
-                <Textarea id="sheet-description" defaultValue="Capture setup pitfalls and screenshots." />
+                <Label htmlFor="sheet-description">{t("loc.g75.description")}</Label>
+                <Textarea id="sheet-description" defaultValue={t("loc.g75.captureSetupPitfalls")} />
               </div>
             </div>
             <SheetFooter>
-              <Button variant="outline">Cancel</Button>
-              <Button>Save</Button>
+              <Button variant="outline">{t("loc.g75.cancel")}</Button>
+              <Button>{t("loc.g75.save")}</Button>
             </SheetFooter>
           </SheetContent>
         </Sheet>
@@ -1242,12 +1227,12 @@ export function DesignGuide() {
       {/* ============================================================ */}
       {/*  SCROLL AREA                                                  */}
       {/* ============================================================ */}
-      <Section title="Scroll Area">
+      <Section title={t("loc.g75.scrollArea")}>
         <ScrollArea className="h-36 rounded-md border border-border">
           <div className="space-y-2 p-3">
             {Array.from({ length: 12 }).map((_, i) => (
               <div key={i} className="rounded-md border border-border p-2 text-sm">
-                Heartbeat run #{i + 1}: completed successfully
+                {t("loc.g75.heartbeatRunCompleted", { number: i + 1 })}
               </div>
             ))}
           </div>
@@ -1257,31 +1242,31 @@ export function DesignGuide() {
       {/* ============================================================ */}
       {/*  COMMAND                                                      */}
       {/* ============================================================ */}
-      <Section title="Command (CMDK)">
+      <Section title={t("loc.g75.commandCmdk")}>
         <div className="rounded-md border border-border">
           <Command>
-            <CommandInput placeholder="Type a command or search..." />
+            <CommandInput placeholder={t("loc.g75.typeCommand")} />
             <CommandList>
-              <CommandEmpty>No results found.</CommandEmpty>
-              <CommandGroup heading="Pages">
+              <CommandEmpty>{t("loc.g75.noResults")}</CommandEmpty>
+              <CommandGroup heading={t("loc.g75.pages")}>
                 <CommandItem>
                   <LayoutDashboard className="h-4 w-4" />
-                  Dashboard
+                  {t("loc.g75.dashboard")}
                 </CommandItem>
                 <CommandItem>
                   <CircleDot className="h-4 w-4" />
-                  Issues
+                  {t("loc.g75.issues")}
                 </CommandItem>
               </CommandGroup>
               <CommandSeparator />
-              <CommandGroup heading="Actions">
+              <CommandGroup heading={t("loc.g75.actions")}>
                 <CommandItem>
                   <CommandIcon className="h-4 w-4" />
-                  Open command palette
+                  {t("loc.g75.openCommandPalette")}
                 </CommandItem>
                 <CommandItem>
                   <Plus className="h-4 w-4" />
-                  Create new issue
+                  {t("loc.g75.createNewIssue")}
                 </CommandItem>
               </CommandGroup>
             </CommandList>
@@ -1292,19 +1277,19 @@ export function DesignGuide() {
       {/* ============================================================ */}
       {/*  BREADCRUMB                                                   */}
       {/* ============================================================ */}
-      <Section title="Breadcrumb">
+      <Section title={t("loc.g75.breadcrumb")}>
         <Breadcrumb>
           <BreadcrumbList>
             <BreadcrumbItem>
-              <BreadcrumbLink href="#">Projects</BreadcrumbLink>
+              <BreadcrumbLink href="#">{t("loc.g75.projects")}</BreadcrumbLink>
             </BreadcrumbItem>
             <BreadcrumbSeparator />
             <BreadcrumbItem>
-              <BreadcrumbLink href="#">Paperclip App</BreadcrumbLink>
+              <BreadcrumbLink href="#">{t("loc.g75.paperclipApp")}</BreadcrumbLink>
             </BreadcrumbItem>
             <BreadcrumbSeparator />
             <BreadcrumbItem>
-              <BreadcrumbPage>Issue List</BreadcrumbPage>
+              <BreadcrumbPage>{t("loc.g75.issueList")}</BreadcrumbPage>
             </BreadcrumbItem>
           </BreadcrumbList>
         </Breadcrumb>
@@ -1313,8 +1298,8 @@ export function DesignGuide() {
       {/* ============================================================ */}
       {/*  CARDS                                                        */}
       {/* ============================================================ */}
-      <Section title="Cards">
-        <SubSection title="Dashboard agent runs">
+      <Section title={t("loc.g75.cards")}>
+        <SubSection title={t("loc.g75.dashboardAgentRuns")}>
           <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
             {["running", "queued", "succeeded", "failed", "timed_out", "cancelled", "interrupted"].map((status) => (
               <AgentRunCard
@@ -1325,34 +1310,34 @@ export function DesignGuide() {
                   status, adapterType: "codex_local", invocationSource: "on_demand", triggerDetail: "manual",
                   startedAt: null, finishedAt: null, createdAt: "2026-09-11T12:00:00Z", issueId: "design-guide-task",
                 }}
-                issue={{ identifier: "PAP-559", title: "Recreate this wireframe on pages Paperclip", status: status === "succeeded" ? "done" : "in_progress" }}
+                issue={{ identifier: "PAP-559", get title() { return t("loc.g75.wireframeTitle"); }, status: status === "succeeded" ? "done" : "in_progress" }}
               />
             ))}
           </div>
-          <p className="text-xs text-muted-foreground">The dashboard and Live runs page use the same compact cards. In-progress task icons animate across the app, including between runs, to represent task workflow status. Live indicators report active execution. Open a run to view its status and transcript.</p>
+          <p className="text-xs text-muted-foreground">{t("loc.g75.agentRunsDesc")}</p>
         </SubSection>
-        <SubSection title="Standard Card">
+        <SubSection title={t("loc.g75.standardCard")}>
           <Card>
             <CardHeader>
-              <CardTitle>Card Title</CardTitle>
-              <CardDescription>Card description with supporting text.</CardDescription>
+              <CardTitle>{t("loc.g75.cardTitle")}</CardTitle>
+              <CardDescription>{t("loc.g75.cardDescription")}</CardDescription>
             </CardHeader>
             <CardContent>
-              <p className="text-sm">Card content goes here. This is the main body area.</p>
+              <p className="text-sm">{t("loc.g75.cardContent")}</p>
             </CardContent>
             <CardFooter className="gap-2">
-              <Button size="sm">Action</Button>
-              <Button variant="outline" size="sm">Cancel</Button>
+              <Button size="sm">{t("loc.g75.action")}</Button>
+              <Button variant="outline" size="sm">{t("loc.g75.cancel")}</Button>
             </CardFooter>
           </Card>
         </SubSection>
 
-        <SubSection title="Metric Cards">
+        <SubSection title={t("loc.g75.metricCards")}>
           <div className="grid md:grid-cols-2 xl:grid-cols-4 gap-4">
-            <MetricCard icon={Bot} value={12} label="Active Agents" description="+3 this week" />
-            <MetricCard icon={CircleDot} value={48} label="Open Issues" />
-            <MetricCard icon={DollarSign} value="$1,234" label="Monthly Cost" description="Under budget" />
-            <MetricCard icon={Zap} value="99.9%" label="Uptime" />
+            <MetricCard icon={Bot} value={12} label={t("loc.g75.activeAgents")} description={t("loc.g75.thisWeekPlus3")} />
+            <MetricCard icon={CircleDot} value={48} label={t("loc.g75.openIssues")} />
+            <MetricCard icon={DollarSign} value="$1,234" label={t("loc.g75.monthlyCost")} description={t("loc.g75.underBudget")} />
+            <MetricCard icon={Zap} value="99.9%" label={t("loc.g75.uptime")} />
           </div>
         </SubSection>
       </Section>
@@ -1360,45 +1345,45 @@ export function DesignGuide() {
       {/* ============================================================ */}
       {/*  TABS                                                         */}
       {/* ============================================================ */}
-      <Section title="Tabs">
-        <SubSection title="Default (pill) variant">
+      <Section title={t("loc.g75.tabs")}>
+        <SubSection title={t("loc.g75.defaultPillVariant")}>
           <Tabs defaultValue="overview">
             <TabsList>
-              <TabsTrigger value="overview">Overview</TabsTrigger>
-              <TabsTrigger value="runs">Runs</TabsTrigger>
-              <TabsTrigger value="config">Config</TabsTrigger>
-              <TabsTrigger value="costs">Costs</TabsTrigger>
+              <TabsTrigger value="overview">{t("loc.g75.overview")}</TabsTrigger>
+              <TabsTrigger value="runs">{t("loc.g75.runs")}</TabsTrigger>
+              <TabsTrigger value="config">{t("loc.g75.config")}</TabsTrigger>
+              <TabsTrigger value="costs">{t("loc.g75.costs")}</TabsTrigger>
             </TabsList>
             <TabsContent value="overview">
-              <p className="text-sm text-muted-foreground py-4">Overview tab content.</p>
+              <p className="text-sm text-muted-foreground py-4">{t("loc.g75.overviewTabContent")}</p>
             </TabsContent>
             <TabsContent value="runs">
-              <p className="text-sm text-muted-foreground py-4">Runs tab content.</p>
+              <p className="text-sm text-muted-foreground py-4">{t("loc.g75.runsTabContent")}</p>
             </TabsContent>
             <TabsContent value="config">
-              <p className="text-sm text-muted-foreground py-4">Config tab content.</p>
+              <p className="text-sm text-muted-foreground py-4">{t("loc.g75.configTabContent")}</p>
             </TabsContent>
             <TabsContent value="costs">
-              <p className="text-sm text-muted-foreground py-4">Costs tab content.</p>
+              <p className="text-sm text-muted-foreground py-4">{t("loc.g75.costsTabContent")}</p>
             </TabsContent>
           </Tabs>
         </SubSection>
 
-        <SubSection title="Line variant">
+        <SubSection title={t("loc.g75.lineVariant")}>
           <Tabs defaultValue="summary">
             <TabsList variant="line">
-              <TabsTrigger value="summary">Summary</TabsTrigger>
-              <TabsTrigger value="details">Details</TabsTrigger>
-              <TabsTrigger value="comments">Comments</TabsTrigger>
+              <TabsTrigger value="summary">{t("loc.g75.summary")}</TabsTrigger>
+              <TabsTrigger value="details">{t("loc.g75.details")}</TabsTrigger>
+              <TabsTrigger value="comments">{t("loc.g75.comments")}</TabsTrigger>
             </TabsList>
             <TabsContent value="summary">
-              <p className="text-sm text-muted-foreground py-4">Summary content with underline tabs.</p>
+              <p className="text-sm text-muted-foreground py-4">{t("loc.g75.summaryTabContent")}</p>
             </TabsContent>
             <TabsContent value="details">
-              <p className="text-sm text-muted-foreground py-4">Details content.</p>
+              <p className="text-sm text-muted-foreground py-4">{t("loc.g75.detailsContent")}</p>
             </TabsContent>
             <TabsContent value="comments">
-              <p className="text-sm text-muted-foreground py-4">Comments content.</p>
+              <p className="text-sm text-muted-foreground py-4">{t("loc.g75.commentsContent")}</p>
             </TabsContent>
           </Tabs>
         </SubSection>
@@ -1407,7 +1392,7 @@ export function DesignGuide() {
       {/* ============================================================ */}
       {/*  ENTITY ROWS                                                  */}
       {/* ============================================================ */}
-      <Section title="Entity Rows">
+      <Section title={t("loc.g75.entityRows")}>
         <div className="border border-border rounded-md">
           <EntityRow
             leading={
@@ -1418,8 +1403,8 @@ export function DesignGuide() {
               </>
             }
             identifier="PAP-001"
-            title="Implement authentication flow"
-            subtitle="Responsible: Agent Alpha"
+            title={t("loc.g75.taskImplementAuth")}
+            subtitle={t("loc.g75.responsibleAgentAlpha")}
             trailing={<IssueStatusBadge status="in_progress" />}
             onClick={() => {}}
           />
@@ -1431,8 +1416,8 @@ export function DesignGuide() {
               </>
             }
             identifier="PAP-002"
-            title="Set up CI/CD pipeline"
-            subtitle="Completed 2 days ago"
+            title={t("loc.g75.taskSetupCicd")}
+            subtitle={t("loc.g75.completed2DaysAgo")}
             trailing={<IssueStatusBadge status="done" />}
             onClick={() => {}}
           />
@@ -1444,7 +1429,7 @@ export function DesignGuide() {
               </>
             }
             identifier="PAP-003"
-            title="Write API documentation"
+            title={t("loc.g75.taskWriteApiDocs")}
             trailing={<IssueStatusBadge status="todo" />}
             onClick={() => {}}
           />
@@ -1456,65 +1441,65 @@ export function DesignGuide() {
               </>
             }
             identifier="PAP-004"
-            title="Deploy to production"
-            subtitle="Blocked by PAP-001"
+            title={t("loc.g75.taskDeployProd")}
+            subtitle={t("loc.g75.blockedByPap001")}
             trailing={<IssueStatusBadge status="blocked" />}
             selected
           />
         </div>
-        <SubSection title="Membership action">
+        <SubSection title={t("loc.g75.membershipAction")}>
           <div className="border border-border rounded-md">
             <EntityRow
-              title="Joined resource"
-              subtitle="Hover or focus the row to reveal the reserved action slot."
+              title={t("loc.g75.joinedResource")}
+              subtitle={t("loc.g75.hoverFocusRow")}
               className="group"
               trailing={
                 <MembershipAction
                   state="joined"
-                  resourceName="Joined resource"
+                  resourceName={t("loc.g75.joinedResource")}
                   onJoin={() => {}}
                   onLeave={() => {}}
                 />
               }
             />
             <EntityRow
-              title="Left resource"
-              subtitle="Persistent action with dimmed row content."
+              title={t("loc.g75.leftResource")}
+              subtitle={t("loc.g75.persistentActionDimmed")}
               className="group text-foreground/55"
               trailing={
                 <MembershipAction
                   state="left"
-                  resourceName="Left resource"
+                  resourceName={t("loc.g75.leftResource")}
                   onJoin={() => {}}
                   onLeave={() => {}}
                 />
               }
             />
             <EntityRow
-              title="Leaving resource"
-              subtitle="Disabled while the optimistic mutation is pending."
+              title={t("loc.g75.leavingResource")}
+              subtitle={t("loc.g75.disabledWhilePending")}
               className="group text-foreground/55"
               trailing={
                 <MembershipAction
                   state="left"
                   pending
                   pendingState="left"
-                  resourceName="Leaving resource"
+                  resourceName={t("loc.g75.leavingResource")}
                   onJoin={() => {}}
                   onLeave={() => {}}
                 />
               }
             />
             <EntityRow
-              title="Joining resource"
-              subtitle="The target state is visible immediately while the server confirms."
+              title={t("loc.g75.joiningResource")}
+              subtitle={t("loc.g75.targetStateImmediate")}
               className="group"
               trailing={
                 <MembershipAction
                   state="joined"
                   pending
                   pendingState="joined"
-                  resourceName="Joining resource"
+                  resourceName={t("loc.g75.joiningResource")}
                   onJoin={() => {}}
                   onLeave={() => {}}
                 />
@@ -1527,7 +1512,7 @@ export function DesignGuide() {
       {/* ============================================================ */}
       {/*  FILTER BAR                                                   */}
       {/* ============================================================ */}
-      <Section title="Filter Bar">
+      <Section title={t("loc.g75.filterBar")}>
         <FilterBar
           filters={filters}
           onRemove={(key) => setFilters((f) => f.filter((x) => x.key !== key))}
@@ -1539,15 +1524,15 @@ export function DesignGuide() {
             size="sm"
             onClick={() =>
               setFilters([
-                { key: "status", label: "Status", value: "Active" },
+                { key: "status", get label() { return t("loc.g75.status"); }, value: t("loc.g75.active") },
                 // PAP-411: priority filter demo row suppressed while SHOW_TASK_PRIORITY_UI is off.
                 ...(SHOW_TASK_PRIORITY_UI
-                  ? [{ key: "priority", label: "Priority", value: "High" } as FilterValue]
+                  ? [{ key: "priority", get label() { return t("loc.g75.priority"); }, value: t("loc.g75.priorityHigh") } as FilterValue]
                   : []),
               ])
             }
           >
-            Reset filters
+            {t("loc.g75.resetFilters")}
           </Button>
         )}
       </Section>
@@ -1555,8 +1540,8 @@ export function DesignGuide() {
       {/* ============================================================ */}
       {/*  AVATARS                                                      */}
       {/* ============================================================ */}
-      <Section title="Avatars">
-        <SubSection title="Sizes">
+      <Section title={t("loc.g75.avatars")}>
+        <SubSection title={t("loc.g75.sizes")}>
           <div className="flex items-center gap-3">
             <Avatar size="sm"><AvatarFallback>SM</AvatarFallback></Avatar>
             <Avatar><AvatarFallback>DF</AvatarFallback></Avatar>
@@ -1564,7 +1549,7 @@ export function DesignGuide() {
           </div>
         </SubSection>
 
-        <SubSection title="Group">
+        <SubSection title={t("loc.g75.group")}>
           <AvatarGroup>
             <Avatar><AvatarFallback>A1</AvatarFallback></Avatar>
             <Avatar><AvatarFallback>A2</AvatarFallback></Avatar>
@@ -1574,8 +1559,8 @@ export function DesignGuide() {
         </SubSection>
       </Section>
 
-      <Section title="App logos">
-        <SubSection title="Official marks and runtime fallback">
+      <Section title={t("loc.g75.appLogos")}>
+        <SubSection title={t("loc.g75.officialMarks")}>
           <div className="flex items-center gap-3">
             <AppLogo
               name="Notion"
@@ -1584,7 +1569,7 @@ export function DesignGuide() {
               size={36}
             />
             <AppLogo name="Jira" logoUrl="/brands/apps/jira.svg" darkLogoUrl="/brands/apps/jira-dark.svg" size={44} />
-            <AppLogo name="Fallback" logoUrl="/brands/apps/does-not-exist.svg" size={36} />
+            <AppLogo name={t("loc.g75.fallback")} logoUrl="/brands/apps/does-not-exist.svg" size={36} />
           </div>
         </SubSection>
       </Section>
@@ -1592,9 +1577,9 @@ export function DesignGuide() {
       {/* ============================================================ */}
       {/*  IDENTITY                                                     */}
       {/* ============================================================ */}
-      <Section title="Agent personas">
+      <Section title={t("loc.g75.agentPersonas")}>
         {uiRefresh && (
-          <SubSection title="Compact 3D portraits">
+          <SubSection title={t("loc.g75.compact3d")}>
             <div className="flex flex-wrap gap-3">
               {AGENT_PALETTE_IDS.map(palette => (
                 <AgentAvatar key={palette} agent={{ appearance: appearanceForPalette(palette) }} size={32} label={palette} />
@@ -1602,18 +1587,18 @@ export function DesignGuide() {
             </div>
           </SubSection>
         )}
-        <SubSection title="Stable palette identities">
+        <SubSection title={t("loc.g75.stablePalette")}>
           <div className="flex flex-wrap gap-3">{AGENT_PALETTE_IDS.map(palette => <AgentAvatar key={palette} appearance={appearanceForPalette(palette)} size={48} label={palette} />)}</div>
         </SubSection>
-        <SubSection title="Onboarding and live character">
-          <p className="text-sm text-muted-foreground">Place one live character beside the agent name. Onboarding uses a larger padded frame. {uiRefresh
-            ? "Onboarding, agent headers and the selected chat contact follow the pointer across the page. Other chat contacts stay still."
-            : "Onboarding and agent headers follow the pointer across the page; other placements track within their region."} Full-page examples are in Storybook under Agents / Personas / Full pages.</p>
+        <SubSection title={t("loc.g75.onboardingLiveCharacter")}>
+          <p className="text-sm text-muted-foreground">{t("loc.g75.agentCharacterDesc")} {uiRefresh
+            ? t("loc.g75.agentCharacterDescRefresh")
+            : t("loc.g75.agentCharacterDescLegacy")} {t("loc.g75.agentCharacterDescStorybook")}</p>
           <div className="flex gap-4"><AgentCharacter muted state="sleepy" motion="still" size={128} /><AgentCharacter size={128} /></div>
         </SubSection>
       </Section>
-      <Section title="Human identity">
-        <SubSection title="Sizes">
+      <Section title={t("loc.g75.humanIdentity")}>
+        <SubSection title={t("loc.g75.sizes")}>
           <div className="flex items-center gap-6">
             <Identity name="Alex Morgan" size="sm" />
             <Identity name="Alex Morgan" />
@@ -1621,7 +1606,7 @@ export function DesignGuide() {
           </div>
         </SubSection>
 
-        <SubSection title="Initials derivation">
+        <SubSection title={t("loc.g75.initialsDerivation")}>
           <div className="flex flex-col gap-2">
             <Identity name="Casey Jordan" size="sm" />
             <Identity name="Alpha" size="sm" />
@@ -1629,27 +1614,27 @@ export function DesignGuide() {
           </div>
         </SubSection>
 
-        <SubSection title="Custom initials">
-          <Identity name="Backend Service" initials="BS" size="sm" />
+        <SubSection title={t("loc.g75.customInitials")}>
+          <Identity name={t("loc.g75.backendService")} initials="BS" size="sm" />
         </SubSection>
       </Section>
 
       {/* ============================================================ */}
       {/*  TOOLTIPS                                                     */}
       {/* ============================================================ */}
-      <Section title="Tooltips">
+      <Section title={t("loc.g75.tooltips")}>
         <div className="flex items-center gap-4">
           <Tooltip>
             <TooltipTrigger asChild>
-              <Button variant="outline" size="sm">Hover me</Button>
+              <Button variant="outline" size="sm">{t("loc.g75.hoverMe")}</Button>
             </TooltipTrigger>
-            <TooltipContent>This is a tooltip</TooltipContent>
+            <TooltipContent>{t("loc.g75.thisIsTooltip")}</TooltipContent>
           </Tooltip>
           <Tooltip>
             <TooltipTrigger asChild>
               <Button variant="ghost" size="icon-sm"><Settings /></Button>
             </TooltipTrigger>
-            <TooltipContent>Settings</TooltipContent>
+            <TooltipContent>{t("loc.g75.settings")}</TooltipContent>
           </Tooltip>
         </div>
       </Section>
@@ -1657,31 +1642,31 @@ export function DesignGuide() {
       {/* ============================================================ */}
       {/*  DIALOG                                                       */}
       {/* ============================================================ */}
-      <Section title="Dialog">
+      <Section title={t("loc.g75.dialog")}>
         <Dialog>
           <DialogTrigger asChild>
-            <Button variant="outline">Open Dialog</Button>
+            <Button variant="outline">{t("loc.g75.openDialog")}</Button>
           </DialogTrigger>
           <DialogContent>
             <DialogHeader>
-              <DialogTitle>Dialog Title</DialogTitle>
+              <DialogTitle>{t("loc.g75.dialogTitle")}</DialogTitle>
               <DialogDescription>
-                This is a sample dialog showing the standard layout with header, content, and footer.
+                {t("loc.g75.dialogDesc")}
               </DialogDescription>
             </DialogHeader>
             <div className="space-y-3">
               <div>
-                <Label>Name</Label>
-                <Input placeholder="Enter a name" className="mt-1.5" />
+                <Label>{t("loc.g75.name")}</Label>
+                <Input placeholder={t("loc.g75.enterName")} className="mt-1.5" />
               </div>
               <div>
-                <Label>Description</Label>
-                <Textarea placeholder="Describe..." className="mt-1.5" />
+                <Label>{t("loc.g75.description")}</Label>
+                <Textarea placeholder={t("loc.g75.describePlaceholder")} className="mt-1.5" />
               </div>
             </div>
             <DialogFooter>
-              <Button variant="outline">Cancel</Button>
-              <Button>Save</Button>
+              <Button variant="outline">{t("loc.g75.cancel")}</Button>
+              <Button>{t("loc.g75.save")}</Button>
             </DialogFooter>
           </DialogContent>
         </Dialog>
@@ -1690,12 +1675,12 @@ export function DesignGuide() {
       {/* ============================================================ */}
       {/*  EMPTY STATE                                                  */}
       {/* ============================================================ */}
-      <Section title="Empty State">
+      <Section title={t("loc.g75.emptyStateTitle")}>
         <div className="border border-border rounded-md">
           <EmptyState
             icon={Inbox}
-            message="No items to show. Create your first one to get started."
-            action="Create Item"
+            message={t("loc.g75.noItemsMessage")}
+            action={t("loc.g75.createItem")}
             onAction={() => {}}
           />
         </div>
@@ -1704,12 +1689,12 @@ export function DesignGuide() {
       {/* ============================================================ */}
       {/*  PROGRESS BARS                                                */}
       {/* ============================================================ */}
-      <Section title="Progress Bars (Budget)">
+      <Section title={t("loc.g75.progressBarsBudget")}>
         <div className="space-y-3">
           {[
-            { label: "Under budget (40%)", pct: 40, color: "bg-green-400" },
-            { label: "Warning (75%)", pct: 75, color: "bg-yellow-400" },
-            { label: "Over budget (95%)", pct: 95, color: "bg-red-400" },
+            { get label() { return t("loc.g75.underBudget40"); }, pct: 40, color: "bg-green-400" },
+            { get label() { return t("loc.g75.warning75"); }, pct: 75, color: "bg-yellow-400" },
+            { get label() { return t("loc.g75.overBudget95"); }, pct: 95, color: "bg-red-400" },
           ].map(({ label, pct, color }) => (
             <div key={label} className="space-y-1">
               <div className="flex items-center justify-between">
@@ -1730,21 +1715,21 @@ export function DesignGuide() {
       {/* ============================================================ */}
       {/*  LOG VIEWER                                                   */}
       {/* ============================================================ */}
-      <Section title="Log Viewer">
+      <Section title={t("loc.g75.logViewer")}>
         <div className="bg-neutral-950 rounded-lg p-3 font-mono text-xs max-h-80 overflow-y-auto">
-          <div className="text-foreground">[12:00:01] INFO  Agent started successfully</div>
-          <div className="text-foreground">[12:00:02] INFO  Processing task PAP-001</div>
-          <div className="text-yellow-400">[12:00:05] WARN  Rate limit approaching (80%)</div>
-          <div className="text-foreground">[12:00:08] INFO  Task PAP-001 completed</div>
-          <div className="text-red-400">[12:00:12] ERROR Connection timeout to upstream service</div>
-          <div className="text-blue-300">[12:00:12] SYS   Retrying connection in 5s...</div>
-          <div className="text-foreground">[12:00:17] INFO  Reconnected successfully</div>
+          <div className="text-foreground">{t("loc.g75.logAgentStarted")}</div>
+          <div className="text-foreground">{t("loc.g75.logProcessingTask")}</div>
+          <div className="text-yellow-400">{t("loc.g75.logRateLimit")}</div>
+          <div className="text-foreground">{t("loc.g75.logTaskCompleted")}</div>
+          <div className="text-red-400">{t("loc.g75.logTimeout")}</div>
+          <div className="text-blue-300">{t("loc.g75.logRetrying")}</div>
+          <div className="text-foreground">{t("loc.g75.logReconnected")}</div>
           <div className="flex items-center gap-1.5">
             <span className="relative flex h-1.5 w-1.5">
               <span className="absolute inline-flex h-full w-full rounded-full bg-blue-400 animate-pulse" />
               <span className="inline-flex h-full w-full rounded-full bg-blue-500" />
             </span>
-            <span className="text-blue-600 dark:text-blue-400">Live</span>
+            <span className="text-blue-600 dark:text-blue-400">{t("loc.g75.live")}</span>
           </div>
         </div>
       </Section>
@@ -1752,29 +1737,29 @@ export function DesignGuide() {
       {/* ============================================================ */}
       {/*  PROPERTY ROW PATTERN                                         */}
       {/* ============================================================ */}
-      <Section title="Property Row Pattern">
+      <Section title={t("loc.g75.propertyRowPattern")}>
         <div className="border border-border rounded-md p-4 space-y-1 max-w-sm">
           <div className="flex items-center justify-between py-1.5">
-            <span className="text-xs text-muted-foreground">Status</span>
+            <span className="text-xs text-muted-foreground">{t("loc.g75.status")}</span>
             <StatusBadge status="active" />
           </div>
           {/* PAP-411: priority metadata row hidden behind SHOW_TASK_PRIORITY_UI. */}
           {SHOW_TASK_PRIORITY_UI && (
             <div className="flex items-center justify-between py-1.5">
-              <span className="text-xs text-muted-foreground">Priority</span>
+              <span className="text-xs text-muted-foreground">{t("loc.g75.priority")}</span>
               <PriorityIcon priority="high" />
             </div>
           )}
           <div className="flex items-center justify-between py-1.5">
-            <span className="text-xs text-muted-foreground">Responsible</span>
+            <span className="text-xs text-muted-foreground">{t("loc.g75.responsible")}</span>
             <div className="flex items-center gap-1.5">
               <Avatar size="sm"><AvatarFallback>A</AvatarFallback></Avatar>
-              <span className="text-xs">Agent Alpha</span>
+              <span className="text-xs">{t("loc.g75.agentAlpha")}</span>
             </div>
           </div>
           <div className="flex items-center justify-between py-1.5">
-            <span className="text-xs text-muted-foreground">Created</span>
-            <span className="text-xs">Jan 15, 2025</span>
+            <span className="text-xs text-muted-foreground">{t("loc.g75.created")}</span>
+            <span className="text-xs">{t("loc.g75.dateJan15")}</span>
           </div>
         </div>
       </Section>
@@ -1782,66 +1767,64 @@ export function DesignGuide() {
       {/* ============================================================ */}
       {/*  NAVIGATION PATTERNS                                          */}
       {/* ============================================================ */}
-      <Section title="Navigation Patterns">
-        <SubSection title="Independent MCP connections">
-          <p className="text-sm text-muted-foreground">Zapier, Arcade, Composio and Executor each own a connection. Their controlled setup views share Access → Connect. Tool discovery completes setup. Saved connections reuse the standard Permissions action list and per-action Test dialog. Storybook’s Apps / Connections groups use in-memory provider fixtures.</p>
+      <Section title={t("loc.g75.navigationPatterns")}>
+        <SubSection title={t("loc.g75.independentMcp")}>
+          <p className="text-sm text-muted-foreground">{t("loc.g75.independentMcpDesc")}</p>
           <RemoteMcpDesignExample />
         </SubSection>
-        <SubSection title="Setup wizard">
-          <p className="text-sm text-muted-foreground">Shared by connection setup and trigger previews. Setup navigation takes over the section sidebar; each step owns a single footer.</p>
+        <SubSection title={t("loc.g75.setupWizard")}>
+          <p className="text-sm text-muted-foreground">{t("loc.g75.setupWizardDesc")}</p>
           <div className="max-w-sm space-y-6">
-            <SetupWizardNavigation inline labels={["Choose trigger", "Configure", "Review"]} step={wizardStep} availableStep={2} onSelect={setWizardStep} />
-            <SetupWizardFooter onSaveExit={() => setWizardStep(0)}><Button onClick={() => setWizardStep((wizardStep + 1) % 3)}>Continue</Button></SetupWizardFooter>
+            <SetupWizardNavigation inline labels={[t("loc.g75.chooseTrigger"), t("loc.g75.configure"), t("loc.g75.reviewStep")]} step={wizardStep} availableStep={2} onSelect={setWizardStep} />
+            <SetupWizardFooter onSaveExit={() => setWizardStep(0)}><Button onClick={() => setWizardStep((wizardStep + 1) % 3)}>{t("loc.g75.continue")}</Button></SetupWizardFooter>
           </div>
         </SubSection>
-        <SubSection title="Agent chat picker">
+        <SubSection title={t("loc.g75.agentChatPicker")}>
           <AgentChatPickerExample />
-          <SubSection title="Agent conversation sidebar">
+          <SubSection title={t("loc.g75.agentConversationSidebar")}>
             <div className="flex flex-wrap gap-4">
               <div className="h-96 w-60"><AgentConversationSidebar agents={[]} onSelect={() => {}} onBrowse={() => {}} /></div>
               <div className="h-96 w-60"><AgentConversationSidebar agents={[]} loading /></div>
-              <div className="h-96 w-60"><AgentConversationSidebar agents={[]} error={new Error("Unavailable")} onRetry={() => {}} /></div>
+              <div className="h-96 w-60"><AgentConversationSidebar agents={[]} error={new Error(t("loc.g75.unavailable"))} onRetry={() => {}} /></div>
             </div>
           </SubSection>
         </SubSection>
-        <SubSection title="Sidebar nav items">
+        <SubSection title={t("loc.g75.sidebarNavItems")}>
           <p className="text-sm text-muted-foreground">
-            Layout accepts sidebarSections to compose additional SidebarSection groups inside the shared sidebar.
-            Use SidebarNavItem for each row, with sibling action buttons for starring or menus.
-            The Chats section shows starred agents, the earliest-created agent when unstarred, then four recent agents without duplicates. Compose and star controls share a vertical column. Compose appears on hover or keyboard focus and remains visible on touch; starred icons remain visible. The picker searches all company agents by name or role without a subtitle, count, continuation labels, or footer. Task breadcrumbs support leading identity and trailing actions beside the label, including single-item task headers; see the Agent chat Storybook.
+            {t("loc.g75.sidebarNavDesc")}
           </p>
           <Card className="block w-60 p-3 space-y-0.5">
             <div className="flex items-center gap-2 px-3 py-1.5 rounded-md text-sm font-medium bg-accent text-accent-foreground">
               <LayoutDashboard className="h-4 w-4" />
-              Dashboard
+              {t("loc.g75.dashboard")}
             </div>
             <div className="flex items-center gap-2 px-3 py-1.5 rounded-md text-sm font-medium text-muted-foreground hover:bg-accent/50 hover:text-accent-foreground cursor-pointer">
               <CircleDot className="h-4 w-4" />
-              Issues
+              {t("loc.g75.issues")}
               <Badge variant="ghost" className="ml-auto bg-primary text-primary-foreground px-1.5">
                 12
               </Badge>
             </div>
             <div className="flex items-center gap-2 px-3 py-1.5 rounded-md text-sm font-medium text-muted-foreground hover:bg-accent/50 hover:text-accent-foreground cursor-pointer">
               <Bot className="h-4 w-4" />
-              Agents
+              {t("loc.g75.agentLabel")}
             </div>
             <div className="flex items-center gap-2 px-3 py-1.5 rounded-md text-sm font-medium text-muted-foreground hover:bg-accent/50 hover:text-accent-foreground cursor-pointer">
               <Hexagon className="h-4 w-4" />
-              Projects
+              {t("loc.g75.projects")}
             </div>
           </Card>
         </SubSection>
 
-        <SubSection title="View toggle">
+        <SubSection title={t("loc.g75.viewToggle")}>
           <div className="flex items-center border border-border rounded-md w-fit">
             <button className="px-3 py-1.5 text-xs font-medium bg-accent text-foreground rounded-l-md">
               <ListTodo className="h-3.5 w-3.5 inline mr-1" />
-              List
+              {t("loc.g75.list")}
             </button>
             <button className="px-3 py-1.5 text-xs font-medium text-muted-foreground hover:bg-accent/50 rounded-r-md">
               <Target className="h-3.5 w-3.5 inline mr-1" />
-              Org
+              {t("loc.g75.org")}
             </button>
           </div>
         </SubSection>
@@ -1850,11 +1833,11 @@ export function DesignGuide() {
       {/* ============================================================ */}
       {/*  GROUPED LIST (Issues pattern)                                */}
       {/* ============================================================ */}
-      <Section title="Grouped List (Issues pattern)">
+      <Section title={t("loc.g75.groupedListIssues")}>
         <div>
           <div className="flex items-center gap-2 px-4 py-2 bg-muted/50 rounded-t-md">
             <StatusIcon status="in_progress" />
-            <span className="text-sm font-medium">In Progress</span>
+            <span className="text-sm font-medium">{t("loc.g75.statusInProgress")}</span>
             <span className="text-xs text-muted-foreground ml-1">2</span>
           </div>
           <div className="border border-border rounded-b-md">
@@ -1862,13 +1845,13 @@ export function DesignGuide() {
             <EntityRow
               leading={SHOW_TASK_PRIORITY_UI ? <PriorityIcon priority="high" /> : undefined}
               identifier="PAP-101"
-              title="Build agent heartbeat system"
+              title={t("loc.g75.taskBuildHeartbeat")}
               onClick={() => {}}
             />
             <EntityRow
               leading={SHOW_TASK_PRIORITY_UI ? <PriorityIcon priority="medium" /> : undefined}
               identifier="PAP-102"
-              title="Add cost tracking dashboard"
+              title={t("loc.g75.taskAddCostDashboard")}
               onClick={() => {}}
             />
           </div>
@@ -1878,28 +1861,28 @@ export function DesignGuide() {
       {/* ============================================================ */}
       {/*  COMMENT THREAD PATTERN                                       */}
       {/* ============================================================ */}
-      <Section title="Comment Thread Pattern">
+      <Section title={t("loc.g75.commentThreadPattern")}>
         <div className="space-y-3 max-w-2xl">
-          <h3 className="text-sm font-semibold">Comments (2)</h3>
+          <h3 className="text-sm font-semibold">{t("loc.g75.commentsCount2")}</h3>
           <div className="space-y-3">
             <div className="rounded-md border border-border p-3">
               <div className="flex items-center justify-between mb-1">
-                <span className="text-xs font-medium text-muted-foreground">Agent</span>
-                <span className="text-xs text-muted-foreground">Jan 15, 2025</span>
+                <span className="text-xs font-medium text-muted-foreground">{t("loc.g75.agentLabel")}</span>
+                <span className="text-xs text-muted-foreground">{t("loc.g75.dateJan15")}</span>
               </div>
-              <p className="text-sm">Started working on the authentication module. Will need API keys configured.</p>
+              <p className="text-sm">{t("loc.g75.commentAgentBody")}</p>
             </div>
             <div className="rounded-md border border-border p-3">
               <div className="flex items-center justify-between mb-1">
-                <span className="text-xs font-medium text-muted-foreground">Human</span>
-                <span className="text-xs text-muted-foreground">Jan 16, 2025</span>
+                <span className="text-xs font-medium text-muted-foreground">{t("loc.g75.humanLabel")}</span>
+                <span className="text-xs text-muted-foreground">{t("loc.g75.dateJan16")}</span>
               </div>
-              <p className="text-sm">API keys have been added to the vault. Please proceed.</p>
+              <p className="text-sm">{t("loc.g75.commentHumanBody")}</p>
             </div>
           </div>
           <div className="space-y-2">
-            <Textarea placeholder="Leave a comment..." rows={3} />
-            <Button size="sm">Comment</Button>
+            <Textarea placeholder={t("loc.g75.leaveComment")} rows={3} />
+            <Button size="sm">{t("loc.g75.commentAction")}</Button>
           </div>
         </div>
       </Section>
@@ -1907,14 +1890,14 @@ export function DesignGuide() {
       {/* ============================================================ */}
       {/*  COST TABLE PATTERN                                           */}
       {/* ============================================================ */}
-      <Section title="Cost Table Pattern">
+      <Section title={t("loc.g75.costTablePattern")}>
         <div className="border border-border rounded-lg overflow-hidden">
           <table className="w-full text-xs">
             <thead className="border-b border-border bg-accent/20">
               <tr>
-                <th className="text-left px-3 py-2 font-medium text-muted-foreground">Model</th>
-                <th className="text-left px-3 py-2 font-medium text-muted-foreground">Tokens</th>
-                <th className="text-left px-3 py-2 font-medium text-muted-foreground">Cost</th>
+                <th className="text-left px-3 py-2 font-medium text-muted-foreground">{t("loc.g75.model")}</th>
+                <th className="text-left px-3 py-2 font-medium text-muted-foreground">{t("loc.g75.tokens")}</th>
+                <th className="text-left px-3 py-2 font-medium text-muted-foreground">{t("loc.g75.cost")}</th>
               </tr>
             </thead>
             <tbody>
@@ -1929,7 +1912,7 @@ export function DesignGuide() {
                 <td className="px-3 py-2 font-mono">$1.25</td>
               </tr>
               <tr>
-                <td className="px-3 py-2 font-medium">Total</td>
+                <td className="px-3 py-2 font-medium">{t("loc.g75.total")}</td>
                 <td className="px-3 py-2 font-mono">1.7M</td>
                 <td className="px-3 py-2 font-mono font-medium">$19.25</td>
               </tr>
@@ -1941,8 +1924,8 @@ export function DesignGuide() {
       {/* ============================================================ */}
       {/*  SKELETONS                                                    */}
       {/* ============================================================ */}
-      <Section title="Skeletons">
-        <SubSection title="Individual">
+      <Section title={t("loc.g75.skeletons")}>
+        <SubSection title={t("loc.g75.individual")}>
           <div className="space-y-2">
             <Skeleton className="h-4 w-48" />
             <Skeleton className="h-8 w-full max-w-sm" />
@@ -1950,18 +1933,18 @@ export function DesignGuide() {
           </div>
         </SubSection>
 
-        <SubSection title="Page Skeleton (list)">
+        <SubSection title={t("loc.g75.pageSkeletonList")}>
           <div className="border border-border rounded-md p-4">
             <PageSkeleton variant="list" />
           </div>
         </SubSection>
 
-        <SubSection title="Page Skeleton (detail)">
+        <SubSection title={t("loc.g75.pageSkeletonDetail")}>
           <div className="border border-border rounded-md p-4">
             <PageSkeleton variant="detail" />
           </div>
         </SubSection>
-        <SubSection title="Task conversation loading">
+        <SubSection title={t("loc.g75.taskConversationLoading")}>
           <div className="grid gap-6 md:grid-cols-2">
             <div className="relative h-96 overflow-hidden rounded-md border border-border">
               <TaskChatLoadingShell mobile={false} streamlined coordinator={false} />
@@ -1976,14 +1959,14 @@ export function DesignGuide() {
       {/* ============================================================ */}
       {/*  SEPARATOR                                                    */}
       {/* ============================================================ */}
-      <Section title="Separator">
+      <Section title={t("loc.g75.separator")}>
         <div className="space-y-4">
-          <p className="text-sm text-muted-foreground">Horizontal</p>
+          <p className="text-sm text-muted-foreground">{t("loc.g75.horizontal")}</p>
           <Separator />
           <div className="flex items-center gap-4 h-8">
-            <span className="text-sm">Left</span>
+            <span className="text-sm">{t("loc.g75.left")}</span>
             <Separator orientation="vertical" />
-            <span className="text-sm">Right</span>
+            <span className="text-sm">{t("loc.g75.right")}</span>
           </div>
         </div>
       </Section>
@@ -1993,40 +1976,35 @@ export function DesignGuide() {
       {/* ============================================================ */}
       {/*  TEAM CATALOG                                                 */}
       {/* ============================================================ */}
-      <Section title="Team Catalog">
+      <Section title={t("loc.g75.teamCatalog")}>
         <p className="text-sm text-muted-foreground">
-          Components from the Team Catalog browse/install surface (<code className="font-mono text-xs">/teams-catalog</code>).
-          Fixtures are shared with the Storybook stories.
+          {t("loc.g75.teamCatalogDesc1")}<code className="font-mono text-xs">/teams-catalog</code>{t("loc.g75.teamCatalogDesc2")}
         </p>
 
-        <SubSection title="TeamRow (browse list)">
+        <SubSection title={t("loc.g75.teamRowBrowseList")}>
           <div className="w-(--sz-28rem) rounded-md border border-border">
             <div className="px-3 py-2 text-(length:--text-micro) font-semibold uppercase tracking-wide text-muted-foreground">
-              Bundled · 1
+              {t("loc.g75.bundled1")}
             </div>
             <TeamRow team={sampleTeam} selected onSelect={() => {}} />
             <div className="px-3 py-2 text-(length:--text-micro) font-semibold uppercase tracking-wide text-muted-foreground">
-              Optional · 2
+              {t("loc.g75.optional2")}
             </div>
             <TeamRow team={optionalTeam} selected={false} onSelect={() => {}} />
             <div className="px-3 py-2 text-(length:--text-micro) font-semibold uppercase tracking-wide text-muted-foreground">
-              Installed · 2
+              {t("loc.g75.installed2")}
             </div>
             <TeamRow team={sampleTeam} selected={false} onSelect={() => {}} installed={outOfDateInstalledState} />
             <TeamRow team={warnTeam} selected={false} onSelect={() => {}} installed={currentInstalledState} />
           </div>
           <p className="mt-2 text-xs text-muted-foreground">
-            Installed teams collapse under <code className="font-mono">INSTALLED · N</code>; an out-of-date
-            install (server <code className="font-mono">originHash</code> ≠ catalog <code className="font-mono">contentHash</code>)
-            shows the amber <code className="font-mono">↑</code> badge (PAP-10256).
+            {t("loc.g75.teamRowDesc1")}<code className="font-mono">INSTALLED · N</code>{t("loc.g75.teamRowDesc2")}<code className="font-mono">originHash</code>{t("loc.g75.teamRowDesc3")}<code className="font-mono">contentHash</code>{t("loc.g75.teamRowDesc4")}<code className="font-mono">↑</code>{t("loc.g75.teamRowDesc5")}
           </p>
         </SubSection>
 
-        <SubSection title="TeamCard (onboarding grid)">
+        <SubSection title={t("loc.g75.teamCardOnboardingGrid")}>
           <p className="text-xs text-muted-foreground">
-            Square tile for the onboarding &ldquo;Pick a starter team&rdquo; grid. Selected tile gets{" "}
-            <code className="font-mono">ring-2 ring-ring</code>. Drives the{" "}
-            <code className="font-mono">useInstallTeamCatalogEntry</code> simplified flow.
+            {t("loc.g75.teamCardDesc1")}<code className="font-mono">ring-2 ring-ring</code>{t("loc.g75.teamCardDesc2")}<code className="font-mono">useInstallTeamCatalogEntry</code>{t("loc.g75.teamCardDesc3")}
           </p>
           <TeamCardShowcase />
         </SubSection>
@@ -2055,7 +2033,7 @@ export function DesignGuide() {
           </div>
         </SubSection>
 
-        <SubSection title="Source policy step (StepSourcePolicy)">
+        <SubSection title={t("loc.g75.sourcePolicyStep")}>
           <div className="max-w-xl rounded-md border border-border p-4">
             <StepSourcePolicy
               team={warnTeam}
@@ -2071,7 +2049,7 @@ export function DesignGuide() {
           </div>
         </SubSection>
 
-        <SubSection title="Skill plan step (StepSkillPlan)">
+        <SubSection title={t("loc.g75.skillPlanStep")}>
           <div className="max-w-xl rounded-md border border-border p-4">
             <StepSkillPlan team={sampleTeam} preparations={sampleSkillPreparations} />
           </div>
@@ -2079,7 +2057,7 @@ export function DesignGuide() {
       </Section>
 
       {/* ============================================================ */}
-      <Section title="Common Icons (Lucide)">
+      <Section title={t("loc.g75.commonIcons")}>
         <div className="grid grid-cols-4 md:grid-cols-6 gap-4">
           {[
             ["Inbox", Inbox],
@@ -2114,15 +2092,15 @@ export function DesignGuide() {
       {/* ============================================================ */}
       {/*  KEYBOARD SHORTCUTS                                           */}
       {/* ============================================================ */}
-      <Section title="Keyboard Shortcuts">
+      <Section title={t("loc.g75.keyboardShortcuts")}>
         <div className="border border-border rounded-md divide-y divide-border text-sm">
           {[
-            ["Cmd+K / Ctrl+K", "Open Command Palette"],
-            ["C", "New Issue (outside inputs)"],
-            ["[", "Toggle Sidebar"],
-            ["]", "Toggle Properties Panel"],
+            ["Cmd+K / Ctrl+K", t("loc.g75.shortcutOpenCommandPalette")],
+            ["C", t("loc.g75.shortcutNewIssue")],
+            ["[", t("loc.g75.shortcutToggleSidebar")],
+            ["]", t("loc.g75.shortcutToggleProperties")],
 
-            ["Enter / Shift+Enter", "Submit task message / add a new line (Command/Ctrl+Enter is available in Experimental settings)"],
+            ["Enter / Shift+Enter", t("loc.g75.shortcutSubmitMessage")],
           ].map(([key, desc]) => (
             <div key={key} className="flex items-center justify-between px-4 py-2">
               <span className="text-muted-foreground">{desc}</span>
@@ -2134,17 +2112,16 @@ export function DesignGuide() {
         </div>
       </Section>
 
-      <Section title="Issue Output Surface">
-        <SubSection title="Multiple outputs (primary video + 'Also produced')">
+      <Section title={t("loc.g75.issueOutputSurface")}>
+        <SubSection title={t("loc.g75.multipleOutputs")}>
           <IssueOutputSection workProducts={DESIGN_GUIDE_OUTPUTS} />
         </SubSection>
-        <SubSection title="Degraded output (invalid / failed attachment metadata)">
+        <SubSection title={t("loc.g75.degradedOutput")}>
           <IssueOutputSection workProducts={DESIGN_GUIDE_DEGRADED_OUTPUTS} />
         </SubSection>
-        <SubSection title="Empty state">
+        <SubSection title={t("loc.g75.emptyStateLower")}>
           <p className="text-xs text-muted-foreground">
-            When an issue has produced no artifact work products, the Output section renders nothing
-            at all (no placeholder card).
+            {t("loc.g75.outputEmptyDesc")}
           </p>
         </SubSection>
       </Section>
@@ -2152,45 +2129,41 @@ export function DesignGuide() {
       {/* ============================================================ */}
       {/*  TOOLS & ACCESS (PAP-10389)                                   */}
       {/* ============================================================ */}
-      <Section title="Tools & Access">
-        <SubSection title="EnforcementBanner — default / denied-detected">
+      <Section title={t("loc.g75.toolsAccess")}>
+        <SubSection title={t("loc.g75.enforcementBannerDefault")}>
           <div className="space-y-3">
             <EnforcementBanner companyId="" forceVariant="default" recentDenialCount={0} />
             <EnforcementBanner companyId="" forceVariant="denied-detected" recentDenialCount={3} />
           </div>
           <p className="mt-2 text-xs text-muted-foreground">
-            Persistent at the top of the Tools &amp; Access surface. Tints to <code>denied-detected</code> when
-            governed tool calls were denied or failed in the last hour. Observability only — enforcement lives
-            in the tool gateway.
+            {t("loc.g75.enforcementBannerDesc1")}<code>denied-detected</code>{t("loc.g75.enforcementBannerDesc2")}
           </p>
         </SubSection>
 
-        <SubSection title="EnforcementBanner — presentational tones (info / warning / error)">
+        <SubSection title={t("loc.g75.enforcementBannerTones")}>
           <div className="space-y-3">
             <EnforcementBanner
               tone="info"
-              title="Effective access — server resolved."
-              body="This is exactly what the tool gateway will accept. Profile and policy edits reflect within ~5s; the prompt cannot expand it."
+              title={t("loc.g75.bannerEffectiveTitle")}
+              body={t("loc.g75.bannerEffectiveBody")}
             />
             <EnforcementBanner
               tone="warning"
-              title="Local stdio is local code execution, not a security sandbox."
-              body="A local-stdio slot runs with the orchestrator's privileges. Only bind trusted commands; quarantine anything you would not run yourself."
+              title={t("loc.g75.bannerLocalStdioTitle")}
+              body={t("loc.g75.bannerLocalStdioBody")}
             />
             <EnforcementBanner
               tone="error"
-              title="Runtime failed closed."
-              body="The supervisor is restarting (attempt 2/3). The gateway returns runtime-error and the agent does not see partial output."
+              title={t("loc.g75.bannerRuntimeFailedTitle")}
+              body={t("loc.g75.bannerRuntimeFailedBody")}
             />
           </div>
           <p className="mt-2 text-xs text-muted-foreground">
-            Static governance copy with a tone. Used for the PAP-10400 trust-tier banner on Runtime and the
-            effective-access banner on Agent → Tools. Pass <code>title</code>/<code>body</code> and an optional{" "}
-            <code>icon</code>.
+            {t("loc.g75.enforcementBannerCopyDesc1")}<code>title</code>/<code>body</code>{t("loc.g75.enforcementBannerCopyDesc2")}<code>icon</code>{t("loc.g75.enforcementBannerCopyDesc3")}
           </p>
         </SubSection>
 
-        <SubSection title="Action approval card — pending / stale (surfaces 11/12)">
+        <SubSection title={t("loc.g75.actionApprovalPendingStale")}>
           <div className="grid gap-4 lg:grid-cols-2">
             <ActionCard
               toolName="slack.post_message"
@@ -2203,10 +2176,10 @@ export function DesignGuide() {
                 catalogSha256: "sha256:9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08",
                 payloadSha256: "sha256:2c26b46b68ffc68ff99b453c1d30413413422d706483bfa0f98a5e886266e7ae",
               }}
-              input={{ channel: "#launch", text: "Deploy v2 is live 🎉", unfurl_links: false }}
-              reason="This tool can write to your workspace, so a human signs off before the agent posts."
+              input={{ channel: "#launch", get text() { return t("loc.g75.deployV2Live"); }, unfurl_links: false }}
+              reason={t("loc.g75.actionApprovalReason")}
               policyNumber={7}
-              expiresInLabel="expires in 23h 51m"
+              expiresInLabel={t("loc.g75.expiresIn23h51m")}
             />
             <ActionCard
               variant="stale"
@@ -2221,21 +2194,18 @@ export function DesignGuide() {
                 previousCatalogSha256: "sha256:9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08",
                 payloadSha256: "sha256:2c26b46b68ffc68ff99b453c1d30413413422d706483bfa0f98a5e886266e7ae",
               }}
-              input={{ channel: "#launch", text: "Deploy v2 is live 🎉", unfurl_links: false }}
-              reason="This tool can write to your workspace, so a human signs off before the agent posts."
+              input={{ channel: "#launch", get text() { return t("loc.g75.deployV2Live"); }, unfurl_links: false }}
+              reason={t("loc.g75.actionApprovalReason")}
               policyNumber={7}
-              expiresInLabel="expires in 18h 02m"
+              expiresInLabel={t("loc.g75.expiresIn18h02m")}
             />
           </div>
           <p className="mt-2 text-xs text-muted-foreground">
-            Signed payload sha256 + expiry surface on every variant (PAP-10400). The{" "}
-            <code>stale</code> variant tints the border amber, banners the catalog-hash mismatch, strikes through
-            the previous hash next to the current one, and renders <code>Approve</code> disabled until the request
-            is re-issued.
+            {t("loc.g75.actionApprovalDesc1")}<code>stale</code>{t("loc.g75.actionApprovalDesc2")}<code>Approve</code>{t("loc.g75.actionApprovalDesc3")}
           </p>
         </SubSection>
 
-        <SubSection title="Action approval card — mobile (390×844, surface 99)">
+        <SubSection title={t("loc.g75.actionApprovalMobile")}>
           <div className="w-(--sz-390px) max-w-full rounded-xl border border-border bg-background p-3">
             <ActionCardMobile
               toolName="slack.post_message"
@@ -2248,34 +2218,32 @@ export function DesignGuide() {
                 catalogSha256: "sha256:9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08",
                 payloadSha256: "sha256:2c26b46b68ffc68ff99b453c1d30413413422d706483bfa0f98a5e886266e7ae",
               }}
-              input={{ channel: "#launch", text: "Deploy v2 is live 🎉" }}
-              reason="This tool can write to your workspace, so a human signs off before the agent posts."
+              input={{ channel: "#launch", get text() { return t("loc.g75.deployV2Live"); } }}
+              reason={t("loc.g75.actionApprovalReason")}
               policyNumber={7}
-              expiresInLabel="expires in 23h 51m"
+              expiresInLabel={t("loc.g75.expiresIn23h51m")}
             />
           </div>
           <p className="mt-2 text-xs text-muted-foreground">
-            Identical content; the three buttons stack full-width in the order Approve / Deny / Edit &amp; re-sign,
-            and the bindings table uses a 70px label column.
+            {t("loc.g75.actionApprovalMobileDesc")}
           </p>
         </SubSection>
 
-        <SubSection title="BindingsTable (reused in the audit row drilldown)">
+        <SubSection title={t("loc.g75.bindingsTableTitle")}>
           <BindingsTable
             rows={[
-              { label: "Application", value: "Slack · manifest v2.4.1" },
-              { label: "Connection", value: "https://slack.com/api · acme-workspace", mono: true },
-              { label: "Catalog", value: "sha256:9f86d081…f00a08", mono: true },
-              { label: "Payload", value: "sha256:2c26b46b…66e7ae", mono: true },
+              { get label() { return t("loc.g75.application"); }, value: "Slack · manifest v2.4.1" },
+              { get label() { return t("loc.g75.connection"); }, value: "https://slack.com/api · acme-workspace", mono: true },
+              { get label() { return t("loc.g75.catalog"); }, value: "sha256:9f86d081…f00a08", mono: true },
+              { get label() { return t("loc.g75.payload"); }, value: "sha256:2c26b46b…66e7ae", mono: true },
             ]}
           />
           <p className="mt-2 text-xs text-muted-foreground">
-            Two-column key/value block with mono values. Lives inside <code>ActionCard</code> and is reused
-            standalone in the audit row drilldown.
+            {t("loc.g75.bindingsTableDesc1")}<code>ActionCard</code>{t("loc.g75.bindingsTableDesc2")}
           </p>
         </SubSection>
 
-        <SubSection title="Tool-access status keys (StatusBadge)">
+        <SubSection title={t("loc.g75.toolAccessStatusKeys")}>
           <div className="flex flex-wrap items-center gap-2">
             {[
               "allowed", "denied", "block", "require-approval", "redacted", "rate-limit",
@@ -2285,120 +2253,109 @@ export function DesignGuide() {
             ))}
           </div>
           <p className="mt-2 text-xs text-muted-foreground">
-            Policy decisions, connection/runtime health, and catalog quarantine all route through the canonical{" "}
-            <code>StatusBadge</code> keys defined in <code>lib/status-colors</code>.
+            {t("loc.g75.toolAccessStatusDesc1")}<code>StatusBadge</code>{t("loc.g75.toolAccessStatusDesc2")}<code>lib/status-colors</code>{t("loc.g75.toolAccessStatusDesc3")}
           </p>
         </SubSection>
 
-        <SubSection title="EmptyState (canonical, with description + action)">
+        <SubSection title={t("loc.g75.emptyStateCanonical")}>
           <EmptyState
             icon={Inbox}
-            message="No connections yet"
-            description="Add a connection to an application to configure credentials and discover its tools."
-            action="New connection"
+            message={t("loc.g75.noConnectionsYet")}
+            description={t("loc.g75.noConnectionsDesc")}
+            action={t("loc.g75.newConnection")}
             onAction={() => {}}
           />
         </SubSection>
       </Section>
 
-      <Section title="GitHub skill sources">
-        <p className="text-sm text-muted-foreground">The shared FileTree explorer layout puts disclosure controls beside selection, with compact folder chains, equal-height rows, inline skill descriptions, and trailing status badges. Folders select descendant packages; package checkboxes select only that package, independently of nested skills. Included files use aligned rows without individual checkboxes (`getCheckboxState` returns null); package rows use `renderNodeExtra` for file counts and inspection. Use arrow keys to navigate and Space to select.</p>
+      <Section title={t("loc.g75.githubSkillSources")}>
+        <p className="text-sm text-muted-foreground">{t("loc.g75.githubSkillSourcesDesc")}</p>
         <SkillSourceTreeShowcase />
         <SkillBinaryFile file={{ skillId: "example", path: "assets/example.bin", kind: "asset", content: "AAECAw==", encoding: "base64", language: null, markdown: false, editable: false }} />
       </Section>
 
-      <Section title="Source Repositories">
-        <SubSection title="Empty and disconnected">
+      <Section title={t("loc.g75.sourceRepositories")}>
+        <SubSection title={t("loc.g75.emptyAndDisconnected")}>
           <RepositoryEditor selected={[]} onChange={() => {}} state="disconnected" onConnect={() => {}} onRetry={() => {}} />
         </SubSection>
-        <SubSection title="Selected and searchable">
-          <RepositoryEditor selected={[{ id: "1", fullName: "paperclipai/paperclip", url: "https://github.com/paperclipai/paperclip", connections: ["Your GitHub"] }]}
-            available={[{ id: "2", fullName: "paperclipai/docs", url: "https://github.com/paperclipai/docs", connections: ["Company GitHub"] }]}
+        <SubSection title={t("loc.g75.selectedAndSearchable")}>
+          <RepositoryEditor selected={[{ id: "1", fullName: "paperclipai/paperclip", url: "https://github.com/paperclipai/paperclip", connections: [t("loc.g75.yourGithub")] }]}
+            available={[{ id: "2", fullName: "paperclipai/docs", url: "https://github.com/paperclipai/docs", connections: [t("loc.g75.companyGithub")] }]}
             onChange={() => {}} onConnect={() => {}} onRetry={() => {}} />
         </SubSection>
-        <p className="text-sm text-muted-foreground">Loading, errors, empty search, mobile, and short viewports are covered in the Project repos Storybook stories.</p>
+        <p className="text-sm text-muted-foreground">{t("loc.g75.sourceReposDesc")}</p>
       </Section>
 
-      <Section title="Environment Variables Editor">
+      <Section title={t("loc.g75.envVarEditor")}>
         <p className="text-sm text-muted-foreground">
-          Reusable env-var editor (agents, projects, environments, routines). One shared grid, an
-          in-field Text/Secret source switch, a fuzzy secret picker with a pinned “Create secret”
-          item, automatic sensitive-value detection, and inline secret-health warnings. See the
-          Storybook <span className="font-mono">Product/Environment Variables Editor</span> stories
-          for all 10 states.
+          {t("loc.g75.envVarEditorDesc1")}<span className="font-mono">Product/Environment Variables Editor</span>{t("loc.g75.envVarEditorDesc2")}
         </p>
         <EnvironmentVariablesEditorShowcase />
       </Section>
 
-      <Section title="Tasks created from a task">
-        <SubSection title="Subtasks and created work are independent">
+      <Section title={t("loc.g75.tasksCreatedFromTask")}>
+        <SubSection title={t("loc.g75.subtasksIndependent")}>
           <div className="max-w-xl">
             <TaskDetailTasksPanel
               subtasks={[DESIGN_GUIDE_TASK]}
               createdTasks={[
-                { ...DESIGN_GUIDE_TASK, projectId: "design-board", project: { id: "design-board", name: "Web app" } as Issue["project"] },
-                { ...DESIGN_GUIDE_TASK, id: "design-followup", identifier: "PAP-428", title: "Write release notes", status: "todo", projectId: null },
+                { ...DESIGN_GUIDE_TASK, projectId: "design-board", project: { id: "design-board", get name() { return t("loc.g75.webApp"); } } as Issue["project"] },
+                { ...DESIGN_GUIDE_TASK, id: "design-followup", identifier: "PAP-428", get title() { return t("loc.g75.writeReleaseNotes"); }, status: "todo", projectId: null },
               ]}
               projects={[]}
             />
           </div>
         </SubSection>
-        <SubSection title="Empty, loading and failed">
+        <SubSection title={t("loc.g75.emptyLoadingFailed")}>
           <TaskDetailTasksPanel subtasks={[]} createdTasks={[]} projects={[]} />
           <TaskDetailTasksPanel subtasks={[]} createdTasks={[]} projects={[]} isLoading />
           <TaskDetailTasksPanel subtasks={[]} createdTasks={[]} projects={[]} hasError onRetry={() => {}} />
         </SubSection>
       </Section>
 
-      <Section title="Disposition recovery notice">
-        <SubSection title="Needs attention, with inspectable details">
+      <Section title={t("loc.g75.dispositionRecoveryNotice")}>
+        <SubSection title={t("loc.g75.needsAttentionDetails")}>
           <DispositionRecoveryNotice snapshot={{ kind: "disposition_repair_escalated", actionId: "design-recovery", attemptCount: 2, maxAttempts: 2, reason: "unchanged_source_state_exhausted", assigneeAgentId: null }} defaultExpanded />
         </SubSection>
-        <p className="text-sm text-muted-foreground">Storybook’s Recovery notice stories show the actionable, pending, acknowledged, unavailable, failed, and mobile states using this production component.</p>
+        <p className="text-sm text-muted-foreground">{t("loc.g75.dispositionDesc")}</p>
       </Section>
 
-      <Section title="Pending task input above composer">
-        <p className="mb-3 text-sm text-muted-foreground">A decision card sits above the ordinary message composer. Dismiss the card to keep a reopen control, or resolve it to clear the pending state.</p>
+      <Section title={t("loc.g75.pendingTaskInput")}>
+        <p className="mb-3 text-sm text-muted-foreground">{t("loc.g75.pendingTaskInputDesc")}</p>
         <TaskPendingInputExample />
       </Section>
 
-      <Section title="Execution recovery">
+      <Section title={t("loc.g75.executionRecovery")}>
         <p className="text-sm text-muted-foreground">
-          Recovery runs in the background. Task lists keep their ordinary status without
-          execution badges. Active transcript headers keep saying Working during automatic
-          recovery. Recovery decisions and attempts belong in the run log;
-          there is no execution status card or reconciliation form.
+          {t("loc.g75.executionRecoveryDesc1")}
         </p>
         <p className="text-sm text-muted-foreground">
-          When retained-file recovery needs another authorized request, the source task and
-          run inspector offer Recover saved files. This queues the existing file-preservation
-          worker. Work remains held until the server verifies the saved files; a queued
-          acknowledgement does not mean that recovery finished.
+          {t("loc.g75.executionRecoveryDesc2")}
         </p>
       </Section>
 
-      <Section title="Cloud sign-in unavailable">
+      <Section title={t("loc.g75.cloudSignInUnavailable")}>
         <CloudSignIn cloud={{ managed: true, managedBy: "paperclip-cloud", cloudBaseUrl: null, stackSlug: null }} returnTo="/" />
       </Section>
 
-      <Section title="Saved provider API keys">
-        <SavedProviderKeySelect options={[{ id: "example", label: "Claude API key (Your key)", binding: { type: "user_secret_ref", key: "ANTHROPIC_API_KEY", version: "latest" } }]} value="example" onChange={() => {}} loading={false} error={false} />
+      <Section title={t("loc.g75.savedProviderApiKeys")}>
+        <SavedProviderKeySelect options={[{ id: "example", get label() { return t("loc.g75.claudeApiKeyYourKey"); }, binding: { type: "user_secret_ref", key: "ANTHROPIC_API_KEY", version: "latest" } }]} value="example" onChange={() => {}} loading={false} error={false} />
         <SavedProviderKeySelect options={[]} value="" onChange={() => {}} loading error={false} />
         <SavedProviderKeySelect options={[]} value="" onChange={() => {}} loading={false} error />
       </Section>
 
-      <Section title="Voice conversations">
+      <Section title={t("loc.g75.voiceConversations")}>
         <div className="flex flex-col gap-6">
-          <VoiceControls state="working" agentName="Company Phone Agent" onStart={() => {}} onMute={() => {}} onEnd={() => {}} onResumeAudio={() => {}} />
-          <VoiceControls state="failed" agentName="Company Phone Agent" error="Microphone access was denied. Allow access in your browser, then try again." onStart={() => {}} onMute={() => {}} onEnd={() => {}} onResumeAudio={() => {}} />
-          <VoiceTranscript agentName="Company Phone Agent" entries={[
-            { id: "ack", source: "agent", text: "I’m checking that now.", final: true },
-            { id: "followup", source: "user", text: "Include the revised delivery address too.", final: true },
+          <VoiceControls state="working" agentName={t("loc.g75.companyPhoneAgent")} onStart={() => {}} onMute={() => {}} onEnd={() => {}} onResumeAudio={() => {}} />
+          <VoiceControls state="failed" agentName={t("loc.g75.companyPhoneAgent")} error={t("loc.g75.micDeniedError")} onStart={() => {}} onMute={() => {}} onEnd={() => {}} onResumeAudio={() => {}} />
+          <VoiceTranscript agentName={t("loc.g75.companyPhoneAgent")} entries={[
+            { id: "ack", source: "agent", get text() { return t("loc.g75.voiceChecking"); }, final: true },
+            { id: "followup", source: "user", get text() { return t("loc.g75.voiceIncludeAddress"); }, final: true },
           ]} />
         </div>
       </Section>
 
-      <Section title="Speko provider setup">
+      <Section title={t("loc.g75.spekoProviderSetup")}>
         <SpekoPhoneCallbackForm onSave={() => {}} />
         <SpekoCallHistoryView onRetry={() => {}} />
         <div className="divide-y divide-border border-y border-border">
@@ -2407,11 +2364,11 @@ export function DesignGuide() {
         </div>
         <SpekoPhoneLineForm onRefresh={() => {}} onSave={() => {}} />
         <SpekoIncomingCallCard call={{id: "demo", state: "awaiting_approval", approvalCode: "123456", createdAt: "2026-10-07T17:00:00Z", expiresAt: "2026-10-07T17:02:00Z", sessionId: null}} onDecide={() => {}} />
-        <SpekoProviderSetup agentName="Company Phone Agent" callbackUrl="https://paperclip.example/api/voice-webhooks/example/tools" credentials={{}} onChange={() => {}} onConnect={() => {}} />
+        <SpekoProviderSetup agentName={t("loc.g75.companyPhoneAgent")} callbackUrl="https://paperclip.example/api/voice-webhooks/example/tools" credentials={{}} onChange={() => {}} onConnect={() => {}} />
       </Section>
 
-      <Section title="External agent invitation">
-        <p className="text-sm text-muted-foreground">Match the harness picker with provider cards. Connection checks reflect confirmed server evidence. AnimatedDialogContent resizes to its content using motion tokens and respects reduced motion.</p>
+      <Section title={t("loc.g75.externalAgentInvitation")}>
+        <p className="text-sm text-muted-foreground">{t("loc.g75.externalAgentDesc")}</p>
         <ExternalAgentPresetPicker onSelect={() => {}} />
         <DotConnectionChecks state={{ phase: "testing" }} />
         <ExternalAgentPresetPicker museEnabled onSelect={() => {}} />
@@ -2419,27 +2376,21 @@ export function DesignGuide() {
         <MuseConnectionChecks state={{ paired: true, receiverDetected: true, backgroundReplyVerified: true, ready: false, problem: "agent_unavailable" }} />
         <MuseConnectionChecks state={{ paired: true, receiverDetected: true, backgroundReplyVerified: true, ready: true }} />
         <MuseConnectionDetails connection={{ enabled: false, publicOrigin: null, agentStatus: "idle", agentLifecycleState: "ready", canConfigureConnection: true, binding: null, usage: null, cost: null }} onTest={() => {}} onRepair={() => {}} onPause={() => {}} onDisconnect={() => {}} onRefresh={() => {}} onAttest={() => {}} />
-        <Dialog><DialogTrigger asChild><Button variant="outline">Preview invitation modal</Button></DialogTrigger>
-          <AnimatedDialogContent><div className="space-y-4 p-6"><DialogTitle>Invite an external agent</DialogTitle><DialogDescription>Choose an agent you already use.</DialogDescription><ExternalAgentPresetPicker onSelect={() => {}} /></div></AnimatedDialogContent>
+        <Dialog><DialogTrigger asChild><Button variant="outline">{t("loc.g75.previewInvitationModal")}</Button></DialogTrigger>
+          <AnimatedDialogContent><div className="space-y-4 p-6"><DialogTitle>{t("loc.g75.inviteExternalAgent")}</DialogTitle><DialogDescription>{t("loc.g75.chooseExistingAgent")}</DialogDescription><ExternalAgentPresetPicker onSelect={() => {}} /></div></AnimatedDialogContent>
         </Dialog>
       </Section>
 
-      <Section title="Browser setup prompt">
-        <p className="text-sm text-muted-foreground">Use AgentSetupPrompt for prompts handed to an external agent: connections, webhook setup, onboarding, and task handoffs. One click copies the complete prompt, opens its preview, and confirms success inline; clipboard failures offer selectable text.</p>
-        <SetupPrompt prompt="Design guide example. This is a preview, not a real provider setup request." />
-        <p className="text-sm text-muted-foreground">For a named recipient, pass the optional agent name and logo. The same copy feedback, preview, and manual clipboard recovery apply.</p>
-        <SetupPrompt prompt="Design guide example for Dot. No live pairing code." label="Copy setup prompt" title="Connect your Dot" agent={{ name: "Dot", src: "/brands/adapters/openai-dot.svg" }} />
+      <Section title={t("loc.g75.browserSetupPrompt")}>
+        <p className="text-sm text-muted-foreground">{t("loc.g75.browserSetupPromptDesc1")}</p>
+        <SetupPrompt prompt={t("loc.g75.setupPromptExample1")} />
+        <p className="text-sm text-muted-foreground">{t("loc.g75.browserSetupPromptDesc2")}</p>
+        <SetupPrompt prompt={t("loc.g75.setupPromptExample2")} label={t("loc.g75.copySetupPrompt")} title={t("loc.g75.connectYourDot")} agent={{ name: "Dot", src: "/brands/adapters/openai-dot.svg" }} />
       </Section>
 
-      <Section title="Connection Intent">
+      <Section title={t("loc.g75.connectionIntent")}>
         <p className="text-sm text-muted-foreground">
-          The task card is the dialog host for the shared connection setup flow. Provider forms,
-          validation, OAuth, access selection, and completion come from the same feature module as
-          the full-page Apps setup; this card owns only audience, dialog, and task refresh behavior.
-          Pending connections stay in the timeline beside a usable composer. The independently
-          addressable Connections/In-task connections stories cover access, OAuth recovery, narrow
-          layouts, completion, and historical outcomes. AgentMail uses an inline API-key field
-          with fixed access defaults; its field and direct key-page link are shared with Apps setup.
+          {t("loc.g75.connectionIntentDesc")}
         </p>
         <div className="grid gap-4 xl:grid-cols-3">
           <IssueThreadInteractionCard
@@ -2457,38 +2408,35 @@ export function DesignGuide() {
         </div>
       </Section>
 
-      <Section title="AgentMail API key">
-        <p className="text-sm text-muted-foreground">AgentMail setup has two steps: pick an agent, then pick an email address. Ask for the API key alongside the agent only when needed. Keep address errors beside the field and additional settings under Advanced options.</p>
-        <p className="text-sm text-muted-foreground">Preview only. This field does not save or submit a credential.</p>
+      <Section title={t("loc.g75.agentmailApiKey")}>
+        <p className="text-sm text-muted-foreground">{t("loc.g75.agentmailDesc1")}</p>
+        <p className="text-sm text-muted-foreground">{t("loc.g75.agentmailDesc2")}</p>
         <div className="max-w-md">
           <AgentMailApiKeyField value={agentmailDemoKey} onChange={setAgentmailDemoKey} />
         </div>
       </Section>
 
-      <Section title="Resizable Panels">
+      <Section title={t("loc.g75.resizablePanels")}>
         <p className="text-sm text-muted-foreground">
-          Design-system wrapper over <span className="font-mono">react-resizable-panels</span>{" "}
-          (Skill Studio D2). Drag a handle to resize; panels accept percentage or pixel
-          (<span className="font-mono">minSize="240px"</span>) constraints and the middle panel is
-          collapsible. Use anywhere a split view is needed.
+          {t("loc.g75.resizableDesc1")}<span className="font-mono">react-resizable-panels</span>{t("loc.g75.resizableDesc2")}<span className="font-mono">minSize="240px"</span>{t("loc.g75.resizableDesc3")}
         </p>
         <div className="h-48 max-w-2xl overflow-hidden rounded-md border border-border">
           <ResizablePanelGroup>
             <ResizablePanel id="a" minSize="120px" className="bg-muted/30">
               <div className="flex h-full items-center justify-center text-xs text-muted-foreground">
-                Panel A
+                {t("loc.g75.panelA")}
               </div>
             </ResizablePanel>
             <ResizableHandle />
             <ResizablePanel id="b" minSize="120px" collapsible collapsedSize="40px" className="bg-muted/10">
               <div className="flex h-full items-center justify-center text-xs text-muted-foreground">
-                Panel B (collapsible)
+                {t("loc.g75.panelBCollapsible")}
               </div>
             </ResizablePanel>
             <ResizableHandle />
             <ResizablePanel id="c" minSize="120px" className="bg-muted/30">
               <div className="flex h-full items-center justify-center text-xs text-muted-foreground">
-                Panel C
+                {t("loc.g75.panelC")}
               </div>
             </ResizablePanel>
           </ResizablePanelGroup>
@@ -2498,80 +2446,75 @@ export function DesignGuide() {
       {/* ============================================================ */}
       {/*  INLINE BANNER + BUILT-IN AGENTS                              */}
       {/* ============================================================ */}
-      <Section title="Webhook URL warnings">
+      <Section title={t("loc.g75.webhookUrlWarnings")}>
         <div className="space-y-3">
           {["http://localhost:3100", "https://paperclip.internal", "https://paperclip.example-tailnet.ts.net", "http://paperclip.example.com", "not-a-url"].map((url) => <WebhookUrlWarning key={url} url={url} />)}
         </div>
       </Section>
 
-      <Section title="Inline Banner">
+      <Section title={t("loc.g75.inlineBanner")}>
         <p className="text-sm text-muted-foreground">
-          Token-backed full-width notice (<span className="font-mono">brandBanner</span> tones). Use{" "}
-          <span className="font-mono">info</span> for provenance/context and{" "}
-          <span className="font-mono">warning</span> for paused/attention. Supports an optional bold
-          title and a trailing actions slot. Replaces hand-rolled{" "}
-          <span className="font-mono">bg-yellow-*</span>/<span className="font-mono">bg-blue-*</span>{" "}
-          banners.
+          {t("loc.g75.inlineBannerDesc1")}<span className="font-mono">brandBanner</span>{t("loc.g75.inlineBannerDesc2")}<span className="font-mono">info</span>{t("loc.g75.inlineBannerDesc3")}<span className="font-mono">warning</span>{t("loc.g75.inlineBannerDesc4")}<span className="font-mono">bg-yellow-*</span>/<span className="font-mono">bg-blue-*</span>{t("loc.g75.inlineBannerDesc5")}
         </p>
         <div className="space-y-3">
           <InlineBanner
             tone="info"
-            title="Built-in agent"
-            actions={<Button variant="outline" size="sm">Reset to defaults</Button>}
+            title={t("loc.g75.builtInAgent")}
+            actions={<Button variant="outline" size="sm">{t("loc.g75.resetToDefaults")}</Button>}
           >
-            Ships with Paperclip and powers <strong>Briefs</strong>. It can be paused but not deleted.
+            {t("loc.g75.inlineBannerBuiltInBody1")}<strong>Briefs</strong>{t("loc.g75.inlineBannerBuiltInBody2")}
           </InlineBanner>
           <InlineBanner
             tone="warning"
-            title="Briefs is paused."
+            title={t("loc.g75.briefsPausedTitle")}
             actions={
               <>
-                <Button variant="ghost" size="sm">View agent</Button>
-                <Button size="sm">Resume agent</Button>
+                <Button variant="ghost" size="sm">{t("loc.g75.viewAgent")}</Button>
+                <Button size="sm">{t("loc.g75.resumeAgent")}</Button>
               </>
             }
           >
-            Its built-in agent was paused 2 days ago, so new briefs aren't being generated.
+            {t("loc.g75.briefsPausedBody")}
           </InlineBanner>
           <InlineBanner
             tone="danger"
-            title="Summary generation failed."
-            actions={<Button size="sm">Retry</Button>}
+            title={t("loc.g75.summaryFailedTitle")}
+            actions={<Button size="sm">{t("loc.g75.retry")}</Button>}
           >
-            The linked issue reached a terminal state before a summary was written.
+            {t("loc.g75.summaryFailedBody")}
           </InlineBanner>
           <InlineBanner tone="info" compact>
-            Compact variant for embedding inside dialogs and modals.
+            {t("loc.g75.compactVariantDesc")}
           </InlineBanner>
           <RecoveredRetryDisclosure count={1} expanded={false} onToggle={() => {}} />
           <RecoveredAttemptNotice winnerRunId="8f4a21c9-0000-0000-0000-000000000000" agentRouteId="codie" />
         </div>
       </Section>
 
-      <Section title="Text attachment tabs">
-        <p className="text-sm text-muted-foreground">Uploaded text opens in a named task tab. Markdown offers Rendered and Raw icon controls; every text file has a download action.</p>
+      <Section title={t("loc.g75.textAttachmentTabs")}>
+        <p className="text-sm text-muted-foreground">{t("loc.g75.textAttachmentDesc")}</p>
         <div className="grid gap-4 md:grid-cols-2">
-          <TextAttachmentPreview title="README.md" text={"# Project notes\n\nReview the **original** file."} markdown downloadUrl="data:text/markdown,%23%20Project%20notes" />
-          <TextAttachmentPreview title="notes.txt" text="Plain text stays literal: <example>" markdown={false} downloadUrl="data:text/plain,Plain%20text" />
+          <TextAttachmentPreview title="README.md" text={t("loc.g75.sampleMarkdownText")} markdown downloadUrl="data:text/markdown,%23%20Project%20notes" />
+          <TextAttachmentPreview title="notes.txt" text={t("loc.g75.plainTextSample")} markdown={false} downloadUrl="data:text/plain,Plain%20text" />
         </div>
       </Section>
 
-      <Section title="Connection recovery">
-        <SubSection title="Waiting for server">
+      <Section title={t("loc.g75.connectionRecovery")}>
+        <SubSection title={t("loc.g75.waitingForServer")}>
           <CloudAccessError temporary retrying={false} onRetry={() => undefined} />
         </SubSection>
-        <SubSection title="Checking connection">
+        <SubSection title={t("loc.g75.checkingConnection")}>
           <CloudAccessError temporary retrying onRetry={() => undefined} />
         </SubSection>
-        <SubSection title="Access check failed">
+        <SubSection title={t("loc.g75.accessCheckFailed")}>
           <CloudAccessError temporary={false} retrying={false} onRetry={() => undefined} />
         </SubSection>
       </Section>
 
-      <Section title="Browser session footer">
-        <p className="text-sm text-muted-foreground">Fit to pane follows the visible panel. Fixed viewport presets and session actions live in the footer menu. Costs stay in task reporting. The idle countdown appears only in the final five minutes. Full panel, activity, and settings states are in Storybook under Browser Use.</p>
+      <Section title={t("loc.g75.browserSessionFooter")}>
+        <p className="text-sm text-muted-foreground">{t("loc.g75.browserSessionFooterDesc")}</p>
         {(["running", "idle", "closing-soon", "closed"] as const).map((state) => (
-          <SubSection key={state} title={state === "closing-soon" ? "Closing soon" : state}>
+          <SubSection key={state} title={state === "closing-soon" ? t("loc.g75.closingSoon") : state}>
             <TaskBrowserFooter
               browser={{
                 id: "design-browser", sessionId: "design-session", issueId: "design-task",
@@ -2589,8 +2532,8 @@ export function DesignGuide() {
         ))}
       </Section>
 
-      <Section title="Browser activity in the task feed">
-        <p className="text-sm text-muted-foreground">Each browser appears once at its opening time among the task messages. Its status updates in place; the action opens its side-panel tab.</p>
+      <Section title={t("loc.g75.browserActivityFeed")}>
+        <p className="text-sm text-muted-foreground">{t("loc.g75.browserActivityFeedDesc")}</p>
         {(["starting", "running", "idle", "closed", "failed"] as const).map((status) => (
           <SubSection key={status} title={status}>
             <TaskBrowserActivity browser={{
@@ -2602,27 +2545,25 @@ export function DesignGuide() {
         ))}
       </Section>
 
-      <Section title="Media artifacts">
-        <p className="text-sm text-muted-foreground">Images and videos use gallery tiles. The whole tile opens the task gallery; files and links keep compact, fully clickable rows. Task/Artifact Gallery in Storybook covers playable videos, mixed files, narrow panels, and unavailable previews.</p>
+      <Section title={t("loc.g75.mediaArtifacts")}>
+        <p className="text-sm text-muted-foreground">{t("loc.g75.mediaArtifactsDesc")}</p>
         <div className="grid max-w-2xl grid-cols-1 gap-3 sm:grid-cols-2">
-          <MediaArtifactCard id="design-image" title="Launch artwork" contentPath="/announcement-preview.svg" contentType="image/svg+xml" originalFilename="launch.svg" detail="Image" />
-          <MediaArtifactCard id="design-video" title="Video preview unavailable" contentPath="" contentType="video/mp4" originalFilename="preview.mp4" detail="Video" />
+          <MediaArtifactCard id="design-image" title={t("loc.g75.launchArtwork")} contentPath="/announcement-preview.svg" contentType="image/svg+xml" originalFilename="launch.svg" detail={t("loc.g75.imageDetail")} />
+          <MediaArtifactCard id="design-video" title={t("loc.g75.videoPreviewUnavailable")} contentPath="" contentType="video/mp4" originalFilename="preview.mp4" detail={t("loc.g75.videoDetail")} />
         </div>
       </Section>
 
-      <Section title="AI Connections">
+      <Section title={t("loc.g75.aiConnections")}>
         <AiConnectionDesignExamples />
       </Section>
 
-      <Section title="Unified Labels & Asana Swatch Picker">
+      <Section title={t("loc.g75.unifiedLabelsAsana")}>
         <UnifiedLabelsDesignShowcase />
       </Section>
 
-      <Section title="Built-in Agent Lifecycle Chips">
+      <Section title={t("loc.g75.builtInLifecycleChips")}>
         <p className="text-sm text-muted-foreground">
-          A derived lifecycle chip (amber) for attention states. The lifecycle chip is separate from
-          the agent status vocabulary and only shows for{" "}
-          <span className="font-mono">needs_setup</span> / <span className="font-mono">pending_approval</span>.
+          {t("loc.g75.lifecycleChipsDesc1")}<span className="font-mono">needs_setup</span> / <span className="font-mono">pending_approval</span>{t("loc.g75.lifecycleChipsDesc3")}
         </p>
         <div className="flex flex-wrap items-center gap-4">
           <BuiltInLifecycleChip status="needs_setup" />
@@ -2630,10 +2571,8 @@ export function DesignGuide() {
           <BuiltInLifecycleChip status="needs_setup" compact />
         </div>
         <p className="mt-3 text-sm text-muted-foreground">
-          <span className="font-mono">&lt;BuiltInAgentGate agentKey&gt;</span> composes{" "}
-          <span className="font-mono">PageSkeleton</span> + <span className="font-mono">EmptyState</span>{" "}
-          + <span className="font-mono">InlineBanner</span> to render the loading / setup /
-          pending-approval / paused / ready states of a feature that depends on a built-in agent.
+          <span className="font-mono">&lt;BuiltInAgentGate agentKey&gt;</span>{t("loc.g75.builtInGateComposes")}<span className="font-mono">PageSkeleton</span> + <span className="font-mono">EmptyState</span>{" "}
+          + <span className="font-mono">InlineBanner</span>{t("loc.g75.builtInGateRenders")}
         </p>
       </Section>
     </div>
@@ -2642,12 +2581,12 @@ export function DesignGuide() {
 
 function SkillSourceTreeShowcase() {
   const candidates = [
-    { path: ".agents/review/SKILL.md", name: "Review", description: "Review changes before release.", error: null, inspection: { requirements: null, references: [], warnings: [], files: [
+    { path: ".agents/review/SKILL.md", get name() { return t("loc.g75.skillReview"); }, description: t("loc.g75.skillReviewDesc"), error: null, inspection: { requirements: null, references: [], warnings: [], files: [
       { path: "SKILL.md", kind: "skill", sizeBytes: 120, encoding: "utf8" as const, executable: false },
       { path: "scripts/check.sh", kind: "script", sizeBytes: 45, encoding: "utf8" as const, executable: true },
     ] } },
-    { path: ".agents/review/nested/SKILL.md", name: "Nested skill", description: "An independently selected package.", error: null, note: "New skill" },
-    { path: "broken/SKILL.md", name: "Needs attention", description: null, error: "Missing required description." },
+    { path: ".agents/review/nested/SKILL.md", get name() { return t("loc.g75.nestedSkill"); }, description: t("loc.g75.nestedSkillDesc"), error: null, get note() { return t("loc.g75.newSkill"); } },
+    { path: "broken/SKILL.md", get name() { return t("loc.g75.needsAttention"); }, description: null, get error() { return t("loc.g75.missingDescription"); } },
   ];
   const [selected, setSelected] = useState(new Set(candidates.map(skill => skill.path)));
   const [excluded, setExcluded] = useState<string[]>([]);
@@ -2657,14 +2596,14 @@ function SkillSourceTreeShowcase() {
 function UnifiedLabelsDesignShowcase() {
   const [swatch, setSwatch] = useState<AsanaLabelSwatchId>("emerald");
   const sampleCatalog: IssueLabel[] = [
-    { id: "dg-bug", companyId: "dg", name: "Bug", labelKey: "bug", labelValue: null, color: "coral", createdAt: new Date(0), updatedAt: new Date(0) },
-    { id: "dg-review", companyId: "dg", name: "Needs Review", labelKey: "needs-review", labelValue: null, color: "amber", createdAt: new Date(0), updatedAt: new Date(0) },
+    { id: "dg-bug", companyId: "dg", get name() { return t("loc.g75.bugLabel"); }, labelKey: "bug", labelValue: null, color: "coral", createdAt: new Date(0), updatedAt: new Date(0) },
+    { id: "dg-review", companyId: "dg", get name() { return t("loc.g75.needsReviewLabel"); }, labelKey: "needs-review", labelValue: null, color: "amber", createdAt: new Date(0), updatedAt: new Date(0) },
     { id: "dg-stage", companyId: "dg", name: "stage=verified", labelKey: "stage", labelValue: "verified", color: swatch, createdAt: new Date(0), updatedAt: new Date(0) },
   ];
   return (
     <div className="space-y-4">
       <p className="text-sm text-muted-foreground">
-        Tags are stored as empty-string values in <span className="font-mono">issues.kv_labels</span> alongside structured key-values. Both tags and individual <span className="font-mono">key=value</span> options can carry an Asana-style 16-swatch color.
+        {t("loc.g75.unifiedLabelsDesc1")}<span className="font-mono">issues.kv_labels</span>{t("loc.g75.unifiedLabelsDesc2")}<span className="font-mono">key=value</span>{t("loc.g75.unifiedLabelsDesc3")}
       </p>
       <div className="flex flex-wrap items-center gap-2">
         <UnifiedLabelPill labelKey="bug" value="" catalog={sampleCatalog} />
@@ -2676,7 +2615,7 @@ function UnifiedLabelsDesignShowcase() {
         <UnifiedLabelPill labelKey="stage" value="verified" catalog={sampleCatalog} size="compact" />
       </div>
       <div className="max-w-xs rounded-md border border-border bg-popover p-3">
-        <AsanaLabelSwatchPicker value={swatch} onChange={setSwatch} targetLabel="stage=verified" scopeHint="Option color" />
+        <AsanaLabelSwatchPicker value={swatch} onChange={setSwatch} targetLabel="stage=verified" scopeHint={t("loc.g75.optionColor")} />
       </div>
     </div>
   );

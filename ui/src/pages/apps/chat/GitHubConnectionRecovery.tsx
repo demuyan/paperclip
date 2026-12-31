@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { t } from "@/i18n";
 import { AlertTriangle, CircleHelp, ExternalLink, Loader2 } from "lucide-react";
 import type { ChatEndpoint } from "@/api/chatEndpoints";
 import { chatEndpointsApi } from "@/api/chatEndpoints";
@@ -190,7 +191,7 @@ export function GitHubAppRecovery({ endpoint, reconnect, credentialFields, requi
         <Input id="github-webhook-secret" type="password" autoComplete="off" disabled={pending} value={credentials.webhookSecret} onChange={event => setCredentials({ ...credentials, webhookSecret: event.target.value })} />
       </div>}
       {credentialFields?.includes("clientSecret") && <div className="space-y-2">
-        <CredentialLabel id="github-client-secret" label="Client secret" help="この GitHub App のユーザー認証用 Client secret です。保存済みの秘密鍵はそのまま残ります。" />
+        <CredentialLabel id="github-client-secret" label={t("loc.g65.clientSecret")} help="この GitHub App のユーザー認証用 Client secret です。保存済みの秘密鍵はそのまま残ります。" />
         <Input id="github-client-secret" type="password" autoComplete="off" disabled={pending} value={credentials.clientSecret ?? ""} onChange={event => setCredentials({ ...credentials, clientSecret: event.target.value })} />
       </div>}
     </div>}

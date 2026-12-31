@@ -13,6 +13,7 @@ import {
   type IssueFilterWorkspaceContext,
 } from "./issue-filters";
 import { formatAssigneeUserLabel } from "./assignees";
+import { t } from "@/i18n";
 
 import {
   DISMISSED_KEY,
@@ -508,7 +509,9 @@ export function getInboxSearchSupplementIssues({
 
 function formatDefaultWorkspaceGroupLabel(name: string | null | undefined): string {
   const normalizedName = name?.trim();
-  return normalizedName ? `${normalizedName} (default)` : "Default workspace";
+  return normalizedName
+    ? t("loc.g59.defaultWorkspaceWithName", { name: normalizedName })
+    : t("loc.g59.defaultWorkspace");
 }
 
 function resolveDefaultProjectWorkspaceInfo(
@@ -624,7 +627,7 @@ export function resolveIssueWorkspaceGroup(
 
   return {
     key: "workspace:none",
-    label: "No workspace",
+    get label() { return t("loc.g59.noWorkspace"); },
   };
 }
 
@@ -810,11 +813,11 @@ const inboxWorkItemKindOrder: InboxWorkItem["kind"][] = [
   "join_request",
 ];
 
-const inboxWorkItemKindLabels: Record<InboxWorkItem["kind"], string> = {
-  issue: "Tasks",
-  approval: "Approvals",
-  failed_run: "Failed runs",
-  join_request: "Join requests",
+const inboxWorkItemKindLabelKeys: Record<InboxWorkItem["kind"], string> = {
+  issue: "loc.g59.kindTasks",
+  approval: "loc.g59.kindApprovals",
+  failed_run: "loc.g59.kindFailedRuns",
+  join_request: "loc.g59.kindJoinRequests",
 };
 
 function resolveIssueAssigneeGroup(
@@ -836,18 +839,18 @@ function resolveIssueAssigneeGroup(
   if (issue.assigneeUserId) {
     return {
       key: `assignee:user:${issue.assigneeUserId}`,
-      label: formatAssigneeUserLabel(issue.assigneeUserId, currentUserId, userLabelById) ?? "User",
+      label: formatAssigneeUserLabel(issue.assigneeUserId, currentUserId, userLabelById) ?? t("loc.g59.user"),
     };
   }
 
-  return { key: "assignee:none", label: "Unassigned" };
+  return { key: "assignee:none", get label() { return t("loc.g59.unassigned"); } };
 }
 
 function resolveIssueProjectGroup(
   issue: Pick<Issue, "projectId">,
   { projectById }: Pick<InboxWorkspaceGroupingOptions, "projectById">,
 ): { key: string; label: string } {
-  if (!issue.projectId) return { key: "project:none", label: "No project" };
+  if (!issue.projectId) return { key: "project:none", get label() { return t("loc.g59.noProject"); } };
 
   const projectName = projectById?.get(issue.projectId)?.name?.trim();
   return {
@@ -864,7 +867,7 @@ function groupInboxWorkItemsByIssueGroup(
   for (const item of items) {
     const resolvedGroup = item.kind === "issue"
       ? resolveIssueGroup(item.issue)
-      : { key: `kind:${item.kind}`, label: inboxWorkItemKindLabels[item.kind] };
+      : { key: `kind:${item.kind}`, label: t(inboxWorkItemKindLabelKeys[item.kind]) };
     const existing = groups.get(resolvedGroup.key);
     if (existing) {
       existing.items.push(item);
@@ -931,7 +934,7 @@ export function groupInboxWorkItems(
     if (groupItems.length === 0) continue;
     orderedGroups.push({
         key: kind,
-        label: inboxWorkItemKindLabels[kind],
+        label: t(inboxWorkItemKindLabelKeys[kind]),
         items: groupItems,
     });
   }

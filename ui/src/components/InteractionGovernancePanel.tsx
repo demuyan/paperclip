@@ -15,19 +15,20 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { resolverPolicyLabel } from "../lib/interaction-audience";
+import { t } from "@/i18n";
 
 const INTERACTION_KIND_LABELS: Record<IssueThreadInteractionKind, string> = {
-  suggest_tasks: "Suggested tasks",
-  ask_user_questions: "Ask user questions",
-  request_confirmation: "Confirmations",
-  request_checkbox_confirmation: "Checkbox confirmations",
-  request_item_verdicts: "Item verdicts",
-  request_decision_view: "Interactive reviews",
-  connection_intent: "Connection requests",
-  suggest_routine: "Routine offers",
-  propose_responsibility_bar: "Proposed bars",
-  propose_automation: "Proposed automations",
-  propose_dashboard_changes: "Proposed dashboard changes",
+  get suggest_tasks() { return t("loc.g19.kindSuggestTasks"); },
+  ask_user_questions: t("loc.g19.kindAskUserQuestions"),
+  get request_confirmation() { return t("loc.g19.kindRequestConfirmation"); },
+  request_checkbox_confirmation: t("loc.g19.kindRequestCheckboxConfirmation"),
+  get request_item_verdicts() { return t("loc.g19.kindRequestItemVerdicts"); },
+  request_decision_view: t("loc.g19.kindRequestDecisionView"),
+  get connection_intent() { return t("loc.g19.kindConnectionIntent"); },
+  suggest_routine: t("loc.g19.kindSuggestRoutine"),
+  get propose_responsibility_bar() { return t("loc.g19.kindProposeResponsibilityBar"); },
+  propose_automation: t("loc.g19.kindProposeAutomation"),
+  get propose_dashboard_changes() { return t("loc.g19.kindProposeDashboardChanges"); },
 };
 
 /**
@@ -53,25 +54,25 @@ const NARROWING_POLICIES: readonly IssueThreadInteractionCanonicalResolverPolicy
 ];
 
 const UNSET_LABELS: Record<GovernanceField, string> = {
-  defaultPolicy: "Anyone (default)",
-  cap: "No cap",
+  get defaultPolicy() { return t("loc.g19.anyoneDefault"); },
+  cap: t("loc.g19.noCap"),
 };
 
 const UNSET_EFFECTS: Record<GovernanceField, string> = {
-  defaultPolicy: "New cards are open — users and agents can respond, including the agent that asked.",
-  cap: "A request keeps whatever audience it asks for.",
+  get defaultPolicy() { return t("loc.g19.defaultPolicyEffect"); },
+  cap: t("loc.g19.noCapEffect"),
 };
 
 const DEFAULT_POLICY_EFFECTS: Record<IssueThreadInteractionCanonicalResolverPolicy, string> = {
   anyone: UNSET_EFFECTS.defaultPolicy,
-  not_creator: "New cards exclude the agent that created them, so the answer comes from someone else.",
-  human_only: "New cards wait for a user in the organization. Agents are turned away.",
+  get not_creator() { return t("loc.g19.defaultPolicyNotCreatorEffect"); },
+  human_only: t("loc.g19.defaultPolicyHumanOnlyEffect"),
 };
 
 const CAP_EFFECTS: Record<IssueThreadInteractionCanonicalResolverPolicy, string> = {
   anyone: UNSET_EFFECTS.cap,
-  not_creator: "Even a card that asks for Anyone is narrowed to exclude its creator.",
-  human_only: "Every card of this kind waits for a person, whatever it asked for.",
+  get not_creator() { return t("loc.g19.capNotCreatorEffect"); },
+  human_only: t("loc.g19.capHumanOnlyEffect"),
 };
 
 function governanceOptions(field: GovernanceField): {
@@ -243,18 +244,18 @@ export function InteractionGovernancePanel({
   return (
     <div className="space-y-4" data-testid="company-settings-interaction-governance-section">
       <div className="text-xs font-medium text-muted-foreground uppercase tracking-wide">
-        Interaction governance
+        {t("loc.g19.interactionGovernance")}
       </div>
       <div className="space-y-4">
         <p className="text-sm text-muted-foreground">
-          Thread interactions are open by default:{" "}
-          <span className="font-medium text-foreground">Anyone</span> in the organization can respond, including the agent that asked. Narrow a kind
-          only when you need to.{" "}
-          <span className="font-medium text-foreground">Default policy</span> is the
-          audience new cards get when the requester does not ask for one;{" "}
-          <span className="font-medium text-foreground">Cap</span> narrows every request of
-          that kind and can never widen one. Tool-approval confirmations always stay{" "}
-          <span className="font-medium text-foreground">Human only</span>.
+          {t("loc.g19.govIntroOpen")}{" "}
+          <span className="font-medium text-foreground">{t("loc.g19.anyone")}</span>{" "}
+          {t("loc.g19.govIntroAnyone")}{" "}
+          <span className="font-medium text-foreground">{t("loc.g19.defaultPolicy")}</span>{" "}
+          {t("loc.g19.govIntroDefaultPolicy")}{" "}
+          <span className="font-medium text-foreground">{t("loc.g19.cap")}</span>{" "}
+          {t("loc.g19.govIntroCap")}{" "}
+          <span className="font-medium text-foreground">{t("loc.g19.humanOnly")}</span>.
         </p>
         {/*
          * Responsive: below `sm` the row collapses to a single column so the
@@ -265,13 +266,13 @@ export function InteractionGovernancePanel({
          */}
         <div className="grid grid-cols-1 gap-y-4 sm:grid-cols-[1fr_auto_auto] sm:items-center sm:gap-x-4 sm:gap-y-2.5">
           <div className="hidden text-xs font-medium text-muted-foreground uppercase tracking-wide sm:block">
-            Kind
+            {t("loc.g19.kind")}
           </div>
           <div className="hidden text-xs font-medium text-muted-foreground uppercase tracking-wide sm:block">
-            Default policy
+            {t("loc.g19.defaultPolicy")}
           </div>
           <div className="hidden text-xs font-medium text-muted-foreground uppercase tracking-wide sm:block">
-            Cap
+            {t("loc.g19.cap")}
           </div>
           {ISSUE_THREAD_INTERACTION_KINDS.filter((kind) => kind !== "suggest_routine" && kind !== "propose_responsibility_bar" && kind !== "propose_automation" && kind !== "propose_dashboard_changes").map((kind) => {
             // Routine offers and proposed bars are always answered by a person; there is no audience to govern.
@@ -283,8 +284,8 @@ export function InteractionGovernancePanel({
                 <GovernanceSelect
                   field="defaultPolicy"
                   testId={`governance-${kind}-default`}
-                  ariaLabel={`Default resolver audience for ${kindLabel}`}
-                  mobileLabel="Default policy"
+                  ariaLabel={t("loc.g19.defaultResolverAria", { kind: kindLabel })}
+                  mobileLabel={t("loc.g19.defaultPolicy")}
                   value={toGovernanceSelectValue(entry.defaultPolicy)}
                   disabled={isPending}
                   onChange={(v) => onChange(kind, "defaultPolicy", v)}
@@ -292,8 +293,8 @@ export function InteractionGovernancePanel({
                 <GovernanceSelect
                   field="cap"
                   testId={`governance-${kind}-cap`}
-                  ariaLabel={`Resolver cap for ${kindLabel}`}
-                  mobileLabel="Cap"
+                  ariaLabel={t("loc.g19.resolverCapAria", { kind: kindLabel })}
+                  mobileLabel={t("loc.g19.cap")}
                   value={toGovernanceSelectValue(entry.cap)}
                   disabled={isPending}
                   onChange={(v) => onChange(kind, "cap", v)}

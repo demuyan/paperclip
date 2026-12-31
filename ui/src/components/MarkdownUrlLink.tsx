@@ -5,6 +5,7 @@ import { parseGitHubLink } from "@/lib/github-link";
 import { resolveLinkPreviewDisplayState } from "@/lib/link-preview-page-loader";
 import { recognizeLinkPreview, type LinkPreviewState, type LinkPreview as Preview } from "@paperclipai/shared";
 import { LinkPreview, linkPreviewStateIcon, linkPreviewStateLabel } from "./LinkPreview";
+import { t } from "@/i18n";
 
 function isExternalHttpUrl(href: string | undefined): boolean {
   if (!href) return false;
@@ -76,7 +77,7 @@ export function MarkdownUrlLink({ href, children, title, style, knownState, exte
       title={describedBy ? undefined : title ?? (github ? `${github.description}\n${href}` : undefined)}
       style={style}
     >
-      {github ? <span className="sr-only">{github.kind === "pull_request" ? "GitHub pull request: " : github.kind === "issue" ? "GitHub issue: " : "GitHub: "}</span> : null}
+      {github ? <span className="sr-only">{github.kind === "pull_request" ? t("loc.g76.githubPullRequest") : github.kind === "issue" ? t("loc.g76.githubIssue") : t("loc.g76.githubLink")}</span> : null}
       {renderLinkBody(label, leadingIcon, trailingIcon)}
     </a>;
   };

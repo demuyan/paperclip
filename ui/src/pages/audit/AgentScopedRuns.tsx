@@ -11,6 +11,7 @@ import { formatRunDuration, getRunSnapshotIssueReference, invocationSourceLabel,
 import { queryKeys } from "@/lib/queryKeys";
 import { Link } from "@/lib/router";
 import { formatDateTime, issueOriginRoutineId, issueUrl, relativeTime } from "@/lib/utils";
+import { t } from "@/i18n";
 
 const TASK_BATCH_SIZE = 100;
 const EXCLUDED_RUN_TASK_SUBKEYS = ["agent-run-tasks"] as const;
@@ -44,7 +45,7 @@ function TaskBatchError({ failures }: { failures: UseQueryResult<CompactIssue[]>
     if (status !== "online") connectivity.probeNow();
     void Promise.all(failures.map(result => result.refetch()));
   };
-  return <QueryErrorState error={failure.error} action="load run tasks" onRetry={retry} retrying={failure.isFetching} size="inline" />;
+  return <QueryErrorState error={failure.error} action={t("loc.g68.actionLoadRunTasks")} onRetry={retry} retrying={failure.isFetching} size="inline" />;
 }
 
 function AgentRunRow({ run, task, taskId, loadingTask }: {
@@ -58,10 +59,10 @@ function AgentRunRow({ run, task, taskId, loadingTask }: {
   const taskHref = task ? issueUrl(task) : null;
   const routineId = issueOriginRoutineId(task);
   const sourceHref = source === "automation" && routineId ? routinePath(routineId) : source === "assignment" ? taskHref : null;
-  const runLabel = `Run ${run.id.slice(0, 8)}`;
+  const runLabel = t("loc.g68.runLabel", { id: run.id.slice(0, 8) });
   const when = run.startedAt ?? run.createdAt;
   const duration = formatRunDuration(run);
-  const title = task?.title ?? (loadingTask ? "Loading task…" : run.redacted || taskId ? "Task unavailable" : "Agent run");
+  const title = task?.title ?? (loadingTask ? t("loc.g68.loadingTask") : run.redacted || taskId ? t("loc.g68.taskUnavailable") : t("loc.g68.agentRun"));
 
   return (
     <li className="flex flex-col gap-3 px-1 py-3 sm:px-3 @2xl:flex-row @2xl:items-center @2xl:justify-between">
@@ -85,11 +86,11 @@ function AgentRunRow({ run, task, taskId, loadingTask }: {
       </div>
       <dl className={columnsClass}>
         <div>
-          <dt className="text-xs text-muted-foreground @2xl:sr-only">Runtime</dt>
+          <dt className="text-xs text-muted-foreground @2xl:sr-only">{t("loc.g68.runtime")}</dt>
           <dd className="font-mono text-xs">{duration ?? "—"}</dd>
         </div>
         <div>
-          <dt className="text-xs text-muted-foreground @2xl:sr-only">When</dt>
+          <dt className="text-xs text-muted-foreground @2xl:sr-only">{t("loc.g68.when")}</dt>
           <dd className="font-mono text-xs">
             <time dateTime={new Date(when).toISOString()} title={formatDateTime(when, { includeTimeZone: true })}>
               {relativeTime(when)}
@@ -97,7 +98,7 @@ function AgentRunRow({ run, task, taskId, loadingTask }: {
           </dd>
         </div>
         <div className="@2xl:text-right">
-          <dt className="text-xs text-muted-foreground @2xl:sr-only">Source</dt>
+          <dt className="text-xs text-muted-foreground @2xl:sr-only">{t("loc.g68.source")}</dt>
           <dd className="text-xs capitalize">
             {sourceHref ? <Link to={sourceHref} className={linkClass} disableIssueQuicklook>{sourceLabel}</Link> : sourceLabel}
           </dd>
@@ -150,14 +151,14 @@ export function AgentScopedRuns({ companyId, runs }: { companyId: string; runs: 
     <div className="@container">
       {tasks.failures.length > 0 && <TaskBatchError failures={tasks.failures} />}
       <div aria-hidden className="hidden items-center justify-between border-b border-border px-3 pb-2 text-xs font-medium text-muted-foreground @2xl:flex">
-        <span>Task / run</span>
+        <span>{t("loc.g68.taskRun")}</span>
         <div className={columnsClass}>
-          <span>Runtime</span>
-          <span>When</span>
-          <span className="text-right">Source</span>
+          <span>{t("loc.g68.runtime")}</span>
+          <span>{t("loc.g68.when")}</span>
+          <span className="text-right">{t("loc.g68.source")}</span>
         </div>
       </div>
-      <ul className="divide-y divide-border border-b border-border" aria-label="Recent runs">
+      <ul className="divide-y divide-border border-b border-border" aria-label={t("loc.g68.recentRuns")}>
         {rows.map(({ run, taskId }) => {
           const isPending = taskId !== null && pendingTaskIds.has(taskId);
           const task = taskId

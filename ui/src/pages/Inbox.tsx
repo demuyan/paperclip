@@ -1,3 +1,4 @@
+import { t } from "@/i18n";
 import { uiStyle } from "@/lib/ui-refresh";
 import { errorCodes, isTransientError } from "@/api/errors";
 import { useQueryView } from "@/components/QueryView";
@@ -3221,7 +3222,7 @@ function StreamlinedInbox({
                           type="button"
                           data-slot="icon-button"
                           className="inline-flex h-4 w-4 shrink-0 items-center justify-center"
-                          aria-label={isExpanded ? "Collapse sub-tasks" : "Expand sub-tasks"}
+                          aria-label={isExpanded ? t("loc.g77.collapseSubtasks") : t("loc.g77.expandSubtasks")}
                           onClick={(event) => {
                             event.preventDefault();
                             event.stopPropagation();
@@ -3256,7 +3257,7 @@ function StreamlinedInbox({
                                 type="button"
                                 data-slot="icon-button"
                                 className="inline-flex w-4 shrink-0 items-center justify-center"
-                                aria-label={isExpanded ? "サブタスクを折りたたむ" : "サブタスクを展開"}
+                                aria-label={isExpanded ? t("loc.g77.collapseSubtasks") : t("loc.g77.expandSubtasks")}
                                 onClick={(event) => {
                                   event.preventDefault();
                                   event.stopPropagation();

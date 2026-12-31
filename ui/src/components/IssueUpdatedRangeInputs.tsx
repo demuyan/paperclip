@@ -1,3 +1,4 @@
+import { t } from "@/i18n";
 import { Input } from "@/components/ui/input";
 import type { IssueFilterState } from "../lib/issue-filters";
 import { cn } from "../lib/utils";
@@ -23,10 +24,10 @@ export function IssueUpdatedRangeInputs({
   return (
     <div className={cn("grid grid-cols-2 gap-2", className)} data-filter-options="updated-range">
       <label className="min-w-0 space-y-1">
-        <span className="text-xs text-muted-foreground">From</span>
+        <span className="text-xs text-muted-foreground">{t("loc.g25.updatedFrom")}</span>
         <Input
           type="date"
-          aria-label="Updated from"
+          aria-label={t("loc.g25.updatedFromAria")}
           value={state.updatedFrom ?? ""}
           max={state.updatedTo ?? today}
           onChange={(event) => onChange({ updatedFrom: event.target.value || null })}
@@ -34,10 +35,10 @@ export function IssueUpdatedRangeInputs({
         />
       </label>
       <label className="min-w-0 space-y-1">
-        <span className="text-xs text-muted-foreground">To</span>
+        <span className="text-xs text-muted-foreground">{t("loc.g25.updatedTo")}</span>
         <Input
           type="date"
-          aria-label="Updated to"
+          aria-label={t("loc.g25.updatedToAria")}
           value={state.updatedTo ?? ""}
           min={state.updatedFrom ?? undefined}
           max={today}

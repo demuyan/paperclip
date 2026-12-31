@@ -1,3 +1,4 @@
+import { t } from "@/i18n";
 import { uiStyle } from "@/lib/ui-refresh";
 import { AgentIdentity } from "@/components/AgentIdentity";
 import { useMemo, useState } from "react";
@@ -137,7 +138,17 @@ export function getKanbanColumnTone(status: IssueDisplayStatus) {
 }
 
 function statusLabel(status: string): string {
-  return status.replace(/_/g, " ").replace(/\b\w/g, (c) => c.toUpperCase());
+  switch (status) {
+    case "backlog": return t("loc.g26.statusBacklog");
+    case "todo": return t("loc.g26.statusTodo");
+    case "in_progress": return t("loc.g26.statusInProgress");
+    case "monitoring": return t("loc.g26.statusMonitoring");
+    case "in_review": return t("loc.g26.statusInReview");
+    case "blocked": return t("loc.g26.statusBlocked");
+    case "done": return t("loc.g26.statusDone");
+    case "cancelled": return t("loc.g26.statusCancelled");
+    default: return status.replace(/_/g, " ").replace(/\b\w/g, (c) => c.toUpperCase());
+  }
 }
 
 export function resolveKanbanTargetStatus(overId: string, issues: Issue[]): IssueStatus | null {
@@ -267,12 +278,12 @@ function KanbanColumn({
             className="mt-1 flex w-full items-center justify-center rounded-md border border-dashed border-border bg-background/70 px-2 py-2 text-xs font-medium text-muted-foreground transition-colors hover:border-foreground/30 hover:text-foreground"
             onClick={onShowMore}
           >
-            Show {nextRevealCount} more
+            {t("loc.g26.showMore", { count: nextRevealCount })}
           </button>
         ) : null}
         {issues.length > 0 && (hiddenCount > 0 || issues.length >= visibleCount) ? (
           <p className="px-1 pt-1 text-(length:--text-micro) text-muted-foreground">
-            Showing {visibleIssues.length} of {issues.length}
+            {t("loc.g26.showingCount", { shown: visibleIssues.length, total: issues.length })}
           </p>
         ) : null}
       </div>
@@ -351,11 +362,11 @@ function KanbanCard({
           {isSuccessfulRunHandoffRequired(issue) ? (
             <Badge variant="outline"
               className={uiStyle("border-amber-400/45 bg-amber-50/60 px-1.5 text-(length:--text-nano) text-amber-700 dark:border-amber-300/35 dark:bg-amber-400/10 dark:text-amber-300", "border-warning/30 bg-warning-surface px-1.5 text-(length:--text-nano) text-warning")}
-              title="This task needs a next step"
-              aria-label="Needs next step"
+              title={t("loc.g26.taskNeedsNextStep")}
+              aria-label={t("loc.g26.needsNextStep")}
             >
               <AlertTriangle className="h-3 w-3" />
-              Next step
+              {t("loc.g26.nextStep")}
             </Badge>
           ) : null}
           {isLive && (
@@ -364,16 +375,16 @@ function KanbanCard({
                 <span className={`animate-pulse absolute inline-flex h-full w-full rounded-full ${uiStyle("bg-blue-400", "bg-interactive")} opacity-75`} />
                 <span className={uiStyle("relative inline-flex rounded-full h-2 w-2 bg-blue-500", "relative inline-flex rounded-full h-2 w-2 bg-interactive")} />
               </span>
-              {compact ? "Live" : null}
+              {compact ? t("loc.g26.live") : null}
             </span>
           )}
           {!isLive && subtreeLiveCount > 0 && (
             <Badge variant="outline"
               className="border-border px-1.5 text-(length:--text-nano) text-muted-foreground"
-              title={`${subtreeLiveCount} sub-task${subtreeLiveCount === 1 ? "" : "s"} running below`}
+              title={subtreeLiveCount === 1 ? t("loc.g26.subtreeLiveTitleSingular", { count: subtreeLiveCount }) : t("loc.g26.subtreeLiveTitlePlural", { count: subtreeLiveCount })}
             >
               <span className="h-2 w-2 shrink-0 rounded-full border border-muted-foreground/60" aria-hidden="true" />
-              {subtreeLiveCount} live below
+              {t("loc.g26.subtreeLiveCount", { count: subtreeLiveCount })}
             </Badge>
           )}
         </div>
@@ -516,7 +527,7 @@ export function KanbanBoard({
       onDragEnd={handleDragEnd}
     >
       {showOverflowFades
-        ? <HorizontalScrollViewport label="Task board columns" contentClassName="flex gap-3 pb-4 px-2">{columns}</HorizontalScrollViewport>
+        ? <HorizontalScrollViewport label={t("loc.g26.taskBoardColumns")} contentClassName="flex gap-3 pb-4 px-2">{columns}</HorizontalScrollViewport>
         : <div className="flex gap-3 overflow-x-auto pb-4 -mx-2 px-2">{columns}</div>}
       <DragOverlay>
         {activeIssue ? (

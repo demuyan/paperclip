@@ -6,6 +6,7 @@ import { externalObjectToneSeverity } from "../lib/external-objects";
 import { Badge } from "@/components/ui/badge";
 import { ANALYTICS_MASK_CLASS, ANALYTICS_WORK_CONTENT_CLASS } from "@/lib/analytics/privacy";
 import { cn } from "@/lib/utils";
+import { t } from "@/i18n";
 
 type GroupedSource = {
   label: string;
@@ -113,30 +114,30 @@ function ExternalObjectsSection({
   return (
     <section className="space-y-3 rounded-lg border border-border p-3">
       <div className="space-y-1">
-        <h3 className="text-sm font-semibold">External objects</h3>
+        <h3 className="text-sm font-semibold">{t("loc.g24.externalObjects")}</h3>
         <p className="text-xs text-muted-foreground">
-          Remote work referenced from this issue — pull requests, deployments, tickets in other systems, and more.
+          {t("loc.g24.externalObjectsDescription")}
         </p>
       </div>
 
       {isError ? ( // query-error-ok: set only for a real failure (useIssueExternalObjects keeps data through outages)
         <p className="text-xs text-muted-foreground">
-          Couldn't load external objects.{" "}
+          {t("loc.g24.couldNotLoadExternalObjects")}{" "}
           {onRetry ? (
             <button
               type="button"
               onClick={onRetry}
               className="text-primary underline-offset-2 hover:underline"
             >
-              Retry
+              {t("loc.g24.retry")}
             </button>
           ) : null}
         </p>
       ) : isLoading ? (
-        <p className="text-xs text-muted-foreground">Loading external objects…</p>
+        <p className="text-xs text-muted-foreground">{t("loc.g24.loadingExternalObjects")}</p>
       ) : sorted.length === 0 ? (
         <p className="text-xs text-muted-foreground">
-          This issue does not reference any external objects yet.
+          {t("loc.g24.noExternalObjects")}
         </p>
       ) : (
         <ul className="-mx-1 flex flex-col">
@@ -193,10 +194,10 @@ export function IssueRelatedWorkPanel({
   return (
     <div className="space-y-3">
       <Section
-        title="References"
-        description="Other tasks this task currently points at in its title, description, comments, or documents."
+        title={t("loc.g24.referencesTitle")}
+        description={t("loc.g24.referencesDescription")}
         items={outbound}
-        emptyLabel="This task does not reference any other tasks yet."
+        emptyLabel={t("loc.g24.referencesEmpty")}
       />
       {externalObjectsEnabled ? (
         <ExternalObjectsSection
@@ -207,10 +208,10 @@ export function IssueRelatedWorkPanel({
         />
       ) : null}
       <Section
-        title="Referenced by"
-        description="Other tasks that currently point at this task."
+        title={t("loc.g24.referencedByTitle")}
+        description={t("loc.g24.referencedByDescription")}
         items={inbound}
-        emptyLabel="No other tasks reference this task yet."
+        emptyLabel={t("loc.g24.referencedByEmpty")}
       />
     </div>
   );

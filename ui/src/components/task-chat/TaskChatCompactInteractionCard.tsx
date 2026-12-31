@@ -114,64 +114,81 @@ export interface TaskChatCompactInteractionCardProps extends SharedInteractionPr
 
 const KIND_COPY = {
   suggest_tasks: {
-    fallbackTitle: "Suggested tasks",
-    label: "Tasks",
+    get fallbackTitle() { return t("loc.g46.interaction.kind.suggestedTasksFallback"); },
+    label: t("loc.g46.interaction.kind.tasksLabel"),
     icon: GitBranch,
   },
   ask_user_questions: {
-    fallbackTitle: "Questions",
-    label: "Questions",
+    get fallbackTitle() { return t("loc.g46.interaction.kind.questionsFallback"); },
+    label: t("loc.g46.interaction.kind.questionsLabel"),
     icon: CircleHelp,
   },
   request_confirmation: {
-    fallbackTitle: "Confirmation",
-    label: "Confirmation",
+    get fallbackTitle() { return t("loc.g46.interaction.kind.confirmationFallback"); },
+    label: t("loc.g46.interaction.kind.confirmationLabel"),
     icon: CheckCircle2,
   },
   request_checkbox_confirmation: {
-    fallbackTitle: "Choose options",
-    label: "Selection",
+    get fallbackTitle() { return t("loc.g46.interaction.kind.chooseOptionsFallback"); },
+    label: t("loc.g46.interaction.kind.selectionLabel"),
     icon: ListChecks,
   },
   request_item_verdicts: {
-    fallbackTitle: "Review items",
-    label: "Review",
+    get fallbackTitle() { return t("loc.g46.interaction.kind.reviewItemsFallback"); },
+    label: t("loc.g46.interaction.kind.reviewLabel"),
     icon: MessageSquareQuote,
   },
   request_decision_view: {
-    fallbackTitle: "Interactive review",
-    label: "Interactive review",
+    get fallbackTitle() { return t("loc.g46.interaction.kind.interactiveReviewFallback"); },
+    label: t("loc.g46.interaction.kind.interactiveReviewLabel"),
     icon: Layers,
   },
   connection_intent: {
-    fallbackTitle: "Connect service",
-    label: "Connection",
+    get fallbackTitle() { return t("loc.g46.interaction.kind.connectServiceFallback"); },
+    label: t("loc.g46.interaction.kind.connectionLabel"),
     icon: Plug,
   },
   suggest_routine: {
-    fallbackTitle: "Routine offer",
-    label: "Routine",
+    get fallbackTitle() { return t("loc.g46.interaction.kind.routineOfferFallback"); },
+    label: t("loc.g46.interaction.kind.routineLabel"),
     icon: Repeat,
   },
   propose_responsibility_bar: {
-    fallbackTitle: "Proposed bar",
-    label: "Bar",
+    get fallbackTitle() { return t("loc.g46.interaction.kind.proposedBarFallback"); },
+    label: t("loc.g46.interaction.kind.barLabel"),
     icon: Target,
   },
   propose_automation: {
-    fallbackTitle: "Proposed automation",
-    label: "Automation",
+    get fallbackTitle() { return t("loc.g46.interaction.kind.proposedAutomationFallback"); },
+    label: t("loc.g46.interaction.kind.automationLabel"),
     icon: Zap,
   },
   propose_dashboard_changes: {
-    fallbackTitle: "Proposed dashboard changes",
-    label: "Dashboard",
+    get fallbackTitle() { return t("loc.g46.interaction.kind.proposedDashboardChangesFallback"); },
+    label: t("loc.g46.interaction.kind.dashboardLabel"),
     icon: LayoutList,
   },
 } as const;
 
+const INTERACTION_STATUS_LABEL_KEYS: Record<IssueThreadInteraction["status"], string> = {
+  pending: "loc.g46.interaction.status.pending",
+  accepted: "loc.g46.interaction.status.accepted",
+  rejected: "loc.g46.interaction.status.rejected",
+  answered: "loc.g46.interaction.status.answered",
+  cancelled: "loc.g46.interaction.status.cancelled",
+  expired: "loc.g46.interaction.status.expired",
+  failed: "loc.g46.interaction.status.failed",
+};
+
 function statusLabel(status: IssueThreadInteraction["status"]): string {
-  return status.replaceAll("_", " ");
+  return t(INTERACTION_STATUS_LABEL_KEYS[status]);
+}
+
+function verdictLabel(verdict: RequestItemVerdictValue): string {
+  if (verdict === "approve") return t("loc.g46.interaction.verdict.approve");
+  if (verdict === "reject") return t("loc.g46.interaction.verdict.reject");
+  if (verdict === "defer") return t("loc.g46.interaction.verdict.defer");
+  return verdict;
 }
 
 function statusTone(status: IssueThreadInteraction["status"]): string {
@@ -295,7 +312,7 @@ function Details({ children }: { children?: ReactNode }) {
   return (
     <details className="mt-2">
       <summary className="flex cursor-pointer list-none items-center gap-1 text-xs font-medium text-muted-foreground">
-        <ChevronDown aria-hidden className="h-3.5 w-3.5" /> Details
+        <ChevronDown aria-hidden className="h-3.5 w-3.5" /> {t("loc.g46.activity.details")}
       </summary>
       <div className="mt-2 rounded-sm bg-muted/40 px-2.5 py-2 text-sm text-muted-foreground">
         {children}
@@ -335,7 +352,7 @@ function targetLabel(
   // detection (e.g. `github:org/repo:pull:16`), not display copy. Only show a
   // custom target when the agent supplied a human label.
   if (target.type === "custom" && !target.label) return null;
-  const label = target.label ?? (target.type === "issue_attachment" ? "Attachment" : target.key);
+  const label = target.label ?? (target.type === "issue_attachment" ? t("loc.g46.interaction.attachment") : target.key);
   const revision =
     target.type === "issue_attachment" || target.revisionNumber == null ? null : `v${target.revisionNumber}`;
   return [label, revision].filter(Boolean).join(" · ");
@@ -427,7 +444,11 @@ function PlanReviewPreview({
       }}
       href={coordinator ? decisionReceiptHref({ issueHref: `/issues/${interaction.issueId}`, interactionId: interaction.id, target }) : "#document-plan"}
       testId="plan-review-preview"
-      ariaLabel={`Open ${target.label ?? (targetRevision == null ? "plan" : `plan revision ${targetRevision}`)}`}
+      ariaLabel={t("loc.g46.bubble.openName", {
+        name: target.label ?? (targetRevision == null
+          ? t("loc.g46.interaction.planName")
+          : t("loc.g46.interaction.planRevision", { revision: targetRevision })),
+      })}
     />
   );
 }
@@ -437,9 +458,15 @@ function planReviewReceiptSummary(interaction: IssueThreadInteraction, reason: s
   if (interaction.kind !== "request_confirmation") return null;
   const target = interaction.payload.target;
   if (target?.type !== "issue_document" || target.key !== "plan") return null;
-  const plan = target.revisionNumber == null ? "the plan" : `Plan v${target.revisionNumber}`;
-  if (interaction.status === "accepted") return `Approved ${plan}`;
-  if (interaction.status === "rejected") return reason ? `Requested changes to ${plan}: ${reason}` : `Requested changes to ${plan}`;
+  const plan = target.revisionNumber == null
+    ? t("loc.g46.interaction.thePlan")
+    : t("loc.g46.interaction.planVersion", { revision: target.revisionNumber });
+  if (interaction.status === "accepted") return t("loc.g46.interaction.planApproved", { plan });
+  if (interaction.status === "rejected") {
+    return reason
+      ? t("loc.g46.interaction.planChangesWithReason", { plan, reason })
+      : t("loc.g46.interaction.planChanges", { plan });
+  }
   return null;
 }
 
@@ -526,10 +553,10 @@ function ReceiptDisclosure({
         </MarkdownBody>
         {interaction.status === "accepted" ? (
           <p className="mt-1 text-sm font-medium text-foreground">
-            Answer:{" "}
+            {t("taskChat.compactInteraction.answerPrefix")}
             {selectedLabels.length > 0
               ? selectedLabels.join(", ")
-              : "No options selected"}
+              : t("loc.g46.interaction.noOptionsSelected")}
           </p>
         ) : null}
         {interaction.payload.detailsMarkdown ? (
@@ -569,7 +596,7 @@ function ReceiptDisclosure({
               return (
                 <li key={item.id}>
                   <span className="font-medium">{item.label}</span> ·{" "}
-                  {verdict?.verdict}
+                  {verdict ? verdictLabel(verdict.verdict) : null}
                   {verdict?.reason ? ` — ${verdict.reason}` : ""}
                 </li>
               );
@@ -577,7 +604,7 @@ function ReceiptDisclosure({
           </ul>
         ) : (
           <p className="mt-1 text-sm font-medium text-foreground">
-            No verdicts submitted
+            {t("loc.g46.interaction.noVerdictsSubmitted")}
           </p>
         )}
         {interaction.payload.detailsMarkdown ? (
@@ -608,7 +635,7 @@ function ReceiptDisclosure({
           </ul>
         ) : interaction.status === "accepted" ? (
           <p className="text-sm font-medium text-foreground">
-            No tasks created
+            {t("loc.g46.interaction.noTasksCreated")}
           </p>
         ) : null}
       </div>
@@ -616,14 +643,19 @@ function ReceiptDisclosure({
   } else if (interaction.kind === "connection_intent") {
     request = (
       <p className="text-sm text-foreground">
-        {interaction.payload.requestingAgentName} requested access to{" "}
-        {interaction.payload.serviceName}.
+        {t("loc.g46.interaction.connectionRequest", {
+          agent: interaction.payload.requestingAgentName,
+          service: interaction.payload.serviceName,
+        })}
       </p>
     );
   } else if (interaction.kind === "suggest_routine") {
     request = (
       <p className="text-sm text-foreground">
-        Repeat {interaction.payload.title}: {interaction.payload.cadenceLabel}.
+        {t("loc.g46.interaction.repeatRoutine", {
+          title: interaction.payload.title,
+          cadence: interaction.payload.cadenceLabel,
+        })}
       </p>
     );
   } else if (interaction.kind === "propose_responsibility_bar") {
@@ -641,7 +673,9 @@ function ReceiptDisclosure({
   } else if (interaction.kind === "propose_dashboard_changes") {
     request = (
       <p className="text-sm text-foreground">
-        {interaction.payload.message ?? (interaction.payload.changes.length === 1 ? "1 change to the dashboard." : `${interaction.payload.changes.length} changes to the dashboard.`)}
+        {interaction.payload.message ?? (interaction.payload.changes.length === 1
+          ? t("loc.g46.interaction.dashboardChangeOne")
+          : t("loc.g46.interaction.dashboardChanges", { count: interaction.payload.changes.length }))}
       </p>
     );
   } else {
@@ -661,10 +695,10 @@ function ReceiptDisclosure({
           <div className="rounded-sm bg-muted/45 px-3 py-2.5 text-sm">
             <p>
               <strong>{interaction.payload.toolAction.toolDisplayName}</strong>{" "}
-              · {interaction.payload.toolAction.risk} risk
+              · {t("loc.g46.interaction.risk", { risk: interaction.payload.toolAction.risk })}
             </p>
             {interaction.payload.toolAction.expiresAt ? <p className="mt-1">
-              Expires{" "}
+              {t("taskChat.compactInteraction.expires")}{" "}
               {new Date(
                 interaction.payload.toolAction.expiresAt,
               ).toLocaleString()}
@@ -772,7 +806,7 @@ function ReceiptDisclosure({
   return (
     <details className="mt-2">
       <summary className="cursor-pointer text-xs font-medium text-muted-foreground">
-        View original request and resolution
+        {t("loc.g46.interaction.viewOriginalRequest")}
       </summary>
       {detail}
     </details>
@@ -864,7 +898,7 @@ function ConfirmationCard({
         <div className="space-y-2">
           <MarkdownBody className="text-sm leading-5 text-foreground" externalReferences={externalReferences} mediaMode="reference">
             {isPlanConfirmation
-              ? "Do you accept this plan?"
+              ? t("loc.g46.interaction.acceptPlanQuestion")
               : interaction.payload.prompt}
           </MarkdownBody>
           {!isPlanConfirmation ? (
@@ -891,10 +925,10 @@ function ConfirmationCard({
                   : "text-muted-foreground",
               )}
             >
-              {interaction.payload.toolAction.risk} risk
+              {t("loc.g46.interaction.risk", { risk: interaction.payload.toolAction.risk })}
             </span>
             {interaction.payload.toolAction.expiresAt ? <span className="ml-auto text-xs text-muted-foreground">
-              Expires{" "}
+              {t("taskChat.compactInteraction.expires")}{" "}
               {new Date(
                 interaction.payload.toolAction.expiresAt,
               ).toLocaleString()}
@@ -905,7 +939,7 @@ function ConfirmationCard({
           </MarkdownBody>
           <details>
             <summary className="cursor-pointer text-xs font-medium text-muted-foreground">
-              Arguments
+              {t("loc.g46.interaction.arguments")}
             </summary>
             <pre className={cn("mt-2 max-h-72 overflow-auto overscroll-y-contain whitespace-pre-wrap break-words font-mono text-xs text-foreground", ANALYTICS_MASK_CLASS)}>
               {formatBoundedJsonText(interaction.payload.toolAction.argumentsSummaryJson)}
@@ -947,8 +981,8 @@ function ConfirmationCard({
             id={`${interaction.id}-reject-reason-label`}
             className="text-xs font-medium leading-4 text-foreground"
           >
-            {interaction.payload.rejectReasonLabel ?? "What should change?"}
-            {interaction.payload.rejectRequiresReason ? "" : " (optional)"}
+            {interaction.payload.rejectReasonLabel ?? t("taskChat.compactInteraction.whatShouldChange")}
+            {interaction.payload.rejectRequiresReason ? "" : t("loc.g46.interaction.optionalSuffix")}
           </p>
           {isPlanConfirmation ? (
             <TaskChatRichInput
@@ -956,7 +990,7 @@ function ConfirmationCard({
               onChange={setReason}
               placeholder={
                 interaction.payload.declineReasonPlaceholder ??
-                "Describe what should change"
+                t("loc.g46.interaction.describeWhatShouldChange")
               }
               imageUploadHandler={onUploadImage}
               mentions={mentions}
@@ -977,7 +1011,7 @@ function ConfirmationCard({
               onChange={(event) => setReason(event.target.value)}
               placeholder={
                 interaction.payload.declineReasonPlaceholder ??
-                "Add a short note"
+                t("taskChat.compactInteraction.addShortNote")
               }
               className={TAKEOVER_TEXTAREA_CLASS}
               autoFocus
@@ -999,7 +1033,7 @@ function ConfirmationCard({
                 setRejecting(false);
               }}
             >
-              Back
+              {t("taskChat.compactInteraction.back")}
             </Button>
             <Button
               type="button"
@@ -1017,7 +1051,7 @@ function ConfirmationCard({
               {working === "reject" ? (
                 <Loader2 aria-hidden className="h-4 w-4 animate-spin" />
               ) : null}
-              {interaction.payload.rejectLabel ?? "Reject"}
+              {interaction.payload.rejectLabel ?? t("taskChat.compactInteraction.reject")}
             </Button>
           </>
         ) : (
@@ -1033,7 +1067,7 @@ function ConfirmationCard({
                   : void resolve("reject")
               }
             >
-              {interaction.payload.rejectLabel ?? "Reject"}
+              {interaction.payload.rejectLabel ?? t("taskChat.compactInteraction.reject")}
             </Button>
             <Button
               type="button"
@@ -1044,7 +1078,7 @@ function ConfirmationCard({
               {working === "accept" ? (
                 <Loader2 aria-hidden className="h-4 w-4 animate-spin" />
               ) : null}
-              {interaction.payload.acceptLabel ?? "Approve"}
+              {interaction.payload.acceptLabel ?? t("common.approve")}
             </Button>
           </>
         )}
@@ -1142,10 +1176,10 @@ function CheckboxConfirmationCard({
 
   const countHint =
     maximum < Number.POSITIVE_INFINITY
-      ? `${selected.size} selected · choose ${minimum}–${maximum}`
+      ? t("loc.g46.interaction.selectionRangeHint", { selected: selected.size, min: minimum, max: maximum })
       : minimum > 0
-        ? `${selected.size} selected · at least ${minimum}`
-        : `${selected.size} selected`;
+        ? t("loc.g46.interaction.selectionMinHint", { selected: selected.size, min: minimum })
+        : t("loc.g46.interaction.selectionCountHint", { selected: selected.size });
 
   return (
     <div>
@@ -1213,15 +1247,15 @@ function CheckboxConfirmationCard({
             htmlFor={`${interaction.id}-reject-reason`}
             className="text-xs font-medium text-foreground"
           >
-            {interaction.payload.rejectReasonLabel ?? "What should change?"}
-            {interaction.payload.rejectRequiresReason ? "" : " (optional)"}
+            {interaction.payload.rejectReasonLabel ?? t("taskChat.compactInteraction.whatShouldChange")}
+            {interaction.payload.rejectRequiresReason ? "" : t("loc.g46.interaction.optionalSuffix")}
           </label>
           <Textarea
             id={`${interaction.id}-reject-reason`}
             value={reason}
             onChange={(event) => setReason(event.target.value)}
             placeholder={
-              interaction.payload.declineReasonPlaceholder ?? "Add a short note"
+              interaction.payload.declineReasonPlaceholder ?? t("taskChat.compactInteraction.addShortNote")
             }
             className={TAKEOVER_TEXTAREA_CLASS}
             autoFocus
@@ -1240,7 +1274,7 @@ function CheckboxConfirmationCard({
               disabled={working !== null}
               onClick={() => setRejecting(false)}
             >
-              Back
+              {t("taskChat.compactInteraction.back")}
             </Button>
             <Button
               type="button"
@@ -1257,7 +1291,7 @@ function CheckboxConfirmationCard({
               {working === "reject" ? (
                 <Loader2 aria-hidden className="h-4 w-4 animate-spin" />
               ) : null}
-              {interaction.payload.rejectLabel ?? "Decline"}
+              {interaction.payload.rejectLabel ?? t("loc.g46.interaction.decline")}
             </Button>
           </>
         ) : (
@@ -1273,7 +1307,7 @@ function CheckboxConfirmationCard({
                   : void resolve("reject")
               }
             >
-              {interaction.payload.rejectLabel ?? "Decline"}
+              {interaction.payload.rejectLabel ?? t("loc.g46.interaction.decline")}
             </Button>
             <Button
               type="button"
@@ -1284,7 +1318,7 @@ function CheckboxConfirmationCard({
               {working === "accept" ? (
                 <Loader2 aria-hidden className="h-4 w-4 animate-spin" />
               ) : null}
-              {interaction.payload.acceptLabel ?? "Confirm selection"}
+              {interaction.payload.acceptLabel ?? t("loc.g46.interaction.confirmSelection")}
             </Button>
           </>
         )}
@@ -1318,7 +1352,7 @@ function SuggestedTaskRow({
         <Checkbox
           checked={selected.has(node.task.clientKey)}
           onCheckedChange={() => onToggle(node)}
-          aria-label={`Include ${node.task.title}`}
+          aria-label={t("loc.g46.interaction.includeTask", { title: node.task.title })}
           className="mt-0.5"
         />
         <button
@@ -1331,7 +1365,7 @@ function SuggestedTaskRow({
           </span>
           {hiddenCount > 0 ? (
             <span className="block text-xs text-muted-foreground">
-              + {hiddenCount} hidden follow-up
+              {t("loc.g46.interaction.hiddenFollowUp", { count: hiddenCount })}
             </span>
           ) : null}
         </button>
@@ -1589,7 +1623,7 @@ function SuggestedTasksCard({
               {working === "accept" ? (
                 <Loader2 aria-hidden className="h-4 w-4 animate-spin" />
               ) : null}
-              {coordinator ? "Create" : "Create selected"}
+              {coordinator ? t("common.create") : t("loc.g46.interaction.createSelected")}
             </Button>
           </>
         )}
@@ -1671,7 +1705,7 @@ function ItemVerdictsCard({
   if (!item)
     return (
       <p className="text-sm text-muted-foreground">
-        No review items were provided.
+        {t("loc.g46.interaction.noReviewItems")}
       </p>
     );
   const resolved = resolvedById.get(item.id);
@@ -1829,14 +1863,14 @@ function ItemVerdictsCard({
       ) : null}
       {resolved ? (
         <p className="mt-3 inline-flex rounded-sm border border-border px-2 py-1 text-xs capitalize text-muted-foreground">
-          {resolved.verdict}
+          {verdictLabel(resolved.verdict)}
           {resolved.reason ? ` · ${resolved.reason}` : ""}
         </p>
       ) : (
         <div
           className="mt-3 flex flex-wrap gap-1.5"
           role="group"
-          aria-label={`Verdict for ${item.label}`}
+          aria-label={t("loc.g46.interaction.verdictFor", { label: item.label })}
         >
           {enabledVerdicts.map((verdict) => (
             <Button
@@ -1864,7 +1898,7 @@ function ItemVerdictsCard({
               {verdict === "reject" ? (
                 <X aria-hidden className="h-4 w-4" />
               ) : null}
-              {verdict}
+              {verdictLabel(verdict)}
             </Button>
           ))}
         </div>
@@ -1875,7 +1909,7 @@ function ItemVerdictsCard({
             htmlFor={`${interaction.id}-${item.id}-reason`}
             className="text-xs font-medium text-foreground"
           >
-            {interaction.payload.reasonLabel ?? "Reason"}
+            {interaction.payload.reasonLabel ?? t("loc.g46.interaction.reason")}
           </label>
           <Textarea
             id={`${interaction.id}-${item.id}-reason`}
@@ -1917,7 +1951,9 @@ function ItemVerdictsCard({
           {working ? (
             <Loader2 aria-hidden className="h-4 w-4 animate-spin" />
           ) : null}
-          {drafts.size > 0 ? `Apply ${drafts.size}` : "Apply decisions"}
+          {drafts.size > 0
+            ? t("loc.g46.interaction.applyCount", { count: drafts.size })
+            : t("loc.g46.interaction.applyDecisions")}
         </Button>
       </ActionRow>
     </div>
@@ -1952,14 +1988,14 @@ export function TaskChatCompactInteractionCard({
     ? agentMap?.get(interaction.createdByAgentId)?.name
     : interaction.createdByUserId
       ? interaction.createdByUserId === currentUserId
-        ? "You"
+        ? t("loc.g46.interaction.you")
         : userLabelMap?.get(interaction.createdByUserId)
       : null;
   const addresseeLabel = interaction.addresseeAgentId
     ? agentMap?.get(interaction.addresseeAgentId)?.name
     : interaction.addresseeUserId
       ? interaction.addresseeUserId === currentUserId
-        ? "You"
+        ? t("loc.g46.interaction.you")
         : (userLabelMap?.get(interaction.addresseeUserId) ??
           interaction.addresseeUserId)
       : null;
@@ -2031,7 +2067,7 @@ export function TaskChatCompactInteractionCard({
         <ConnectionIntentInteractionBody
           interaction={interaction}
           currentUserId={currentUserId}
-          addresseeLabel={addresseeLabel ?? "the addressed user"}
+          addresseeLabel={addresseeLabel ?? t("loc.g46.interaction.addressedUser")}
           addresseeName={interaction.addresseeUserId ? userLabelMap?.get(interaction.addresseeUserId) : undefined}
         />
     );

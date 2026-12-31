@@ -362,7 +362,7 @@ export function TaskMessageScroller({ children, contentKey, className, scrolling
         onPointerDown={() => { pendingHashTarget.current = null; }}
         tabIndex={keyboardTranscript || scrollingHistory ? 0 : undefined}
         role={keyboardTranscript || scrollingHistory ? "region" : undefined}
-        aria-label={transcriptKind === "task" ? "Task conversation messages" : keyboardTranscript || scrollingHistory ? "Conversation messages" : undefined}
+        aria-label={transcriptKind === "task" ? t("loc.g78.taskConversationMessagesAria") : keyboardTranscript || scrollingHistory ? t("loc.g78.conversationMessagesAria") : undefined}
         onClick={keyboardTranscript ? event => {
           const { currentTarget, target } = event;
           if (event.defaultPrevented || event.detail !== 1 || event.button !== 0 ||

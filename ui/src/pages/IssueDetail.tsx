@@ -1,4 +1,5 @@
 import { bindTaskViewport } from "@/hooks/task-viewport";
+import { t } from "@/i18n";
 import { uiRefresh, uiStyle } from "@/lib/ui-refresh";
 import { createUuid } from "@/lib/uuid";
 import { invalidateInteractionRecordViews } from "@/lib/attention-record-views";
@@ -7903,7 +7904,7 @@ export function TaskDetailSurface({ conversation, tasksTab }: { tasksTab?: TaskS
   const issueIdForResume = issue?.id ?? null;
   const resumeAssigneeAgent = useMutation({
     mutationFn: async () => {
-      if (!issueAssigneeAgentIdForResume) throw new Error("No assignee agent");
+      if (!issueAssigneeAgentIdForResume) throw new Error(t("loc.g70.noAssigneeAgent"));
       await agentsApi.resume(
         issueAssigneeAgentIdForResume,
         issueCompanyIdForResume ?? undefined,
@@ -7922,7 +7923,7 @@ export function TaskDetailSurface({ conversation, tasksTab }: { tasksTab?: TaskS
             issueAssigneeAgentIdForResume,
             {
               source: "assignment",
-              reason: "Assignee resumed from the task page",
+              get reason() { return t("loc.g70.assigneeResumedReason"); },
               payload: {
                 issueId: issueIdForResume,
                 mutation: "assignee_resumed",
@@ -8005,13 +8006,13 @@ export function TaskDetailSurface({ conversation, tasksTab }: { tasksTab?: TaskS
       request: import("../components/IssueRecoveryActionCard").RecoveryReissueRequest,
     ) => {
       if (!issue) throw new Error("タスクがまだ読み込まれていません。");
-      const sourceLabel = issue.identifier ?? "the stalled task";
+      const sourceLabel = issue.identifier ?? t("loc.g70.stalledTaskFallback");
       const descriptionLines = [
-        `Re-issued from ${sourceLabel} on an isolated git worktree after a workspace branch divergence.`,
+        t("loc.g70.reissuedDescription", { sourceLabel }),
         "",
-        `- Base ref (live branch): \`${request.baseRef}\``,
+        t("loc.g70.baseRefLiveBranch", { baseRef: request.baseRef }),
         ...(request.expectedBranch
-          ? [`- Recorded branch: \`${request.expectedBranch}\``]
+          ? [t("loc.g70.recordedBranch", { branch: request.expectedBranch })]
           : []),
         "",
         "---",
@@ -8019,7 +8020,7 @@ export function TaskDetailSurface({ conversation, tasksTab }: { tasksTab?: TaskS
         issue.description ?? "",
       ];
       return issuesApi.create(issue.companyId, {
-        title: `Re-issue (isolated): ${issue.title ?? sourceLabel}`,
+        get title() { return t("loc.g70.reissueTitle", { title: issue.title ?? sourceLabel }); },
         description: descriptionLines.join("\n"),
         priority: issue.priority,
         projectId: issue.projectId ?? null,

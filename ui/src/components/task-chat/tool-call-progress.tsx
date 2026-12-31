@@ -1,5 +1,6 @@
 import { createContext, useContext, useEffect, useMemo, useState, useSyncExternalStore, type ReactNode } from "react";
 import { useQuery } from "@tanstack/react-query";
+import { t } from "@/i18n";
 import {
   boundToolCallProgressMessage,
   directAppDisplayName,
@@ -200,7 +201,7 @@ export function TaskChatToolProgress({ progress, nowMs }: { progress: ToolCallPr
     >
       <div
         role="progressbar"
-        aria-label={message ?? "Working"}
+        aria-label={message ?? t("loc.g78.working")}
         aria-valuemin={0}
         aria-valuemax={100}
         aria-valuenow={percent ?? undefined}

@@ -6,6 +6,7 @@ import { ArtifactCard } from "@/components/artifacts/ArtifactCard";
 import { ArtifactSingleTile, ArtifactTileGrid, subjectFromCompanyArtifact } from "@/components/artifacts/v1";
 import { SkillCardIcon } from "@/components/SkillCardIcon";
 import { Card } from "@/components/ui/card";
+import { t } from "@/i18n";
 import { useArtifactsV1Enabled } from "@/hooks/useArtifactsV1Enabled";
 import { skillRoute } from "@/lib/company-skill-routes";
 import { Link } from "@/lib/router";
@@ -28,9 +29,9 @@ function SectionHeading({ id, title, count, question, action }: { id: string; ti
 /** The agents that hold a skill, by avatar and name. */
 function Holders({ agentIds, agentsById }: { agentIds: readonly string[]; agentsById: ReadonlyMap<string, Agent> }) {
   if (agentIds.length === 0) return null;
-  const names = agentIds.map((id) => agentsById.get(id)?.name ?? "An agent");
+  const names = agentIds.map((id) => agentsById.get(id)?.name ?? t("loc.g36.anAgent"));
   return (
-    <span className="flex min-w-0 items-center gap-1.5 text-xs text-muted-foreground" aria-label={`Held by ${names.join(", ")}`}>
+    <span className="flex min-w-0 items-center gap-1.5 text-xs text-muted-foreground" aria-label={t("loc.g36.heldBy", { names: names.join(", ") })}>
       <span className="flex shrink-0 -space-x-1" aria-hidden="true">
         {agentIds.slice(0, 3).map((id) => (
           <AgentAvatar key={id} agent={agentsById.get(id) ?? { id }} name={agentsById.get(id)?.name} size={16} />
@@ -63,9 +64,9 @@ export function ResponsibilitySkills({
     <section aria-labelledby="responsibility-skills-heading" className="flex flex-col gap-2">
       <SectionHeading
         id="responsibility-skills-heading"
-        title="Skills"
+        title={t("loc.g36.skills")}
         count={skills.length}
-        question="What does this need, and what can the agents working on it do?"
+        question={t("loc.g36.skillsQuestion")}
         action={addControl}
       />
       {skills.length > 0 ? (
@@ -89,7 +90,7 @@ export function ResponsibilitySkills({
                   {skill.agentIds.length > 0 ? (
                     <Holders agentIds={skill.agentIds} agentsById={agentsById} />
                   ) : (
-                    <span className="text-xs text-muted-foreground">Filed here</span>
+                    <span className="text-xs text-muted-foreground">{t("loc.g36.filedHere")}</span>
                   )}
                   {skill.linkId ? removeControl?.(skill) : null}
                 </div>
@@ -99,8 +100,7 @@ export function ResponsibilitySkills({
         </ul>
       ) : (
         <p className="text-sm text-muted-foreground">
-          No skills yet. Add one this needs, or they appear here from the agents doing the work: the ones
-          assigned its tasks and routines, and the leads of its projects.
+          {t("loc.g36.noSkillsYetDescription")}
         </p>
       )}
     </section>
@@ -110,9 +110,9 @@ export function ResponsibilitySkills({
 /** "Showing the newest 50 of 312", or "of 1,000 or more" once the count stops. */
 export function artifactsTruncationNote(shown: number, total: number): string {
   const of = total >= RESPONSIBILITY_ARTIFACT_COUNT_LIMIT
-    ? `${RESPONSIBILITY_ARTIFACT_COUNT_LIMIT.toLocaleString("en-US")} or more`
+    ? t("loc.g36.orMoreCount", { count: RESPONSIBILITY_ARTIFACT_COUNT_LIMIT })
     : total.toLocaleString("en-US");
-  return `Showing the newest ${shown} of ${of}.`;
+  return t("loc.g36.showingNewestOf", { shown, of });
 }
 
 /**
@@ -133,13 +133,13 @@ export function ResponsibilityArtifacts({
     <section aria-labelledby="responsibility-artifacts-heading" className="flex flex-col gap-3">
       <SectionHeading
         id="responsibility-artifacts-heading"
-        title="Artifacts"
+        title={t("loc.g36.artifacts")}
         count={total}
-        question="What has the work produced? Newest first; each opens in the task that made it."
+        question={t("loc.g36.artifactsQuestion")}
       />
       {artifacts.length === 0 ? (
         <p className="text-sm text-muted-foreground">
-          Nothing produced yet. Documents, files and other output from the tasks under this responsibility collect here.
+          {t("loc.g36.nothingProducedYetDescription")}
         </p>
       ) : v1 ? (
         <ArtifactTileGrid testId="responsibility-artifacts">

@@ -1,4 +1,5 @@
 import { LiveTranscriptInterests, DISCONNECTED_TRANSCRIPT_STREAM } from "../lib/live-transcript-interests";
+import { t } from "@/i18n";
 import { withLocalOperatorSocketToken } from "../lib/local-operator";
 import { RUN_STARTUP_STAGES, resolveAgentAppearance, TASK_IDENTITY_CHANGED_FIELD, issueActivityChangesTaskIdentity, type RunStartupStage } from "@paperclipai/shared";
 import { getPageVisibility, usePageVisibility } from "../lib/page-visibility";
@@ -375,15 +376,15 @@ function resolveActorLabel(
   if (actorType === "agent" && actorId) {
     return (
       resolveAgentName(queryClient, companyId, actorId) ??
-      `Agent ${shortId(actorId)}`
+      t("loc.g52.agentFallback", { id: shortId(actorId) })
     );
   }
-  if (actorType === "system") return "System";
+  if (actorType === "system") return t("loc.g52.system");
   if (actorType === "user" && actorId) {
     return resolveUserName(queryClient, companyId, actorId) ??
-      (actorId === "board" || actorId === "local-board" ? "User" : `User ${shortId(actorId)}`);
+      (actorId === "board" || actorId === "local-board" ? t("loc.g52.user") : t("loc.g52.userFallback", { id: shortId(actorId) }));
   }
-  return actorType === "plugin" ? "Plugin" : "Unknown actor";
+  return actorType === "plugin" ? t("loc.g52.plugin") : t("loc.g52.unknownActor");
 }
 
 interface IssueToastContext {
@@ -1872,23 +1873,26 @@ function describeIssueUpdate(
 ): string | null {
   if (!details) return null;
   const changes: string[] = [];
-  const statusLabel = (status: string) => status === "todo" ? "to do" : status.replace(/_/g, " ");
+  const statusLabel = (status: string) => status === "todo" ? t("loc.g52.statusTodo") : status.replace(/_/g, " ");
   if (details.reopened === true) {
     const from = readString(details.reopenedFrom) ?? readString(details.statusFrom);
     const to = readString(details.status);
-    changes.push(`reopened${from ? ` from ${statusLabel(from)}` : " the task"}${to ? ` to ${statusLabel(to)}` : ""}`);
+    if (from && to) changes.push(t("loc.g52.reopenedFromTo", { from: statusLabel(from), to: statusLabel(to) }));
+    else if (from) changes.push(t("loc.g52.reopenedFrom", { from: statusLabel(from) }));
+    else if (to) changes.push(t("loc.g52.reopenedTaskTo", { to: statusLabel(to) }));
+    else changes.push(t("loc.g52.reopenedTask"));
   } else if (typeof details.status === "string") {
     changes.push(typeof details.statusFrom === "string"
-      ? `changed status from ${statusLabel(details.statusFrom)} to ${statusLabel(details.status)}`
-      : `changed status to ${statusLabel(details.status)}`);
+      ? t("loc.g52.changedStatusFromTo", { from: statusLabel(details.statusFrom), to: statusLabel(details.status) })
+      : t("loc.g52.changedStatusTo", { to: statusLabel(details.status) }));
   }
-  if (typeof details.priority === "string") changes.push(`set priority to ${details.priority}`);
+  if (typeof details.priority === "string") changes.push(t("loc.g52.setPriorityTo", { priority: details.priority }));
   if (details.assignment === "reassigned" || typeof details.assigneeAgentId === "string" || typeof details.assigneeUserId === "string") {
-    changes.push("reassigned the task");
+    changes.push(t("loc.g52.reassignedTask"));
   } else if (details.assignment === "unassigned" || details.assigneeAgentId === null || details.assigneeUserId === null) {
-    changes.push("unassigned the task");
+    changes.push(t("loc.g52.unassignedTask"));
   }
-  if (details.descriptionChanged === true || typeof details.description === "string") changes.push("changed the description");
+  if (details.descriptionChanged === true || typeof details.description === "string") changes.push(t("loc.g52.changedDescription"));
   return changes.length > 0 ? changes.join(", ") : null;
 }
 
@@ -1950,12 +1954,12 @@ function buildActivityToast(
   if (isSelfActivity) return null;
 
   const title = truncate((issue.title?.trim() || issue.ref).replace(/\s+/g, " "), 120);
-  const actionLink = { label: "View task", href: issue.href };
+  const actionLink = { get label() { return t("loc.g52.viewTask"); }, href: issue.href };
   if (action === "issue.created") {
     return {
       actor: toastActor,
       title,
-      body: truncate(`${actor} created the task`, 240),
+      body: truncate(t("loc.g52.createdTask", { actor }), 240),
       tone: "success",
       action: actionLink,
       dedupeKey: `activity:${action}:${entityId}`,
@@ -1968,7 +1972,7 @@ function buildActivityToast(
     return {
       actor: toastActor,
       title,
-      body: truncate(`${actor} ${changeDesc}`, 240),
+      body: truncate(t("loc.g52.actorChanged", { actor, change: changeDesc }), 240),
       tone: "info",
       action: actionLink,
       dedupeKey: `activity:${action}:${entityId}`,
@@ -1981,9 +1985,9 @@ function buildActivityToast(
   const rawSnippet = rawBodySnippet.trim();
   const change = changeDesc ? changeDesc.charAt(0).toUpperCase() + changeDesc.slice(1) : null;
   const taskTitle = issue.title?.trim() ? title : null;
-  const fallback = change ?? (taskTitle ? `Commented on ${taskTitle}` : "Added a comment");
+  const fallback = change ?? (taskTitle ? t("loc.g52.commentedOn", { title: taskTitle }) : t("loc.g52.addedComment"));
   const body = rawSnippet
-    ? prepareToastMarkdown(change ? `${change}: ${rawBodySnippet.trimStart()}` : rawBodySnippet, 240)
+    ? prepareToastMarkdown(change ? t("loc.g52.changeWithSnippet", { change, snippet: rawBodySnippet.trimStart() }) : rawBodySnippet, 240)
     : truncate(fallback, 240);
   return {
     actor: toastActor,
@@ -2010,13 +2014,13 @@ function buildJoinRequestToast(
     return null;
 
   const requestType = readString(details?.requestType);
-  const label = requestType === "agent" ? "Agent" : "Someone";
+  const label = requestType === "agent" ? t("loc.g52.agent") : t("loc.g52.someone");
 
   return {
-    title: `${label} wants to join`,
-    body: "A new join request is waiting for approval.",
+    get title() { return t("loc.g52.wantsToJoin", { label }); },
+    body: t("loc.g52.joinRequestBody"),
     tone: "info",
-    action: { label: "View inbox", href: "/inbox/mine" },
+    action: { get label() { return t("loc.g52.viewInbox"); }, href: "/inbox/mine" },
     dedupeKey: `join-request:${entityId}`,
   };
 }
@@ -2032,8 +2036,8 @@ function buildAgentStatusToast(
   if (!agentId || !status || !AGENT_TOAST_STATUSES.has(status)) return null;
 
   const tone = status === "error" ? "error" : "info";
-  const name = nameOf(agentId) ?? `Agent ${shortId(agentId)}`;
-  const title = status === "running" ? `${name} started` : `${name} errored`;
+  const name = nameOf(agentId) ?? t("loc.g52.agentFallback", { id: shortId(agentId) });
+  const title = status === "running" ? t("loc.g52.agentStarted", { name }) : t("loc.g52.agentErrored", { name });
 
   const agents = queryClient.getQueryData<Agent[]>(
     queryKeys.agents.list(companyId),
@@ -2045,7 +2049,7 @@ function buildAgentStatusToast(
     title,
     body,
     tone,
-    action: { label: "View agent", href: `/agents/${agentId}` },
+    action: { get label() { return t("loc.g52.viewAgent"); }, href: `/agents/${agentId}` },
     dedupeKey: `agent-status:${agentId}:${status}`,
   };
 }
@@ -2082,18 +2086,18 @@ function buildRunStatusToast(
   }
   const contextSource = readString(payload.contextSource);
   const triggerDetail = readString(payload.triggerDetail);
-  const name = nameOf(agentId) ?? "Agent";
+  const name = nameOf(agentId) ?? t("loc.g52.agent");
   if (
     status === "failed" &&
     errorCode === "low_trust_isolation_unavailable" &&
     contextSource?.startsWith("chat:")
   ) {
     return {
-      title: `${name} couldn't start this chat`,
-      body: "This external chat identity isn't linked, and isolated guest workspaces are disabled. Link the identity in Connectors or enable isolated workspaces, then start a new task.",
+      get title() { return t("loc.g52.runCouldntStartChat", { name }); },
+      body: t("loc.g52.runChatIdentityBody"),
       tone: "warn",
       ttlMs: 10_000,
-      action: { label: "Open chat connections", href: "/apps" },
+      action: { get label() { return t("loc.g52.openChatConnections"); }, href: "/apps" },
       dedupeKey: `run-status:${runId}:${status}`,
     };
   }
@@ -2105,19 +2109,19 @@ function buildRunStatusToast(
         : "error";
   const statusLabel =
     status === "succeeded"
-      ? "succeeded"
+      ? t("loc.g52.runSucceeded")
       : status === "failed"
-        ? "failed"
+        ? t("loc.g52.runFailed")
         : status === "timed_out"
-          ? "timed out"
-          : "cancelled";
-  const title = `${name} run ${statusLabel}`;
+          ? t("loc.g52.runTimedOut")
+          : t("loc.g52.runCancelled");
+  const title = t("loc.g52.runStatusTitle", { name, status: statusLabel });
 
   let body: string | undefined;
   if (error) {
     body = truncate(error, 100);
   } else if (triggerDetail) {
-    body = `Trigger: ${triggerDetail}`;
+    body = t("loc.g52.triggerDetail", { detail: triggerDetail });
   }
 
   return {
@@ -2125,7 +2129,7 @@ function buildRunStatusToast(
     body,
     tone,
     ttlMs: status === "succeeded" ? 5000 : 7000,
-    action: { label: "View run", href: `/agents/${agentId}/runs/${runId}` },
+    action: { get label() { return t("loc.g52.viewRun"); }, href: `/agents/${agentId}/runs/${runId}` },
     dedupeKey: `run-status:${runId}:${status}`,
   };
 }

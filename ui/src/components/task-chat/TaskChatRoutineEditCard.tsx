@@ -78,7 +78,7 @@ function fieldIcon(kind: RoutineFieldChangeKind) {
 function headerChipConfig(data: RoutineEditDiffCardData) {
   if (data.kind === "created") {
     return {
-      label: `Routine created · rev ${data.toRevisionNumber}`,
+      get label() { return t("loc.g47.routineCreatedRev", { rev: data.toRevisionNumber }); },
       cssVar: "--status-task-done",
       icon: <Plus className="size-3" aria-hidden="true" />,
     };
@@ -86,18 +86,24 @@ function headerChipConfig(data: RoutineEditDiffCardData) {
   if (data.kind === "restored") {
     return {
       label: data.restoredFromRevisionNumber
-        ? `Restored rev ${data.restoredFromRevisionNumber} → rev ${data.toRevisionNumber}`
-        : `Routine restored · rev ${data.toRevisionNumber}`,
+        ? t("loc.g47.routineRestoredFromTo", {
+            from: data.restoredFromRevisionNumber,
+            to: data.toRevisionNumber,
+          })
+        : t("loc.g47.routineRestoredRev", { rev: data.toRevisionNumber }),
       cssVar: "--status-task-review",
       icon: <RotateCcw className="size-3" aria-hidden="true" />,
     };
   }
   const rangeLabel =
     data.fromRevisionNumber != null
-      ? `rev ${data.fromRevisionNumber} → ${data.toRevisionNumber}`
-      : `rev ${data.toRevisionNumber}`;
+      ? t("loc.g47.revRange", {
+          from: data.fromRevisionNumber,
+          to: data.toRevisionNumber,
+        })
+      : t("loc.g47.revSingle", { rev: data.toRevisionNumber });
   return {
-    label: `Routine updated · ${rangeLabel}`,
+    get label() { return t("loc.g47.routineUpdatedRev", { range: rangeLabel }); },
     cssVar: "--status-task-in_progress",
     icon: <Pencil className="size-3" aria-hidden="true" />,
   };
@@ -138,6 +144,12 @@ export function RoutineEditDiffCard({
   const [restoreError, setRestoreError] = useState<string | null>(null);
 
   const chip = headerChipConfig(data);
+  const kindLabel =
+    data.kind === "created"
+      ? t("loc.g47.routineKindCreated")
+      : data.kind === "restored"
+        ? t("loc.g47.routineKindRestored")
+        : t("loc.g47.routineKindUpdated");
 
   const rawRows = useMemo(() => {
     if (
@@ -188,7 +200,9 @@ export function RoutineEditDiffCard({
         setCopiedCredentialKey((prev) => (prev === key ? null : prev));
       }, 2000);
     } catch (error) {
-      setCopyError(describeError(error, { action: "copy the webhook credential" }).body);
+      setCopyError(
+        describeError(error, { get action() { return t("loc.g47.actionCopyWebhookCredential"); } }).body,
+      );
     }
   };
 
@@ -212,7 +226,9 @@ export function RoutineEditDiffCard({
       setRestoredSecretMaterials(materials);
       setConfirmingUndo(false);
     } catch (error) {
-      setRestoreError(describeError(error, { action: "restore the revision" }).body);
+      setRestoreError(
+        describeError(error, { get action() { return t("loc.g47.actionRestoreRevision"); } }).body,
+      );
     } finally {
       setRestoring(false);
     }
@@ -221,7 +237,10 @@ export function RoutineEditDiffCard({
   return (
     <ChatRecordCardShell
       testId="chat-routine-edit-diff"
-      ariaLabel={`Routine ${data.kind}: ${data.routineTitle}`}
+      ariaLabel={t("loc.g47.routineAria", {
+        kind: kindLabel,
+        title: data.routineTitle,
+      })}
     >
       <div className="flex flex-col gap-2 border-b border-border/70 px-3 py-2.5 sm:flex-row sm:items-start sm:justify-between sm:px-4 sm:py-3">
         <div className="min-w-0 flex-1 space-y-1.5">
@@ -233,7 +252,7 @@ export function RoutineEditDiffCard({
             />
             {data.editCount && data.editCount > 1 ? (
               <span className="rounded-full border border-border bg-muted/50 px-2 py-0.5 font-mono text-xs text-muted-foreground tabular-nums">
-                {data.editCount} edits
+                {t("loc.g47.editCount", { count: data.editCount })}
               </span>
             ) : null}
             {data.cadenceSummary || data.statusLabel ? (
@@ -262,7 +281,7 @@ export function RoutineEditDiffCard({
           asChild
         >
           <Link to={data.routineHref}>
-            Open routine
+            {t("loc.g47.openRoutine")}
             <ArrowUpRight className="size-3.5" aria-hidden="true" />
           </Link>
         </Button>
@@ -313,7 +332,7 @@ export function RoutineEditDiffCard({
                       change.mono && "font-mono",
                     )}
                   >
-                    {change.after ?? change.before ?? "Updated"}
+                    {change.after ?? change.before ?? t("loc.g47.updated")}
                   </span>
                 )}
                 {change.detail ? (
@@ -340,7 +359,11 @@ export function RoutineEditDiffCard({
               aria-expanded={instructionsExpanded}
             >
               <FileText className="size-3.5 text-muted-foreground" aria-hidden="true" />
-              <span>{data.kind === "created" ? "Instructions" : "Instructions diff"}</span>
+              <span>
+                {data.kind === "created"
+                  ? t("loc.g47.instructions")
+                  : t("loc.g47.instructionsDiff")}
+              </span>
               <TaskChatDiffCounts
                 added={diffData.added}
                 removed={diffData.removed}
@@ -364,7 +387,7 @@ export function RoutineEditDiffCard({
                       : "text-muted-foreground hover:text-foreground",
                   )}
                 >
-                  Changes
+                  {t("loc.g47.changes")}
                 </button>
                 <button
                   type="button"
@@ -376,7 +399,7 @@ export function RoutineEditDiffCard({
                       : "text-muted-foreground hover:text-foreground",
                   )}
                 >
-                  Full diff
+                  {t("loc.g47.fullDiff")}
                 </button>
               </div>
             ) : null}
@@ -397,10 +420,16 @@ export function RoutineEditDiffCard({
           data-testid="routine-edit-undo-confirm"
         >
           <p className="font-semibold text-foreground">
-            Restore revision {undoTargetRevision} as revision {data.toRevisionNumber + 1}?
+            {t("loc.g47.restoreRevisionConfirm", {
+              from: undoTargetRevision,
+              to: data.toRevisionNumber + 1,
+            })}
           </p>
           <p className="text-muted-foreground">
-            Revisions {undoTargetRevision}–{data.toRevisionNumber} stay in version history. Previous run history is preserved.
+            {t("loc.g47.restoreRevisionHistoryNote", {
+              from: undoTargetRevision,
+              to: data.toRevisionNumber,
+            })}
           </p>
           {data.restoreWarnings && data.restoreWarnings.length > 0 ? (
             <ul className="space-y-1 text-warning">
@@ -429,7 +458,7 @@ export function RoutineEditDiffCard({
                 setRestoreError(null);
               }}
             >
-              Cancel
+              {t("common.cancel")}
             </Button>
             <Button
               type="button"
@@ -439,7 +468,9 @@ export function RoutineEditDiffCard({
               onClick={() => void handleConfirmRestore()}
             >
               <RotateCcw className="size-3" aria-hidden="true" />
-              {restoring ? "Restoring…" : `Restore rev ${undoTargetRevision}`}
+              {restoring
+                ? t("loc.g47.restoring")
+                : t("loc.g47.restoreRev", { rev: undoTargetRevision })}
             </Button>
           </div>
         </div>
@@ -455,10 +486,10 @@ export function RoutineEditDiffCard({
               <KeyRound className="mt-0.5 size-3.5 shrink-0" aria-hidden="true" />
               <div className="space-y-0.5">
                 <p className="font-semibold text-foreground">
-                  Recreated webhook credentials (shown once)
+                  {t("loc.g47.recreatedWebhookCredentials")}
                 </p>
                 <p className="text-muted-foreground">
-                  Copy these values now. They will not be displayed again after you dismiss this notice.
+                  {t("loc.g47.copyWebhookCredentialsNow")}
                 </p>
               </div>
             </div>
@@ -506,12 +537,15 @@ export function RoutineEditDiffCard({
                       ) : (
                         <Copy className="size-3" aria-hidden="true" />
                       )}
-                      {copiedCredentialKey === urlKey ? "Copied" : "Copy URL"}
+                      {copiedCredentialKey === urlKey
+                        ? t("loc.g47.copied")
+                        : t("loc.g47.copyUrl")}
                     </Button>
                   </div>
                   <div className="flex items-center justify-between gap-2">
                     <span className="truncate font-mono text-xs text-muted-foreground">
-                      Secret: <span className="text-foreground">{material.webhookSecret}</span>
+                      {t("loc.g47.secretLabel")}{" "}
+                      <span className="text-foreground">{material.webhookSecret}</span>
                     </span>
                     <Button
                       type="button"
@@ -525,7 +559,9 @@ export function RoutineEditDiffCard({
                       ) : (
                         <Copy className="size-3" aria-hidden="true" />
                       )}
-                      {copiedCredentialKey === secretKey ? "Copied" : "Copy secret"}
+                      {copiedCredentialKey === secretKey
+                        ? t("loc.g47.copied")
+                        : t("loc.g47.copySecret")}
                     </Button>
                   </div>
                 </div>
@@ -545,14 +581,19 @@ export function RoutineEditDiffCard({
               <span aria-hidden="true">·</span>
               <span className="inline-flex items-center gap-1 font-semibold text-success">
                 <Check className="size-3" aria-hidden="true" />
-                Restored rev {undoTargetRevision} as rev {restoredAsRevision}
+                {t("loc.g47.restoredRevAsRev", {
+                  from: undoTargetRevision,
+                  to: restoredAsRevision,
+                })}
               </span>
             </>
           ) : isSuperseded ? (
             <>
               <span aria-hidden="true">·</span>
               <span className="font-mono text-xs">
-                Superseded by rev {data.supersededByRevisionNumber}
+                {t("loc.g47.supersededByRev", {
+                  rev: data.supersededByRevisionNumber,
+                })}
               </span>
             </>
           ) : (
@@ -569,7 +610,7 @@ export function RoutineEditDiffCard({
             className="inline-flex items-center gap-1 rounded-md px-2 py-1 text-xs text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
           >
             <History className="size-3.5" aria-hidden="true" />
-            History
+            {t("loc.g47.history")}
           </Link>
           {showUndoButton && !confirmingUndo ? (
             <Button
@@ -580,7 +621,7 @@ export function RoutineEditDiffCard({
               onClick={() => setConfirmingUndo(true)}
             >
               <RotateCcw className="size-3" aria-hidden="true" />
-              Undo
+              {t("loc.g47.undo")}
             </Button>
           ) : null}
         </div>
@@ -594,7 +635,13 @@ export function RoutineEditNoticeCard({ notice }: { notice: RoutineEditNoticeDat
   return (
     <ChatRecordCardShell
       testId="chat-routine-edit-notice"
-      ariaLabel={notice.routineTitle ? `Routine update unavailable: ${notice.routineTitle}` : "Routine update unavailable"}
+      ariaLabel={
+        notice.routineTitle
+          ? t("loc.g47.routineUpdateUnavailableWithTitle", {
+              title: notice.routineTitle,
+            })
+          : t("loc.g47.routineUpdateUnavailable")
+      }
     >
       <div className="flex items-start justify-between gap-2.5 px-3 py-2.5 text-xs text-muted-foreground sm:px-4">
         <div className="flex min-w-0 items-start gap-2.5">
@@ -605,10 +652,10 @@ export function RoutineEditNoticeCard({ notice }: { notice: RoutineEditNoticeDat
           )}
           <div className="min-w-0 space-y-0.5">
             <p className="font-semibold text-foreground">
-              {notice.routineTitle ?? "Routine edit"}
+              {notice.routineTitle ?? t("loc.g47.routineEdit")}
               {notice.revisionNumber != null ? (
                 <span className="ml-1.5 font-mono text-xs text-muted-foreground">
-                  rev {notice.revisionNumber}
+                  {t("loc.g47.revSingle", { rev: notice.revisionNumber })}
                 </span>
               ) : null}
             </p>
@@ -623,7 +670,7 @@ export function RoutineEditNoticeCard({ notice }: { notice: RoutineEditNoticeDat
             className="h-7 shrink-0 px-2.5 text-xs"
             onClick={notice.onRetry}
           >
-            Retry
+            {t("loc.g47.retry")}
           </Button>
         ) : null}
       </div>
@@ -649,15 +696,18 @@ export function TaskChatRoutineEditCard({
 
   const handleRestore = async (targetRevisionId: string, targetRevisionNumber: number) => {
     const response = await routinesApi.restoreRevision(card.routineId, targetRevisionId, {
-      changeSummary: `Restored revision ${targetRevisionNumber} from chat`,
+      get changeSummary() { return t("loc.g47.restoreChangeSummary", { rev: targetRevisionNumber }); },
       expectedLatestRevisionId: card.toRevisionId,
     });
     pushToast({
-      title: `Restored revision ${response.restoredFromRevisionNumber} as revision ${response.revision.revisionNumber}`,
+      get title() { return t("loc.g47.restoredToastTitle", {
+        from: response.restoredFromRevisionNumber,
+        to: response.revision.revisionNumber,
+      }); },
       body:
         response.secretMaterials.length > 0
-          ? "Webhook triggers were recreated with new credentials shown in the card below."
-          : "Previous run history is preserved.",
+          ? t("loc.g47.restoredWebhookToastBody")
+          : t("loc.g47.previousRunHistoryPreserved"),
       tone: "success",
     });
     await Promise.all([

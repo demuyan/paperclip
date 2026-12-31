@@ -15,6 +15,7 @@ import { useNavigate } from "@/lib/router";
 import { agentRouteRef } from "@/lib/utils";
 import { useAgentChatEnabled } from "./useAgentChatEnabled";
 import { useChatInitialLoadSettled } from "./useChatInitialLoadSettled";
+import { t } from "@/i18n";
 
 export function useAgentChatNavigation() {
   const { selectedCompanyId: companyId } = useCompany();
@@ -84,7 +85,7 @@ export function useStartAgentChat(companyId: string | null, userId: string | nul
     return () => { current.mounted = false; };
   }, [companyId, userId]);
   return useCallback(async ({ agent, body, files = [], runSettings, clientRequestId }: StartAgentChatMessage) => {
-    if (!companyId || agent.companyId !== companyId) throw new Error("Choose an agent from this company.");
+    if (!companyId || agent.companyId !== companyId) throw new Error(t("loc.g56.chooseAgentFromCompany"));
     const current = scope.current;
     const chat = await agentChatsApi.ensure(companyId, agent.id);
     rememberChat(client, companyId, userId, agent.id, chat);
@@ -107,7 +108,7 @@ export function useStartAgentChat(companyId: string | null, userId: string | nul
     }
     const refLines = uploaded
       .map((attachment, index) => {
-        const name = files[index]?.name ?? attachment.originalFilename ?? "attachment";
+        const name = files[index]?.name ?? attachment.originalFilename ?? t("loc.g56.attachment");
         const image = attachment.contentType?.startsWith("image/") ? "!" : "";
         return `${image}[${escapeMarkdownLabel(name)}](${attachment.contentPath})`;
       })
@@ -131,7 +132,7 @@ export function useOpenAgentChat(companyId: string | null, userId: string | null
   const navigate = useNavigate();
   const { isMobile, setSidebarOpen } = useSidebar();
   return useCallback(async (agent: Agent, signal?: AbortSignal) => {
-    if (!companyId || agent.companyId !== companyId) throw new Error("Choose an agent from this company.");
+    if (!companyId || agent.companyId !== companyId) throw new Error(t("loc.g56.chooseAgentFromCompany"));
     if (signal?.aborted) return;
     const existing = client
       .getQueryData<Issue[]>(queryKeys.agentChats.list(companyId, userId))

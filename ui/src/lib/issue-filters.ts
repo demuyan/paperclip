@@ -6,6 +6,7 @@ import {
   type Issue,
   type IssueLabel,
 } from "@paperclipai/shared";
+import { t } from "@/i18n";
 
 export function filterTokenForCatalogLabel(
   label: Pick<IssueLabel, "id" | "name" | "labelKey" | "labelValue">,
@@ -100,12 +101,12 @@ const ISSUE_UPDATED_WINDOW_MS: Record<Exclude<IssueUpdatedWithin, "custom">, num
 
 /** Same words as the Search page's "Updated within" filter, plus 3 days. */
 export const issueUpdatedWithinOptions: ReadonlyArray<{ value: IssueUpdatedWithin | null; label: string }> = [
-  { value: null, label: "Any time" },
-  { value: "24h", label: "Last 24 hours" },
-  { value: "3d", label: "Last 3 days" },
-  { value: "7d", label: "Last 7 days" },
-  { value: "30d", label: "Last 30 days" },
-  { value: "custom", label: "Custom range" },
+  { value: null, get label() { return t("loc.g60.anyTime"); } },
+  { value: "24h", get label() { return t("loc.g60.last24Hours"); } },
+  { value: "3d", get label() { return t("loc.g60.last3Days"); } },
+  { value: "7d", get label() { return t("loc.g60.last7Days"); } },
+  { value: "30d", get label() { return t("loc.g60.last30Days"); } },
+  { value: "custom", get label() { return t("loc.g60.customRange"); } },
 ];
 
 const ISSUE_UPDATED_WITHIN_VALUES = new Set<string>(["24h", "3d", "7d", "30d", "custom"]);
@@ -235,14 +236,14 @@ export const externalObjectFilterOrder = [
 ];
 
 const EXTERNAL_OBJECT_FILTER_LABELS: Record<string, string> = {
-  failed: "Any failed",
-  waiting: "Any waiting",
-  running: "Any running",
-  auth_required: "Auth required",
-  rate_limited: "Rate limited",
-  unreachable: "Unreachable",
-  stale: "Stale",
-  none: "No external objects",
+  get failed() { return t("loc.g60.anyFailed"); },
+  get waiting() { return t("loc.g60.anyWaiting"); },
+  get running() { return t("loc.g60.anyRunning"); },
+  get auth_required() { return t("loc.g60.authRequired"); },
+  get rate_limited() { return t("loc.g60.rateLimited"); },
+  get unreachable() { return t("loc.g60.unreachable"); },
+  get stale() { return t("loc.g60.stale"); },
+  get none() { return t("loc.g60.noExternalObjects"); },
 };
 
 export function externalObjectFilterLabel(value: string): string {
@@ -253,13 +254,15 @@ export const issueStatusOrder = ["in_progress", "monitoring", "todo", "backlog",
 export const issuePriorityOrder = ["critical", "high", "medium", "low"];
 
 export const issueQuickFilterPresets = [
-  { label: "All", statuses: [] as string[] },
-  { label: "Active", statuses: ["todo", "in_progress", "monitoring", "in_review", "blocked"] },
-  { label: "Backlog", statuses: ["backlog"] },
-  { label: "Done", statuses: ["done", "cancelled"] },
+  { get label() { return t("loc.g60.quickFilterAll"); }, statuses: [] as string[] },
+  { get label() { return t("loc.g60.quickFilterActive"); }, statuses: ["todo", "in_progress", "monitoring", "in_review", "blocked"] },
+  { get label() { return t("loc.g60.quickFilterBacklog"); }, statuses: ["backlog"] },
+  { get label() { return t("loc.g60.quickFilterDone"); }, statuses: ["done", "cancelled"] },
 ];
 
 export function issueFilterLabel(value: string): string {
+  if (issueStatusOrder.includes(value)) return t(`status.${value}`);
+  if (issuePriorityOrder.includes(value)) return t(`priority.${value}`);
   return value.replace(/_/g, " ").replace(/\b\w/g, (char) => char.toUpperCase());
 }
 

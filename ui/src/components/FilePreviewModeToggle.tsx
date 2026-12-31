@@ -1,4 +1,5 @@
 import { Code2, Eye } from "lucide-react";
+import { t } from "@/i18n";
 import { Button } from "@/components/ui/button";
 
 export type FilePreviewMode = "rendered" | "raw";
@@ -10,10 +11,10 @@ export function FilePreviewModeToggle({ mode, onChange, label }: {
 }) {
   return (
     <div className="flex gap-1" role="group" aria-label={label}>
-      <Button type="button" size="icon-sm" variant={mode === "rendered" ? "secondary" : "ghost"} aria-label="Rendered" title="Rendered" aria-pressed={mode === "rendered"} onClick={() => onChange("rendered")}>
+      <Button type="button" size="icon-sm" variant={mode === "rendered" ? "secondary" : "ghost"} aria-label={t("loc.g17.rendered")} title={t("loc.g17.rendered")} aria-pressed={mode === "rendered"} onClick={() => onChange("rendered")}>
         <Eye aria-hidden />
       </Button>
-      <Button type="button" size="icon-sm" variant={mode === "raw" ? "secondary" : "ghost"} aria-label="Raw" title="Raw" aria-pressed={mode === "raw"} onClick={() => onChange("raw")}>
+      <Button type="button" size="icon-sm" variant={mode === "raw" ? "secondary" : "ghost"} aria-label={t("loc.g17.raw")} title={t("loc.g17.raw")} aria-pressed={mode === "raw"} onClick={() => onChange("raw")}>
         <Code2 aria-hidden />
       </Button>
     </div>

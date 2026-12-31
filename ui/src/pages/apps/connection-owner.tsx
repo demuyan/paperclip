@@ -1,6 +1,7 @@
 import type { McpConnection, ToolConnection } from "@paperclipai/shared";
 import { humanizeConnectionDisplayName } from "@paperclipai/shared";
 import { Identity } from "@/components/Identity";
+import { t } from "@/i18n";
 import type { CompanyUserProfile } from "@/lib/company-members";
 
 export type ConnectionOwnerProfile = CompanyUserProfile;
@@ -60,7 +61,7 @@ export function assistantConnectionDisplayName(connection: McpConnection): strin
 }
 
 export function ConnectionOwnerIdentity({ owner }: { owner: ConnectionOwnerProfile | null }) {
-  if (!owner) return <span className="text-xs text-muted-foreground">Unknown</span>;
+  if (!owner) return <span className="text-xs text-muted-foreground">{t("loc.g66.unknown")}</span>;
   return (
     <Identity
       name={owner.label}

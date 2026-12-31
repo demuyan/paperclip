@@ -1,4 +1,5 @@
 import { isValidBrowserCode } from "@paperclipai/shared";
+import { t } from "@/i18n";
 
 /**
  * Clean up pasted authorization codes from mobile/desktop clipboards:
@@ -37,10 +38,10 @@ export function normalizeSubmittedBrowserCode(raw: string): string {
 export function validateSubmittedBrowserCode(raw: string): string | null {
   const normalized = normalizeSubmittedBrowserCode(raw);
   if (!normalized) {
-    return "Paste the authorization code from your sign-in window, then try again.";
+    return t("loc.g60.pasteAuthorizationCode");
   }
   if (!isValidBrowserCode(normalized)) {
-    return "That doesn’t look like an authorization code. Copy the code shown after signing in and paste it here.";
+    return t("loc.g60.invalidAuthorizationCode");
   }
   return null;
 }
@@ -96,27 +97,27 @@ export function providerApiKeysHelp(adapterType: string): ProviderApiKeysHelp | 
     case "codex_local":
       return {
         url: "https://platform.openai.com/api-keys",
-        label: "OpenAI API keys",
-        hint: "Check that you copied the full sk-… key, that it hasn’t been revoked, and that project keys have models access.",
+        get label() { return t("loc.g60.openaiApiKeysLabel"); },
+        hint: t("loc.g60.openaiApiKeysHint"),
       };
     case "claude_local":
       return {
         url: "https://console.anthropic.com/settings/keys",
-        label: "Anthropic API keys",
-        hint: "Check that you copied the full sk-ant-… key and that it hasn’t been revoked.",
+        get label() { return t("loc.g60.anthropicApiKeysLabel"); },
+        hint: t("loc.g60.anthropicApiKeysHint"),
       };
     case "grok_local":
       return {
         url: "https://console.x.ai",
-        label: "xAI API keys",
-        hint: "Check that you copied the full xai-… key and that it hasn’t been revoked.",
+        get label() { return t("loc.g60.xaiApiKeysLabel"); },
+        hint: t("loc.g60.xaiApiKeysHint"),
       };
     case "gemini_local":
     case "antigravity_runtime":
       return {
         url: "https://aistudio.google.com/apikey",
-        label: "Google AI Studio API keys",
-        hint: "Check that you copied the full API key and that it is active.",
+        get label() { return t("loc.g60.googleAiStudioApiKeysLabel"); },
+        hint: t("loc.g60.googleAiStudioApiKeysHint"),
       };
     default:
       return null;

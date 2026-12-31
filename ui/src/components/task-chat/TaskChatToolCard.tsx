@@ -119,7 +119,9 @@ export function TaskChatToolCard({ item, progress: givenProgress }: {
               ) : (
                 <ShieldX className="h-3 w-3" />
               )}
-              {item.decision}
+              {item.decision === "allowed"
+                ? t("loc.g47.decisionAllowed")
+                : t("loc.g47.decisionRejected")}
             </span>
           ) : null}
           {expandable ? (
@@ -137,7 +139,7 @@ export function TaskChatToolCard({ item, progress: givenProgress }: {
           />
           {item.status === "interrupted" ? (
             <span className="text-(length:--text-micro) text-muted-foreground">
-              Interrupted
+              {t("loc.g47.interrupted")}
             </span>
           ) : null}
         </span>

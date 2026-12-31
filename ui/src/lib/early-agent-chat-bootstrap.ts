@@ -1,6 +1,7 @@
 import type { QueryClient } from "@tanstack/react-query";
 import type { Agent, Issue } from "@paperclipai/shared";
 import { classifyError } from "@/api/errors";
+import { t } from "@/i18n";
 import { hasUnverifiedSession } from "@/lib/cached-session";
 import { refKey } from "@/lib/issue-alias-cache";
 import { EARLY_AGENT_CHAT_BOOTSTRAP_GLOBAL } from "@/lib/issue-detail-preload-events";
@@ -259,8 +260,8 @@ export function awaitEarlyAgentChatBootstrap(
       reason instanceof Error
         ? reason
         : typeof DOMException !== "undefined"
-          ? new DOMException("The operation was aborted.", "AbortError")
-          : Object.assign(new Error("The operation was aborted."), { name: "AbortError" }),
+          ? new DOMException(t("loc.g59.operationAborted"), "AbortError")
+          : Object.assign(new Error(t("loc.g59.operationAborted")), { name: "AbortError" }),
     );
   }
   return new Promise<EarlyAgentChatBootstrapPayload | null | "stalled">((resolve, reject) => {
@@ -278,8 +279,8 @@ export function awaitEarlyAgentChatBootstrap(
         reason instanceof Error
           ? reason
           : typeof DOMException !== "undefined"
-            ? new DOMException("The operation was aborted.", "AbortError")
-            : Object.assign(new Error("The operation was aborted."), { name: "AbortError" }),
+            ? new DOMException(t("loc.g59.operationAborted"), "AbortError")
+            : Object.assign(new Error(t("loc.g59.operationAborted")), { name: "AbortError" }),
       );
     };
     const timer = setTimeout(() => {

@@ -1,4 +1,5 @@
 import { useId, useState, type ReactNode } from "react";
+import { t } from "@/i18n";
 import {
   Check,
   ChevronRight,
@@ -83,16 +84,18 @@ function ResearchDetails({ item }: { item: TaskChatProviderActivityItem }) {
     <div className="flex min-w-0 flex-col gap-2.5">
       {query ? (
         <div className="min-w-0 rounded-sm bg-muted/40 px-2.5 py-2" data-testid="task-chat-research-query">
-          <p className="text-(length:--text-nano) font-medium uppercase tracking-wide text-muted-foreground">Query</p>
+          <p className="text-(length:--text-nano) font-medium uppercase tracking-wide text-muted-foreground">{t("loc.g46.activity.query")}</p>
           <p className="mt-0.5 min-w-0 break-words font-mono text-(length:--text-micro) text-foreground">{query.value}</p>
         </div>
       ) : null}
       {item.links.length > 0 ? (
         <div className="min-w-0">
           <p className="mb-1 text-(length:--text-nano) font-medium uppercase tracking-wide text-muted-foreground">
-            {item.links.length} {item.links.length === 1 ? "result" : "results"}
+            {item.links.length === 1
+              ? t("loc.g46.activity.resultOne", { count: item.links.length })
+              : t("loc.g46.activity.resultMany", { count: item.links.length })}
           </p>
-          <ol className="divide-y divide-border/60" aria-label="Research sources">
+          <ol className="divide-y divide-border/60" aria-label={t("loc.g46.activity.researchSources")}>
             {visibleLinks.map((link, index) => (
               <li className="min-w-0 py-1.5 first:pt-0 last:pb-0" key={`${link.href}:${index}`}>
                 <a className="flex min-w-0 items-center gap-1 font-medium text-foreground hover:underline" href={link.href} target="_blank" rel="noreferrer">
@@ -112,7 +115,9 @@ function ResearchDetails({ item }: { item: TaskChatProviderActivityItem }) {
               className="mt-1.5 text-muted-foreground hover:text-foreground"
               onClick={() => setShowAllResults(true)}
             >
-              Show {hiddenResultCount} more {hiddenResultCount === 1 ? "result" : "results"}
+              {hiddenResultCount === 1
+                ? t("loc.g46.activity.showMoreResultOne", { count: hiddenResultCount })
+                : t("loc.g46.activity.showMoreResults", { count: hiddenResultCount })}
             </button>
           ) : showAllResults && item.links.length > COMPACT_RESEARCH_RESULT_LIMIT ? (
             <button
@@ -120,14 +125,14 @@ function ResearchDetails({ item }: { item: TaskChatProviderActivityItem }) {
               className="mt-1.5 text-muted-foreground hover:text-foreground"
               onClick={() => setShowAllResults(false)}
             >
-              Show fewer results
+              {t("loc.g46.activity.showFewerResults")}
             </button>
           ) : null}
         </div>
       ) : null}
       <DetailList details={additionalDetails} />
       {item.output || item.outputTruncated ? (
-        <p className="text-muted-foreground">Additional provider output is available in Runner Inspector.</p>
+        <p className="text-muted-foreground">{t("loc.g46.activity.additionalProviderOutput")}</p>
       ) : null}
     </div>
   );
@@ -138,7 +143,7 @@ function ProviderDetails({ item, neutral = false }: { item: TaskChatProviderActi
   return (
     <div className="flex min-w-0 flex-col gap-2">
       {item.steps.length > 0 ? (
-        <ol className="flex flex-col gap-1" aria-label="Plan steps">
+        <ol className="flex flex-col gap-1" aria-label={t("loc.g46.activity.planSteps")}>
           {item.steps.map((step) => (
             <li className="flex min-w-0 items-start gap-2" key={step.id}>
               <span className="mt-0.5 shrink-0">{stepStatusIcon(step.status, neutral)}</span>
@@ -148,7 +153,7 @@ function ProviderDetails({ item, neutral = false }: { item: TaskChatProviderActi
         </ol>
       ) : null}
       {item.links.length > 0 ? (
-        <ul className="flex flex-col gap-1.5" aria-label="Research sources">
+        <ul className="flex flex-col gap-1.5" aria-label={t("loc.g46.activity.researchSources")}>
           {item.links.map((link) => (
             <li key={link.href}>
               <a className="inline-flex min-w-0 items-center gap-1 font-medium text-primary hover:underline" href={link.href} target="_blank" rel="noreferrer">
@@ -161,7 +166,7 @@ function ProviderDetails({ item, neutral = false }: { item: TaskChatProviderActi
         </ul>
       ) : null}
       {item.children.length > 0 ? (
-        <ul className="flex flex-col gap-1.5" aria-label="Delegated agents">
+        <ul className="flex flex-col gap-1.5" aria-label={t("loc.g46.activity.delegatedAgents")}>
           {item.children.map((child) => (
             <li className="flex min-w-0 flex-col gap-0.5" key={child.id}>
               <span className="flex min-w-0 items-center gap-2">
@@ -180,24 +185,33 @@ function ProviderDetails({ item, neutral = false }: { item: TaskChatProviderActi
       {item.output ? (
         <pre className={cn("max-h-(--sz-64) overflow-auto whitespace-pre-wrap rounded-sm bg-muted/50 p-2 font-mono text-(length:--text-micro) text-foreground", ANALYTICS_MASK_CLASS)}>{item.output}</pre>
       ) : null}
-      {item.outputTruncated ? <p className="text-muted-foreground">Output truncated to 8 KiB.</p> : null}
+      {item.outputTruncated ? <p className="text-muted-foreground">{t("loc.g46.activity.outputTruncated")}</p> : null}
     </div>
   );
 }
 
+function operationLabel(operation: string): string {
+  if (operation === "create") return t("loc.g46.activity.operation.create");
+  if (operation === "modify") return t("loc.g46.activity.operation.modify");
+  if (operation === "delete") return t("loc.g46.activity.operation.delete");
+  if (operation === "rename") return t("loc.g46.activity.operation.rename");
+  if (operation === "mode_change") return t("loc.g46.activity.operation.modeChange");
+  return operation.replaceAll("_", " ");
+}
+
 function WorkspaceChangeDetails({ item }: { item: TaskChatWorkspaceChangeItem }) {
-  if (item.files.length === 0) return <p className="text-muted-foreground">No changed-file details were reported.</p>;
+  if (item.files.length === 0) return <p className="text-muted-foreground">{t("loc.g46.activity.noChangedFiles")}</p>;
   const visibleFiles = item.files.slice(0, COMPACT_WORKSPACE_FILE_LIMIT);
   const hiddenFileCount = item.files.length - visibleFiles.length;
   return (
     <div className="min-w-0" data-testid="task-chat-workspace-change-details">
-      <ul className="flex min-w-0 flex-col divide-y divide-border/60" aria-label="Changed files">
+      <ul className="flex min-w-0 flex-col divide-y divide-border/60" aria-label={t("loc.g46.activity.changedFiles")}>
         {visibleFiles.map((file) => (
           <li className="flex min-w-0 items-center gap-2 py-1.5 first:pt-0 last:pb-0" key={`${file.operation}:${file.path}`}>
             <span className="min-w-0 flex-1 truncate font-mono text-foreground" title={file.previousPath ? `${file.previousPath} → ${file.path}` : file.path}>
               {file.previousPath ? `${file.previousPath} → ${file.path}` : file.path}
             </span>
-            <span className="shrink-0 capitalize text-muted-foreground">{file.operation.replaceAll("_", " ")}</span>
+            <span className="shrink-0 capitalize text-muted-foreground">{operationLabel(file.operation)}</span>
             {file.additions != null || file.deletions != null ? (
               <span className="shrink-0 font-mono text-(length:--text-micro) text-muted-foreground">
                 {file.additions == null ? "" : `+${file.additions}`} {file.deletions == null ? "" : `−${file.deletions}`}
@@ -206,7 +220,9 @@ function WorkspaceChangeDetails({ item }: { item: TaskChatWorkspaceChangeItem })
           </li>
         ))}
       </ul>
-      {hiddenFileCount > 0 ? <p className="mt-1.5 text-muted-foreground">{hiddenFileCount} more {hiddenFileCount === 1 ? "file" : "files"} not shown</p> : null}
+      {hiddenFileCount > 0 ? <p className="mt-1.5 text-muted-foreground">{hiddenFileCount === 1
+        ? t("loc.g46.activity.moreFilesOne", { count: hiddenFileCount })
+        : t("loc.g46.activity.moreFilesMany", { count: hiddenFileCount })}</p> : null}
     </div>
   );
 }
@@ -228,8 +244,8 @@ function WorkspaceFileDetails({ item }: { item: TaskChatWorkspaceFileItem }) {
         ) : (
           <pre className={cn("max-h-(--sz-64) overflow-auto whitespace-pre-wrap rounded-sm bg-muted/50 p-2 font-mono text-(length:--text-micro) text-foreground", item.previewTruncated ? ANALYTICS_MASK_CLASS : ANALYTICS_WORK_CONTENT_CLASS)}>{item.preview}</pre>
         )
-      ) : <p className="text-muted-foreground">Preview unavailable.</p>}
-      {item.previewTruncated ? <p className="text-muted-foreground">Preview truncated by the runner.</p> : null}
+      ) : <p className="text-muted-foreground">{t("loc.g46.activity.previewUnavailable")}</p>}
+      {item.previewTruncated ? <p className="text-muted-foreground">{t("loc.g46.activity.previewTruncated")}</p> : null}
     </div>
   );
 }
@@ -313,7 +329,7 @@ export function ResearchSourceStrip({ item }: { item: TaskChatProviderActivityIt
           <span className="truncate">{source.host}</span>
         </a>
       ))}
-      {hidden > 0 ? <span className="text-(length:--text-nano) text-muted-foreground">+{hidden} more</span> : null}
+      {hidden > 0 ? <span className="text-(length:--text-nano) text-muted-foreground">{t("loc.g46.activity.moreCount", { count: hidden })}</span> : null}
     </div>
   );
 }
@@ -325,7 +341,7 @@ export function WaitCountdown({ item }: { item: TaskChatProviderActivityItem }) 
   const startedAtMs = item.startedAt ? Date.parse(item.startedAt) : Number.NaN;
   if (!Number.isFinite(planned) || !Number.isFinite(startedAtMs)) return null;
   const remaining = Math.max(0, planned - (Date.now() - startedAtMs));
-  return <span className="shrink-0 tabular-nums" data-testid="task-chat-wait-countdown">{durationLabel(String(remaining))} left</span>;
+  return <span className="shrink-0 tabular-nums" data-testid="task-chat-wait-countdown">{t("loc.g46.activity.timeLeft", { duration: durationLabel(String(remaining)) })}</span>;
 }
 
 export function verificationTone(item: TaskChatProviderActivityItem): string | undefined {
@@ -352,17 +368,17 @@ export function TaskChatProtocolActivityRow({ item }: { item: TaskChatProtocolIt
     const severity = providerNoticeSeverity(item);
     const summary = item.summary
       ?? item.details.find((entry) => entry.label === "Summary")?.value
-      ?? "The provider reported a notice without a message.";
+      ?? t("loc.g46.activity.noticeWithoutMessage");
     return (
       <div className="flex min-w-0 flex-col gap-1.5 py-1 text-xs" data-testid="task-chat-protocol-activity-row" data-activity-family="provider_notice">
         <div className="flex items-center gap-2 text-muted-foreground">
           <NoticeIcon className="size-(--sz-protocol-notice-icon) shrink-0" aria-hidden data-testid="task-chat-protocol-activity-icon" />
-          <span className="font-medium">{severity === "error" ? "Error" : severity === "info" ? "Provider update" : "Warning"}</span>
+          <span className="font-medium">{severity === "error" ? t("common.error") : severity === "info" ? t("loc.g46.activity.providerUpdate") : t("loc.g46.activity.warning")}</span>
         </div>
         <p className="min-w-0 whitespace-pre-wrap break-words text-foreground">{summary}</p>
         {item.details.some(detail => detail.label !== "Summary") ? (
           <details className="text-muted-foreground">
-            <summary className="cursor-pointer">Details</summary>
+            <summary className="cursor-pointer">{t("loc.g46.activity.details")}</summary>
             <DetailList details={item.details.filter(detail => detail.label !== "Summary")} />
           </details>
         ) : null}

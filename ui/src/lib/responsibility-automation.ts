@@ -13,6 +13,7 @@ import {
   type ResponsibilityAutomationStalled,
   type ResponsibilityWithRollup,
 } from "@paperclipai/shared";
+import { t } from "@/i18n";
 import { describeReadingAge } from "./responsibilities";
 import { outlineAreaGroups, type OutlineAreaGroup } from "./responsibility-views";
 
@@ -24,19 +25,17 @@ import { outlineAreaGroups, type OutlineAreaGroup } from "./responsibility-views
  * has and puts it in words. Pure, so the view stays a plain renderer.
  */
 
-function count(n: number, singular: string, plural: string): string {
-  return `${n} ${n === 1 ? singular : plural}`;
-}
-
 /** "40% automated", or null with no share. */
 export function automationShareLabel(share: number | null): string | null {
   const percent = responsibilityAutomationPercent(share);
-  return percent === null ? null : `${percent}% automated`;
+  return percent === null ? null : t("loc.g61.percentAutomated", { percent });
 }
 
 /** "2 automations · 5 manual tasks": the counts in words. */
 export function automationSplitWords(automations: number, manualTasks: number): string {
-  return `${count(automations, "automation", "automations")} · ${count(manualTasks, "manual task", "manual tasks")}`;
+  const automationPart = t(automations === 1 ? "loc.g61.automationCountOne" : "loc.g61.automationCountMany", { count: automations });
+  const manualPart = t(manualTasks === 1 ? "loc.g61.manualTaskCountOne" : "loc.g61.manualTaskCountMany", { count: manualTasks });
+  return `${automationPart} · ${manualPart}`;
 }
 
 /**
@@ -44,8 +43,8 @@ export function automationSplitWords(automations: number, manualTasks: number): 
  * this yet.").
  */
 export function automationCountsLine(automation: Pick<ResponsibilityAutomation, "automationCount" | "manualTaskCount" | "nothingFiled">): string {
-  if (automation.nothingFiled) return "Nothing is filed under this yet.";
-  if (automation.automationCount + automation.manualTaskCount === 0) return "No automations and no recent manual tasks.";
+  if (automation.nothingFiled) return t("loc.g61.nothingFiledYet");
+  if (automation.automationCount + automation.manualTaskCount === 0) return t("loc.g61.noAutomationsOrManualTasks");
   return automationSplitWords(automation.automationCount, automation.manualTaskCount);
 }
 
@@ -121,32 +120,40 @@ export function remainingCandidateCount(
  */
 export function automationSentence(input: { total: number; manual: number; candidates: number }): string {
   const { total, manual, candidates } = input;
-  if (total === 0) return "You do not own any responsibilities yet.";
+  if (total === 0) return t("loc.g61.automationNoResponsibilities");
   const tail = candidates > 0
-    ? `${count(candidates, "manual task", "manual tasks")} could be automated.`
+    ? t(candidates === 1 ? "loc.g61.candidateCouldAutomateOne" : "loc.g61.candidateCouldAutomateMany", { count: candidates })
     : null;
   if (manual === 0) {
-    return tail ? `Every responsibility you own has something automated; ${tail}` : "Everything you own is automated.";
+    return tail
+      ? t("loc.g61.everyResponsibilityAutomatedWithTail", { tail })
+      : t("loc.g61.everythingAutomated");
   }
   const lead = manual === total
-    ? total === 1 ? "Your responsibility has nothing automated yet" : `None of your ${total} responsibilities has anything automated yet`
-    : `${manual} of your ${total} responsibilities ${manual === 1 ? "has" : "have"} nothing automated yet`;
-  return tail ? `${lead}; ${tail}` : `${lead}.`;
+    ? total === 1
+      ? t("loc.g61.yourResponsibilityNothingAutomated")
+      : t("loc.g61.noneOfResponsibilitiesAutomated", { total })
+    : manual === 1
+      ? t("loc.g61.someResponsibilityNothingAutomated", { manual, total })
+      : t("loc.g61.someResponsibilitiesNothingAutomated", { manual, total });
+  return tail
+    ? t("loc.g61.sentenceWithTail", { lead, tail })
+    : t("loc.g61.sentence", { lead });
 }
 
 type AgentName = (id: string) => string | undefined;
 
-function agentLabel(id: string | null | undefined, agentName: AgentName, fallback = "an agent"): string {
+function agentLabel(id: string | null | undefined, agentName: AgentName, fallback = t("loc.g61.anAgent")): string {
   return (id ? agentName(id) : undefined) ?? fallback;
 }
 
 /** "3 minutes ago", "2 hours ago", else the day words ("yesterday", "4 days ago"). */
 export function describeCheckAge(at: Date | string, now: Date): string {
   const minutes = Math.floor((now.getTime() - new Date(at).getTime()) / 60_000);
-  if (!Number.isFinite(minutes) || minutes < 1) return "just now";
-  if (minutes < 60) return `${minutes} ${minutes === 1 ? "minute" : "minutes"} ago`;
+  if (!Number.isFinite(minutes) || minutes < 1) return t("loc.g61.ageJustNow");
+  if (minutes < 60) return t(minutes === 1 ? "loc.g61.ageMinuteAgoOne" : "loc.g61.ageMinutesAgoMany", { minutes });
   const hours = Math.floor(minutes / 60);
-  if (hours < 24) return `${hours} ${hours === 1 ? "hour" : "hours"} ago`;
+  if (hours < 24) return t(hours === 1 ? "loc.g61.ageHourAgoOne" : "loc.g61.ageHoursAgoMany", { hours });
   return describeReadingAge(at, now);
 }
 
@@ -176,22 +183,36 @@ export function automationStartWords(item: Pick<ResponsibilityAutomationItem, "s
       return {
         kind: start.kind,
         label: AUTOMATION_TRIGGER_LABEL.webhook,
-        detail: "when another system calls it",
-        status: start.lastDeliveryAt ? `Last called ${describeCheckAge(start.lastDeliveryAt, now)}` : "Not called yet",
+        get detail() { return t("loc.g61.startWebhookDetail"); },
+        status: start.lastDeliveryAt
+          ? t("loc.g61.lastCalled", { age: describeCheckAge(start.lastDeliveryAt, now) })
+          : t("loc.g61.notCalledYet"),
       };
     case "standing_check": {
       const last = start.lastResult;
+      const outcome = last
+        ? last.outcome === "acted"
+          ? (last.note
+            ? t("loc.g61.outcomeActedWithNote", { note: last.note })
+            : t("loc.g61.outcomeActed"))
+          : t("loc.g61.outcomeNothingNeeded")
+        : null;
       return {
         kind: start.kind,
         label: AUTOMATION_TRIGGER_LABEL.standing_check,
-        detail: "on each wake-up",
-        status: last
-          ? `Last checked ${describeCheckAge(last.checkedAt, now)}: ${last.outcome === "acted" ? `acted${last.note ? ` (${last.note})` : ""}` : "nothing needed"}`
-          : "Not checked yet",
+        get detail() { return t("loc.g61.startStandingCheckDetail"); },
+        status: last && outcome
+          ? t("loc.g61.lastChecked", { age: describeCheckAge(last.checkedAt, now), outcome })
+          : t("loc.g61.notCheckedYet"),
       };
     }
     case "on_request":
-      return { kind: start.kind, label: "On request", detail: "when someone runs it", status: null };
+      return {
+        kind: start.kind,
+        get label() { return t("loc.g61.startOnRequest"); },
+        detail: t("loc.g61.startOnRequestDetail"),
+        status: null,
+      };
   }
 }
 
@@ -199,11 +220,13 @@ export function automationStartWords(item: Pick<ResponsibilityAutomationItem, "s
 export function stalledWords(stalled: Pick<ResponsibilityAutomationStalled, "reason" | "assigneeAgentId">, agentName: AgentName): string {
   switch (stalled.reason) {
     case "paused":
-      return "Paused";
+      return t("loc.g61.paused");
     case "no_agent":
-      return "No agent to run it";
+      return t("loc.g61.noAgentToRunIt");
     case "no_wakeups":
-      return `Not running: ${agentLabel(stalled.assigneeAgentId, agentName, "its agent")} doesn’t wake up on its own (heartbeat off)`;
+      return t("loc.g61.notRunningNoWakeups", {
+        agent: agentLabel(stalled.assigneeAgentId, agentName, t("loc.g61.itsAgent")),
+      });
   }
 }
 
@@ -216,17 +239,25 @@ export function candidateReasonWords(candidate: AutomationCandidate, agentName: 
   switch (candidate.reason) {
     case "pending_offer": {
       const offer = candidate.pendingOffer;
-      if (!offer) return "An agent offered to repeat it";
-      return `${agentName(offer.agentId ?? "") ?? "Your agent"} offered: ${offer.cadenceLabel}`;
+      if (!offer) return t("loc.g61.agentOfferedRepeat");
+      return t("loc.g61.agentOffered", {
+        agent: agentName(offer.agentId ?? "") ?? t("loc.g61.yourAgent"),
+        cadence: offer.cadenceLabel,
+      });
     }
     case "hint":
       return candidate.hint?.why ?? null;
     case "done_by_agent":
-      return `Done by ${agentLabel(candidate.assigneeAgentId, agentName)} ${describeReadingAge(candidate.completedAt ?? candidate.updatedAt, now)}`;
+      return t("loc.g61.doneByAgent", {
+        agent: agentLabel(candidate.assigneeAgentId, agentName),
+        age: describeReadingAge(candidate.completedAt ?? candidate.updatedAt, now),
+      });
     case "done":
-      return `Done by hand ${describeReadingAge(candidate.completedAt ?? candidate.updatedAt, now)}`;
+      return t("loc.g61.doneByHand", {
+        age: describeReadingAge(candidate.completedAt ?? candidate.updatedAt, now),
+      });
     case "with_agent":
-      return `With ${agentLabel(candidate.assigneeAgentId, agentName)} now`;
+      return t("loc.g61.withAgentNow", { agent: agentLabel(candidate.assigneeAgentId, agentName) });
     case "open":
       return null;
   }
@@ -234,10 +265,10 @@ export function candidateReasonWords(candidate: AutomationCandidate, agentName: 
 
 /** The primary action's label: start, continue, or review the agent's proposal. */
 export function conversationButtonLabel(candidate: Pick<AutomationCandidate, "conversation" | "responsibleAgentId">, agentName: AgentName): string {
-  const who = agentLabel(candidate.responsibleAgentId, agentName, "your agent");
-  if (candidate.conversation?.state === "proposal_waiting") return `Review ${who}’s proposal`;
-  if (candidate.conversation?.state === "discussing") return `Continue with ${who}`;
-  return `Automate with ${who}`;
+  const who = agentLabel(candidate.responsibleAgentId, agentName, t("loc.g61.yourAgent"));
+  if (candidate.conversation?.state === "proposal_waiting") return t("loc.g61.reviewProposal", { who });
+  if (candidate.conversation?.state === "discussing") return t("loc.g61.continueWith", { who });
+  return t("loc.g61.automateWith", { who });
 }
 
 /**
@@ -246,9 +277,9 @@ export function conversationButtonLabel(candidate: Pick<AutomationCandidate, "co
  */
 export function noCandidatesWords(automation: Pick<ResponsibilityAutomation, "automationCount" | "manualTaskCount" | "nothingFiled">): string | null {
   if (automation.nothingFiled) return null;
-  if (automation.manualTaskCount > 0) return "Nothing else here looks worth automating.";
-  if (automation.automationCount > 0) return "The automations are covering the work.";
-  return "No recent manual tasks to automate.";
+  if (automation.manualTaskCount > 0) return t("loc.g61.nothingElseWorthAutomating");
+  if (automation.automationCount > 0) return t("loc.g61.automationsCoveringWork");
+  return t("loc.g61.noRecentManualTasks");
 }
 
 // ---------------------------------------------------------------------------

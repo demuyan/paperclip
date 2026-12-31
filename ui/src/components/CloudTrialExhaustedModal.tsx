@@ -1,3 +1,4 @@
+import { t } from "@/i18n";
 import { useEffect, useRef, useState } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import {
@@ -128,10 +129,10 @@ export function CloudTrialExhaustedModal({
   const isWorkRequiresModel = gateReason === "work_requires_model";
   const agentLabel =
     agentCount === 1
-      ? status.trialAgents[0]?.name || "your agent"
+      ? status.trialAgents[0]?.name || t("loc.g11.yourAgent")
       : agentCount > 1
-        ? `all ${agentCount} agents`
-        : "your agents";
+        ? t("loc.g11.allAgents", { count: agentCount })
+        : t("loc.g11.yourAgents");
 
   const resumedTaskCount = migrationResult?.resumedIssueIds.length ?? 0;
   const resumedRunCount = migrationResult?.resumedRunIds.length ?? 0;
@@ -139,25 +140,25 @@ export function CloudTrialExhaustedModal({
 
   const headerTitle =
     phase === "done"
-      ? "Model provider connected"
+      ? t("loc.g11.modelProviderConnectedTitle")
       : isWorkRequiresModel
-        ? "Connect a model to run tasks"
-        : "Connect a model to keep going";
+        ? t("loc.g11.connectModelToRunTasksTitleShort")
+        : t("loc.g11.connectModelToKeepGoingTitle");
 
   const headerDescription =
     phase === "done"
       ? isWorkRequiresModel && hasResumedWork
-        ? "Your agents have been updated and your waiting tasks are now running."
-        : "Your agents have been updated to use your connected model provider."
+        ? t("loc.g11.agentsUpdatedTasksRunning")
+        : t("loc.g11.agentsUpdatedToProvider")
       : !canMigrate
-        ? "A company administrator needs to connect a model provider before these agents can continue running."
+        ? t("loc.g11.adminMustConnectModel")
         : isWorkRequiresModel
           ? heldCount === 1
-            ? `Your subtask is ready and waiting to run. Connect a model provider and we’ll automatically update ${agentLabel} and start it.`
+            ? t("loc.g11.subtaskReadyToRun", { agents: agentLabel })
             : heldCount > 1
-              ? `Your ${heldCount} tasks are ready and waiting to run. Connect a model provider and we’ll automatically update ${agentLabel} and start them.`
-              : `Connect a model provider to run tasks. We’ll automatically update ${agentLabel} and start your work right away.`
-          : `Connect a model provider to keep going. We’ll automatically update ${agentLabel} and pick up where you left off.`;
+              ? t("loc.g11.tasksReadyToRun", { count: heldCount, agents: agentLabel })
+              : t("loc.g11.connectModelToRunTasksDescription", { agents: agentLabel })
+          : t("loc.g11.connectModelToKeepGoingDescription", { agents: agentLabel });
 
   return (
     <Dialog
@@ -209,7 +210,7 @@ export function CloudTrialExhaustedModal({
               {phase !== "done" && isWorkRequiresModel && heldIssues.length > 0 && (
                 <div className="flex flex-wrap items-center gap-1.5 pt-2">
                   <span className="text-xs text-muted-foreground mr-1">
-                    Waiting to run:
+                    {t("loc.g11.waitingToRun")}
                   </span>
                   {heldIssues.map((issue) => (
                     <span
@@ -227,7 +228,7 @@ export function CloudTrialExhaustedModal({
               {phase !== "done" && status.trialAgents.length > 0 && (
                 <div className="flex flex-wrap items-center gap-1.5 pt-2">
                   <span className="text-xs text-muted-foreground mr-1">
-                    {canMigrate ? "Will update:" : "Waiting on provider:"}
+                    {canMigrate ? t("loc.g11.willUpdate") : t("loc.g11.waitingOnProvider")}
                   </span>
                   {status.trialAgents.map((agent) => (
                     <span
@@ -252,11 +253,11 @@ export function CloudTrialExhaustedModal({
           {phase === "connect" && !canMigrate && (
             <div className="space-y-4 py-2">
               <p className="text-sm text-muted-foreground">
-                You have read-only access to agent model settings in this company. Ask an administrator to connect a model provider so paused agent work can resume.
+                {t("loc.g11.readOnlyModelSettings")}
               </p>
               <div className="flex justify-end">
                 <Button variant="outline" onClick={() => onOpenChange?.(false)}>
-                  Dismiss
+                  {t("loc.g11.dismiss")}
                 </Button>
               </div>
             </div>
@@ -267,7 +268,7 @@ export function CloudTrialExhaustedModal({
               companyId={companyId}
               hideCancel={!canClose}
               hideProviderHeading
-              submitLabel="Connect & update agents"
+              submitLabel={t("loc.g11.connectAndUpdateAgents")}
               onCancel={() => {
                 if (canClose) onOpenChange?.(false);
               }}
@@ -282,10 +283,10 @@ export function CloudTrialExhaustedModal({
               <Loader2 className="size-6 animate-spin text-primary" />
               <div className="space-y-1">
                 <p className="text-sm font-medium text-foreground">
-                  Updating your agents to your model provider…
+                  {t("loc.g11.updatingAgentsToProvider")}
                 </p>
                 <p className="text-xs text-muted-foreground">
-                  Switching harnesses and resuming paused work.
+                  {t("loc.g11.switchingHarnessesResumingWork")}
                 </p>
               </div>
             </div>
@@ -297,9 +298,9 @@ export function CloudTrialExhaustedModal({
                 role="alert"
                 className="rounded-lg border border-destructive/40 bg-destructive/10 p-4 text-sm text-destructive"
               >
-                <p className="font-medium">Could not finish updating your agents</p>
+                <p className="font-medium">{t("loc.g11.couldNotFinishUpdatingAgents")}</p>
                 <p className="mt-1 text-xs opacity-90">
-                  {errorMessage ?? "An unexpected error occurred while updating your agents."}
+                  {errorMessage ?? t("loc.g11.unexpectedErrorUpdatingAgents")}
                 </p>
               </div>
               <div className="flex items-center justify-between gap-2">
@@ -310,12 +311,12 @@ export function CloudTrialExhaustedModal({
                     setPhase("connect");
                   }}
                 >
-                  Choose another provider
+                  {t("loc.g11.chooseAnotherProvider")}
                 </Button>
                 {lastBinding && (
                   <Button onClick={() => migrateMutation.mutate(lastBinding)}>
                     <RotateCcw className="size-3.5 mr-1.5" />
-                    Retry update
+                    {t("loc.g11.retryUpdate")}
                   </Button>
                 )}
               </div>
@@ -350,9 +351,9 @@ export function CloudTrialExhaustedModal({
                   <span>
                     {isWorkRequiresModel
                       ? resumedTaskCount > 1
-                        ? `Your ${resumedTaskCount} held tasks have been automatically started.`
-                        : "Your held task has been automatically started."
-                      : "Your paused work has been automatically resumed."}
+                        ? t("loc.g11.heldTasksStarted", { count: resumedTaskCount })
+                        : t("loc.g11.heldTaskStarted")
+                      : t("loc.g11.pausedWorkResumed")}
                   </span>
                 </div>
               )}
@@ -361,14 +362,14 @@ export function CloudTrialExhaustedModal({
                 <div className="flex items-center gap-2 rounded-lg border border-border bg-muted/40 px-3.5 py-2.5 text-xs text-muted-foreground">
                   <Sparkles className="size-3.5 shrink-0" />
                   <span>
-                    Your model provider is connected, but waiting tasks could not be started automatically. Open your tasks to start them.
+                    {t("loc.g11.waitingTasksCouldNotStart")}
                   </span>
                 </div>
               )}
 
               <div className="flex justify-end">
                 <Button onClick={() => onOpenChange?.(false)}>
-                  Continue to workspace
+                  {t("loc.g11.continueToWorkspace")}
                   <ArrowRight className="size-3.5 ml-1.5" />
                 </Button>
               </div>

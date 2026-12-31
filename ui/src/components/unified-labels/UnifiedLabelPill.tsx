@@ -11,6 +11,7 @@ import {
   type IssueLabel,
   type UnifiedLabelCatalogIndex,
 } from "@paperclipai/shared";
+import { t } from "@/i18n";
 import { cn } from "../../lib/utils";
 import { Badge } from "../ui/badge";
 
@@ -67,8 +68,8 @@ export const UnifiedLabelPill = memo(function UnifiedLabelPill({
         <span className="shrink-0 text-muted-foreground">{labelKey}:</span>
         <input
           type="text"
-          aria-label={`Value for ${labelKey}`}
-          placeholder="(empty = tag)"
+          aria-label={t("loc.g50.valueFor", { key: labelKey })}
+          placeholder={t("loc.g50.emptyEqualsTag")}
           value={draftValue}
           onChange={(e) => setDraftValue(e.target.value)}
           onKeyDown={(e) => {
@@ -86,7 +87,7 @@ export const UnifiedLabelPill = memo(function UnifiedLabelPill({
         />
         <button
           type="button"
-          aria-label={`Save ${labelKey}`}
+          aria-label={t("loc.g50.saveKey", { key: labelKey })}
           onClick={commitEdit}
           className="rounded p-0.5 text-muted-foreground hover:bg-accent hover:text-foreground"
         >
@@ -94,7 +95,7 @@ export const UnifiedLabelPill = memo(function UnifiedLabelPill({
         </button>
         <button
           type="button"
-          aria-label={`Cancel editing ${labelKey}`}
+          aria-label={t("loc.g50.cancelEditingKey", { key: labelKey })}
           onClick={() => {
             setDraftValue(value);
             setEditing(false);
@@ -112,7 +113,7 @@ export const UnifiedLabelPill = memo(function UnifiedLabelPill({
       <span
         data-testid={`unified-pill-${labelKey}`}
         data-pill-kind="reserved"
-        title={`${labelKey}${isTag ? "" : `=${value}`} (system-managed)`}
+        title={t("loc.g50.systemManagedTitle", { label: `${labelKey}${isTag ? "" : `=${value}`}` })}
         className={cn(
           "inline-flex max-w-full items-center gap-1 rounded-sm border border-dashed border-border bg-muted/30 font-mono text-muted-foreground",
           isCompact ? "h-5 px-1.5 text-(length:--text-nano)" : "px-1.5 py-0.5 text-xs",
@@ -164,7 +165,7 @@ export const UnifiedLabelPill = memo(function UnifiedLabelPill({
             type="button"
             onClick={onOpenColorPicker}
             className="min-w-0 truncate text-left hover:underline focus-visible:outline-none"
-            aria-label={`Configure ${visual.displayName} label`}
+            aria-label={t("loc.g50.configureLabel", { name: visual.displayName })}
           >
             {visual.displayName}
           </button>
@@ -175,7 +176,7 @@ export const UnifiedLabelPill = memo(function UnifiedLabelPill({
           <button
             type="button"
             onClick={onRemove}
-            aria-label={`Remove ${visual.displayName}`}
+            aria-label={t("loc.g50.removeLabel", { name: visual.displayName })}
             className="ml-0.5 -mr-0.5 rounded p-0.5 opacity-70 transition-opacity hover:bg-foreground/10 hover:opacity-100"
           >
             <X className="h-2.5 w-2.5" aria-hidden="true" />
@@ -229,7 +230,7 @@ export const UnifiedLabelPill = memo(function UnifiedLabelPill({
               setDraftValue(value);
               setEditing(true);
             }}
-            aria-label={`Edit ${labelKey} value`}
+            aria-label={t("loc.g50.editKeyValue", { key: labelKey })}
             className="min-w-0 truncate font-mono text-left hover:underline focus-visible:outline-none"
           >
             {visual.displayName}
@@ -241,7 +242,7 @@ export const UnifiedLabelPill = memo(function UnifiedLabelPill({
           <button
             type="button"
             onClick={onRemove}
-            aria-label={`Remove ${labelKey}`}
+            aria-label={t("loc.g50.removeKey", { key: labelKey })}
             className="-mr-0.5 rounded p-0.5 opacity-70 transition-opacity hover:bg-foreground/10 hover:opacity-100"
           >
             <X className="h-2.5 w-2.5" aria-hidden="true" />

@@ -20,6 +20,7 @@ import type { AiConnectionPickerProps } from "./AiConnectionPicker";
 import type { AiConnectionSummary } from "./model";
 import { ANALYTICS_MASK_CLASS } from "@/lib/analytics/privacy";
 import { cn } from "@/lib/utils";
+import { t } from "@/i18n";
 
 function ConnectionLabel({
   connection,
@@ -142,7 +143,7 @@ export function AiConnectionSelect({
   return (
     <div className="space-y-2">
       <label className="text-xs text-muted-foreground" htmlFor={selectId}>
-        Connection
+        {t("loc.g06.select.connection")}
       </label>
       <Select
         value={
@@ -153,24 +154,24 @@ export function AiConnectionSelect({
         onValueChange={change}
         disabled={readOnly || loading || Boolean(error)}
       >
-        <SelectTrigger id={selectId} aria-label="Connection" title={selected ? aiConnectionDisplayLabel(selected) : undefined} className={cn("w-full", ANALYTICS_MASK_CLASS)}>
+        <SelectTrigger id={selectId} aria-label={t("loc.g06.select.connection")} title={selected ? aiConnectionDisplayLabel(selected) : undefined} className={cn("w-full", ANALYTICS_MASK_CLASS)}>
           <SelectValue
             placeholder={
-              loading ? "Loading connections…" : "Choose a connection"
+              loading ? t("loc.g06.pool.loadingConnections") : t("loc.g06.select.chooseConnection")
             }
           >
             {selected
-              ? <ConnectionLabel connection={selected} pluginProvider={pluginProviderFor(selected)} label={value?.mode === "responsible_user" ? "Responsible user’s default" : undefined} />
+              ? <ConnectionLabel connection={selected} pluginProvider={pluginProviderFor(selected)} label={value?.mode === "responsible_user" ? t("loc.g06.select.responsibleUserDefault") : undefined} />
               : value?.mode === "responsible_user"
-                ? "Responsible user’s default"
-                : value ? "Unavailable connection" : onUseHarnessAuth ? "Use harness sign-in" : undefined}
+                ? t("loc.g06.select.responsibleUserDefault")
+                : value ? t("loc.g06.select.unavailableConnection") : onUseHarnessAuth ? t("loc.g06.select.useHarnessSignIn") : undefined}
           </SelectValue>
         </SelectTrigger>
         <SelectContent className={ANALYTICS_MASK_CLASS}>
-          {onUseHarnessAuth && <SelectItem value="harness_auth">Use harness sign-in</SelectItem>}
+          {onUseHarnessAuth && <SelectItem value="harness_auth">{t("loc.g06.select.useHarnessSignIn")}</SelectItem>}
           {incompatible && selected && (
             <SelectItem value={selected.id} disabled>
-              <ConnectionLabel connection={selected} pluginProvider={pluginProviderFor(selected)} label={`${aiConnectionDisplayLabel(selected)} · Incompatible with this harness and model`} wrap />
+              <ConnectionLabel connection={selected} pluginProvider={pluginProviderFor(selected)} label={t("loc.g06.select.incompatibleLabel", { label: aiConnectionDisplayLabel(selected) })} wrap />
             </SelectItem>
           )}
           {compatible.map((c) => (
@@ -179,24 +180,24 @@ export function AiConnectionSelect({
               value={c.id}
               disabled={Boolean(aiConnectionProblem(c))}
             >
-              <ConnectionLabel connection={c} pluginProvider={pluginProviderFor(c)} label={`${aiConnectionDisplayLabel(c)}${c.status !== "connected" ? " · Reconnect" : ""}`} wrap />
+              <ConnectionLabel connection={c} pluginProvider={pluginProviderFor(c)} label={t("loc.g06.select.reconnectLabel", { label: aiConnectionDisplayLabel(c) })} wrap />
             </SelectItem>
           ))}
           {(canUseDefault || value?.mode === "responsible_user") && (
             <SelectItem value="responsible_user" disabled={!canUseDefault}>
               <span className="flex size-5 shrink-0 items-center justify-center"><UserRound className="size-4" /></span>
-              Responsible user’s default
-              {!canUseDefault && " · Incompatible with this harness and model"}
+              {t("loc.g06.select.responsibleUserDefault")}
+              {!canUseDefault && ` · ${t("loc.g06.select.incompatibleShort")}`}
             </SelectItem>
           )}
           <SelectItem value="connect">
             <span className="flex size-5 shrink-0 items-center justify-center"><Plus className="size-4" /></span>
-            Connect an account…
+            {t("loc.g06.select.connectAccountEllipsis")}
           </SelectItem>
         </SelectContent>
       </Select>
       {!readOnly && onReconnect && !loading && !error && (
-        <Button type="button" variant="outline" onClick={onReconnect}>Reconnect account</Button>
+        <Button type="button" variant="outline" onClick={onReconnect}>{t("loc.g06.picker.reconnectAccount")}</Button>
       )}
       {error && (
         <div className="space-y-2">
@@ -204,24 +205,24 @@ export function AiConnectionSelect({
             {error}
           </p>
           <Button type="button" variant="outline" onClick={onRetry}>
-            Retry connections
+            {t("loc.g06.picker.retryConnections")}
           </Button>
         </div>
       )}
       {value?.mode === "responsible_user" && !personal && !loading && !error ? (
         <p role="alert" className="text-sm text-destructive">
-          You have no default account for this provider.{" "}
-          {!readOnly && <Button type="button" variant="link" className="h-auto p-0 text-sm" onClick={onConnect}>Connect an account</Button>}
-          {readOnly ? " Connect an account or choose another connection." : " or choose another connection."}
+          {t("loc.g06.select.noDefaultAccount")}{" "}
+          {!readOnly && <Button type="button" variant="link" className="h-auto p-0 text-sm" onClick={onConnect}>{t("loc.g06.select.connectAccount")}</Button>}
+          {!readOnly && " "}
+          {readOnly ? t("loc.g06.select.connectOrChoose") : t("loc.g06.select.orChooseAnother")}
         </p>
       ) : unavailable ? (
         <p role="alert" className="text-sm text-destructive">
-          This connection is unavailable. Choose another connection.
+          {t("loc.g06.select.unavailableChooseAnother")}
         </p>
       ) : incompatible ? (
         <p role="alert" className="text-sm text-destructive">
-          This connection does not support the selected harness. Choose a
-          compatible connection.
+          {t("loc.g06.select.incompatibleHarness")}
         </p>
       ) : selected && aiConnectionProblem(selected) ? (
         <p role="alert" className="text-sm text-destructive">

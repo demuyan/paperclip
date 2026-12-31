@@ -375,7 +375,7 @@ describe("mobile collections, tables, popovers, and settings polish", () => {
     expect(routineTable?.parentElement?.className).toContain("overflow-x-auto");
     expect(routineTable?.parentElement?.className).toContain("max-w-full");
 
-    const userCostTable = container.querySelector('table[aria-label="Costs by user"]');
+    const userCostTable = container.querySelector('table[aria-label="ユーザー別のコスト"]');
     expect(userCostTable?.parentElement?.className).toContain("overflow-x-auto");
     expect(userCostTable?.parentElement?.className).toContain("max-w-full");
     expect(userCostTable?.closest('[data-slot="card"]')?.className).toContain("min-w-0");
@@ -463,7 +463,7 @@ describe("mobile collections, tables, popovers, and settings polish", () => {
       expect(container.querySelector('input[type="file"][accept="image/*"]')).not.toBeNull();
     });
 
-    const stepsList = document.body.querySelector('ol[aria-label="Grok Bot setup"]');
+    const stepsList = document.body.querySelector('ol[aria-label="Grok Bot セットアップ"]');
     expect(stepsList?.className).toContain("grid-cols-2");
     expect(stepsList?.className).toContain("sm:grid-cols-4");
 

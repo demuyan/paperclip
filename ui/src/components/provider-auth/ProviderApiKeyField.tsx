@@ -6,6 +6,7 @@ import {
   providerApiKeysHelp,
 } from "../../lib/onboarding-login-helpers";
 import { cn } from "@/lib/utils";
+import { t } from "@/i18n";
 
 export type ProviderAuthAdapterType =
   | "claude_local"
@@ -18,7 +19,7 @@ export function ProviderApiKeyField({
   value,
   describedBy,
   description,
-  placeholder = "Enter API key here",
+  placeholder = t("loc.g31.enterApiKeyHere"),
   rejected = false,
   disabled = false,
   autoFocus = true,
@@ -58,7 +59,7 @@ export function ProviderApiKeyField({
   return (
     <div className="flex flex-col gap-2">
       <OnboardingCardField
-        label="API key"
+        label={t("loc.g31.apiKey")}
         describedBy={describedBy}
         description={description}
         placeholder={placeholder}
@@ -73,9 +74,9 @@ export function ProviderApiKeyField({
       {mismatchedProvider && (
         <p role="status" className="flex flex-wrap items-center gap-x-2 gap-y-1 px-2 text-xs text-muted-foreground">
           <span>
-            That looks like {article} {mismatchedProvider.detectedLabel} API key.
+            {t(article === "an" ? "loc.g31.mismatchedKeyAn" : "loc.g31.mismatchedKeyA", { provider: mismatchedProvider.detectedLabel })}
             {availableAdapterTypes && !availableAdapterTypes.has(mismatchedProvider.targetAdapterType)
-              ? ` ${mismatchedProvider.detectedLabel} is not available on this instance.`
+              ? ` ${t("loc.g31.providerUnavailable", { provider: mismatchedProvider.detectedLabel })}`
               : null}
           </span>
           {canSwitch && (
@@ -85,7 +86,7 @@ export function ProviderApiKeyField({
               className="font-medium text-foreground underline underline-offset-2"
               onClick={() => onSwitchProvider!(mismatchedProvider.targetAdapterType)}
             >
-              Switch to {mismatchedProvider.detectedLabel}
+              {t("loc.g31.switchToProvider", { provider: mismatchedProvider.detectedLabel })}
             </button>
           )}
         </p>
@@ -99,7 +100,7 @@ export function ProviderApiKeyField({
             rel="noreferrer noopener"
             className="font-medium text-foreground underline underline-offset-2"
           >
-            Open {apiKeysHelp.label}
+            {t("loc.g31.openLink", { label: apiKeysHelp.label })}
           </a>
         </p>
       )}

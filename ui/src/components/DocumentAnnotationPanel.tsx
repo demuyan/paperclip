@@ -1,4 +1,5 @@
 import { AgentAvatar } from "./AgentAvatar";
+import { t } from "@/i18n";
 import { useCallback, useMemo, useRef, useState, useEffect } from "react";
 import {
   DOCUMENT_ANNOTATION_COMMENT_REACTIONS,
@@ -77,7 +78,7 @@ export function DocumentAnnotationPanel(props: AnnotationPanelProps) {
           className="paperclip-doc-annotation-sheet z-(--z-60) flex max-h-(--sz-88vh) flex-col rounded-none border-t border-border bg-popover p-0 text-popover-foreground shadow-2xl"
         >
           <SheetTitle className="sr-only">
-            Comments on {props.documentKey} revision {props.documentRevisionNumber}
+            {t("loc.g14.commentsOnDoc", { documentKey: props.documentKey, revision: props.documentRevisionNumber })}
           </SheetTitle>
           <div className="mx-auto mt-2 h-1.5 w-12 shrink-0 rounded-full bg-muted-foreground/30" aria-hidden="true" />
           <AnnotationPanelBody {...props} />
@@ -91,7 +92,7 @@ export function DocumentAnnotationPanel(props: AnnotationPanelProps) {
   return (
     <aside
       role="complementary"
-      aria-label={`Annotations for ${props.documentKey.toUpperCase()}, revision ${props.documentRevisionNumber}`}
+      aria-label={t("loc.g14.annotationsForDoc", { documentKey: props.documentKey.toUpperCase(), revision: props.documentRevisionNumber })}
       data-testid="document-annotation-panel"
       className={cn(
         "isolate flex h-full max-h-(--sz-80vh) shrink-0 flex-col overflow-hidden rounded-none border border-border bg-popover text-popover-foreground shadow-xl",
@@ -113,7 +114,7 @@ export function AnnotationPanelBody(props: AnnotationPanelProps) {
   const bodyTestId = props.isMobile ? "document-annotation-panel" : undefined;
   const annotationTarget = useMemo<DocumentAnnotationTarget>(() => {
     if (props.target) return props.target;
-    if (!props.issueId) throw new Error("Document annotation panel requires an annotation target.");
+    if (!props.issueId) throw new Error(t("loc.g14.annotationTargetRequired"));
     return { kind: "issue", issueId: props.issueId, documentKey: props.documentKey };
   }, [props.documentKey, props.issueId, props.target]);
 
@@ -179,7 +180,7 @@ export function AnnotationPanelBody(props: AnnotationPanelProps) {
         className="flex items-center justify-end gap-1 border-b border-border bg-popover px-2 py-1.5"
       >
         <span className="text-(length:--text-micro) tabular-nums text-muted-foreground">
-          rev {props.documentRevisionNumber}
+          {t("loc.g14.rev", { number: props.documentRevisionNumber })}
         </span>
         <Button
           type="button"
@@ -190,7 +191,7 @@ export function AnnotationPanelBody(props: AnnotationPanelProps) {
             props.onFocusThread(null);
             props.onOpenChange(false);
           }}
-          aria-label="Close annotation panel"
+          aria-label={t("loc.g14.closeAnnotationPanel")}
         >
           <X className="h-4 w-4" />
         </Button>
@@ -283,7 +284,7 @@ export function AnnotationPanelBody(props: AnnotationPanelProps) {
                 }
               }
             }}
-            placeholder="Write a comment…"
+            placeholder={t("loc.g14.writeComment")}
             disabled={props.newCommentDisabled}
             className="resize-y rounded-none text-sm"
           />
@@ -297,7 +298,7 @@ export function AnnotationPanelBody(props: AnnotationPanelProps) {
                 setComposerValue("");
               }}
             >
-              Cancel
+              {t("common.cancel")}
             </Button>
             <Button
               type="button"
@@ -310,7 +311,7 @@ export function AnnotationPanelBody(props: AnnotationPanelProps) {
               }
               onClick={() => createThread.mutate(composerValue.trim())}
             >
-              {createThread.isPending ? "Posting…" : "Comment"}
+              {createThread.isPending ? t("loc.g14.posting") : t("loc.g14.comment")}
             </Button>
           </div>
         </div>
@@ -393,7 +394,7 @@ export function ThreadCard(props: {
                   }
                 }
               }}
-              placeholder="Reply…"
+              placeholder={t("loc.g14.replyPlaceholder")}
               className="resize-y rounded-none text-sm"
               disabled={props.pendingReply}
             />
@@ -408,11 +409,11 @@ export function ThreadCard(props: {
               >
                 {thread.status === "resolved" ? (
                   <>
-                    <RotateCcw className="h-3 w-3" /> Reopen
+                    <RotateCcw className="h-3 w-3" /> {t("loc.g14.reopen")}
                   </>
                 ) : (
                   <>
-                    <Check className="h-3 w-3" /> Resolve
+                    <Check className="h-3 w-3" /> {t("loc.g14.resolve")}
                   </>
                 )}
               </Button>
@@ -422,7 +423,7 @@ export function ThreadCard(props: {
                 disabled={!props.replyDraft.trim() || props.pendingReply}
                 onClick={props.onSubmitReply}
               >
-                {props.pendingReply ? "Sending…" : "Reply"}
+                {props.pendingReply ? t("loc.g14.sending") : t("loc.g14.reply")}
               </Button>
               <DropdownMenu>
                 <DropdownMenuTrigger asChild>
@@ -431,8 +432,8 @@ export function ThreadCard(props: {
                     variant="ghost"
                     size="icon-xs"
                     className="text-muted-foreground"
-                    title="More actions"
-                    aria-label="More thread actions"
+                    title={t("loc.g14.moreActions")}
+                    aria-label={t("loc.g14.moreThreadActions")}
                   >
                     <MoreHorizontal className="h-3.5 w-3.5" />
                   </Button>
@@ -445,7 +446,7 @@ export function ThreadCard(props: {
                     }}
                   >
                     <Copy className="h-3.5 w-3.5" />
-                    Copy link
+                    {t("loc.g14.copyLink")}
                   </DropdownMenuItem>
                 </DropdownMenuContent>
               </DropdownMenu>
@@ -454,7 +455,7 @@ export function ThreadCard(props: {
         ) : (
           <p className="px-3 py-2 text-xs text-muted-foreground">
             <span className="font-medium text-foreground">
-              {thread.comments.length} comment{thread.comments.length === 1 ? "" : "s"}
+              {thread.comments.length} {thread.comments.length === 1 ? t("loc.g14.commentSingular") : t("loc.g14.commentPlural")}
             </span>
             {latestComment ? <span className="ml-1">· {truncate(latestComment.body, 120)}</span> : null}
           </p>
@@ -500,7 +501,7 @@ function CommentRow({
           </Avatar>)}
           <span className="truncate font-medium text-foreground">{author.name}</span>
           {author.role === "agent" ? (
-            <span className="text-muted-foreground">· agent</span>
+            <span className="text-muted-foreground">{t("loc.g14.agentBadge")}</span>
           ) : null}
         </span>
         <span className="shrink-0 text-muted-foreground">{relativeTime(comment.createdAt)}</span>
@@ -518,11 +519,11 @@ function CommentRow({
   );
 }
 
-const REACTION_DISPLAY: Record<DocumentAnnotationCommentReactionName, { emoji: string; label: string }> = {
-  done: { emoji: "✅", label: "Done" },
-  check: { emoji: "✔️", label: "Check" },
-  thumbs_up: { emoji: "👍", label: "Thumbs up" },
-  question: { emoji: "❓", label: "Question" },
+const REACTION_DISPLAY: Record<DocumentAnnotationCommentReactionName, { emoji: string; labelKey: string }> = {
+  done: { emoji: "✅", labelKey: "loc.g14.reactionDone" },
+  check: { emoji: "✔️", labelKey: "loc.g14.reactionCheck" },
+  thumbs_up: { emoji: "👍", labelKey: "loc.g14.reactionThumbsUp" },
+  question: { emoji: "❓", labelKey: "loc.g14.reactionQuestion" },
 };
 
 function CommentReactions({
@@ -540,7 +541,7 @@ function CommentReactions({
   return (
     <div
       role="group"
-      aria-label="Reactions"
+      aria-label={t("loc.g14.reactions")}
       data-testid={`document-annotation-reactions-${comment.id}`}
       className="mt-1 flex flex-wrap items-center gap-1"
       onClick={(event) => event.stopPropagation()}
@@ -558,8 +559,8 @@ function CommentReactions({
             size="xs"
             variant={reacted ? "secondary" : "ghost"}
             aria-pressed={reacted}
-            aria-label={`${display.label}${count > 0 ? `, ${count}` : ""}`}
-            title={who.length > 0 ? `${display.label}: ${who.join(", ")}` : display.label}
+            aria-label={`${t(display.labelKey)}${count > 0 ? `, ${count}` : ""}`}
+            title={who.length > 0 ? `${t(display.labelKey)}: ${who.join(", ")}` : t(display.labelKey)}
             data-reaction={reaction}
             className={cn(
               "px-1.5 tabular-nums",
@@ -586,7 +587,7 @@ function reactionActorNames(
   return summary.actors.map((actor) => {
     if (actor.agentId) return maps.agentMap?.get(actor.agentId)?.name ?? actor.agentId.slice(0, 8);
     if (actor.userId) return maps.userProfileMap?.get(actor.userId)?.label ?? actor.userId.slice(0, 8);
-    return actor.actorType === "agent" ? "Agent" : "Board";
+    return actor.actorType === "agent" ? t("loc.g14.agentRole") : t("loc.g14.boardRole");
   });
 }
 
@@ -619,7 +620,7 @@ function resolveAuthor(
       imageUrl: profile?.image ?? null,
     };
   }
-  return { name: comment.authorType === "agent" ? "Agent" : "User", role: comment.authorType === "agent" ? "agent" : "board" };
+  return { name: comment.authorType === "agent" ? t("loc.g14.agentRole") : t("loc.g14.userRole"), role: comment.authorType === "agent" ? "agent" : "board" };
 }
 
 export function truncate(value: string, limit: number) {
@@ -640,7 +641,7 @@ export function useCopyAnnotationLink() {
       if (typeof window === "undefined") return;
       const { pathname } = window.location;
       const hash = `#document-${encodeURIComponent(documentKey)}&thread=${encodeURIComponent(threadId)}`;
-      void copyWithToast(`${window.location.origin}${pathname}${hash}`, "Link copied");
+      void copyWithToast(`${window.location.origin}${pathname}${hash}`, t("loc.g14.linkCopied"));
     },
     [copyWithToast],
   );

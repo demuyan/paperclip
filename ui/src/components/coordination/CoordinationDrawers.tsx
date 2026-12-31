@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
+import { t } from "@/i18n";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Kanban, ListChecks, Pencil, Table2 } from "lucide-react";
 import type {
@@ -153,17 +154,17 @@ export function RoutineCoordinationDrawerContent({
           onKeyDown={(event) => {
             if (event.key === "Enter") event.currentTarget.blur();
           }}
-          aria-label="Routine title"
+          aria-label={t("loc.g12.routineTitle")}
           className="h-9 text-base font-semibold"
         />
 
         <div className="flex items-center justify-between gap-3 rounded-md border border-border/70 bg-muted/20 px-3 py-2">
           <div className="flex items-center gap-2 text-xs">
-            <span className="font-medium text-foreground">{isActive ? "Active" : "Paused"}</span>
+            <span className="font-medium text-foreground">{isActive ? t("loc.g12.active") : t("loc.g12.paused")}</span>
             <span className="text-muted-foreground">· {routine.nextOrLastRunSummary}</span>
           </div>
           <ToggleSwitch
-            aria-label="Toggle routine active state"
+            aria-label={t("loc.g12.toggleRoutineActiveState")}
             checked={isActive}
             disabled={updateRoutineMutation.isPending}
             onCheckedChange={(checked: boolean) =>
@@ -175,14 +176,14 @@ export function RoutineCoordinationDrawerContent({
 
       <div className="grid grid-cols-1 gap-3 border-y border-border/60 py-3.5">
         <div className="flex items-center justify-between gap-3">
-          <span className="text-xs text-muted-foreground">Default agent</span>
+          <span className="text-xs text-muted-foreground">{t("loc.g12.defaultAgent")}</span>
           <InlineEntitySelector
             value={currentAgentId}
             options={agentOptions}
-            placeholder="Select agent"
-            noneLabel="No agent"
-            searchPlaceholder="Search agents…"
-            emptyMessage="No agents found"
+            placeholder={t("loc.g12.selectAgent")}
+            noneLabel={t("loc.g12.noAgent")}
+            searchPlaceholder={t("loc.g12.searchAgents")}
+            emptyMessage={t("loc.g12.noAgentsFound")}
             disablePortal
             onChange={(nextId) =>
               updateRoutineMutation.mutate({ assigneeAgentId: nextId || null })
@@ -196,7 +197,7 @@ export function RoutineCoordinationDrawerContent({
                 </span>
               ) : (
                 <span className="text-xs text-muted-foreground">
-                  {option?.label ?? "Select agent"}
+                  {option?.label ?? t("loc.g12.selectAgent")}
                 </span>
               );
             }}
@@ -205,15 +206,15 @@ export function RoutineCoordinationDrawerContent({
         </div>
 
         <div className="flex items-center justify-between gap-3">
-          <span className="text-xs text-muted-foreground">Project</span>
+          <span className="text-xs text-muted-foreground">{t("loc.g12.project")}</span>
           <InlineEntitySelector
             value={currentProjectId}
             options={projectOptions}
-            placeholder="No project"
-            noneLabel="No project"
+            placeholder={t("loc.g12.noProject")}
+            noneLabel={t("loc.g12.noProject")}
             noneAtTop
-            searchPlaceholder="Search projects…"
-            emptyMessage="No projects found"
+            searchPlaceholder={t("loc.g12.searchProjects")}
+            emptyMessage={t("loc.g12.noProjectsFound")}
             disablePortal
             onChange={(nextId) => updateRoutineMutation.mutate({ projectId: nextId || null })}
             className="h-8 rounded-md border border-border bg-background px-2.5 text-xs"
@@ -222,7 +223,7 @@ export function RoutineCoordinationDrawerContent({
       </div>
 
       <section className="flex flex-col gap-2">
-        <h3 className="text-xs font-medium text-muted-foreground">When this runs</h3>
+        <h3 className="text-xs font-medium text-muted-foreground">{t("loc.g12.whenThisRuns")}</h3>
         <div className="flex flex-col gap-2.5 rounded-lg border border-border/80 bg-muted/25 p-3">
           <RuleSegmentsLine segments={routine.whenThisRunsSegments} />
           {routine.eventTriggers.length > 0 ? (
@@ -237,8 +238,8 @@ export function RoutineCoordinationDrawerContent({
           <AskPrimaryAgentInput
             companyId={companyId}
             compact
-            placeholder="Ask agent to change schedule or record/review triggers…"
-            ariaLabel="Ask agent to change when this routine runs"
+            placeholder={t("loc.g12.askAgentChangeTriggers")}
+            ariaLabel={t("loc.g12.askAgentChangeRoutineTriggersAria")}
             contextLines={[
               `target_type: routine`,
               `routine_id: ${routine.id} (title: ${routine.title})`,
@@ -251,7 +252,7 @@ export function RoutineCoordinationDrawerContent({
 
       <section className="flex flex-col gap-2">
         <div className="flex items-center justify-between gap-2">
-          <h3 className="text-xs font-medium text-muted-foreground">Instructions</h3>
+          <h3 className="text-xs font-medium text-muted-foreground">{t("loc.g12.instructions")}</h3>
           {!editingInstructions ? (
             <Button
               type="button"
@@ -261,32 +262,32 @@ export function RoutineCoordinationDrawerContent({
               onClick={() => setEditingInstructions(true)}
             >
               <Pencil className="h-3 w-3" />
-              Edit Markdown
+              {t("loc.g12.editMarkdown")}
             </Button>
           ) : null}
         </div>
         <CoordinationMarkdownSection
           value={currentInstructions}
-          ariaLabel="Routine instructions Markdown"
-          saveLabel="Save instructions"
+          ariaLabel={t("loc.g12.routineInstructionsMarkdown")}
+          saveLabel={t("loc.g12.saveInstructions")}
           editing={editingInstructions}
           onEditingChange={setEditingInstructions}
           saving={updateRoutineMutation.isPending}
           minHeightClass="min-h-36"
-          emptyLabel="No instructions written yet."
+          emptyLabel={t("loc.g12.noInstructionsWritten")}
           onSave={(next) => updateRoutineMutation.mutateAsync({ description: next })}
         />
       </section>
 
       {routine.skillSlugs.length > 0 ? (
         <section className="flex flex-col gap-2">
-          <h3 className="text-xs font-medium text-muted-foreground">Skills used</h3>
+          <h3 className="text-xs font-medium text-muted-foreground">{t("loc.g12.skillsUsed")}</h3>
           <div className="flex flex-wrap items-center gap-1.5">
             {routine.skillSlugs.map((slug) => (
               <SkillNameChip
                 key={slug}
                 slug={slug}
-                tooltip={`Referenced in "${routine.title}"`}
+                tooltip={t("loc.g12.referencedInTitle", { title: routine.title })}
               />
             ))}
           </div>
@@ -295,7 +296,7 @@ export function RoutineCoordinationDrawerContent({
 
       {routine.recentTasks.length > 0 ? (
         <section className="flex flex-col gap-2">
-          <h3 className="text-xs font-medium text-muted-foreground">Recent tasks</h3>
+          <h3 className="text-xs font-medium text-muted-foreground">{t("loc.g12.recentTasks")}</h3>
           <ul className="divide-y divide-border/60 rounded-lg border border-border/70">
             {routine.recentTasks.map((task) => (
               <li key={task.id} className="flex items-center justify-between gap-2 px-3 py-2 text-xs">
@@ -469,7 +470,7 @@ export function DatabaseCoordinationDrawerContent({
       <section className="flex flex-col gap-2 rounded-lg border border-border/70 bg-muted/15 p-3">
         <div className="flex items-center gap-2">
           <ListChecks className="h-3.5 w-3.5 text-muted-foreground" aria-hidden="true" />
-          <h3 className="text-xs font-medium text-foreground">Requirements</h3>
+          <h3 className="text-xs font-medium text-foreground">{t("loc.g12.requirements")}</h3>
         </div>
 
         {standingRequirements.length > 0 ? (
@@ -496,15 +497,15 @@ export function DatabaseCoordinationDrawerContent({
           </ul>
         ) : (
           <p className="text-xs text-muted-foreground">
-            No standing requirements attached to this database yet.
+            {t("loc.g12.noStandingRequirements")}
           </p>
         )}
 
         <AskPrimaryAgentInput
           companyId={companyId}
           compact
-          placeholder={`Ask agent to add or change requirements on ${databaseSummary.name}…`}
-          ariaLabel={`Ask agent to edit requirements on ${databaseSummary.name}`}
+          placeholder={t("loc.g12.askAgentDatabaseRequirements", { name: databaseSummary.name })}
+          ariaLabel={t("loc.g12.askAgentDatabaseRequirementsAria", { name: databaseSummary.name })}
           contextLines={[
             `target_type: database_requirements`,
             `database: ${databaseSummary.path} (id: ${databaseSummary.id})`,
@@ -516,7 +517,7 @@ export function DatabaseCoordinationDrawerContent({
       {views.length > 0 ? (
         <div
           role="tablist"
-          aria-label="Database views"
+          aria-label={t("loc.g12.databaseViews")}
           className="flex flex-wrap items-center gap-1 border-b border-border/70 pb-2"
         >
           {views.map((view) => {
@@ -564,7 +565,7 @@ export function DatabaseCoordinationDrawerContent({
         <QueryErrorState
           size="panel"
           error={dbDetailQuery.error}
-          action="load database"
+          action={t("loc.g12.loadDatabaseAction")}
           onRetry={dbQueryView.retry}
           retrying={dbQueryView.isFetching}
         />
@@ -572,7 +573,7 @@ export function DatabaseCoordinationDrawerContent({
         <QueryErrorState
           size="panel"
           error={recordsQuery.error}
-          action="load database records"
+          action={t("loc.g12.loadDatabaseRecordsAction")}
           onRetry={recordsQueryView.retry}
           retrying={recordsQueryView.isFetching}
         />
@@ -601,7 +602,7 @@ export function DatabaseCoordinationDrawerContent({
             records={recordsQuery.data?.records ?? []}
             columns={visibleColumns}
             companyId={companyId}
-            primaryTitleLabel={dbDetail.singularName || "Title"}
+            primaryTitleLabel={dbDetail.singularName || t("loc.g12.title")}
             readOnly={!canUpdate}
             userLabels={userLabels}
             agentLabels={agentLabels}
@@ -686,7 +687,7 @@ export function RecordCoordinationDrawerContent({
       <QueryErrorState
         size="panel"
         error={recordQuery.error}
-        action="load record"
+        action={t("loc.g12.loadRecordAction")}
         onRetry={recordView.retry}
         retrying={recordView.isFetching}
       />

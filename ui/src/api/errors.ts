@@ -72,67 +72,67 @@ const UNAVAILABLE_BODY = "Paperclip is temporarily unavailable. Please try again
 
 const CODE_COPY: Record<string, { title: string; body: string }> = {
   tenant_app_unavailable: {
-    title: "Reconnecting to Paperclip",
-    body: "Paperclip is restarting or updating. Please try again in a moment.",
+    get title() { return t("loc.g02.errorReconnectingTitle"); },
+    get body() { return t("loc.g02.errorReconnectingBody"); },
   },
   tenant_app_starting: {
-    title: "Paperclip is starting",
-    body: "Paperclip is starting up. Please try again in a few seconds.",
+    get title() { return t("loc.g02.errorStartingTitle"); },
+    get body() { return t("loc.g02.errorStartingBody"); },
   },
   WORKER_UNAVAILABLE: {
-    title: "Plugin unavailable",
-    body: "This plugin is restarting. Please try again in a moment.",
+    get title() { return t("loc.g02.errorPluginUnavailableTitle"); },
+    get body() { return t("loc.g02.errorPluginUnavailableBody"); },
   },
   TIMEOUT: {
-    title: "Request timed out",
-    body: "This took too long to respond. Please try again in a moment.",
+    get title() { return t("loc.g02.errorTimeoutTitle"); },
+    get body() { return t("loc.g02.errorTimeoutBody"); },
   },
   // Queued message edits. The editor keeps the person's text in every case.
   queued_comment_revision_conflict: {
-    title: "Queue changed",
-    body: "The queue changed in another session. Your edit is still here; save again to apply it to the latest queue.",
+    get title() { return t("loc.g02.errorQueueChangedTitle"); },
+    get body() { return t("loc.g02.errorQueueChangedBody"); },
   },
   queued_comment_stale_queue: {
-    title: "Queue changed",
-    body: "The queue changed in another session. Your edit is still here; save again to apply it to the latest queue.",
+    get title() { return t("loc.g02.errorQueueChangedTitle"); },
+    get body() { return t("loc.g02.errorQueueChangedBody"); },
   },
   queued_comment_stale_target: {
-    title: "Queued message changed",
-    body: "This queued message was already sent or removed. Your text is still here; you can queue it as a new message.",
+    get title() { return t("loc.g02.errorQueuedMessageChangedTitle"); },
+    get body() { return t("loc.g02.errorQueuedMessageChangedBody"); },
   },
   queued_comment_not_pending: {
-    title: "Queued message changed",
-    body: "This queued message was already sent or removed. Your text is still here; you can queue it as a new message.",
+    get title() { return t("loc.g02.errorQueuedMessageChangedTitle"); },
+    get body() { return t("loc.g02.errorQueuedMessageChangedBody"); },
   },
   // Issue-thread interaction resolution (moved from lib/interaction-resolution-error.ts).
   interaction_audience_denied: {
-    title: "You can’t respond to this card",
-    body: "You are not in this card's resolver audience.",
+    get title() { return t("loc.g02.errorCannotRespondTitle"); },
+    get body() { return t("loc.g02.errorAudienceDeniedBody"); },
   },
   interaction_forbidden: {
-    title: "You can’t respond to this card",
-    body: "You do not have permission to respond to this card.",
+    get title() { return t("loc.g02.errorCannotRespondTitle"); },
+    get body() { return t("loc.g02.errorForbiddenBody"); },
   },
   interaction_settled: {
-    title: "Already handled",
-    body: "This request is no longer waiting for a decision.",
+    get title() { return t("loc.g02.errorAlreadyHandledTitle"); },
+    get body() { return t("loc.g02.errorSettledBody"); },
   },
   interaction_submit_failed: {
-    title: "Couldn't submit",
-    body: "Couldn't submit. Try again.",
+    get title() { return t("loc.g02.errorSubmitFailedTitle"); },
+    get body() { return t("loc.g02.errorSubmitFailedBody"); },
   },
 };
 
 const KIND_COPY: Record<ErrorKind, { title: string; body: string }> = {
   // Moved from `ApiUnavailableError` (api/response.ts).
-  transient: { title: "Connection interrupted", body: UNAVAILABLE_BODY },
-  auth: { title: "Signed out", body: "Your session has ended. Sign in again to continue." },
-  forbidden: { title: "Not allowed", body: "You don’t have permission to do that." },
-  not_found: { title: "Not found", body: "This item doesn’t exist or was moved." },
-  conflict: { title: "Out of date", body: "This changed since you loaded it. Refresh and try again." },
-  invalid: { title: "Check your input", body: "Some details aren’t valid. Review them and try again." },
-  aborted: { title: "Cancelled", body: "The request was cancelled." },
-  unknown: { title: "Something went wrong", body: "An unexpected error occurred. Please try again." },
+  transient: { get title() { return t("loc.g02.errorConnectionInterruptedTitle"); }, get body() { return t("loc.g02.errorUnavailableBody"); } },
+  auth: { get title() { return t("loc.g02.errorSignedOutTitle"); }, get body() { return t("loc.g02.errorSignedOutBody"); } },
+  forbidden: { get title() { return t("loc.g02.errorNotAllowedTitle"); }, get body() { return t("loc.g02.errorNotAllowedBody"); } },
+  not_found: { get title() { return t("loc.g02.errorNotFoundTitle"); }, get body() { return t("loc.g02.errorNotFoundBody"); } },
+  conflict: { get title() { return t("loc.g02.errorOutOfDateTitle"); }, get body() { return t("loc.g02.errorOutOfDateBody"); } },
+  invalid: { get title() { return t("loc.g02.errorCheckInputTitle"); }, get body() { return t("loc.g02.errorCheckInputBody"); } },
+  aborted: { get title() { return t("loc.g02.errorCancelledTitle"); }, get body() { return t("loc.g02.errorCancelledBody"); } },
+  unknown: { get title() { return t("loc.g02.errorSomethingWrongTitle"); }, get body() { return t("loc.g02.errorSomethingWrongBody"); } },
 };
 
 /** Copy for a specific code or kind, for callers that build their own messages. */

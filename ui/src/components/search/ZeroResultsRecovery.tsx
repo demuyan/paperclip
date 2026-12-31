@@ -1,4 +1,5 @@
 import { uiStyle } from "@/lib/ui-refresh";
+import { t } from "@/i18n";
 import { FilterX, RotateCcw } from "lucide-react";
 import type { CompanySearchZeroResults } from "@paperclipai/shared";
 import { Button } from "@/components/ui/button";
@@ -32,6 +33,14 @@ export function ZeroResultsRecovery({
     (a, b) => b.additionalCount - a.additionalCount,
   );
 
+  const summary = query
+    ? unfilteredTotal === 1
+      ? t("loc.g40.zeroWithQueryOne", { query })
+      : t("loc.g40.zeroWithQueryMany", { query, results: unfilteredTotal, filters: activeCount })
+    : unfilteredTotal === 1
+      ? t("loc.g40.zeroNoQueryOne")
+      : t("loc.g40.zeroNoQueryMany", { results: unfilteredTotal, filters: activeCount });
+
   return (
     <div
       className="mx-auto flex w-full max-w-xl flex-col items-center gap-4 px-4 py-12 text-center"
@@ -39,18 +48,14 @@ export function ZeroResultsRecovery({
     >
       <FilterX className="h-10 w-10 text-muted-foreground" aria-hidden />
       <div className="space-y-1">
-        <div className="text-base font-semibold">No results with these filters</div>
-        <p className="text-sm text-muted-foreground">
-          {unfilteredTotal === 1 ? "1 result matches" : `${unfilteredTotal} results match`}
-          {query ? <> &ldquo;{query}&rdquo;</> : null}, but your{" "}
-          {activeCount === 1 ? "active filter hides" : `${activeCount} active filters hide`} all of them.
-        </p>
+        <div className="text-base font-semibold">{t("loc.g40.noResultsWithFilters")}</div>
+        <p className="text-sm text-muted-foreground">{summary}</p>
       </div>
 
       {suggestions.length > 0 ? (
         <div className="flex w-full flex-col gap-1.5">
           <div className="text-(length:--text-micro) font-semibold uppercase tracking-wide text-muted-foreground">
-            Loosen a filter
+            {t("loc.g40.loosenAFilter")}
           </div>
           {suggestions.map((suggestion) => (
             <button
@@ -60,13 +65,15 @@ export function ZeroResultsRecovery({
               onClick={() => onChange(clearFilterDimension(filters, suggestion.filter))}
             >
               <span className="min-w-0 truncate">
-                Remove{" "}
+                {t("common.remove")}{" "}
                 <span className="font-medium">
                   {describeLoosenSuggestion(suggestion.filter, suggestion.values, lookups)}
                 </span>
               </span>
               <span className={uiStyle("shrink-0 tabular-nums text-emerald-600 dark:text-emerald-400", "shrink-0 tabular-nums text-success")}>
-                +{suggestion.additionalCount} {suggestion.additionalCount === 1 ? "result" : "results"}
+                {suggestion.additionalCount === 1
+                  ? t("loc.g40.addOneResult", { count: suggestion.additionalCount })
+                  : t("loc.g40.addManyResults", { count: suggestion.additionalCount })}
               </span>
             </button>
           ))}
@@ -75,7 +82,7 @@ export function ZeroResultsRecovery({
 
       <Button onClick={onClearAll} variant="default" size="sm">
         <RotateCcw className="mr-1.5 h-4 w-4" />
-        Clear all filters
+        {t("loc.g40.clearAllFilters")}
       </Button>
     </div>
   );

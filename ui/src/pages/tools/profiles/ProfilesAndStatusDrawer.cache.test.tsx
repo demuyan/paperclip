@@ -1,4 +1,9 @@
 // @vitest-environment jsdom
+import { afterAll as __i18nAfterAll, beforeAll as __i18nBeforeAll } from "vitest";
+import { i18n as __i18n } from "@/i18n";
+import { DEFAULT_LOCALE as __DEFAULT_LOCALE } from "@/i18n/locales";
+__i18nBeforeAll(async () => { await __i18n.changeLanguage("en"); });
+__i18nAfterAll(async () => { await __i18n.changeLanguage(__DEFAULT_LOCALE); });
 import { act } from "react";
 import { createRoot } from "react-dom/client";
 import { MemoryRouter } from "react-router-dom";

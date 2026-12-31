@@ -8,6 +8,7 @@ import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
+import { t } from "@/i18n";
 import { queryKeys } from "@/lib/queryKeys";
 import { RESPONSIBILITY_HEALTH_LABEL, responsibilityPath } from "@/lib/responsibilities";
 import {
@@ -49,7 +50,7 @@ export function PersonHeading() {
       </div>
     );
   }
-  const name = user?.name?.trim() || user?.email?.trim() || "You";
+  const name = user?.name?.trim() || user?.email?.trim() || t("loc.g34.you");
   return (
     <div className="flex min-w-0 items-center gap-3">
       <Avatar size="lg">
@@ -126,8 +127,8 @@ function OutlineArea({ group, onAddResponsibility }: { group: OutlineAreaGroup; 
         <div className="flex items-start justify-between gap-4 px-5 py-4">
           <div className="flex min-w-0 flex-col gap-0.5">
             <h3 id={headingId} className="truncate text-base font-semibold text-foreground">
-              {group.area?.title ?? "Not in an area"}
-              {group.area?.status === "archived" ? <span className="font-normal text-muted-foreground"> · Archived</span> : null}
+              {group.area?.title ?? t("loc.g34.notInArea")}
+              {group.area?.status === "archived" ? <span className="font-normal text-muted-foreground"> {t("loc.g34.archivedSuffix")}</span> : null}
             </h3>
             <p className="text-sm text-muted-foreground">{group.ownedLabel}</p>
           </div>
@@ -140,14 +141,14 @@ function OutlineArea({ group, onAddResponsibility }: { group: OutlineAreaGroup; 
             ))}
           </ul>
         ) : (
-          <p className="border-t border-border py-3 pl-10 pr-5 text-sm text-muted-foreground">Nothing you own is filed here yet.</p>
+          <p className="border-t border-border py-3 pl-10 pr-5 text-sm text-muted-foreground">{t("loc.g34.nothingFiledHere")}</p>
         )}
       </Card>
       {group.area?.status === "archived" ? null : (
         <div className="flex justify-end">
           <Button size="xs" variant="ghost" className="text-muted-foreground" onClick={() => onAddResponsibility(group.area?.id ?? null)}>
             <Plus aria-hidden="true" />
-            New responsibility
+            {t("loc.g34.newResponsibility")}
           </Button>
         </div>
       )}
@@ -192,26 +193,26 @@ export function DashboardOutline({
 
       <section aria-labelledby="outline-overview-heading" className="flex flex-col gap-5">
         <div className="flex flex-col gap-1">
-          <h2 id="outline-overview-heading" className="text-lg font-semibold text-foreground">Overview</h2>
-          <p className="text-sm text-muted-foreground">A snapshot of your work</p>
+          <h2 id="outline-overview-heading" className="text-lg font-semibold text-foreground">{t("loc.g34.overview")}</h2>
+          <p className="text-sm text-muted-foreground">{t("loc.g34.snapshotOfWork")}</p>
         </div>
         <dl className="grid grid-cols-2 gap-6 md:grid-cols-4">
-          <Figure label="Areas" figure={snapshot.areas} />
-          <Figure label="Responsibilities" figure={snapshot.responsibilities} />
-          <Figure label="Projects" figure={snapshot.projects} />
-          <Figure label="Tasks" figure={snapshot.tasks} />
+          <Figure label={t("loc.g34.areas")} figure={snapshot.areas} />
+          <Figure label={t("loc.g34.responsibilities")} figure={snapshot.responsibilities} />
+          <Figure label={t("loc.g34.projects")} figure={snapshot.projects} />
+          <Figure label={t("loc.g34.tasks")} figure={snapshot.tasks} />
         </dl>
       </section>
 
       <section aria-labelledby="outline-areas-heading" className="flex flex-col gap-5">
         <div className="flex flex-wrap items-end justify-between gap-2">
           <div className="flex flex-col gap-1">
-            <h2 id="outline-areas-heading" className="text-lg font-semibold text-foreground">Areas</h2>
-            <p className="text-sm text-muted-foreground">What do you care about?</p>
+            <h2 id="outline-areas-heading" className="text-lg font-semibold text-foreground">{t("loc.g34.areas")}</h2>
+            <p className="text-sm text-muted-foreground">{t("loc.g34.whatDoYouCareAbout")}</p>
           </div>
           <Button size="sm" onClick={onAddArea}>
             <Plus aria-hidden="true" />
-            New area
+            {t("loc.g34.newArea")}
           </Button>
         </div>
         {groups.length > 0 ? (
@@ -221,7 +222,7 @@ export function DashboardOutline({
             ))}
           </div>
         ) : (
-          <p className="text-sm text-muted-foreground">Nothing you own yet. Review what was proposed for you, or add a new responsibility.</p>
+          <p className="text-sm text-muted-foreground">{t("loc.g34.nothingOwnedYet")}</p>
         )}
       </section>
     </div>

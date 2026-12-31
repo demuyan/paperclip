@@ -9,6 +9,7 @@ import { foldApprovedAutoReviews } from "./fold-auto-reviews";
 import { isFatalProviderError, isStatusNotice, isStatusNoticePayload, statusNoticeCategory } from "./status-notice-presentation";
 import type { TranscriptEntry } from "@/adapters";
 import { formatContextTokens } from "@/lib/context-tokens";
+import { t } from "@/i18n";
 import { turnChangesFromEditRows } from "./turn-file-changes";
 import type {
   TaskChatDiff,
@@ -147,15 +148,20 @@ export function contextCompactedMarker(
   const pre = count(entry.payload.preTokens);
   const post = count(entry.payload.postTokens);
   const detail = pre !== null && post !== null
-    ? `${formatContextTokens(pre)} → ${formatContextTokens(post)} tokens`
+    ? t("loc.g47.contextCompactedTokens", {
+        pre: formatContextTokens(pre),
+        post: formatContextTokens(post),
+      })
     : pre !== null
-      ? `from ${formatContextTokens(pre)} tokens`
+      ? t("loc.g47.contextCompactedFromTokens", {
+          pre: formatContextTokens(pre),
+        })
       : undefined;
   return {
     id,
     kind: "marker",
     variant: "context_compacted",
-    label: "Context compacted",
+    get label() { return t("loc.g47.contextCompacted"); },
     ...(detail ? { detail } : {}),
     createdAtIso: entry.ts,
   };
@@ -273,7 +279,7 @@ export function summarizeToolInput(input: unknown): string | undefined {
  */
 export function toolDisplayName(name: string | undefined | null): string {
   const raw = (name ?? "").trim();
-  return isGenericToolName(raw) ? "Unnamed tool" : humanizeToolName(raw);
+  return isGenericToolName(raw) ? t("loc.g47.unnamedTool") : humanizeToolName(raw);
 }
 
 /** "Thought for Ns" once a coalesced thinking group spans ≥1s. */
@@ -288,8 +294,11 @@ function thoughtDurationLabel(
   const secs = Math.round((end - start) / 1000);
   if (secs < 1) return undefined;
   return secs < 60
-    ? `Thought for ${secs}s`
-    : `Thought for ${Math.floor(secs / 60)}m ${secs % 60}s`;
+    ? t("loc.g47.thoughtForSeconds", { seconds: secs })
+    : t("loc.g47.thoughtForMinutes", {
+        minutes: Math.floor(secs / 60),
+        seconds: secs % 60,
+      });
 }
 
 /** Append token deltas onto the open logical line while preserving real newlines. */
@@ -326,7 +335,7 @@ function stringValue(value: unknown): string | undefined {
 function scalarValue(value: unknown): string | undefined {
   if (typeof value === "string" && value.trim()) return value.trim();
   if (typeof value === "number" && Number.isFinite(value)) return String(value);
-  if (typeof value === "boolean") return value ? "Yes" : "No";
+  if (typeof value === "boolean") return value ? t("common.yes") : t("common.no");
   return undefined;
 }
 
@@ -492,7 +501,7 @@ function providerActivityItem(
                 : "pending";
             return {
               id: stringValue(step.stepId) ?? `${runId}:plan-step:${stepIndex}`,
-              label: stringValue(step.body) ?? "Plan step",
+              label: stringValue(step.body) ?? t("loc.g47.planStep"),
               status,
             };
           })
@@ -525,8 +534,8 @@ function providerActivityItem(
           .map((child, childIndex) => ({
             id:
               stringValue(child.childId) ?? `${runId}:delegation:${childIndex}`,
-            title: stringValue(child.role) ?? "Subagent",
-            status: stringValue(child.status) ?? "unknown",
+            title: stringValue(child.role) ?? t("loc.g47.subagent"),
+            status: stringValue(child.status) ?? t("loc.g47.statusUnknown"),
             metadata:
               [stringValue(child.model), stringValue(child.activitySummary)]
                 .filter(Boolean)
@@ -631,7 +640,7 @@ function mergeDelegationChildren(
     const result = child.result ?? prev.result;
     return {
       ...child,
-      title: role ?? (child.title !== "Subagent" ? child.title : prev.title),
+      title: role ?? (child.title !== t("loc.g47.subagent") ? child.title : prev.title),
       role,
       model,
       summary,
@@ -1070,7 +1079,7 @@ export function transcriptToTaskChatItems(
           items.push({
             id: `${runId}:diff:${i}`,
             kind: "tool",
-            name: "Edit",
+            get name() { return t("loc.g47.editTool"); },
             status: "completed",
             diff: {
               added: line.kind === "add" ? 1 : 0,
@@ -1271,10 +1280,9 @@ export function transcriptToTaskChatItems(
           kind: "usage",
           ...(entry.subtype === "paperclip_runner_session_usage"
             ? {
-                label: "Provider session total",
+                get label() { return t("loc.g47.providerSessionTotal"); },
                 detail:
-                  entry.text ||
-                  "This cumulative usage can include earlier runs in the resumed provider session.",
+                  entry.text || t("loc.g47.providerSessionUsageDetail"),
               }
             : {}),
           usage: {
@@ -1313,8 +1321,8 @@ export function transcriptToTaskChatItems(
       ) {
         item.status = "interrupted";
         item.detail = item.detail
-          ? `${item.detail}\nInterrupted before the provider reported completion.`
-          : "Interrupted before the provider reported completion.";
+          ? `${item.detail}\n${t("loc.g47.interruptedBeforeProviderCompletion")}`
+          : t("loc.g47.interruptedBeforeProviderCompletion");
       } else if (
         item.kind === "protocol" &&
         item.surface === "provider_activity" &&
@@ -1322,8 +1330,8 @@ export function transcriptToTaskChatItems(
       ) {
         item.status = "interrupted";
         item.summary = item.summary
-          ? `${item.summary} · Interrupted before completion.`
-          : "Interrupted before completion.";
+          ? `${item.summary} · ${t("loc.g47.interruptedBeforeCompletion")}`
+          : t("loc.g47.interruptedBeforeCompletion");
       } else if (
         item.kind === "protocol" &&
         item.surface === "runtime_request" &&
@@ -1906,13 +1914,22 @@ function phaseSummary(
     if (count)
       phrases.push({ text: count === 1 ? singular : plural(count), count });
   };
-  add("read", "Read a file", (count) => `Read ${count} files`);
-  add("edit", "Edited a file", (count) => `Edited ${count} files`);
-  add("terminal", "Ran a command", (count) => `Ran ${count} commands`);
+  add("read", t("loc.g47.summaryReadOne"), (count) =>
+    t("loc.g47.summaryReadMany", { count }),
+  );
+  add("edit", t("loc.g47.summaryEditedOne"), (count) =>
+    t("loc.g47.summaryEditedMany", { count }),
+  );
+  add("terminal", t("loc.g47.summaryRanCommandOne"), (count) =>
+    t("loc.g47.summaryRanCommandMany", { count }),
+  );
   const searched = (counts.get("grep") ?? 0) + (counts.get("search") ?? 0);
   if (searched)
     phrases.push({
-      text: searched === 1 ? "Searched once" : `Searched ${searched} times`,
+      text:
+        searched === 1
+          ? t("loc.g47.summarySearchedOnce")
+          : t("loc.g47.summarySearchedTimes", { count: searched }),
       count: searched,
     });
   const known = new Set(["read", "edit", "terminal", "grep", "search"]);
@@ -1923,7 +1940,10 @@ function phaseSummary(
     ) + generic;
   if (other)
     phrases.push({
-      text: other === 1 ? "Used a tool" : `Used ${other} tools`,
+      text:
+        other === 1
+          ? t("loc.g47.summaryUsedToolOne")
+          : t("loc.g47.summaryUsedToolMany", { count: other }),
       count: other,
     });
   const providerCount = (family: TaskChatProviderActivityItem["family"]) =>
@@ -1937,58 +1957,64 @@ function phaseSummary(
     if (count)
       phrases.push({ text: count === 1 ? singular : plural(count), count });
   };
-  addProvider("plan", "Updated the plan", (count) => `Updated ${count} plans`);
+  addProvider("plan", t("loc.g47.summaryUpdatedPlanOne"), (count) =>
+    t("loc.g47.summaryUpdatedPlanMany", { count }),
+  );
   addProvider(
     "research",
-    "Searched once",
-    (count) => `Searched ${count} times`,
+    t("loc.g47.summarySearchedOnce"),
+    (count) => t("loc.g47.summarySearchedTimes", { count }),
   );
   addProvider(
     "delegation",
-    "Used a subagent",
-    (count) => `Used ${count} subagents`,
+    t("loc.g47.summaryUsedSubagentOne"),
+    (count) => t("loc.g47.summaryUsedSubagentMany", { count }),
   );
   addProvider(
     "model_identity",
-    "Updated the model",
-    (count) => `Updated the model ${count} times`,
+    t("loc.g47.summaryUpdatedModelOne"),
+    (count) => t("loc.g47.summaryUpdatedModelTimes", { count }),
   );
   addProvider(
     "context",
-    "Compacted context",
-    (count) => `Compacted context ${count} times`,
+    t("loc.g47.summaryCompactedContextOne"),
+    (count) => t("loc.g47.summaryCompactedContextTimes", { count }),
   );
   addProvider(
     "artifact",
-    "Handled an artifact",
-    (count) => `Handled ${count} artifacts`,
+    t("loc.g47.summaryHandledArtifactOne"),
+    (count) => t("loc.g47.summaryHandledArtifactMany", { count }),
   );
   addProvider(
     "review",
-    "Changed review mode",
-    (count) => `Changed review mode ${count} times`,
+    t("loc.g47.summaryChangedReviewModeOne"),
+    (count) => t("loc.g47.summaryChangedReviewModeTimes", { count }),
   );
-  addProvider("hook", "Ran a hook", (count) => `Ran ${count} hooks`);
+  addProvider("hook", t("loc.g47.summaryRanHookOne"), (count) =>
+    t("loc.g47.summaryRanHookMany", { count }),
+  );
   addProvider(
     "memory",
-    "Referenced memory",
-    (count) => `Referenced memory ${count} times`,
+    t("loc.g47.summaryReferencedMemoryOne"),
+    (count) => t("loc.g47.summaryReferencedMemoryTimes", { count }),
   );
   addProvider(
     "safety",
-    "Ran a safety review",
-    (count) => `Ran ${count} safety reviews`,
+    t("loc.g47.summaryRanSafetyReviewOne"),
+    (count) => t("loc.g47.summaryRanSafetyReviewMany", { count }),
   );
   addProvider(
     "terminal",
-    "Sent terminal input",
-    (count) => `Sent terminal input ${count} times`,
+    t("loc.g47.summarySentTerminalInputOne"),
+    (count) => t("loc.g47.summarySentTerminalInputTimes", { count }),
   );
-  addProvider("wait", "Waited", (count) => `Waited ${count} times`);
+  addProvider("wait", t("loc.g47.summaryWaitedOne"), (count) =>
+    t("loc.g47.summaryWaitedTimes", { count }),
+  );
   addProvider(
     "provider_notice",
-    "Received a provider notice",
-    (count) => `Received ${count} provider notices`,
+    t("loc.g47.summaryReceivedProviderNoticeOne"),
+    (count) => t("loc.g47.summaryReceivedProviderNoticeMany", { count }),
   );
   // A canonical tool-execution row can be the only tool representation for a
   // provider. Avoid double-counting when the adapter also produced native
@@ -2002,41 +2028,64 @@ function phaseSummary(
       let text: string;
       switch (key) {
         case "command":
-          text = count === 1 ? "Ran a command" : `Ran ${count} commands`;
+          text =
+            count === 1
+              ? t("loc.g47.summaryRanCommandOne")
+              : t("loc.g47.summaryRanCommandMany", { count });
           break;
         case "read":
-          text = count === 1 ? "Read a file" : `Read ${count} files`;
+          text =
+            count === 1
+              ? t("loc.g47.summaryReadOne")
+              : t("loc.g47.summaryReadMany", { count });
           break;
         case "search":
-          text = count === 1 ? "Searched once" : `Searched ${count} times`;
+          text =
+            count === 1
+              ? t("loc.g47.summarySearchedOnce")
+              : t("loc.g47.summarySearchedTimes", { count });
           break;
         case "file_change":
-          text = count === 1 ? "Edited a file" : `Edited ${count} files`;
+          text =
+            count === 1
+              ? t("loc.g47.summaryEditedOne")
+              : t("loc.g47.summaryEditedMany", { count });
           break;
         case "delegation":
-          text = count === 1 ? "Used a subagent" : `Used ${count} subagents`;
+          text =
+            count === 1
+              ? t("loc.g47.summaryUsedSubagentOne")
+              : t("loc.g47.summaryUsedSubagentMany", { count });
           break;
         case "wait":
-          text = count === 1 ? "Waited" : `Waited ${count} times`;
+          text =
+            count === 1
+              ? t("loc.g47.summaryWaitedOne")
+              : t("loc.g47.summaryWaitedTimes", { count });
           break;
         case "tool_search":
           text =
             count === 1
-              ? "Searched available tools"
-              : `Searched available tools ${count} times`;
+              ? t("loc.g47.summarySearchedAvailableToolsOne")
+              : t("loc.g47.summarySearchedAvailableToolsTimes", { count });
           break;
         case "paperclip_read":
           text =
             count === 1
-              ? "Read from Paperclip"
-              : `Read from Paperclip ${count} times`;
+              ? t("loc.g47.summaryReadFromPaperclipOne")
+              : t("loc.g47.summaryReadFromPaperclipTimes", { count });
           break;
         case "task_operation":
           text =
-            count === 1 ? "Used Paperclip" : `Used Paperclip ${count} times`;
+            count === 1
+              ? t("loc.g47.summaryUsedPaperclipOne")
+              : t("loc.g47.summaryUsedPaperclipTimes", { count });
           break;
         default:
-          text = count === 1 ? "Used a tool" : `Used ${count} tools`;
+          text =
+            count === 1
+              ? t("loc.g47.summaryUsedToolOne")
+              : t("loc.g47.summaryUsedToolMany", { count });
       }
       phrases.push({
         text,
@@ -2048,8 +2097,8 @@ function phaseSummary(
     phrases.push({
       text:
         workspaceFiles === 1
-          ? "Changed a file"
-          : `Changed ${workspaceFiles} files`,
+          ? t("loc.g47.summaryChangedFileOne")
+          : t("loc.g47.summaryChangedFileMany", { count: workspaceFiles }),
       count: workspaceFiles,
     });
   if (phrases.length > 0) {
@@ -2064,20 +2113,21 @@ function phaseSummary(
           : phrase.text.charAt(0).toLowerCase() + phrase.text.slice(1),
       )
       .join(", ");
-    return `${summary}${hidden > 0 ? `, +${hidden} more` : ""}`;
+    return `${summary}${hidden > 0 ? t("loc.g47.summaryMoreHidden", { count: hidden }) : ""}`;
   }
   const protocolCount = items.filter((item) => item.kind === "protocol").length;
   if (protocolCount > 0)
     return protocolCount === 1
-      ? "Runner activity"
-      : `${protocolCount} runner updates`;
-  if (items.some((item) => item.kind === "thinking")) return "Reasoning";
+      ? t("loc.g47.summaryRunnerActivity")
+      : t("loc.g47.summaryRunnerUpdates", { count: protocolCount });
+  if (items.some((item) => item.kind === "thinking"))
+    return t("loc.g47.summaryReasoning");
   const interrupted = items.find(
     (item) => item.kind === "marker" && item.variant === "interrupted",
   );
   return interrupted?.kind === "marker"
     ? interrupted.label
-    : "No tool activity";
+    : t("loc.g47.summaryNoToolActivity");
 }
 
 /**
@@ -2120,8 +2170,8 @@ function subagentsFromDelegation(
     const status = subagentStatus(child.status, running);
     return {
       id: `${item.id}:${child.id}`,
-      agentType: child.role ?? child.title ?? "Subagent",
-      description: child.summary ?? child.role ?? "Subagent",
+      agentType: child.role ?? child.title ?? t("loc.g47.subagent"),
+      description: child.summary ?? child.role ?? t("loc.g47.subagent"),
       prompt: child.prompt,
       model: child.model,
       status,
@@ -2383,7 +2433,7 @@ export function formatDurationLabel(ms: number): string | undefined {
 function formatTokensLabel(tokens: number): string | undefined {
   if (!Number.isFinite(tokens) || tokens <= 0) return undefined;
   const label = tokens >= 1000 ? `${(tokens / 1000).toFixed(1)}k` : `${tokens}`;
-  return `${label} tokens`;
+  return t("loc.g47.tokensLabel", { label });
 }
 
 /** First→last ts span of a transcript, or undefined when unknowable. */
@@ -2759,11 +2809,11 @@ export function deriveRunStatusLabel(entries: readonly TranscriptEntry[]): {
         }
       }
       const selfTalk = flattenSelfTalk(parts.join(""));
-      return { label: "Responding", selfTalk: selfTalk || undefined };
+      return { get label() { return t("loc.g47.responding"); }, selfTalk: selfTalk || undefined };
     }
-    if (entry.kind === "thinking") return { label: "Thinking" };
+    if (entry.kind === "thinking") return { get label() { return t("loc.g47.thinking"); } };
     if (entry.kind === "system" && entry.text === "Reasoning started")
-      return { label: "Thinking" };
+      return { get label() { return t("loc.g47.thinking"); } };
   }
-  return { label: "Running" };
+  return { get label() { return t("loc.g47.running"); } };
 }

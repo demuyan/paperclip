@@ -1,4 +1,5 @@
 import { Shield, ShieldAlert, ShieldCheck, ShieldX, Webhook } from "lucide-react";
+import { t } from "@/i18n";
 import type { TaskChatProviderActivityItem } from "./task-chat-model";
 import type { ToolIcon } from "./tool-taxonomy";
 
@@ -43,19 +44,19 @@ function durationLabel(value: string | undefined): string | undefined {
 }
 
 function riskLabel(value: string | undefined): string | undefined {
-  return value ? `${value} risk` : undefined;
+  return value ? t("loc.g45.riskLabel", { risk: value }) : undefined;
 }
 
 function blockedSubject(eventName: string | undefined): string {
   const event = eventName?.toLowerCase();
-  if (event === "pretooluse" || event === "permissionrequest") return "a tool call";
-  if (event === "userpromptsubmit") return "the prompt";
-  return "the action";
+  if (event === "pretooluse" || event === "permissionrequest") return t("loc.g45.blockedAToolCall");
+  if (event === "userpromptsubmit") return t("loc.g45.blockedThePrompt");
+  return t("loc.g45.blockedTheAction");
 }
 
 function hookPresentation(item: TaskChatProviderActivityItem): GovernancePresentation {
   const eventName = hookEventLabel(detail(item, "Event"));
-  const subject = eventName ? `${eventName} hook` : "Hook";
+  const subject = eventName ? t("loc.g45.hookSubject", { event: eventName }) : t("loc.g45.hook");
   const tool = detail(item, "Tool Name");
   const outcome = detail(item, "Outcome") ?? detail(item, "Status");
   const message = item.summary?.trim() || detail(item, "Message");
@@ -63,33 +64,33 @@ function hookPresentation(item: TaskChatProviderActivityItem): GovernancePresent
   const duration = durationLabel(detail(item, "Duration Ms"));
   // The run ended before the hook reported a result.
   if (item.status === "interrupted") {
-    return { icon: ShieldAlert, label: `${subject} stopped without a result`, detail: joined(tool, source), tone: "neutral" };
+    return { icon: ShieldAlert, get label() { return t("loc.g45.hookStoppedWithoutResult", { subject }); }, detail: joined(tool, source), tone: "neutral" };
   }
   if (item.status === "running" || outcome === "running") {
-    return { icon: Webhook, label: eventName ? `Running ${eventName} hook` : "Running a hook", detail: joined(tool, source), tone: "neutral" };
+    return { icon: Webhook, label: eventName ? t("loc.g45.runningHook", { event: eventName }) : t("loc.g45.runningAHook"), detail: joined(tool, source), tone: "neutral" };
   }
   if (outcome === "blocked") {
     return {
       icon: ShieldX,
-      label: `${subject} blocked ${tool ?? blockedSubject(eventName)}`,
+      get label() { return t("loc.g45.hookBlocked", { subject, target: tool ?? blockedSubject(eventName) }); },
       detail: joined(source, duration),
       tone: "blocked",
       note: message,
     };
   }
   if (outcome === "stopped") {
-    return { icon: ShieldX, label: `${subject} stopped the turn`, detail: joined(source, duration), tone: "blocked", note: message };
+    return { icon: ShieldX, get label() { return t("loc.g45.hookStoppedTurn", { subject }); }, detail: joined(source, duration), tone: "blocked", note: message };
   }
   if (outcome === "failed" || item.status === "failed") {
-    return { icon: ShieldAlert, label: `${subject} failed`, detail: joined(source, duration), tone: "failed", note: message };
+    return { icon: ShieldAlert, get label() { return t("loc.g45.hookFailed", { subject }); }, detail: joined(source, duration), tone: "failed", note: message };
   }
   if (outcome === "feedback") {
-    return { icon: Webhook, label: `${subject} sent feedback`, detail: joined(message, source), tone: "neutral" };
+    return { icon: Webhook, get label() { return t("loc.g45.hookSentFeedback", { subject }); }, detail: joined(message, source), tone: "neutral" };
   }
   if (outcome === "context") {
-    return { icon: Webhook, label: `${subject} added context`, detail: joined(message, source), tone: "neutral" };
+    return { icon: Webhook, get label() { return t("loc.g45.hookAddedContext", { subject }); }, detail: joined(message, source), tone: "neutral" };
   }
-  return { icon: Webhook, label: `${subject} ran`, detail: joined(tool, source, duration), tone: "neutral" };
+  return { icon: Webhook, get label() { return t("loc.g45.hookRan", { subject }); }, detail: joined(tool, source, duration), tone: "neutral" };
 }
 
 function safetyPresentation(item: TaskChatProviderActivityItem): GovernancePresentation {
@@ -99,27 +100,27 @@ function safetyPresentation(item: TaskChatProviderActivityItem): GovernancePrese
   const rationale = item.summary?.trim() || detail(item, "Rationale");
   // The run ended before the reviewer reported a decision.
   if (item.status === "interrupted") {
-    return { icon: ShieldAlert, label: "Auto-review stopped without a decision", detail: action, tone: "neutral" };
+    return { icon: ShieldAlert, get label() { return t("loc.g45.autoReviewStoppedWithoutDecision"); }, detail: action, tone: "neutral" };
   }
   if (item.status === "running" || decision === "pending") {
-    return { icon: Shield, label: "Auto-reviewing", detail: action, tone: "neutral" };
+    return { icon: Shield, get label() { return t("loc.g45.autoReviewing"); }, detail: action, tone: "neutral" };
   }
   if (decision === "allowed") {
-    return { icon: ShieldCheck, label: "Auto-review approved", detail: joined(action, risk), tone: "neutral" };
+    return { icon: ShieldCheck, get label() { return t("loc.g45.autoReviewApproved"); }, detail: joined(action, risk), tone: "neutral" };
   }
   if (decision === "denied") {
-    return { icon: ShieldX, label: "Auto-review denied", detail: joined(action, risk), tone: "blocked", note: rationale };
+    return { icon: ShieldX, get label() { return t("loc.g45.autoReviewDenied"); }, detail: joined(action, risk), tone: "blocked", note: rationale };
   }
   if (decision === "timed_out") {
-    return { icon: ShieldAlert, label: "Auto-review timed out", detail: action, tone: "blocked", note: rationale ?? "The action did not run." };
+    return { icon: ShieldAlert, get label() { return t("loc.g45.autoReviewTimedOut"); }, detail: action, tone: "blocked", note: rationale ?? t("loc.g45.actionDidNotRun") };
   }
   if (decision === "aborted") {
-    return { icon: ShieldAlert, label: "Auto-review stopped", detail: action, tone: "neutral" };
+    return { icon: ShieldAlert, get label() { return t("loc.g45.autoReviewStopped"); }, detail: action, tone: "neutral" };
   }
   if (decision === "user_required") {
-    return { icon: ShieldAlert, label: "Auto-review asked for approval", detail: joined(action, risk), tone: "neutral", note: rationale };
+    return { icon: ShieldAlert, get label() { return t("loc.g45.autoReviewAskedForApproval"); }, detail: joined(action, risk), tone: "neutral", note: rationale };
   }
-  return { icon: ShieldCheck, label: "Auto-review finished", detail: action, tone: "neutral" };
+  return { icon: ShieldCheck, get label() { return t("loc.g45.autoReviewFinished"); }, detail: action, tone: "neutral" };
 }
 
 export function governancePresentation(item: TaskChatProviderActivityItem): GovernancePresentation | null {

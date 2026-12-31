@@ -1,5 +1,6 @@
 import type { LucideIcon } from "lucide-react";
 import { Activity, Bot, MessageSquare, Plug, Repeat } from "lucide-react";
+import { t } from "@/i18n";
 
 /**
  * Where a secret came from, inferred from the naming conventions of the
@@ -20,11 +21,11 @@ export interface SecretOriginGroup {
 }
 
 export const SECRET_ORIGIN_GROUPS: SecretOriginGroup[] = [
-  { id: "models", label: "Model sign-ins", detail: "Accounts and keys for the models your agents run on", icon: Bot },
-  { id: "connections", label: "Connections", detail: "Tokens for the apps you connected", icon: Plug },
-  { id: "chat", label: "Chat channels", detail: "Credentials for chat apps your agents answer in", icon: MessageSquare },
-  { id: "routines", label: "Routine webhooks", detail: "Signing secrets for routine triggers", icon: Repeat },
-  { id: "observability", label: "Agent observability", detail: "Headers for your trace exporter", icon: Activity },
+  { id: "models", get label() { return t("loc.g71.originModels"); }, detail: t("loc.g71.originModelsDetail"), icon: Bot },
+  { id: "connections", get label() { return t("loc.g71.originConnections"); }, detail: t("loc.g71.originConnectionsDetail"), icon: Plug },
+  { id: "chat", get label() { return t("loc.g71.originChat"); }, detail: t("loc.g71.originChatDetail"), icon: MessageSquare },
+  { id: "routines", get label() { return t("loc.g71.originRoutines"); }, detail: t("loc.g71.originRoutinesDetail"), icon: Repeat },
+  { id: "observability", get label() { return t("loc.g71.originObservability"); }, detail: t("loc.g71.originObservabilityDetail"), icon: Activity },
 ];
 
 const UUID = "[0-9a-f]{8}[-_][0-9a-f]{4}[-_][0-9a-f]{4}[-_][0-9a-f]{4}[-_][0-9a-f]{12}";
@@ -66,9 +67,9 @@ export function managedSecretLabel(input: { key: string; name: string }, origin:
     const [, platform, , field] = name.split(".");
     if (platform && field) return `${platformName(platform)} ${words(field)}`;
   }
-  if (origin === "routines") return "Routine webhook secret";
-  if (origin === "observability") return "Trace exporter headers";
-  if (origin === "models" && MODEL_KEY.test(name)) return "Model provider key";
+  if (origin === "routines") return t("loc.g71.routineWebhookSecret");
+  if (origin === "observability") return t("loc.g71.traceExporterHeaders");
+  if (origin === "models" && MODEL_KEY.test(name)) return t("loc.g71.modelProviderKey");
   if (origin === "connections") return name.replace(/\s+[0-9a-f]{8}$/i, "");
   return name;
 }

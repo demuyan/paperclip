@@ -5,6 +5,7 @@ import { CodexLocalConfigFields } from "../codex-local/config-fields";
 import { isRunLogOnlyProviderEvent } from "@/components/transcript/run-log-only-events";
 import { createBridgeCallPairing, type BridgeCallPairing } from "@paperclipai/shared/bridge-call-pairing";
 import { summarizeToolInput } from "@/components/task-chat/transcript-adapter";
+import { t } from "@/i18n";
 
 type JsonRecord = Record<string, unknown>;
 
@@ -38,7 +39,7 @@ function pairedBridgeEntries(event: JsonRecord, item: JsonRecord, phase: "starte
   const subject = phase === "started" ? summarizeToolInput(item.input ?? item.arguments) : undefined;
   if (!row || !subject) return [];
   return [{ kind: "provider_activity", ts: row.ts, family: "tool_execution", eventType: row.eventType, status: "running",
-    title: "Tool execution", summary: row.summary, payload: { ...row.payload, subject } }];
+    get title() { return t("loc.g02.toolExecution"); }, summary: row.summary, payload: { ...row.payload, subject } }];
 }
 
 function itemChannel(payload: JsonRecord): "progress" | "final" | "summary" | "detail" | "unknown" {
@@ -135,7 +136,7 @@ function commandEntries(
     ts,
     toolUseId: id,
     toolName: "command",
-    content: detail || text(item.status, "command completed"),
+    content: detail || text(item.status, t("loc.g02.commandCompleted")),
     isError: toolFailure(item),
   }];
 }
@@ -183,7 +184,7 @@ function fileChangeEntries(
       ts,
       toolUseId: id,
       toolName: "file_change",
-      content: paths.length > 0 ? paths.join("\n") : "file change completed",
+      content: paths.length > 0 ? paths.join("\n") : t("loc.g02.fileChangeCompleted"),
       isError: toolFailure(item),
     },
   ];
@@ -196,7 +197,7 @@ function dynamicToolEntries(
   ts: string,
 ): TranscriptEntry[] {
   const id = itemId(event, item);
-  const name = text(item.tool, text(item.name, "Paperclip tool"));
+  const name = text(item.tool, text(item.name, t("loc.g02.paperclipTool")));
   if (phase === "started") {
     return [{ kind: "tool_call", ts, name, toolUseId: id, input: item.arguments ?? item.input ?? {} }];
   }
@@ -205,7 +206,7 @@ function dynamicToolEntries(
     ts,
     toolUseId: id,
     toolName: name,
-    content: stringify(item.contentItems ?? item.result ?? item.output) || `${name} completed`,
+    content: stringify(item.contentItems ?? item.result ?? item.output) || t("loc.g02.namedCompleted", { name }),
     isError: toolFailure(item),
   }];
 }
@@ -217,7 +218,7 @@ function genericToolEntries(
   ts: string,
 ): TranscriptEntry[] {
   const id = itemId(event, item);
-  const name = text(item.name, text(item.tool, "Tool"));
+  const name = text(item.name, text(item.tool, t("loc.g02.tool")));
   if (phase === "started") {
     return [{ kind: "tool_call", ts, name, toolUseId: id, input: item.input ?? item.arguments ?? {} }];
   }
@@ -226,7 +227,7 @@ function genericToolEntries(
     ts,
     toolUseId: text(item.tool_use_id, id),
     toolName: name,
-    content: stringify(item.content ?? item.result ?? item.output ?? item.error) || `${name} completed`,
+    content: stringify(item.content ?? item.result ?? item.output ?? item.error) || t("loc.g02.namedCompleted", { name }),
     isError: toolFailure(item),
   }];
 }
@@ -438,10 +439,10 @@ function runtimeRequestEntry(
     .filter((choice) => choice.key && choice.label)
     .slice(0, 32);
   const actionLabels: Record<string, string> = {
-    accept: "Allow once",
-    accept_for_session: "Allow for session",
-    decline: "Deny",
-    cancel: "Cancel",
+    get accept() { return t("loc.g02.allowOnce"); },
+    accept_for_session: t("loc.g02.allowForSession"),
+    get decline() { return t("loc.g02.deny"); },
+    cancel: t("loc.g02.cancel"),
   };
   const actions = (Array.isArray(request.actions) ? request.actions : [])
     .filter((action): action is string => typeof action === "string" && action in actionLabels)
@@ -467,7 +468,7 @@ function runtimeRequestEntry(
     .map(record)
     .map((field, index) => ({
       name: text(field.name, `answer_${index + 1}`).slice(0, 160),
-      label: text(field.label, text(field.name, `Answer ${index + 1}`)).slice(0, 240),
+      label: text(field.label, text(field.name, t("loc.g02.answerN", { n: index + 1 }))).slice(0, 240),
       placeholder: nullableText(field.placeholder)?.slice(0, 500) ?? null,
     }))
     .filter((field) => field.name && field.label)
@@ -484,7 +485,7 @@ function runtimeRequestEntry(
     turnId: nullableText(request.turnId) ?? nullableText(payload.turnId) ?? nullableText(event.turnId) ?? previous?.turnId ?? null,
     requestType,
     status,
-    prompt: text(request.prompt, previous?.prompt ?? "Runtime approval requested"),
+    prompt: text(request.prompt, previous?.prompt ?? t("loc.g02.runtimeApprovalRequested")),
     choices,
     fields,
     questionSet,
@@ -531,7 +532,7 @@ function parseQuestionSet(value: unknown): PaperclipQuestionSet | null {
     const answerMode: PaperclipQuestion["answerMode"] = question.answerMode === "single_select" || question.answerMode === "multi_select" ? question.answerMode : "text";
     const options = (Array.isArray(question.options) ? question.options : []).map(record).slice(0, 128).map((option, optionIndex) => ({
       id: text(option.id, `option-${optionIndex + 1}`).slice(0, 160),
-      label: text(option.label, `Option ${optionIndex + 1}`).slice(0, 1_000),
+      label: text(option.label, t("loc.g02.optionN", { n: optionIndex + 1 })).slice(0, 1_000),
       ...(nullableText(option.description) ? { description: text(option.description).slice(0, 4_000) } : {}),
     }));
     const customAnswer = record(question.customAnswer);
@@ -543,7 +544,7 @@ function parseQuestionSet(value: unknown): PaperclipQuestionSet | null {
     const parsedQuestion: PaperclipQuestion = {
       id: text(question.id, `question-${questionIndex + 1}`).slice(0, 160),
       ...(nullableText(question.header) ? { header: text(question.header).slice(0, 1_000) } : {}),
-      prompt: text(question.prompt, `Question ${questionIndex + 1}`).slice(0, 4_000),
+      prompt: text(question.prompt, t("loc.g02.questionN", { n: questionIndex + 1 })).slice(0, 4_000),
       ...(nullableText(question.helpText) ? { helpText: text(question.helpText).slice(0, 4_000) } : {}),
       required: question.required === true,
       answerMode,
@@ -586,21 +587,21 @@ function runResultEntry(payload: JsonRecord, ts: string): Extract<TranscriptEntr
     kind: "run_result",
     ts,
     disposition,
-    summary: text(payload.summary, "Run completed"),
+    summary: text(payload.summary, t("loc.g02.runCompleted")),
     objectiveSatisfied: typeof completion.objectiveSatisfied === "boolean" ? completion.objectiveSatisfied : null,
     verification: (Array.isArray(payload.verification) ? payload.verification : []).map(record).slice(0, 64).map((item) => ({
-      commandOrCheck: text(item.commandOrCheck, "Verification"),
+      commandOrCheck: text(item.commandOrCheck, t("loc.g02.verification")),
       status: item.status === "passed" || item.status === "failed" ? item.status : "not_run",
       detail: nullableText(item.detail) ?? undefined,
       artifactRef: nullableText(item.artifactRef) ?? undefined,
     })),
     remainingWork: (Array.isArray(completion.remainingWork) ? completion.remainingWork : []).map(record).slice(0, 64).map((item) => ({
-      description: text(item.description, "Remaining work"),
+      description: text(item.description, t("loc.g02.remainingWork")),
       blocksCompletion: item.blocksCompletion === true,
     })),
     blocker: Object.keys(blocker).length > 0 ? {
       reasonCode: text(blocker.reasonCode, "blocked"),
-      unblockAction: text(blocker.unblockAction, "Resolve the blocker to continue."),
+      unblockAction: text(blocker.unblockAction, t("loc.g02.resolveBlocker")),
       scope: blocker.scope === "task_wide" ? "task_wide" : "current_track",
     } : null,
     artifacts: (Array.isArray(payload.artifacts) ? payload.artifacts : []).map(record).slice(0, 64).map((item) => ({
@@ -636,7 +637,7 @@ function runTerminalEntry(payload: JsonRecord, ts: string): Extract<TranscriptEn
 function semanticToolEntries(eventType: string, payload: JsonRecord, ts: string): TranscriptEntry[] {
   const semantic = record(payload.semantic_tool ?? payload.semanticTool);
   const callId = text(semantic.callId, "semantic-tool");
-  const operationId = text(semantic.operationId, "Paperclip operation");
+  const operationId = text(semantic.operationId, t("loc.g02.paperclipOperation"));
   const content = record(semantic.content);
   const references = (Array.isArray(content.references) ? content.references : []).map(record);
   const input = {
@@ -706,7 +707,7 @@ function parsePrpEvent(
       : rawStatus === "failed" || rawStatus === "denied" ? "failed"
         : rawStatus === "interrupted" || rawStatus === "cancelled" ? "interrupted"
           : (family === "plan" && payload.complete === true) || eventType.endsWith("completed") || rawStatus === "completed" ? "completed" : "informational";
-    const title = ({ plan: "Plan", plan_proposal: "Plan", tool_execution: "Tool execution", research: "Research", delegation: "Delegation", model_identity: "Model", context: "Context", artifact: "Artifact", review: "Review mode", hook: "Hook", memory: "Memory citation", safety: "Safety review", terminal: "Terminal input", wait: "Intentional wait", provider_notice: "Provider notice" } as const)[family];
+    const title = ({ get plan() { return t("loc.g02.activityPlan"); }, plan_proposal: t("loc.g02.activityPlan"), get tool_execution() { return t("loc.g02.toolExecution"); }, research: t("loc.g02.activityResearch"), get delegation() { return t("loc.g02.activityDelegation"); }, model_identity: t("loc.g02.activityModel"), get context() { return t("loc.g02.activityContext"); }, artifact: t("loc.g02.activityArtifact"), get review() { return t("loc.g02.activityReviewMode"); }, hook: t("loc.g02.activityHook"), get memory() { return t("loc.g02.activityMemoryCitation"); }, safety: t("loc.g02.activitySafetyReview"), get terminal() { return t("loc.g02.activityTerminalInput"); }, wait: t("loc.g02.activityIntentionalWait"), get provider_notice() { return t("loc.g02.activityProviderNotice"); } } as const)[family];
     const summary = family === "model_identity"
       ? text(payload.summary, text(payload.effectiveModel, text(payload.requestedModel, text(payload.provider, eventType))))
       : text(payload.summary, text(payload.name, text(payload.query, eventType)));
@@ -725,13 +726,13 @@ function parsePrpEvent(
   }
   if (eventType === "workspace.file.referenced") {
     const entry = workspaceFileReferenceEntry(payload, ts);
-    return entry ? [entry] : [{ kind: "system", ts, text: "Runner: Ignored an unsafe workspace file reference" }];
+    return entry ? [entry] : [{ kind: "system", ts, get text() { return t("loc.g02.unsafeWorkspaceFileRef"); } }];
   }
   if (eventType.startsWith("runtime_request.")) {
     const request = record(payload.request ?? payload);
     const input = record(request.input);
     if (typeof input.description === "string" && input.description.length > 100_000) {
-      return [{ kind: "system", ts, text: "Runner: Cannot display this input request because its complete context exceeds 100,000 characters. No decision can be submitted from this request." }];
+      return [{ kind: "system", ts, get text() { return t("loc.g02.inputRequestTooLarge"); } }];
     }
     const entry = runtimeRequestEntry(eventType, payload, event, ts, state);
     return entry ? [entry] : [];
@@ -748,11 +749,11 @@ function parsePrpEvent(
     const context = record(payload.context);
     const model = text(context.model, text(record(payload.model).name, "Paperclip runner"));
     const sessionId = text(payload.providerSessionId, text(payload.driverSessionId, text(event.normalizedSessionId)));
-    return [{ kind: "system", ts, text: `Paperclip session ${eventType === "session.resumed" ? "resumed" : "started"} · ${model}${sessionId ? ` · ${sessionId}` : ""}` }];
+    return [{ kind: "system", ts, text: t(eventType === "session.resumed" ? "loc.g02.sessionResumed" : "loc.g02.sessionStarted", { model, session: sessionId ? ` · ${sessionId}` : "" }) }];
   }
-  if (eventType === "turn.started") return [{ kind: "system", ts, text: "Turn started" }];
-  if (eventType === "turn.completed") return [{ kind: "system", ts, text: "Turn completed" }];
-  if (eventType === "turn.failed") return [{ kind: "stderr", ts, text: text(record(payload.error).message, "Turn failed") }];
+  if (eventType === "turn.started") return [{ kind: "system", ts, get text() { return t("loc.g02.turnStarted"); } }];
+  if (eventType === "turn.completed") return [{ kind: "system", ts, get text() { return t("loc.g02.turnCompleted"); } }];
+  if (eventType === "turn.failed") return [{ kind: "stderr", ts, text: text(record(payload.error).message, t("loc.g02.turnFailed")) }];
   if (eventType === "item.started" || eventType === "item.completed") {
     if (payload.kind === "usage") return [usageEntry(payload, ts)];
     return parseItemEvent(event, payload, eventType === "item.started" ? "started" : "completed", ts, state);
@@ -760,7 +761,7 @@ function parsePrpEvent(
   if (eventType === "item.failed") {
     const item = record(payload.item);
     const error = record(payload.error);
-    return [{ kind: "stderr", ts, text: text(error.message, text(item.error, "Runner item failed")) }];
+    return [{ kind: "stderr", ts, text: text(error.message, text(item.error, t("loc.g02.runnerItemFailed"))) }];
   }
   if (eventType === "item.delta") return parseDeltaEvent(event, payload, ts, state);
   if (eventType === "usage.reported") return [usageEntry(payload, ts)];

@@ -2,6 +2,7 @@ import { uiStyle } from "@/lib/ui-refresh";
 import type { ProviderTraceMetadata } from "@paperclipai/shared";
 import { Bug, CircleOff } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { t } from "@/i18n";
 
 export function runRequestedProviderTrace(
   contextSnapshot: Record<string, unknown> | null | undefined,
@@ -31,24 +32,25 @@ export function ProviderTraceStatusBadge({
   const expired = trace
     ? new Date(trace.expiresAt).getTime() <= Date.now()
     : false;
+  const traceOffLabel = t("loc.g76.traceOff");
   const label = expired
-    ? "Trace expired"
+    ? t("loc.g76.traceExpired")
     : status === "capturing"
-      ? "Raw tracing enabled"
+      ? t("loc.g76.rawTracingEnabled")
       : status === "complete"
-        ? "Trace captured"
+        ? t("loc.g76.traceCaptured")
         : status === "incomplete"
-          ? "Trace incomplete"
+          ? t("loc.g76.traceIncomplete")
           : status === "truncated"
-            ? "Trace truncated"
+            ? t("loc.g76.traceTruncated")
             : status === "expired"
-              ? "Trace expired"
+              ? t("loc.g76.traceExpired")
               : status === "deleted"
-                ? "Trace deleted"
+                ? t("loc.g76.traceDeleted")
                 : requested
-                  ? "Trace requested"
+                  ? t("loc.g76.traceRequested")
                   : showOff
-                    ? "Trace off"
+                    ? traceOffLabel
                     : null;
   if (!label) return null;
   const warning =
@@ -57,12 +59,12 @@ export function ProviderTraceStatusBadge({
     status === "expired" ||
     status === "deleted" ||
     expired;
-  const Icon = label === "Trace off" ? CircleOff : Bug;
+  const Icon = label === traceOffLabel ? CircleOff : Bug;
   return (
     <span
       className={cn(
         "inline-flex items-center gap-1 rounded-md border px-1.5 py-0.5 text-(length:--text-micro) font-medium",
-        label === "Trace off" || label === "Trace deleted" || label === "Trace expired"
+        label === traceOffLabel || label === t("loc.g76.traceDeleted") || label === t("loc.g76.traceExpired")
           ? "border-border bg-background text-muted-foreground"
           : warning
             ? uiStyle("border-red-500/30 bg-red-500/10 text-red-700 dark:text-red-300", "border-destructive/30 bg-danger-surface text-destructive")
@@ -71,10 +73,14 @@ export function ProviderTraceStatusBadge({
       )}
       title={
         trace
-          ? `${trace.frameCount} frames · ${trace.byteCount} bytes · expires ${new Date(trace.expiresAt).toLocaleString()}`
+          ? t("loc.g76.traceDetails", {
+              frames: trace.frameCount,
+              bytes: trace.byteCount,
+              expires: new Date(trace.expiresAt).toLocaleString(),
+            })
           : requested
-            ? "This run requested sensitive provider-frame capture."
-            : "Raw provider-frame capture was disabled for this run."
+            ? t("loc.g76.traceRequestedTitle")
+            : t("loc.g76.traceDisabledTitle")
       }
     >
       <Icon className="h-3 w-3" />

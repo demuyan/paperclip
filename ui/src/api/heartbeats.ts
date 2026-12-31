@@ -9,6 +9,7 @@ import type {
   ProviderTraceMetadata,
 } from "@paperclipai/shared";
 import { tenantSessionRecovery } from "@/lib/tenant-session-recovery";
+import { t } from "@/i18n";
 import { api, type RequestOptions } from "./client";
 
 export interface RunLivenessFields {
@@ -210,7 +211,7 @@ export const heartbeatsApi = {
       const recovery = tenantSessionRecovery.recoverIfNeeded(response.status, body);
       if (recovery) return recovery;
       throw new Error(
-        body?.error ?? `Trace download failed: ${response.status}`,
+        body?.error ?? t("loc.g02.traceDownloadFailed", { status: response.status }),
       );
     }
     return response.blob();
@@ -239,7 +240,7 @@ export const heartbeatsApi = {
         && intent.intentId === `native-cancellation:${options.cancellationRequestId}` && intent.scope === "run"
         && intent.dispatchState === "pending" && intent.dispatched === false
         && typeof intent.intentAuditId === "string" && intent.intentAuditId.length > 0;
-      if (!pending) throw new Error("Stop was not accepted because the run changed.");
+      if (!pending) throw new Error(t("loc.g02.stopNotAccepted"));
     }
     return run;
   },

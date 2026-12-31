@@ -3,6 +3,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { createRoot, type Root } from "react-dom/client";
 import { act } from "react";
 import { afterEach, expect, it, vi } from "vitest";
+import { t } from "@/i18n";
 import type { Agent, Project } from "@paperclipai/shared";
 import { RoutineRunVariablesDialog } from "./RoutineRunVariablesDialog";
 
@@ -88,29 +89,29 @@ async function renderDialog(onOpenChange: (open: boolean) => void = () => {}) {
 it("lets the project menu extend outside the run dialog so every option stays visible", async () => {
   const onOpenChange = vi.fn();
   await renderDialog(onOpenChange);
-  expect(document.body.textContent).toContain("Run routine");
+  expect(document.body.textContent).toContain(t("routineRunDialog.title"));
 
   await act(async () => {
-    fieldTrigger("Project").click();
+    fieldTrigger(t("toolbars.common.project")).click();
   });
 
   const menu = document.body.querySelector("[data-slot='popover-content']");
   expect(menu).not.toBeNull();
   expect(clippingAncestor(menu!)).toBeNull();
   const options = [...menu!.querySelectorAll("[data-mobile-entity-picker-list] button")].map((button) => button.textContent?.trim());
-  expect(options).toEqual(expect.arrayContaining(["No project", "Paperclip Cloud", "Northwind", "Contoso", "Fabrikam"]));
+  expect(options).toEqual(expect.arrayContaining([t("toolbars.decisions.noProject"), "Paperclip Cloud", "Northwind", "Contoso", "Fabrikam"]));
 
   const northwind = [...menu!.querySelectorAll("button")].find((button) => button.textContent?.trim() === "Northwind");
   await act(async () => {
     northwind?.click();
   });
 
-  expect(document.body.textContent).toContain("Run routine");
-  expect(fieldTrigger("Project").textContent).toContain("Northwind");
+  expect(document.body.textContent).toContain(t("routineRunDialog.title"));
+  expect(fieldTrigger(t("toolbars.common.project")).textContent).toContain("Northwind");
   expect(onOpenChange).not.toHaveBeenCalledWith(false);
 
   await act(async () => {
-    fieldTrigger("Agent *").click();
+    fieldTrigger(t("routineRunDialog.agentRequired")).click();
   });
   const agentMenu = document.body.querySelector("[data-slot='popover-content']");
   expect(agentMenu).not.toBeNull();

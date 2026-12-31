@@ -1,3 +1,4 @@
+import { t } from "@/i18n";
 import { useState } from "react";
 import type { AiBillingPolicy } from "@paperclipai/shared";
 import { KeyRound, Lock, ShieldAlert, Sparkles } from "lucide-react";
@@ -21,7 +22,7 @@ export function CompanyAiBillingPolicyCard({
   onChangePolicy,
   isSaving = false,
   error = null,
-  subscriptionSummary = "Connected ChatGPT / Claude / Gemini subscriptions",
+  subscriptionSummary = t("loc.g11.connectedSubscriptions"),
 }: CompanyAiBillingPolicyCardProps) {
   const [confirmRelax, setConfirmRelax] = useState(false);
   const isLocked = policy === "subscription_only";
@@ -33,7 +34,7 @@ export function CompanyAiBillingPolicyCard({
           <div>
             <div className="flex flex-wrap items-center gap-2">
               <span className="text-(length:--text-micro) uppercase tracking-(--tracking-caps) text-muted-foreground">
-                AI billing policy
+                {t("loc.g11.aiBillingPolicy")}
               </span>
               <Badge
                 variant="outline"
@@ -43,12 +44,12 @@ export function CompanyAiBillingPolicyCard({
                     : "border-(--status-task-todo)/40 bg-(--status-task-todo)/10 text-(--status-task-todo)",
                 )}
               >
-                {isLocked ? "Subscription-only · No paid fallback" : "Paid API keys & credits allowed"}
+                {isLocked ? t("loc.g11.subscriptionOnlyBadge") : t("loc.g11.paidApiKeysBadge")}
               </Badge>
             </div>
             <CardTitle className="mt-1 text-base">{companyName}</CardTitle>
             <CardDescription className="mt-1">
-              Controls which AI authentication and billing methods agents are allowed to bind or execute against. Enforced fail-closed at binding time and run admission.
+              {t("loc.g11.aiBillingPolicyDescription")}
             </CardDescription>
           </div>
         </div>
@@ -73,12 +74,12 @@ export function CompanyAiBillingPolicyCard({
             <div className="flex items-center justify-between">
               <span className="inline-flex items-center gap-1.5 text-sm font-semibold">
                 <Lock className="h-4 w-4 text-(--status-task-done)" />
-                Subscription only
+                {t("loc.g11.subscriptionOnly")}
               </span>
-              {isLocked && <Badge variant="secondary">Active</Badge>}
+              {isLocked && <Badge variant="secondary">{t("common.active")}</Badge>}
             </div>
             <p className="mt-1.5 text-xs text-muted-foreground">
-              Agents may only run on connected ChatGPT / Claude subscriptions. Paid API keys, paid Google credits, and Cloud hosted / OpenRouter credits are blocked. If the subscription hits a limit, runs fail closed with zero overages.
+              {t("loc.g11.subscriptionOnlyDescription")}
             </p>
           </button>
 
@@ -102,12 +103,12 @@ export function CompanyAiBillingPolicyCard({
             <div className="flex items-center justify-between">
               <span className="inline-flex items-center gap-1.5 text-sm font-semibold">
                 <KeyRound className="h-4 w-4 text-muted-foreground" />
-                Allow API keys &amp; hosted credits
+                {t("loc.g11.allowApiKeysAndCredits")}
               </span>
-              {!isLocked && <Badge variant="secondary">Active</Badge>}
+              {!isLocked && <Badge variant="secondary">{t("common.active")}</Badge>}
             </div>
             <p className="mt-1.5 text-xs text-muted-foreground">
-              Permits BYOK API keys, Cloud hosted credits, and subscriptions. Usage-based spend is governed by dollar budget policies.
+              {t("loc.g11.allowApiKeysAndCreditsDescription")}
             </p>
           </button>
         </div>
@@ -115,7 +116,7 @@ export function CompanyAiBillingPolicyCard({
         {confirmRelax && (
           <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-(--status-task-todo)/40 bg-(--status-task-todo)/10 px-4 py-3 text-xs">
             <span>
-              Allowing paid API keys and hosted credits enables metered spend on this company. Continue?
+              {t("loc.g11.allowPaidBillingConfirm")}
             </span>
             <div className="flex gap-2">
               <Button
@@ -127,10 +128,10 @@ export function CompanyAiBillingPolicyCard({
                   onChangePolicy?.("allow_paid");
                 }}
               >
-                Allow paid billing
+                {t("loc.g11.allowPaidBilling")}
               </Button>
               <Button size="sm" variant="ghost" onClick={() => setConfirmRelax(false)}>
-                Keep locked
+                {t("loc.g11.keepLocked")}
               </Button>
             </div>
           </div>
@@ -143,19 +144,19 @@ export function CompanyAiBillingPolicyCard({
               {subscriptionSummary}
             </span>
             <Badge variant="outline" className="border-(--status-task-done)/40 bg-(--status-task-done)/10 text-(--status-task-done)">
-              Allowed
+              {t("loc.g11.allowed")}
             </Badge>
           </div>
           <div className="flex items-center justify-between px-4 py-2.5">
-            <span className="text-muted-foreground">Metered API keys (OpenAI, Anthropic, Gemini, xAI, DeepSeek)</span>
+            <span className="text-muted-foreground">{t("loc.g11.meteredApiKeys")}</span>
             <Badge variant="outline" className={cn(isLocked && "border-destructive/40 bg-destructive/10 text-destructive")}>
-              {isLocked ? "Blocked by policy" : "Allowed"}
+              {isLocked ? t("loc.g11.blockedByPolicy") : t("loc.g11.allowed")}
             </Badge>
           </div>
           <div className="flex items-center justify-between px-4 py-2.5">
-            <span className="text-muted-foreground">Cloud hosted / OpenRouter trial &amp; paid Google credits</span>
+            <span className="text-muted-foreground">{t("loc.g11.cloudHostedCredits")}</span>
             <Badge variant="outline" className={cn(isLocked && "border-destructive/40 bg-destructive/10 text-destructive")}>
-              {isLocked ? "Blocked by policy" : "Allowed"}
+              {isLocked ? t("loc.g11.blockedByPolicy") : t("loc.g11.allowed")}
             </Badge>
           </div>
         </div>

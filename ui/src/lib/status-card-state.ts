@@ -1,4 +1,5 @@
 import type { StatusCard, StatusCardRefreshPolicy } from "@paperclipai/shared";
+import { t } from "@/i18n";
 
 /**
  * The lifecycle states a status card renders as on the board (plan §7,
@@ -52,60 +53,60 @@ export const STATUS_CARD_LIFECYCLE_PRESENTATION: Record<
   StatusCardLifecyclePresentation
 > = {
   compiling: {
-    label: "Setting up",
+    get label() { return t("loc.g62.status.settingUp"); },
     dotClassName: "bg-cyan-400 animate-pulse",
-    description: "Just created; setting up and generating the first summary.",
+    get description() { return t("loc.g62.status.settingUpDesc"); },
     dashedBorder: true,
     keepsLastSummary: false,
   },
   fresh: {
-    label: "Fresh",
+    get label() { return t("loc.g62.status.fresh"); },
     dotClassName: "bg-emerald-400",
-    description: "Summary reflects all known changes; nothing pending.",
+    get description() { return t("loc.g62.status.freshDesc"); },
     dashedBorder: false,
     keepsLastSummary: true,
   },
   stale: {
-    label: "Stale",
+    get label() { return t("loc.g62.status.stale"); },
     dotClassName: "bg-amber-400",
-    description: "Changes are pending since the last update.",
+    get description() { return t("loc.g62.status.staleDesc"); },
     dashedBorder: false,
     keepsLastSummary: true,
   },
   updating: {
     // Blue (distinct from fresh-emerald and compiling-cyan) so an in-flight
     // update never reads as "fresh" on a glance-scan of the board.
-    label: "Updating",
+    label: t("loc.g62.status.updating"),
     dotClassName: "bg-blue-500 animate-pulse",
-    description: "An update is streaming in now.",
+    get description() { return t("loc.g62.status.updatingDesc"); },
     dashedBorder: false,
     keepsLastSummary: true,
   },
   error: {
-    label: "Error",
+    get label() { return t("common.error"); },
     dotClassName: "bg-red-500",
-    description: "The last run failed; the last good summary stays visible.",
+    get description() { return t("loc.g62.status.errorDesc"); },
     dashedBorder: false,
     keepsLastSummary: true,
   },
   paused_budget: {
-    label: "Paused — budget",
+    get label() { return t("loc.g62.status.pausedBudget"); },
     dotClassName: "bg-orange-400",
-    description: "The daily token cap was hit; auto-updates are suspended.",
+    get description() { return t("loc.g62.status.pausedBudgetDesc"); },
     dashedBorder: false,
     keepsLastSummary: true,
   },
   paused_hours: {
-    label: "Paused — hours",
+    get label() { return t("loc.g62.status.pausedHours"); },
     dotClassName: "bg-orange-400",
-    description: "Outside active hours; changes batch into one update at window open.",
+    get description() { return t("loc.g62.status.pausedHoursDesc"); },
     dashedBorder: false,
     keepsLastSummary: true,
   },
   archived: {
-    label: "Archived",
+    get label() { return t("common.archived"); },
     dotClassName: "bg-muted-foreground/50",
-    description: "No auto-updates and no watches. Restore to start watching again.",
+    get description() { return t("loc.g62.status.archivedDesc"); },
     dashedBorder: false,
     keepsLastSummary: true,
   },
@@ -128,16 +129,16 @@ export function formatUsdFromCents(cents: number): string {
 export function describeRefreshPolicy(policy: StatusCardRefreshPolicy): string {
   switch (policy.mode) {
     case "manual":
-      return "manual";
+      return t("loc.g62.status.refreshManual");
     case "interval":
       return policy.intervalMinutes
-        ? `every ${policy.intervalMinutes}m if changed`
-        : "on a schedule if changed";
+        ? t("loc.g62.status.refreshEveryMinutes", { minutes: policy.intervalMinutes })
+        : t("loc.g62.status.refreshScheduled");
     case "reactive": {
       const debounce = policy.debounceSeconds ?? 60;
-      return `on change (${debounce}s)`;
+      return t("loc.g62.status.refreshOnChange", { seconds: debounce });
     }
     default:
-      return "manual";
+      return t("loc.g62.status.refreshManual");
   }
 }

@@ -1,5 +1,5 @@
 import type { IssueDocument } from "@paperclipai/shared";
-import { useTranslation } from "@/i18n";
+import { t, useTranslation } from "@/i18n";
 import { FileText, Lightbulb, Maximize2 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { SidebarDocumentLink } from "@/components/SidebarDocumentLink";
@@ -20,7 +20,7 @@ export function planPreviewContent(markdown: string) {
   const headingIndex = lines.findIndex((line) => /^#\s+/.test(line));
   const title = headingIndex >= 0
     ? lines[headingIndex]!.replace(/^#\s+/, "").trim()
-    : "Plan";
+    : t("taskChat.plan.title");
   const preview = lines
     // Section headings ("## Steps") are structure, not plan content.
     .filter((line, index) => index !== headingIndex && !/^#{1,6}\s+/.test(line) && !/^(```|~~~|---+$|\*\*\*+$|___+$)/.test(line))
@@ -63,11 +63,11 @@ function livePlanContent(activity: TaskChatProviderActivityItem) {
   // A proposed-plan document streams as markdown; a checklist streams as steps.
   if (activity.output?.trim()) {
     const fromMarkdown = planPreviewContent(activity.output);
-    if (fromMarkdown.title !== "Plan" || fromMarkdown.preview.length > 0) return fromMarkdown;
+    if (fromMarkdown.title !== t("taskChat.plan.title") || fromMarkdown.preview.length > 0) return fromMarkdown;
   }
   const title = activity.title.trim() && activity.title.trim().toLowerCase() !== "plan"
     ? activity.title.trim()
-    : "Plan";
+    : t("taskChat.plan.title");
   const preview = activity.steps
     .map((step) => step.label.trim())
     .filter(Boolean)
@@ -98,11 +98,12 @@ export function TaskChatPlanPreviewCard({
   const coordinator = useCoordinatorPresentation();
   const { enabled: artifactsV1 } = useArtifactsV1Enabled();
   const shimmer = useTaskChatShimmer(source.kind === "live" ? source.activity.id : "saved-plan");
+  const { t } = useTranslation();
   const revision = planRevision(source);
   const content = source.kind === "saved" && source.document
     ? planPreviewContent(source.document.body)
     : source.kind === "saved"
-      ? { title: source.fallbackTitle?.trim() || "Plan", preview: [] as string[] }
+      ? { title: source.fallbackTitle?.trim() || t("taskChat.plan.title"), preview: [] as string[] }
       : livePlanContent(source.activity);
   const live = source.kind === "live";
   const document = source.kind === "saved" ? source.document : null;
@@ -113,14 +114,19 @@ export function TaskChatPlanPreviewCard({
   const rowHref = coordinator ? sidebarHref : href;
   if (artifactsV1 && source.kind === "saved" && rowHref) {
     const base = document ? subjectFromIssueDocument(document) : { kind: "document" as const, title: content.title, isTaskDocument: true };
-    const subject = { ...base, title: content.title === "Plan" ? base.title : content.title, filename: null };
-    const rowLabel = `Open ${subject.title}${revision == null ? "" : ` revision ${revision}`}${coordinator ? " in task sidebar" : ""}`;
+    const subject = { ...base, title: content.title === t("taskChat.plan.title") ? base.title : content.title, filename: null };
+    const rowLabel = coordinator
+      ? revision == null
+        ? t("loc.g78.openDocumentInSidebarAria", { title: subject.title })
+        : t("loc.g78.openDocumentRevisionInSidebarAria", { title: subject.title, revision })
+      : revision == null
+        ? t("loc.g78.openDocumentAria", { title: subject.title })
+        : t("loc.g78.openDocumentRevisionAria", { title: subject.title, revision });
     const controlProps = coordinator
       ? { "aria-label": ariaLabel ?? rowLabel, "data-sidebar-document-link": "" }
       : { "aria-label": ariaLabel ?? rowLabel, "data-plan-expand": "" };
     return <ArtifactRow subject={subject} {...(rowHref.startsWith("/") ? { to: rowHref } : { href: rowHref })} controlProps={controlProps} testId={testId} className={className} />;
   }
-  const { t } = useTranslation();
   if (coordinator) {
     const targetHref = sidebarHref;
     const compactClassName = cn("inline-flex max-w-full items-center gap-2 rounded-lg border border-border bg-muted/25 px-3 py-2.5 text-sm text-muted-foreground",
@@ -137,7 +143,7 @@ export function TaskChatPlanPreviewCard({
   }
   const headerDetail = revision == null
     ? null
-    : `rev ${revision}`;
+    : t("loc.g78.revLabel", { revision });
   const body = (
     <>
       <div className="flex items-center gap-2 border-b border-border/70 px-3 py-2.5 text-sm text-muted-foreground">
@@ -146,7 +152,7 @@ export function TaskChatPlanPreviewCard({
           className={cn("h-4 w-4 shrink-0", live && "text-(--status-agent-running)")}
         />
         <span className={cn("font-medium", live && shimmer && "shimmer-text shimmer-text-muted")} data-testid={live ? "task-chat-plan-streaming-status" : undefined}>
-          {live ? "Writing plan" : "Plan"}
+          {live ? t("taskChat.plan.writingPlan") : t("taskChat.plan.title")}
         </span>
         {headerDetail ? (
           <span
@@ -175,7 +181,7 @@ export function TaskChatPlanPreviewCard({
           </ul>
         ) : (
           <p className="mt-1 text-sm text-muted-foreground">
-            {live ? "Waiting for the first plan step…" : "Open the synchronized plan to review it."}
+            {live ? t("loc.g78.waitingFirstPlanStep") : t("loc.g78.openSynchronizedPlan")}
           </p>
         )}
         <div className="pointer-events-none absolute inset-x-0 bottom-0 h-8 bg-linear-to-b from-transparent to-card/95" />
@@ -194,7 +200,7 @@ export function TaskChatPlanPreviewCard({
         href={href}
         data-plan-expand
         data-testid={testId}
-        aria-label={ariaLabel ?? `Open Plan${revision == null ? "" : ` revision ${revision}`}`}
+        aria-label={ariaLabel ?? (revision == null ? t("loc.g78.openPlanAria") : t("loc.g78.openPlanRevisionAria", { revision }))}
         className={sharedClassName}
       >
         {body}
@@ -204,7 +210,7 @@ export function TaskChatPlanPreviewCard({
 
   return (
     <section
-      aria-label={ariaLabel ?? "Streaming Plan preview"}
+      aria-label={ariaLabel ?? t("loc.g78.streamingPlanPreviewAria")}
       data-testid={testId}
       className={sharedClassName}
     >

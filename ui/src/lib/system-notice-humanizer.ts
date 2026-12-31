@@ -1,4 +1,5 @@
 import type { IssueCommentPresentation } from "@paperclipai/shared";
+import { t } from "@/i18n";
 import type { SystemNoticeTone } from "../components/SystemNotice";
 
 /**
@@ -15,7 +16,7 @@ export interface HumanizedSystemNotice {
   detail?: string;
 }
 
-const FALLBACK_TITLE = "System update";
+const FALLBACK_TITLE = () => t("loc.g62.notice.systemUpdate");
 const DETAIL_MAX_CHARS = 80;
 
 /** Failure code the recovery comments embed as "Latest retry failure: `code`". */
@@ -58,19 +59,19 @@ export function humanizeSystemNotice(input: {
 
   if (code === "claude_auth_required") {
     return {
-      title: "Task paused — Claude needs re-authentication",
+      get title() { return t("loc.g62.notice.claudeAuth"); },
       tone: presentationTone ?? "warning",
     };
   }
   if (code === "configuration_incomplete" || body.includes("secret/env bindings are missing")) {
     return {
-      title: "Task paused — a secret/config binding is missing",
+      get title() { return t("loc.g62.notice.configMissing"); },
       tone: presentationTone ?? "warning",
     };
   }
   if (code === "workspace_validation_failed" || body.includes("workspace failed validation")) {
     return {
-      title: "Task paused — workspace problem",
+      get title() { return t("loc.g62.notice.workspaceProblem"); },
       tone: presentationTone ?? "warning",
     };
   }
@@ -79,14 +80,14 @@ export function humanizeSystemNotice(input: {
     const owner = recoveryOwnerName(body);
     return {
       title: owner
-        ? `Task paused — waiting on ${owner}`
-        : "Task could not continue",
+        ? t("loc.g62.notice.waitingOn", { owner })
+        : t("loc.g62.notice.couldNotContinue"),
       tone: presentationTone ?? "warning",
     };
   }
 
   return {
-    title: FALLBACK_TITLE,
+    title: FALLBACK_TITLE(),
     tone: presentationTone ?? "neutral",
     detail: firstSentence(body),
   };

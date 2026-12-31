@@ -1,4 +1,5 @@
 import { Loader2 } from "lucide-react";
+import { t } from "@/i18n";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 
@@ -29,17 +30,23 @@ export function PendingSendNotice({
   className?: string;
 }) {
   const replayable = Boolean(onResendNow);
+  const localizedNoun = ({
+    get message() { return t("loc.g29.pendingSend.noun.message"); },
+    comment: t("loc.g29.pendingSend.noun.comment"),
+    get task() { return t("loc.g29.pendingSend.noun.task"); },
+    update: t("loc.g29.pendingSend.noun.update"),
+  } as Record<string, string>)[noun] ?? noun;
   const title = replayable && resending
-    ? "Sending…"
+    ? t("loc.g29.pendingSend.sending")
     : replayable && !stalled
-      ? "Sending when reconnected…"
-      : `We couldn’t confirm whether this ${noun} was sent.`;
+      ? t("loc.g29.pendingSend.sendingWhenReconnected")
+      : t("loc.g29.pendingSend.unconfirmed", { noun: localizedNoun });
   const storage = persisted
-    ? `Your ${noun} is saved on this device.`
-    : "Browser storage is unavailable. Keep this tab open or copy your text before leaving.";
+    ? t("loc.g29.pendingSend.savedOnDevice", { noun: localizedNoun })
+    : t("loc.g29.pendingSend.storageUnavailable");
   const detail = replayable
-    ? `Paperclip may already have received this ${noun}. Cancel only stops retries. Check before sending again. ${storage}`
-    : "It may already be in the conversation. Check it before sending again; Cancel keeps your text.";
+    ? `${t("loc.g29.pendingSend.detailReplayable", { noun: localizedNoun })} ${storage}`
+    : t("loc.g29.pendingSend.detailNotReplayable");
   return (
     <div
       role="status"
@@ -55,11 +62,11 @@ export function PendingSendNotice({
       <div className="flex items-center gap-2">
         {onResendNow ? (
           <Button type="button" size="sm" variant="outline" disabled={resending} onClick={onResendNow}>
-            Resend now
+            {t("loc.g29.pendingSend.resendNow")}
           </Button>
         ) : null}
         <Button type="button" size="sm" variant="ghost" disabled={resending} onClick={onCancel}>
-          Cancel
+          {t("common.cancel")}
         </Button>
       </div>
     </div>

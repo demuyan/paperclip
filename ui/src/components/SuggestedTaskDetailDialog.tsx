@@ -1,4 +1,5 @@
 import type { Agent } from "@paperclipai/shared";
+import { t } from "@/i18n";
 import { ChevronRight } from "lucide-react";
 import {
   ANALYTICS_MASK_CLASS,
@@ -61,7 +62,7 @@ function resolveSuggestedAssigneeLabel(args: {
     return agentMap?.get(agentId)?.name ?? null;
   }
   if (userId) {
-    return formatAssigneeUserLabel(userId, currentUserId, userLabelMap) ?? "User";
+    return formatAssigneeUserLabel(userId, currentUserId, userLabelMap) ?? t("loc.g44.user");
   }
   return null;
 }
@@ -109,8 +110,8 @@ export function SuggestedTaskDetailDialog({
       labels.length > 0,
   );
   const subtitleParts = [
-    parentTitle ? `Child task of ${parentTitle}` : "Suggested task",
-    task?.hiddenInPreview ? "Follow-up task" : null,
+    parentTitle ? t("loc.g44.childTaskOf", { parentTitle }) : t("loc.g44.suggestedTask"),
+    task?.hiddenInPreview ? t("loc.g44.followUpTask") : null,
   ].filter(Boolean);
 
   return (
@@ -144,15 +145,15 @@ export function SuggestedTaskDetailDialog({
                   </Badge>
                 ) : null}
                 {assigneeLabel ? (
-                  <Badge variant="outline">Responsible: {assigneeLabel}</Badge>
+                  <Badge variant="outline">{t("loc.g44.responsibleLabel", { assignee: assigneeLabel })}</Badge>
                 ) : null}
                 {showWorkMode && task.workMode ? (
                   <Badge variant="outline">
-                    Mode: {formatWorkMode(task.workMode)}
+                    {t("loc.g44.modeLabel", { mode: formatWorkMode(task.workMode) })}
                   </Badge>
                 ) : null}
                 {task.billingCode ? (
-                  <Badge variant="outline">Billing: {task.billingCode}</Badge>
+                  <Badge variant="outline">{t("loc.g44.billingLabel", { billingCode: task.billingCode })}</Badge>
                 ) : null}
                 {labels.map((label) => (
                   <Badge key={label} variant="secondary">
@@ -176,14 +177,14 @@ export function SuggestedTaskDetailDialog({
                 </div>
               ) : !initialPlan ? (
                 <p className="text-sm text-muted-foreground">
-                  No description provided.
+                  {t("loc.g44.noDescriptionProvided")}
                 </p>
               ) : null}
 
               {initialPlan ? (
                 <section className="space-y-1.5">
                   <h4 className="text-xs font-medium uppercase tracking-(--tracking-eyebrow) text-muted-foreground">
-                    Initial plan
+                    {t("loc.g44.initialPlan")}
                   </h4>
                   <div
                     className={cn(
@@ -201,7 +202,7 @@ export function SuggestedTaskDetailDialog({
               {node.children.length > 0 ? (
                 <section className="space-y-1.5">
                   <h4 className="text-xs font-medium uppercase tracking-(--tracking-eyebrow) text-muted-foreground">
-                    Child tasks ({node.children.length})
+                    {t("loc.g44.childTasksCount", { count: node.children.length })}
                   </h4>
                   <ul className="divide-y divide-border/70 rounded-md border border-border">
                     {node.children.map((child) => (
@@ -241,7 +242,7 @@ export function SuggestedTaskDetailDialog({
                       onToggleSelection(node, checked === true)
                     }
                   />
-                  <span>Include this task</span>
+                  <span>{t("suggestedTaskDetail.includeTask")}</span>
                 </label>
               ) : (
                 <span />
@@ -252,7 +253,7 @@ export function SuggestedTaskDetailDialog({
                 variant="outline"
                 onClick={() => onOpenChange(false)}
               >
-                Close
+                {t("common.close")}
               </Button>
             </DialogFooter>
           </>

@@ -1,4 +1,5 @@
 import { ArrowRight, ShieldCheck } from "lucide-react";
+import { t, useTranslation } from "@/i18n";
 import type { ActivityEvent } from "@paperclipai/shared";
 import {
   issueAuthorizationReasonLabel,
@@ -30,6 +31,7 @@ export function IssueFieldChangeReceipt({
   resolveUserLabel?: (userId: string) => string | null | undefined;
   className?: string;
 }) {
+  useTranslation();
   const rows = readIssueChangeReceipt(event.details, { resolveAgentLabel, resolveUserLabel });
   const reason = issueAuthorizationReasonLabel(
     typeof event.details?.authorizationReason === "string"
@@ -66,7 +68,7 @@ export function IssueFieldChangeReceipt({
                     rather than implying the whole value is shown. */}
                 {row.truncated ? (
                   <span className="text-(length:--text-nano) uppercase tracking-(--tracking-eyebrow) text-muted-foreground">
-                    preview
+                    {t("loc.g22.receipt.preview")}
                   </span>
                 ) : null}
               </dd>
@@ -85,11 +87,11 @@ export function IssueFieldChangeReceipt({
           />
           {responsibleUserName ? (
             <>
-              for <span className="text-foreground">{responsibleUserName}</span>
+              {t("loc.g22.receipt.for")} <span className="text-foreground">{responsibleUserName}</span>
               {" · "}
             </>
           ) : null}
-          authorized by {reason}
+          {t("loc.g22.receipt.authorizedBy", { reason })}
         </p>
       ) : null}
     </div>

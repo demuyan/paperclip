@@ -52,6 +52,7 @@ import {
 import { normalizeExternalObjectHref } from "../lib/external-object-href";
 import { safeNavigableUrl } from "../lib/safe-url";
 import { copyTextToClipboard } from "../lib/clipboard";
+import { t } from "@/i18n";
 import type {
   Agent,
   ExternalObjectLivenessState,
@@ -674,8 +675,8 @@ function CodeBlock({
     }, 1500);
   }, [children, patchText]);
 
-  const copyLabel = failed ? "Copy failed" : copied ? "Copied!" : "Copy";
-  const wrapLabel = wrapLines ? "Unwrap lines" : "Wrap lines";
+  const copyLabel = failed ? t("loc.g27.copyFailed") : copied ? t("loc.g27.copiedBang") : t("common.copy");
+  const wrapLabel = wrapLines ? t("loc.g27.unwrapLines") : t("loc.g27.wrapLines");
 
   return (
     <div className="paperclip-markdown-codeblock" data-wrap-lines={wrapLines || undefined}>
@@ -722,7 +723,7 @@ function CodeBlock({
         <button
           type="button"
           onClick={handleCopy}
-          aria-label="Copy code"
+          aria-label={t("loc.g27.copyCode")}
           title={copyLabel}
           className="paperclip-markdown-codeblock-action paperclip-markdown-codeblock-copy"
           style={codeBlockActionStyle}
@@ -809,7 +810,7 @@ const MarkdownTable: NonNullable<Components["table"]> = ({
   <div
     className="paperclip-markdown-table-scroll max-w-full overflow-x-auto"
     role="region"
-    aria-label="Scrollable table"
+    aria-label={t("loc.g27.scrollableTable")}
     tabIndex={0}
   >
     <table {...tableProps} style={tableStyle as React.CSSProperties | undefined}>
@@ -1000,7 +1001,7 @@ const MarkdownOmitImg: NonNullable<Components["img"]> = () => null;
 
 const MarkdownReferenceImg: NonNullable<Components["img"]> = ({ src, alt, title }) => (
   <span data-markdown-image-reference title={title}>
-    Image: {alt || "Untitled image"}{src ? ` (${src})` : ""}
+    {t("loc.g27.imageLabel", { alt: alt || t("loc.g27.untitledImage") })}{src ? ` (${src})` : ""}
   </span>
 );
 
@@ -1034,7 +1035,7 @@ const MarkdownCustomImg: NonNullable<Components["img"]> = ({
       data-markdown-image="true"
       role={clickSrc ? "button" : undefined}
       tabIndex={clickSrc ? 0 : undefined}
-      aria-label={clickSrc ? `Open image: ${alt || "Untitled image"}` : undefined}
+      aria-label={clickSrc ? t("loc.g27.openImage", { alt: alt || t("loc.g27.untitledImage") }) : undefined}
       onClick={onImageClick && clickSrc ? (e) => {
         e.preventDefault();
         e.stopPropagation();

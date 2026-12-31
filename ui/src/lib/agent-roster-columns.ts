@@ -1,9 +1,11 @@
+import { t } from "@/i18n";
+
 export const agentRosterColumns = [
-  { id: "status", label: "Status" },
-  { id: "harness", label: "Harness" },
-  { id: "model", label: "Default model" },
-  { id: "connection", label: "Connection" },
-  { id: "createdBy", label: "Created by" },
+  { id: "status", get label() { return t("loc.g58.columnStatus"); } },
+  { id: "harness", get label() { return t("loc.g58.columnHarness"); } },
+  { id: "model", get label() { return t("loc.g58.columnDefaultModel"); } },
+  { id: "connection", get label() { return t("loc.g58.columnConnection"); } },
+  { id: "createdBy", get label() { return t("loc.g58.columnCreatedBy"); } },
 ] as const;
 
 export type AgentRosterColumnId = (typeof agentRosterColumns)[number]["id"];

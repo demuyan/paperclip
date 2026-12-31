@@ -2,6 +2,7 @@ import { useCoordinatorWorkspaceEnabled } from "@/hooks/useCoordinatorWorkspaceE
 import { createContext, useCallback, useContext, useLayoutEffect, useState, type ReactNode } from "react";
 import type { SidePanelContentMode } from "@/components/side-panel";
 import { DEVICE_STORAGE_KEYS } from "@/lib/device-storage";
+import { t } from "@/i18n";
 
 const STORAGE_KEY = DEVICE_STORAGE_KEYS.panelVisible;
 
@@ -118,7 +119,7 @@ export function PanelProvider({ children }: { children: ReactNode }) {
 export function usePanel() {
   const ctx = useContext(PanelContext);
   if (!ctx) {
-    throw new Error("usePanel must be used within PanelProvider");
+    throw new Error(t("loc.g52.panelProviderError"));
   }
   return ctx;
 }

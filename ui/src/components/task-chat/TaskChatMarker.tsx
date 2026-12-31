@@ -190,7 +190,7 @@ export function TaskChatMarker({
             disabled={tryAgainPending}
             data-testid="task-chat-run-failed-try-again"
           >
-            {tryAgainPending ? "Trying again..." : "Try again"}
+            {tryAgainPending ? t("taskChat.marker.tryingAgain") : t("taskChat.marker.tryAgain")}
           </Button>
         ) : null}
       </span>

@@ -12,6 +12,7 @@ import {
 import { Activity, ExternalLink, Loader2, Play, RotateCcw, Square } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useManagedSandboxOnly } from "@/hooks/useManagedSandboxOnly";
+import { t } from "@/i18n";
 import { cn } from "@/lib/utils";
 import { Badge } from "@/components/ui/badge";
 import { timeAgo } from "@/lib/timeAgo";
@@ -118,7 +119,7 @@ function buildJobItem(
     workspaceCommandId: command.id,
     runtimeServiceId: null,
     serviceIndex: null,
-    disabledReason: command.disabledReason ?? (!command.command ? "This job is missing a command." : null),
+    disabledReason: command.disabledReason ?? (!command.command ? t("loc.g51.jobMissingCommand") : null),
   };
 }
 
@@ -168,7 +169,7 @@ export function buildWorkspaceRuntimeControlSections(input: {
       workspaceCommandId: null,
       runtimeServiceId: runtimeService.id,
       serviceIndex: runtimeService.configIndex ?? null,
-      disabledReason: "This runtime service no longer matches a configured workspace command.",
+      get disabledReason() { return t("loc.g51.runtimeServiceNoLongerMatches"); },
     }));
 
   return {
@@ -191,17 +192,42 @@ function isActiveStatusLabel(statusLabel: string) {
   return statusLabel === "running" || statusLabel === "starting" || statusLabel === "provisioning";
 }
 
+const STATUS_TEXT: Record<string, string> = {
+  get running() { return t("loc.g51.statusRunning"); },
+  stopped: t("loc.g51.statusStopped"),
+  get starting() { return t("loc.g51.statusStarting"); },
+  failed: t("loc.g51.statusFailed"),
+  get provisioning() { return t("loc.g51.statusProvisioning"); },
+  "run once": t("loc.g51.statusRunOnce"),
+};
+
+const KIND_TEXT: Record<string, string> = {
+  get service() { return t("loc.g51.kindService"); },
+  job: t("loc.g51.kindJob"),
+};
+
+const LIFECYCLE_TEXT: Record<string, string> = {
+  get shared() { return t("loc.g51.lifecycleShared"); },
+  ephemeral: t("loc.g51.lifecycleEphemeral"),
+};
+
+const HEALTH_TEXT: Record<string, string> = {
+  get unknown() { return t("loc.g51.healthUnknown"); },
+  healthy: t("loc.g51.healthHealthy"),
+  get unhealthy() { return t("loc.g51.healthUnhealthy"); },
+};
+
 function exposureFailureCopy(exposure: RuntimeExposureStatus | null) {
   if (exposure?.state === "failed") {
     return {
-      label: "HTTPS unavailable",
-      remediation: "Check the Tailscale broker and node HTTPS configuration.",
+      get label() { return t("loc.g51.httpsUnavailable"); },
+      remediation: t("loc.g51.httpsUnavailableRemediation"),
     };
   }
   if (exposure?.state === "cleanup_pending") {
     return {
-      label: "HTTPS cleanup pending",
-      remediation: "Restart the host broker before reusing this port.",
+      get label() { return t("loc.g51.httpsCleanupPending"); },
+      remediation: t("loc.g51.httpsCleanupPendingRemediation"),
     };
   }
   return null;
@@ -269,14 +295,14 @@ export function buildWorkspaceServiceControlEntries(input: {
 
     const runtimeService = item.runtimeServiceId ? runtimeServicesById.get(item.runtimeServiceId) ?? null : null;
     const failureDetail = state === "failed"
-      ? `Service failed${runtimeService?.stoppedAt ? ` · ${timeAgo(runtimeService.stoppedAt)}` : ""}`
+      ? t("loc.g51.serviceFailed", { time: runtimeService?.stoppedAt ? ` · ${timeAgo(runtimeService.stoppedAt)}` : "" })
       : null;
     const exposure = runtimeService?.exposure ?? item.exposure;
     const exposureFailure = exposureFailureCopy(exposure);
     const exposureDetail = exposure?.state === "pending"
-      ? "Provisioning HTTPS…"
+      ? t("loc.g51.provisioningHttps")
       : exposure?.state === "ready"
-        ? "HTTPS ready"
+        ? t("loc.g51.httpsReady")
         : exposureFailure
           ? `${exposureFailure.label} · ${exposureFailure.remediation}`
           : null;
@@ -375,12 +401,12 @@ function CommandActionButtons({
         const request = buildRequest(item, action);
         const Icon = action === "stop" ? Square : action === "restart" ? RotateCcw : Play;
         const label = action === "run"
-          ? "Run"
+          ? t("loc.g51.actionRun")
           : action === "start"
-            ? "Start"
+            ? t("loc.g51.actionStart")
             : action === "stop"
-              ? "Stop"
-              : "Restart";
+              ? t("loc.g51.actionStop")
+              : t("loc.g51.actionRestart");
         const showSpinner = isPending && requestMatchesPending(pendingRequest, request);
         const disabled =
           isPending
@@ -458,8 +484,8 @@ function CommandSection({
                   <div className="space-y-1">
                     <div className="text-sm font-medium">{item.title}</div>
                     <div className="text-xs text-muted-foreground">
-                      {item.kind} · {item.statusLabel}
-                      {item.lifecycle ? ` · ${item.lifecycle}` : ""}
+                      {KIND_TEXT[item.kind] ?? item.kind} · {STATUS_TEXT[item.statusLabel] ?? item.statusLabel}
+                      {item.lifecycle ? ` · ${LIFECYCLE_TEXT[item.lifecycle] ?? item.lifecycle}` : ""}
                     </div>
                   </div>
                   <CommandActionButtons
@@ -478,7 +504,7 @@ function CommandSection({
                       <ExternalLink className="h-3.5 w-3.5" />
                     </a>
                   ) : null}
-                  {item.port ? <div>Port {item.port}</div> : null}
+                  {item.port ? <div>{t("loc.g51.port", { port: item.port })}</div> : null}
                   {item.command ? <div className="break-all font-mono">{item.command}</div> : null}
                   {item.cwd && !hideHostPaths ? <div className="break-all font-mono">{item.cwd}</div> : null}
                   {item.disabledReason ? <div>{item.disabledReason}</div> : null}
@@ -494,7 +520,7 @@ function CommandSection({
                           ? "border-destructive/30 bg-destructive/10 text-destructive"
                           : "border-border text-muted-foreground",
                     )}>
-                      {item.healthStatus}
+                      {HEALTH_TEXT[item.healthStatus] ?? item.healthStatus}
                     </Badge>
                   </div>
                 ) : null}
@@ -511,8 +537,8 @@ export function WorkspaceRuntimeControls({
   sections,
   isPending = false,
   pendingRequest = null,
-  serviceEmptyMessage = "No services are configured for this workspace.",
-  jobEmptyMessage = "No one-shot jobs are configured for this workspace.",
+  serviceEmptyMessage = t("loc.g51.noServicesConfigured"),
+  jobEmptyMessage = t("loc.g51.noJobsConfigured"),
   disabledHint = null,
   onAction,
   className,
@@ -527,7 +553,7 @@ export function WorkspaceRuntimeControls({
     <div className={cn("space-y-4", className)}>
       <div className={cn("border border-border/70 bg-background p-3", square ? "rounded-none" : "rounded-xl")}>
         <div className="space-y-1">
-          <div className="text-xs font-medium uppercase tracking-(--tracking-eyebrow) text-muted-foreground">Workspace commands</div>
+          <div className="text-xs font-medium uppercase tracking-(--tracking-eyebrow) text-muted-foreground">{t("loc.g51.workspaceCommands")}</div>
           <div className="flex flex-wrap items-center gap-2">
             <Badge variant="outline"
               className={cn(
@@ -538,12 +564,12 @@ export function WorkspaceRuntimeControls({
               )}
             >
               <Activity className="h-3.5 w-3.5" />
-              {runningCount > 0 ? `${runningCount} services running` : "No services running"}
+              {runningCount > 0 ? t("loc.g51.servicesRunning", { count: runningCount }) : t("loc.g51.noServicesRunning")}
             </Badge>
             <span className="text-xs text-muted-foreground">
               {sections.jobs.length > 0
-                ? `${sections.jobs.length} job${sections.jobs.length === 1 ? "" : "s"} available to run on demand.`
-                : "Each command can be controlled independently."}
+                ? sections.jobs.length === 1 ? t("loc.g51.oneJobAvailable", { count: sections.jobs.length }) : t("loc.g51.jobsAvailable", { count: sections.jobs.length })
+                : t("loc.g51.eachCommandControlledIndependently")}
             </span>
           </div>
           {visibleDisabledHint ? <p className="text-xs text-muted-foreground">{visibleDisabledHint}</p> : null}
@@ -551,8 +577,8 @@ export function WorkspaceRuntimeControls({
       </div>
 
       <CommandSection
-        title="Services"
-        description="Long-running commands that Paperclip can supervise for this workspace."
+        title={t("loc.g51.services")}
+        description={t("loc.g51.servicesDescription")}
         items={sections.services}
         emptyMessage={serviceEmptyMessage}
         disabledHint={visibleDisabledHint}
@@ -563,8 +589,8 @@ export function WorkspaceRuntimeControls({
       />
 
       <CommandSection
-        title="Jobs"
-        description="One-shot commands that run now and exit when they finish."
+        title={t("loc.g51.jobs")}
+        description={t("loc.g51.jobsDescription")}
         items={sections.jobs}
         emptyMessage={jobEmptyMessage}
         isPending={isPending}
@@ -575,8 +601,8 @@ export function WorkspaceRuntimeControls({
 
       {sections.otherServices.length > 0 ? (
         <CommandSection
-          title="Untracked services"
-          description="Running services that no longer match the current workspace command config."
+          title={t("loc.g51.untrackedServices")}
+          description={t("loc.g51.untrackedServicesDescription")}
           items={sections.otherServices}
           emptyMessage=""
           isPending={isPending}

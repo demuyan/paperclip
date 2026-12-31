@@ -10,6 +10,7 @@ import { loadStructuredDraft, saveStructuredDraft } from "../lib/composer-draft"
 
 type StoredInlineDraft = { version: 1; draft: string; base: string };
 import { FoldCurtain } from "./FoldCurtain";
+import { t } from "@/i18n";
 
 interface InlineEditorProps {
   value: string;
@@ -85,7 +86,7 @@ function OwnedInlineEditor({
   onSave,
   as: Tag = "span",
   className,
-  placeholder = "Click to edit...",
+  placeholder = t("loc.g18.clickToEditPlaceholder"),
   multiline = false,
   fitContent = false,
   nullable = false,
@@ -159,7 +160,7 @@ function OwnedInlineEditor({
         const current = await readCurrent();
         alreadySaved = current.trim() === next;
         if (!alreadySaved && current !== restored.base) {
-          throw new ApiError("This changed since you loaded it. Your draft is kept for review.", 409, {});
+          throw new ApiError(t("loc.g18.draftChangedConflict"), 409, {});
         }
       },
       save: async () => {
@@ -513,9 +514,9 @@ function OwnedInlineEditor({
             )}
             role={autosaveState === "error" ? "alert" : "status"}
           >
-            {autosave.label ?? "Idle"}
+            {autosave.label ?? t("loc.g18.idle")}
           </span>
-          {autosaveState === "stalled" ? <button type="button" className="ml-2 text-xs text-foreground underline" onClick={autosave.resendNow}>Retry saving</button> : null}
+          {autosaveState === "stalled" ? <button type="button" className="ml-2 text-xs text-foreground underline" onClick={autosave.resendNow}>{t("loc.g18.retrySaving")}</button> : null}
         </div>
       </div>
     );
@@ -578,7 +579,7 @@ function OwnedInlineEditor({
     >
       {value || placeholder}
     </DisplayTag>
-    {autosaveState === "stalled" ? <button type="button" className="text-xs text-foreground underline" onClick={autosave.resendNow}>Retry saving</button> : null}
+    {autosaveState === "stalled" ? <button type="button" className="text-xs text-foreground underline" onClick={autosave.resendNow}>{t("loc.g18.retrySaving")}</button> : null}
     </>
   );
 }

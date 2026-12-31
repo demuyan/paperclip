@@ -24,14 +24,15 @@ import { InlineBanner } from "@/components/InlineBanner";
 import { Button } from "@/components/ui/button";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
 import { GoogleWorkspaceServiceFields } from "./GoogleWorkspaceServices";
+import { t } from "@/i18n";
 
 /** Suggested checklist steps for the external setup agent; it may adjust them as it works. */
 export const GOOGLE_OAUTH_AGENT_SETUP_STEPS: AgentSetupStep[] = [
-  { key: "check-project", title: "Check Google Cloud account and project" },
-  { key: "enable-apis", title: "Enable required Google Cloud and MCP APIs" },
-  { key: "consent-screen", title: "Configure OAuth consent screen and scopes" },
-  { key: "create-client", title: "Create Web OAuth 2.0 client" },
-  { key: "send-credentials", title: "Send OAuth client to Paperclip" },
+  { key: "check-project", get title() { return t("loc.g55.googleStepCheckProject"); } },
+  { key: "enable-apis", get title() { return t("loc.g55.googleStepEnableApis"); } },
+  { key: "consent-screen", get title() { return t("loc.g55.googleStepConsentScreen"); } },
+  { key: "create-client", get title() { return t("loc.g55.googleStepCreateClient"); } },
+  { key: "send-credentials", get title() { return t("loc.g55.googleStepSendCredentials"); } },
 ];
 
 export interface GoogleOAuthAgentSetupPromptInput {
@@ -248,7 +249,7 @@ export function GoogleOAuthAgentSetup({
             retryTimer = setTimeout(() => attemptLoad(attempt + 1), 250 * (attempt + 1));
             return;
           }
-          setAgentClientError("Paperclip received your agent's OAuth client, but couldn't load it.");
+          setAgentClientError(t("loc.g55.googleOAuthClientLoadFailed"));
           setAdvancedOpen(true);
         },
       );
@@ -283,7 +284,7 @@ export function GoogleOAuthAgentSetup({
 
       {workspaceServices && onWorkspaceServicesChange ? (
         <div className="space-y-2" data-testid="google-workspace-inline-services">
-          <div className="text-sm font-medium text-foreground">Choose Google services</div>
+          <div className="text-sm font-medium text-foreground">{t("loc.g55.chooseGoogleServices")}</div>
           <div className="rounded-lg border border-border px-4">
             <GoogleWorkspaceServiceFields
               value={workspaceServices}
@@ -292,7 +293,7 @@ export function GoogleOAuthAgentSetup({
           </div>
           {noWorkspaceServicesSelected ? (
             <p role="status" className="text-xs text-muted-foreground">
-              Select at least one service to continue.
+              {t("loc.g55.selectAtLeastOneService")}
             </p>
           ) : null}
         </div>
@@ -300,18 +301,19 @@ export function GoogleOAuthAgentSetup({
 
       <div className="space-y-3">
         <p className="text-sm text-muted-foreground">
-          <span className="text-foreground">Have your agent set up a Google OAuth client for {entry.name}.</span>{" "}
-          Paste this prompt into an agent such as Claude Code, Codex, or ChatGPT.
+          <span className="text-foreground">{t("loc.g55.googleAgentSetupHeading", { name: entry.name })}</span>{" "}
+          {t("loc.g55.googlePastePromptIntoAgent")}
+          {" "}
           {agentProgress.handoff
-            ? " It will enable the required APIs, report live progress here, and send the OAuth client back to Paperclip automatically."
-            : " It will help enable the required APIs, register Paperclip’s callback URL, and give you a Client ID and Client secret to paste under Advanced."}
+            ? t("loc.g55.googleAgentHandoffIntro")
+            : t("loc.g55.googleAgentManualIntro")}
         </p>
 
         {agentProgress.error ? (
-          <InlineBanner tone="warning" title="Live progress isn’t available">
-            {agentProgress.error} The prompt still works; your agent just won’t show its steps here.{" "}
+          <InlineBanner tone="warning" title={t("loc.g55.liveProgressUnavailable")}>
+            {agentProgress.error} {t("loc.g55.googlePromptStillWorks")}{" "}
             <Button type="button" variant="outline" size="sm" className="ml-1" onClick={agentProgress.renew}>
-              Try again
+              {t("common.retry")}
             </Button>
           </InlineBanner>
         ) : null}
@@ -319,18 +321,18 @@ export function GoogleOAuthAgentSetup({
         {promptReady ? (
           <AgentSetupPrompt
             prompt={prompt}
-            label="Set it up with your agent"
-            title={`Set up ${entry.name} with your agent`}
+            label={t("loc.g55.setItUpWithYourAgent")}
+            title={t("loc.g55.setUpWithAgentTitle", { name: entry.name })}
             description={
               agentProgress.handoff
-                ? `Paste this into your agent to set up a Google OAuth client for ${entry.name}. It includes a short-lived link for this setup, so don’t share it.`
-                : `Paste this into your agent to set up a Google OAuth client for ${entry.name}, then paste the Client ID and Client secret under Advanced.`
+                ? t("loc.g55.googleSetupPromptDescriptionHandoff", { name: entry.name })
+                : t("loc.g55.googleSetupPromptDescriptionManual", { name: entry.name })
             }
             side="bottom"
           />
         ) : (
           <p className="flex items-center gap-2 text-sm text-muted-foreground">
-            <Loader2 className="h-4 w-4 animate-spin" /> Preparing the prompt…
+            <Loader2 className="h-4 w-4 animate-spin" /> {t("loc.g55.googlePreparingPrompt")}
           </p>
         )}
 
@@ -347,7 +349,7 @@ export function GoogleOAuthAgentSetup({
 
         {agentClientReady ? (
           <p role="status" className="text-sm text-foreground" data-testid="agent-oauth-client-ready">
-            Your agent configured the Google OAuth client. Click Continue to sign in.
+            {t("loc.g55.googleClientReady")}
           </p>
         ) : null}
 
@@ -361,11 +363,11 @@ export function GoogleOAuthAgentSetup({
                 size="sm"
                 onClick={() => setAgentClientRetryNonce((count) => count + 1)}
               >
-                Try again
+                {t("common.retry")}
               </Button>
             }
           >
-            {agentClientError} Try again, or paste the Client ID and Client secret under Advanced.
+            {agentClientError} {t("loc.g55.tryAgainOrPasteAdvanced")}
           </InlineBanner>
         ) : null}
       </div>
@@ -373,7 +375,7 @@ export function GoogleOAuthAgentSetup({
       <Collapsible open={advancedOpen} onOpenChange={setAdvancedOpen}>
         <CollapsibleTrigger className="group flex items-center gap-1 text-sm font-medium text-muted-foreground hover:text-foreground">
           <ChevronRight className="h-4 w-4 transition-transform group-data-[state=open]:rotate-90" />
-          Advanced
+          {t("loc.g55.advanced")}
         </CollapsibleTrigger>
         <CollapsibleContent className="mt-3">
           {manualFields}

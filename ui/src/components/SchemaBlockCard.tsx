@@ -40,6 +40,7 @@ import {
   type ParsedFencedSchemaBlock,
 } from "../lib/schema-block-utils";
 import { cn } from "../lib/utils";
+import { t } from "@/i18n";
 
 export {
   EMPTY_SCHEMA_BLOCKS,
@@ -82,35 +83,35 @@ function severityPresentation(rawSeverity: string | null) {
   switch (normalized) {
     case "critical":
       return {
-        label: "critical",
+        get label() { return t("loc.g39.severityCritical"); },
         badgeClass: "border-destructive/40 bg-destructive/15 text-destructive",
         statusVar: null as string | null,
         Icon: ShieldAlert,
       };
     case "high":
       return {
-        label: "high",
+        get label() { return t("loc.g39.severityHigh"); },
         badgeClass: "status-chip",
         statusVar: "--status-task-blocked",
         Icon: AlertTriangle,
       };
     case "medium":
       return {
-        label: "medium",
+        get label() { return t("loc.g39.severityMedium"); },
         badgeClass: "status-chip",
         statusVar: "--status-task-todo",
         Icon: AlertTriangle,
       };
     case "low":
       return {
-        label: "low",
+        get label() { return t("loc.g39.severityLow"); },
         badgeClass: "status-chip",
         statusVar: "--status-task-in_progress",
         Icon: Info,
       };
     default:
       return {
-        label: normalized || "info",
+        label: normalized ? normalized : t("loc.g39.severityInfo"),
         badgeClass: "border-border bg-muted text-muted-foreground",
         statusVar: null as string | null,
         Icon: Info,
@@ -121,7 +122,7 @@ function severityPresentation(rawSeverity: string | null) {
 function FindingCardBody({ data }: { data: Record<string, unknown> }) {
   const severity = severityPresentation(asNonEmptyString(data.severity));
   const SeverityIcon = severity.Icon;
-  const title = asNonEmptyString(data.title) ?? asNonEmptyString(data.summary) ?? "Untitled finding";
+  const title = asNonEmptyString(data.title) ?? asNonEmptyString(data.summary) ?? t("loc.g39.untitledFinding");
   const summary = asNonEmptyString(data.title) ? asNonEmptyString(data.summary) : null;
   const details = asNonEmptyString(data.details);
   const recommendation = asNonEmptyString(data.recommendation) ?? asNonEmptyString(data.remediation);
@@ -173,7 +174,7 @@ function FindingCardBody({ data }: { data: Record<string, unknown> }) {
 
       {recommendation ? (
         <div className="rounded-sm border-l-2 border-border bg-muted/40 px-2.5 py-1.5 text-xs">
-          <span className="font-medium text-foreground">Recommendation: </span>
+          <span className="font-medium text-foreground">{t("loc.g39.recommendation")} </span>
           <span className="text-muted-foreground">{recommendation}</span>
         </div>
       ) : null}
@@ -246,7 +247,7 @@ function TestReportCardBody({ data }: { data: Record<string, unknown> }) {
             ) : (
               <XCircle className="h-3 w-3 shrink-0" aria-hidden="true" />
             )}
-            {isPassed ? "Passed" : "Failed"}
+            {isPassed ? t("loc.g39.passed") : t("loc.g39.failed")}
           </Badge>
           {command ? (
             <span className="truncate rounded-sm border border-border bg-muted/40 px-1.5 py-0.5 font-mono text-xs text-muted-foreground">
@@ -265,13 +266,13 @@ function TestReportCardBody({ data }: { data: Record<string, unknown> }) {
       {passedCount !== null || failedCount !== null || skippedCount !== null || computedTotal !== null ? (
         <div className="grid grid-cols-2 gap-1.5 sm:grid-cols-4">
           <div className="rounded-sm border border-border bg-muted/30 px-2.5 py-1.5">
-            <div className="text-xs text-muted-foreground">Passed</div>
+            <div className="text-xs text-muted-foreground">{t("loc.g39.passed")}</div>
             <div className="font-mono text-sm font-semibold text-(--diff-add-fg)">
               {passedCount ?? 0}
             </div>
           </div>
           <div className="rounded-sm border border-border bg-muted/30 px-2.5 py-1.5">
-            <div className="text-xs text-muted-foreground">Failed</div>
+            <div className="text-xs text-muted-foreground">{t("loc.g39.failed")}</div>
             <div
               className={cn(
                 "font-mono text-sm font-semibold",
@@ -282,13 +283,13 @@ function TestReportCardBody({ data }: { data: Record<string, unknown> }) {
             </div>
           </div>
           <div className="rounded-sm border border-border bg-muted/30 px-2.5 py-1.5">
-            <div className="text-xs text-muted-foreground">Skipped</div>
+            <div className="text-xs text-muted-foreground">{t("loc.g39.skipped")}</div>
             <div className="font-mono text-sm font-semibold text-muted-foreground">
               {skippedCount ?? 0}
             </div>
           </div>
           <div className="rounded-sm border border-border bg-muted/30 px-2.5 py-1.5">
-            <div className="text-xs text-muted-foreground">Total</div>
+            <div className="text-xs text-muted-foreground">{t("loc.g39.total")}</div>
             <div className="font-mono text-sm font-semibold text-foreground">
               {computedTotal ?? 0}
             </div>
@@ -301,7 +302,7 @@ function TestReportCardBody({ data }: { data: Record<string, unknown> }) {
       {failures.length > 0 ? (
         <div className="space-y-1.5 rounded-sm border border-destructive/30 bg-destructive/5 p-2">
           <div className="text-xs font-medium text-destructive">
-            Failing tests ({failures.length})
+            {t("loc.g39.failingTests", { count: failures.length })}
           </div>
           <ul className="space-y-1">
             {failures.map((failure, idx) => (
@@ -320,7 +321,7 @@ function TestReportCardBody({ data }: { data: Record<string, unknown> }) {
 }
 
 function GitCommitCardBody({ data }: { data: Record<string, unknown> }) {
-  const sha = asNonEmptyString(data.sha) ?? "unknown";
+  const sha = asNonEmptyString(data.sha) ?? t("loc.g39.unknown");
   const shortSha = sha.length > 8 ? sha.slice(0, 7) : sha;
   const branch = asNonEmptyString(data.branch);
   const repo = asNonEmptyString(data.repo);
@@ -361,7 +362,9 @@ function GitCommitCardBody({ data }: { data: Record<string, unknown> }) {
         <div className="flex flex-wrap items-center gap-2 font-mono text-xs text-muted-foreground">
           {filesChanged !== null ? (
             <span>
-              {filesChanged} {filesChanged === 1 ? "file" : "files"} changed
+              {filesChanged === 1
+                ? t("loc.g39.fileChanged", { count: filesChanged })
+                : t("loc.g39.filesChanged", { count: filesChanged })}
             </span>
           ) : null}
           {insertions !== null ? (
@@ -443,7 +446,7 @@ function PullRequestCardBody({ data }: { data: Record<string, unknown> }) {
             rel="noopener noreferrer"
             className="inline-flex items-center gap-1 font-mono text-xs text-primary hover:underline"
           >
-            Open PR
+            {t("loc.g39.openPr")}
             <ExternalLink className="h-3 w-3 shrink-0" aria-hidden="true" />
           </a>
         ) : null}
@@ -509,7 +512,7 @@ function CustomValueView({ value, depth = 0 }: { value: unknown; depth?: number 
   }
 
   if (depth >= 3) {
-    let serialized = "[Complex value]";
+    let serialized = t("loc.g39.complexValue");
     try {
       serialized = JSON.stringify(value);
     } catch {
@@ -666,7 +669,7 @@ export const SchemaBlockCard = memo(function SchemaBlockCard({
         <div className="flex items-center gap-1">
           <div
             role="group"
-            aria-label={`View mode for ${schemaRefLabel}`}
+            aria-label={t("loc.g39.viewModeFor", { schema: schemaRefLabel })}
             className="inline-flex items-center rounded-sm border border-border bg-background p-0.5"
           >
             <button
@@ -680,7 +683,7 @@ export const SchemaBlockCard = memo(function SchemaBlockCard({
                   : "text-muted-foreground hover:text-foreground",
               )}
             >
-              Structured
+              {t("loc.g39.structured")}
             </button>
             <button
               type="button"
@@ -700,8 +703,8 @@ export const SchemaBlockCard = memo(function SchemaBlockCard({
             <button
               type="button"
               onClick={() => void handleCopyJson()}
-              aria-label={`Copy ${schemaRefLabel} JSON`}
-              title={copied ? "Copied" : "Copy JSON"}
+              aria-label={t("loc.g39.copySchemaJson", { schema: schemaRefLabel })}
+              title={copied ? t("loc.g39.copied") : t("loc.g39.copyJson")}
               className="inline-flex items-center gap-1 rounded-sm border border-border bg-background px-1.5 py-0.5 text-xs text-muted-foreground transition-colors hover:bg-accent/50 hover:text-foreground"
             >
               {copied ? (

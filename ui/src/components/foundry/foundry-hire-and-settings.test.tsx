@@ -174,7 +174,7 @@ describe("Microsoft Foundry Layer 2 UI — Hire flow and honest settings surface
     }
 
     const dialogText = document.body.textContent ?? "";
-    expect(dialogText).toContain("Hire from Microsoft Foundry");
+    expect(dialogText).toContain("Microsoft Foundry から雇用");
     expect(dialogText).toContain("Incident Triage Bot");
     expect(dialogText).toContain("v4");
 
@@ -190,7 +190,7 @@ describe("Microsoft Foundry Layer 2 UI — Hire flow and honest settings surface
 
     // Click 2: hire agent
     const hireButton = Array.from(document.body.querySelectorAll("button")).find(
-      (btn) => btn.textContent?.trim() === "Hire agent",
+      (btn) => btn.textContent?.trim() === "エージェントを雇用",
     );
     expect(hireButton).toBeDefined();
     expect(hireButton!.disabled).toBe(false);
@@ -245,12 +245,12 @@ describe("Microsoft Foundry Layer 2 UI — Hire flow and honest settings surface
       );
     });
 
-    expect(container.textContent).toContain("Microsoft Foundry Hosted Agent");
+    expect(container.textContent).toContain("Microsoft Foundry ホストエージェント");
     expect(container.textContent).toContain("triage-bot");
     expect(container.textContent).toContain("v4");
     const portalLink = container.querySelector<HTMLAnchorElement>('a[target="_blank"]');
     expect(portalLink?.href).toBe("https://ai.azure.com/foundryProject/demo-proj/agents/triage-bot");
-    expect(portalLink?.textContent).toContain("Open in Microsoft Foundry");
+    expect(portalLink?.textContent).toContain("Microsoft Foundry で開く");
 
     await act(async () => {
       root.unmount();
@@ -274,8 +274,8 @@ describe("Microsoft Foundry Layer 2 UI — Hire flow and honest settings surface
     });
 
     expect(container.querySelector('[data-testid="foundry-skills-notice"]')).not.toBeNull();
-    expect(container.textContent).toContain("Skills are managed inside Microsoft Foundry");
-    expect(container.textContent).toContain("Open in Microsoft Foundry");
+    expect(container.textContent).toContain("スキルは Microsoft Foundry 内で管理されます");
+    expect(container.textContent).toContain("Microsoft Foundry で開く");
     // Inert Paperclip Skills controls must NOT render
     expect(container.querySelector('input[placeholder="Search skills"]')).toBeNull();
     expect(container.textContent).not.toContain("Pinned (always-on)");
@@ -360,10 +360,10 @@ describe("Microsoft Foundry Layer 2 UI — Hire flow and honest settings surface
       );
     });
     expect(container.textContent).toContain(
-      "Paperclip MCP tools require the Responses protocol.",
+      "Paperclip MCP ツールには Responses プロトコルが必要です。",
     );
     const mcpToggle = container.querySelector<HTMLButtonElement>(
-      '[aria-label="Paperclip MCP Tools"]',
+      '[aria-label="Paperclip MCP ツール"]',
     );
     expect(mcpToggle).not.toBeNull();
     expect(mcpToggle?.disabled).toBe(true);
@@ -413,7 +413,7 @@ describe("Microsoft Foundry Layer 2 UI — Hire flow and honest settings surface
 
     const foundryBtn = await vi.waitFor(() => {
       const btn = Array.from(document.body.querySelectorAll("button")).find(
-        (candidate) => candidate.textContent?.trim() === "Hire from Microsoft Foundry",
+        (candidate) => candidate.textContent?.trim() === t("newAgent.basics.hireFoundry"),
       );
       expect(btn).toBeDefined();
       return btn!;
@@ -468,8 +468,8 @@ describe("Microsoft Foundry Layer 2 UI — Hire flow and honest settings surface
 
     const panel = container.querySelector('[data-testid="foundry-hired-agent-panel"]');
     expect(panel).not.toBeNull();
-    expect(container.textContent).toContain("Microsoft Foundry Hosted Agent");
-    expect(container.textContent).toContain("Open in Microsoft Foundry");
+    expect(container.textContent).toContain("Microsoft Foundry ホストエージェント");
+    expect(container.textContent).toContain("Microsoft Foundry で開く");
     // Inert Paperclip Model picker and Harness dropdown must NOT render for hired Foundry agents
     expect(container.textContent).not.toContain("モデルを検出");
     expect(container.querySelector('[data-testid="model-dropdown"]')).toBeNull();
@@ -538,7 +538,7 @@ describe("Microsoft Foundry Layer 2 UI — Hire flow and honest settings surface
       await new Promise((r) => setTimeout(r, 25));
     });
 
-    expect(document.body.textContent).toContain("Choose an adapter");
+    expect(document.body.textContent).toContain(t("newAgent.basics.adapterTitle"));
 
     await act(async () => {
       root.unmount();
@@ -594,14 +594,14 @@ describe("Microsoft Foundry Layer 2 UI — Hire flow and honest settings surface
 
     await vi.waitFor(() => {
       expect(getExpSpy).toHaveBeenCalled();
-      expect(document.body.textContent).toContain("Meet your next agent");
+      expect(document.body.textContent).toContain(t("newAgent.basics.meetTitle"));
     });
     expect(document.body.textContent).not.toContain(t("setupFlow.onboarding.useFoundry"));
     expect(document.body.textContent).toContain(
       t("setupFlow.onboarding.useBedrockGateway"),
     );
     expect(document.body.textContent).not.toContain(
-      "Hire from Microsoft Foundry",
+      t("newAgent.basics.hireFoundry"),
     );
 
     getExpSpy.mockResolvedValue({ enableAzureFoundry: true } as never);
@@ -617,7 +617,7 @@ describe("Microsoft Foundry Layer 2 UI — Hire flow and honest settings surface
         t("setupFlow.onboarding.useFoundryBedrockGateway"),
       );
       expect(document.body.textContent).toContain(
-        "Hire from Microsoft Foundry",
+        "Microsoft Foundry から雇用",
       );
     });
 

@@ -1,6 +1,7 @@
 import { uiStyle } from "@/lib/ui-refresh";
 import { Sparkles } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { t } from "@/i18n";
 
 export interface SourceResolvedFoldBadgeProps {
   className?: string;
@@ -11,7 +12,7 @@ export interface SourceResolvedFoldBadgeProps {
 
 export function SourceResolvedFoldBadge({
   className,
-  title = "System folded this run as a source-resolved false positive.",
+  title = t("loc.g43.foldBadgeDefaultTitle"),
   showIcon = true,
 }: SourceResolvedFoldBadgeProps) {
   return (
@@ -22,10 +23,10 @@ export function SourceResolvedFoldBadge({
         className,
       )}
       title={title}
-      aria-label="Source-resolved watchdog fold"
+      aria-label={t("loc.g43.sourceResolvedWatchdogFold")}
     >
       {showIcon ? <Sparkles className={uiStyle("h-3 w-3 text-emerald-700 dark:text-emerald-300", "h-3 w-3 text-success")} aria-hidden /> : null}
-      Source-resolved
+      {t("loc.g43.sourceResolved")}
     </span>
   );
 }

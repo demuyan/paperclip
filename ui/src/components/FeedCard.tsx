@@ -1,4 +1,5 @@
 import { uiStyle } from "@/lib/ui-refresh";
+import { t } from "@/i18n";
 import { AgentAvatar } from "@/components/AgentAvatar";
 import { Link } from "@/lib/router";
 import { timeAgo } from "../lib/timeAgo";
@@ -44,86 +45,98 @@ function formatVerb(
 ): string {
   switch (action) {
     case "issue.created":
-      return "opened";
+      return t("loc.g16.feedCard.opened");
     case "issue.updated": {
       const status = details?.status;
-      if (status === "in_review" && details?.externalConversationState === "waiting") return "moved to idle";
-      if (typeof status === "string") return `moved to ${humanize(status)}`;
+      if (status === "in_review" && details?.externalConversationState === "waiting") return t("loc.g16.feedCard.movedToIdle");
+      if (typeof status === "string") {
+        return t("loc.g16.feedCard.movedTo", {
+          status: t(`status.${status}`, { defaultValue: humanize(status) }),
+        });
+      }
       const priority = details?.priority;
-      if (typeof priority === "string") return `set priority to ${humanize(priority)} on`;
-      return "updated";
+      if (typeof priority === "string") {
+        return t("loc.g16.feedCard.setPriorityOn", {
+          priority: t(`priority.${priority}`, { defaultValue: humanize(priority) }),
+        });
+      }
+      return t("loc.g16.feedCard.updated");
     }
     case "issue.document_created":
-      return "wrote doc on";
+      return t("loc.g16.feedCard.wroteDoc");
     case "issue.document_updated":
-      return "edited doc on";
+      return t("loc.g16.feedCard.editedDoc");
     case "issue.document_deleted":
-      return "deleted doc from";
+      return t("loc.g16.feedCard.deletedDoc");
     case "issue.work_product_created":
-      return "delivered work on";
+      return t("loc.g16.feedCard.deliveredWork");
     case "issue.work_product_updated":
-      return "updated work on";
+      return t("loc.g16.feedCard.updatedWork");
     case "issue.work_product_deleted":
-      return "removed work from";
+      return t("loc.g16.feedCard.removedWork");
     case "issue.checked_out":
-      return "picked up";
+      return t("loc.g16.feedCard.pickedUp");
     case "issue.released":
-      return "released";
+      return t("loc.g16.feedCard.released");
     case "issue.commented":
     case "issue.comment_added":
-      return "commented on";
+      return t("loc.g16.feedCard.commentedOn");
     case "issue.attachment_added":
-      return "attached a file to";
+      return t("loc.g16.feedCard.attachedFile");
     case "issue.attachment_removed":
-      return "removed attachment from";
+      return t("loc.g16.feedCard.removedAttachment");
     case "issue.deleted":
-      return "deleted";
+      return t("loc.g16.feedCard.deleted");
 
     case "approval.created":
-      return context === "pinned" ? "needs approval on" : "requested approval on";
+      return context === "pinned"
+        ? t("loc.g16.feedCard.needsApproval")
+        : t("loc.g16.feedCard.requestedApproval");
     case "approval.approved":
-      return "approved";
+      return t("loc.g16.feedCard.approved");
     case "approval.rejected":
-      return "rejected";
+      return t("loc.g16.feedCard.rejected");
     case "approval.revision_requested":
-      return "requested changes on";
+      return t("loc.g16.feedCard.requestedChanges");
 
     case "agent.created":
-      return context === "pinned" ? "wants to hire" : "hired";
+      return context === "pinned"
+        ? t("loc.g16.feedCard.wantsToHire")
+        : t("loc.g16.feedCard.hired");
     case "agent.paused":
-      return "paused";
+      return t("loc.g16.feedCard.paused");
     case "agent.resumed":
-      return "resumed";
+      return t("loc.g16.feedCard.resumed");
     case "agent.updated":
-      return "updated";
+      return t("loc.g16.feedCard.updated");
     case "agent.terminated":
-      return "terminated";
+      return t("loc.g16.feedCard.terminated");
 
     case "heartbeat.invoked":
-      return "started a run on";
+      return t("loc.g16.feedCard.startedRun");
     case "heartbeat.cancelled":
-      return "cancelled a run on";
+      return t("loc.g16.feedCard.cancelledRun");
 
     case "project.created":
-      return "created project";
+      return t("loc.g16.feedCard.createdProject");
     case "project.updated":
-      return "updated project";
+      return t("loc.g16.feedCard.updatedProject");
     case "project.deleted":
-      return "deleted project";
+      return t("loc.g16.feedCard.deletedProject");
     case "goal.created":
-      return "created goal";
+      return t("loc.g16.feedCard.createdGoal");
     case "goal.updated":
-      return "updated goal";
+      return t("loc.g16.feedCard.updatedGoal");
     case "goal.deleted":
-      return "deleted goal";
+      return t("loc.g16.feedCard.deletedGoal");
     case "company.created":
-      return "created organization";
+      return t("loc.g16.feedCard.createdOrganization");
     case "company.updated":
-      return "updated organization";
+      return t("loc.g16.feedCard.updatedOrganization");
     case "company.archived":
-      return "archived organization";
+      return t("loc.g16.feedCard.archivedOrganization");
     case "company.budget_updated":
-      return "updated organization budget";
+      return t("loc.g16.feedCard.updatedOrgBudget");
 
     default:
       return action.replace(/[._]/g, " ");
@@ -297,10 +310,10 @@ function resolveContent(
   const actorName =
     actor?.name ??
     (event.actorType === "system"
-      ? "System"
+      ? t("loc.g16.feedCard.system")
       : event.actorType === "user"
-        ? userLabels?.get(event.actorId) ?? "User"
-        : event.actorId || "Unknown");
+        ? userLabels?.get(event.actorId) ?? t("loc.g16.feedCard.user")
+        : event.actorId || t("loc.g16.feedCard.unknown"));
 
   const entityTitle = entityTitleMap?.get(`${event.entityType}:${event.entityId}`) ?? null;
 
@@ -355,7 +368,7 @@ function resolveContent(
     if (approvalAgentName) {
       identifier = approvalAgentName;
     } else {
-      identifier = approvalType ? humanize(approvalType) : "approval";
+      identifier = approvalType ? humanize(approvalType) : t("loc.g16.feedCard.approvalFallback");
       identifierMono = false;
     }
     title = entityTitle;
@@ -468,7 +481,7 @@ export function FeedCard({
         )}
       </span>
       {isPinned && (
-        <span className="shrink-0 text-xs text-muted-foreground">Review →</span>
+        <span className="shrink-0 text-xs text-muted-foreground">{t("loc.g16.feedCard.review")}</span>
       )}
       <span data-fc="time" className="shrink-0 text-muted-foreground">
         {timeAgo(event.createdAt)}

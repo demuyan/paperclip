@@ -2,12 +2,13 @@ import type { ReactNode } from "react";
 import type { ProviderFailure } from "@paperclipai/shared";
 import type { BannerTone } from "@/lib/status-colors";
 import { InlineBanner } from "./InlineBanner";
+import { t } from "@/i18n";
 
-const labels: Record<ProviderFailure["category"], string> = {
-  rate_limit: "Rate limit reached", quota_exhausted: "Usage allowance exhausted",
-  authentication: "Sign-in required", permission: "Access denied",
-  model_unavailable: "Model unavailable", invalid_request: "Request rejected",
-  overloaded: "Provider at capacity", timeout: "Provider timed out", unknown: "Provider error",
+const labelKeys: Record<ProviderFailure["category"], string> = {
+  rate_limit: "loc.g31.failureRateLimit", quota_exhausted: "loc.g31.failureQuotaExhausted",
+  authentication: "loc.g31.failureAuthentication", permission: "loc.g31.failurePermission",
+  model_unavailable: "loc.g31.failureModelUnavailable", invalid_request: "loc.g31.failureInvalidRequest",
+  overloaded: "loc.g31.failureOverloaded", timeout: "loc.g31.failureTimeout", unknown: "loc.g31.failureUnknown",
 };
 
 const weekdays = ["sun", "mon", "tue", "wed", "thu", "fri", "sat"];
@@ -58,19 +59,19 @@ export function ProviderFailureNotice({
   children?: ReactNode;
   className?: string;
 }) {
-  const provider = ({ anthropic: "Claude", openai: "OpenAI", antigravity: "Google Antigravity", google: "Google", sandbox: "Sandbox provider" } as Record<string, string>)[failure.provider] ?? failure.provider;
+  const provider = ({ anthropic: "Claude", openai: "OpenAI", antigravity: "Google Antigravity", google: "Google", get sandbox() { return t("loc.g31.sandboxProvider"); } } as Record<string, string>)[failure.provider] ?? failure.provider;
   return (
-    <InlineBanner tone={tone} title={`${provider}: ${labels[failure.category]}`} actions={actions} className={className}>
+    <InlineBanner tone={tone} title={`${provider}: ${t(labelKeys[failure.category])}`} actions={actions} className={className}>
       <div className="flex flex-col gap-2">
         <p className="whitespace-pre-wrap break-words">{localizeResetTime(failure)}</p>
         {!retryingAutomatically ? (
           <p className="text-xs text-muted-foreground">
             {/* Provider codes and HTTP statuses stay in the run's diagnostics, not in front of people. */}
-            {failure.phase === "startup" ? "Failed before work started" : "Failed during work"}
+            {failure.phase === "startup" ? t("loc.g31.failedBeforeWork") : t("loc.g31.failedDuringWork")}
           </p>
         ) : null}
         {!retryingAutomatically && failure.requestId ? (
-          <p className="font-mono text-xs text-muted-foreground">Request: {failure.requestId}</p>
+          <p className="font-mono text-xs text-muted-foreground">{t("loc.g31.requestLabel")} {failure.requestId}</p>
         ) : null}
         {children}
       </div>

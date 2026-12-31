@@ -1,4 +1,5 @@
 import { uiStyle } from "@/lib/ui-refresh";
+import { t } from "@/i18n";
 import {
   forwardRef,
   useCallback,
@@ -33,8 +34,7 @@ import type { EnvironmentVariableDirtyFields } from "./Row";
 
 const DEFAULT_RESERVED_PREFIXES = ["PAPERCLIP_"];
 
-const DEFAULT_HINT =
-  "Set the KEY to the env var name the process expects, for example GH_TOKEN. Choose a secret to resolve a stored value at run start. PAPERCLIP_* variables are injected automatically.";
+const DEFAULT_HINT = t("loc.g16.envEditor.defaultHint");
 
 // Canonical entries for dirty comparison. Must mirror the emit semantics of
 // valueFromRows (trimmed names, incomplete refs dropped, last-writer-wins on
@@ -83,10 +83,10 @@ function normalizedEnvKey(value: Record<string, EnvBinding> | null | undefined):
 const CHANGE_SUMMARY_MAX_NAMES = 3;
 
 function formatChangedNames(names: readonly string[]): string {
-  const safeNames = names.map((name) => (looksLikeCredentialToken(name) ? "[redacted]" : name));
+  const safeNames = names.map((name) => (looksLikeCredentialToken(name) ? t("loc.g16.envEditor.redacted") : name));
   const shown = safeNames.slice(0, CHANGE_SUMMARY_MAX_NAMES).join(", ");
   return safeNames.length > CHANGE_SUMMARY_MAX_NAMES
-    ? `${shown} +${safeNames.length - CHANGE_SUMMARY_MAX_NAMES} more`
+    ? t("loc.g16.envEditor.moreNames", { shown, count: safeNames.length - CHANGE_SUMMARY_MAX_NAMES })
     : shown;
 }
 
@@ -179,7 +179,7 @@ export const EnvironmentVariablesEditor = forwardRef<EnvironmentVariablesEditorH
   onDirtyChange,
   hideDraftActions = false,
   startWithEmptyRow = false,
-  addLabel = "Add variable",
+  addLabel = t("loc.g16.envEditor.addVariable"),
 }: EnvironmentVariablesEditorProps, ref) {
   const toast = useOptionalToastActions();
   const editorRootRef = useRef<HTMLDivElement | null>(null);
@@ -290,9 +290,9 @@ export const EnvironmentVariablesEditor = forwardRef<EnvironmentVariablesEditorH
 
   const changeSummaryText = useMemo(() => {
     const parts: string[] = [];
-    if (changeSummary.added.length > 0) parts.push(`New: ${formatChangedNames(changeSummary.added)}`);
-    if (changeSummary.changed.length > 0) parts.push(`Edited: ${formatChangedNames(changeSummary.changed)}`);
-    if (changeSummary.removed.length > 0) parts.push(`Removed: ${formatChangedNames(changeSummary.removed)}`);
+    if (changeSummary.added.length > 0) parts.push(t("loc.g16.envEditor.summaryNew", { names: formatChangedNames(changeSummary.added) }));
+    if (changeSummary.changed.length > 0) parts.push(t("loc.g16.envEditor.summaryEdited", { names: formatChangedNames(changeSummary.changed) }));
+    if (changeSummary.removed.length > 0) parts.push(t("loc.g16.envEditor.summaryRemoved", { names: formatChangedNames(changeSummary.removed) }));
     return parts.join(" · ");
   }, [changeSummary]);
 
@@ -412,7 +412,12 @@ export const EnvironmentVariablesEditor = forwardRef<EnvironmentVariablesEditorH
       }
     }
     updateDraft(working);
-    toast?.pushToast({ title: `Imported ${pairs.length} variable${pairs.length === 1 ? "" : "s"}`, tone: "success" });
+    toast?.pushToast({
+      title: pairs.length === 1
+        ? t("loc.g16.envEditor.importedOne", { count: pairs.length })
+        : t("loc.g16.envEditor.importedMany", { count: pairs.length }),
+      tone: "success",
+    });
     return true;
   }
 
@@ -480,7 +485,7 @@ export const EnvironmentVariablesEditor = forwardRef<EnvironmentVariablesEditorH
       {attentionCount > 1 ? (
         <p className={`inline-flex items-center gap-1.5 text-(length:--text-micro) font-medium ${uiStyle("text-amber-700 dark:text-amber-400", "text-warning")}`}>
           <AlertCircle className="size-3.5" />
-          {attentionCount} bindings need attention
+          {t("loc.g16.envEditor.bindingsNeedAttention", { count: attentionCount })}
         </p>
       ) : null}
 
@@ -488,8 +493,8 @@ export const EnvironmentVariablesEditor = forwardRef<EnvironmentVariablesEditorH
         <>
           {/* Header (desktop only) */}
           <div className="hidden gap-x-1.5 @[40rem]/env:grid @[40rem]/env:grid-cols-(--gtc-14)">
-            <span className="text-(length:--text-micro) font-medium uppercase tracking-wide text-muted-foreground">Name</span>
-            <span className="text-(length:--text-micro) font-medium uppercase tracking-wide text-muted-foreground">Value</span>
+            <span className="text-(length:--text-micro) font-medium uppercase tracking-wide text-muted-foreground">{t("loc.g16.envEditor.nameColumn")}</span>
+            <span className="text-(length:--text-micro) font-medium uppercase tracking-wide text-muted-foreground">{t("loc.g16.envEditor.valueColumn")}</span>
             <span />
           </div>
 
@@ -525,7 +530,7 @@ export const EnvironmentVariablesEditor = forwardRef<EnvironmentVariablesEditorH
           })}
         </>
       ) : (
-        <p className="text-sm text-muted-foreground">No environment variables</p>
+        <p className="text-sm text-muted-foreground">{t("loc.g16.envEditor.noVariables")}</p>
       )}
 
       {/* Footer bar */}
@@ -544,7 +549,7 @@ export const EnvironmentVariablesEditor = forwardRef<EnvironmentVariablesEditorH
           <div className="flex flex-wrap items-center gap-1.5">
             <span className={`inline-flex items-center gap-1 text-(length:--text-micro) ${uiStyle("text-muted-foreground/70", "text-muted-foreground")}`}>
               <KeyRound className="size-3" />
-              Recently used:
+              {t("loc.g16.envEditor.recentlyUsed")}
             </span>
             {quickBind.map((secret) => (
               <button
@@ -552,7 +557,7 @@ export const EnvironmentVariablesEditor = forwardRef<EnvironmentVariablesEditorH
                 type="button"
                 onClick={() => bindRecentSecret(secret)}
                 className="inline-flex items-center gap-1 rounded-full border border-border px-2 py-0.5 font-mono text-(length:--text-micro) text-muted-foreground transition-colors hover:bg-accent/50 hover:text-foreground"
-                title={`Bind ${secret.name}`}
+                title={t("loc.g16.envEditor.bindSecret", { name: secret.name })}
               >
                 + {secret.name}
               </button>
@@ -570,7 +575,7 @@ export const EnvironmentVariablesEditor = forwardRef<EnvironmentVariablesEditorH
           <div className="flex min-w-0 flex-col gap-0.5">
             <div className="flex items-center gap-2 text-sm font-medium">
               <span className={`size-2 rounded-full ${uiStyle("bg-amber-500", "bg-warning")} shadow-(--shadow-extract-13)`} />
-              <span>Unsaved changes</span>
+              <span>{t("loc.g16.envEditor.unsavedChanges")}</span>
             </div>
             {changeSummaryText ? (
               <p className={`min-w-0 truncate pl-4 text-xs ${uiStyle("text-amber-950/80 dark:text-amber-100/80", "text-warning")}`} title={changeSummaryText}>
@@ -585,7 +590,7 @@ export const EnvironmentVariablesEditor = forwardRef<EnvironmentVariablesEditorH
               className={`inline-flex h-9 items-center gap-1.5 rounded-md border ${uiStyle("border-amber-500/30 bg-background px-3 text-sm font-medium text-foreground transition-colors hover:bg-amber-500/10", "border-warning/30 bg-background px-3 text-sm font-medium text-foreground transition-colors hover:bg-warning/15")} dark:bg-background/80`}
             >
               <RotateCcw className="size-4" />
-              Revert
+              {t("loc.g16.envEditor.revert")}
             </button>
             <button
               type="button"
@@ -594,7 +599,7 @@ export const EnvironmentVariablesEditor = forwardRef<EnvironmentVariablesEditorH
               className="inline-flex h-9 items-center gap-1.5 rounded-md bg-primary px-4 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary/90 disabled:pointer-events-none disabled:opacity-50"
             >
               <Save className="size-4" />
-              Save
+              {t("loc.g16.envEditor.save")}
             </button>
           </div>
         </div>
@@ -604,10 +609,7 @@ export const EnvironmentVariablesEditor = forwardRef<EnvironmentVariablesEditorH
       {rows.some((row) => row.source === "user_secret" && row.userSecretKey) ? (
         <p className={`inline-flex items-start gap-1 text-(length:--text-micro) ${uiStyle("text-muted-foreground/70", "text-muted-foreground")}`}>
           <UserRound className="mt-0.5 size-3 shrink-0" />
-          <span>
-            User secrets resolve from the user responsible for the run. Required bindings fail until that user
-            sets their value under Secrets → My secrets.
-          </span>
+          <span>{t("loc.g16.envEditor.userSecretsHint")}</span>
         </p>
       ) : null}
       </div>

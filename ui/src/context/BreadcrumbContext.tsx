@@ -1,4 +1,5 @@
 import { createContext, useCallback, useContext, useEffect, useState, type ReactNode, type MouseEventHandler } from "react";
+import { t } from "@/i18n";
 
 export interface Breadcrumb {
   label: string;
@@ -143,7 +144,7 @@ export function useOptionalBreadcrumbs() {
 export function useBreadcrumbs() {
   const ctx = useContext(BreadcrumbContext);
   if (!ctx) {
-    throw new Error("useBreadcrumbs must be used within BreadcrumbProvider");
+    throw new Error(t("loc.g52.breadcrumbProviderError"));
   }
   return ctx;
 }

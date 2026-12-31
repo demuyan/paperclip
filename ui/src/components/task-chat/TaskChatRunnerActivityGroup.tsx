@@ -139,7 +139,7 @@ function presentation(item: Activity, active: boolean, taskLabel?: string): Acti
     if (item.blockedReason) {
       return {
         icon: ShieldX,
-        label: "Blocked",
+        get label() { return t("loc.g47.blocked"); },
         target: subject ? (terminal ? `$ ${subject}` : subject) : undefined,
         mono: true,
         running: false,
@@ -161,7 +161,7 @@ function presentation(item: Activity, active: boolean, taskLabel?: string): Acti
     const running = active && Boolean(item.streaming);
     return {
       icon: Brain,
-      label: running ? "Thinking" : "Thought",
+      label: running ? t("loc.g47.thinking") : t("loc.g47.thought"),
       target:
         latestReasoningHeadline(item.lines.join("\n")) ??
         item.lines
@@ -197,7 +197,10 @@ function presentation(item: Activity, active: boolean, taskLabel?: string): Acti
   const { used, size, inputTokens, outputTokens, costUsd } = item.usage;
   const usage = [
     size > 0
-      ? `${used.toLocaleString()}/${size.toLocaleString()} ctx`
+      ? t("loc.g47.usageContextCompact", {
+          used: used.toLocaleString(),
+          size: size.toLocaleString(),
+        })
       : undefined,
     inputTokens != null || outputTokens != null
       ? `↑${(inputTokens ?? 0).toLocaleString()} ↓${(outputTokens ?? 0).toLocaleString()}`
@@ -208,7 +211,7 @@ function presentation(item: Activity, active: boolean, taskLabel?: string): Acti
     .join(" · ");
   return {
     icon: Gauge,
-    label: item.label ?? "Token usage",
+    label: item.label ?? t("loc.g47.tokenUsage"),
     target: usage || item.detail,
     mono: false,
     running: false,
@@ -319,7 +322,7 @@ function ActivityRowContent({
               )}
               data-tool-exit-code={exitCode}
             >
-              exit {exitCode}
+              {t("loc.g47.exitCode", { code: exitCode })}
             </span>
           ) : null}
           {durationMs != null ? (
@@ -430,13 +433,26 @@ function ActivityDetailsBody({ item }: { item: Activity }) {
       {item.target ? (
         <p className="break-all font-mono">{item.target}</p>
       ) : null}
-      {item.blockedReason ? <p className="text-destructive">Blocked: {item.blockedReason}</p> : null}
+      {item.blockedReason ? (
+        <p className="text-destructive">
+          {t("loc.g47.blockedWithReason", { reason: item.blockedReason })}
+        </p>
+      ) : null}
       {item.detail ? (
         <pre className={cn("whitespace-pre-wrap break-words font-mono", ANALYTICS_MASK_CLASS)}>
           {item.detail}
         </pre>
       ) : null}
-      {item.decision ? <p>Permission {item.decision}</p> : null}
+      {item.decision ? (
+        <p>
+          {t("loc.g47.permissionDecision", {
+            decision:
+              item.decision === "allowed"
+                ? t("loc.g47.decisionAllowed")
+                : t("loc.g47.decisionRejected"),
+          })}
+        </p>
+      ) : null}
       {item.diff ? (
         <p className="break-all font-mono">
           {item.diff.path} · +{item.diff.added} −{item.diff.removed}
@@ -574,7 +590,9 @@ function ReadRunActivity({ items }: { items: ToolActivity[] }) {
             <BookOpen className="size-3.5" aria-hidden="true" />
           </span>
           <span className="flex min-w-0 flex-1 items-center gap-2 overflow-hidden whitespace-nowrap">
-            <span className="shrink-0 text-xs">Read {items.length} files</span>
+            <span className="shrink-0 text-xs">
+              {t("loc.g47.readFilesCount", { count: items.length })}
+            </span>
             <span className="truncate font-mono text-xs text-muted-foreground">{readRunPreview(items)}</span>
           </span>
         </span>
@@ -670,7 +688,10 @@ export function TaskChatRunnerActivityGroup({
   const latest = activities.at(-1);
   const summary = completedActivitySummary(activities);
   const SummaryIcon = summary.icon;
-  const countLabel = `${activities.length} ${activities.length === 1 ? "activity" : "activities"}`;
+  const countLabel =
+    activities.length === 1
+      ? t("loc.g47.activityCountOne", { count: activities.length })
+      : t("loc.g47.activityCountMany", { count: activities.length });
   const editTotals = activities.reduce(
     (sum, activity) =>
       activity.kind === "tool" && activity.diff
@@ -697,7 +718,19 @@ export function TaskChatRunnerActivityGroup({
             controls={historyId}
             testId="task-chat-activity-phase-toggle"
             onToggle={() => setExpanded(!expanded)}
-            label={`${expanded ? "Collapse" : "Expand"} ${item.active ? countLabel : `${summary.fullLabel.toLowerCase()} (${countLabel})`}`}
+            label={
+              expanded
+                ? t("loc.g47.collapseLabel", {
+                    label: item.active
+                      ? countLabel
+                      : `${summary.fullLabel.toLowerCase()} (${countLabel})`,
+                  })
+                : t("loc.g47.expandLabel", {
+                    label: item.active
+                      ? countLabel
+                      : `${summary.fullLabel.toLowerCase()} (${countLabel})`,
+                  })
+            }
           >
             {!item.active ? (
               <CompletedActivityLabel icon={SummaryIcon} label={summary.label} title={summary.fullLabel} />

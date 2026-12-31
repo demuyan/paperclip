@@ -10,6 +10,7 @@ import {
 import { Loader2, MessageSquare } from "lucide-react";
 import { describeError } from "@/api/errors";
 import { responsibilitiesApi } from "@/api/responsibilities";
+import { t } from "@/i18n";
 import { Button } from "@/components/ui/button";
 import { queryKeys } from "@/lib/queryKeys";
 import { describeReadingAge } from "@/lib/responsibilities";
@@ -45,11 +46,11 @@ export function describeStatusAuthor(
   ownerUserId: string,
 ): string {
   const who = current.agentId
-    ? agentsById.get(current.agentId)?.name ?? "an agent"
+    ? agentsById.get(current.agentId)?.name ?? t("loc.g36.anAgentLower")
     : current.userId
-      ? current.userId === ownerUserId ? "the owner" : "a teammate"
-      : "an agent no longer here";
-  return `Written by ${who} · ${describeReadingAge(current.writtenAt, now)}`;
+      ? current.userId === ownerUserId ? t("loc.g36.theOwner") : t("loc.g36.aTeammate")
+      : t("loc.g36.agentNoLongerHere");
+  return t("loc.g36.writtenBy", { who, age: describeReadingAge(current.writtenAt, now) });
 }
 
 /**
@@ -92,7 +93,7 @@ export function ResponsibilityStatusBlock({
   if (!current) return <div className={cn("flex flex-col gap-1.5", className)}>{derived}</div>;
 
   const reporterId = report.data?.reporterAgentId ?? current.agentId;
-  const reporterName = reporterId ? agentsById.get(reporterId)?.name ?? "the agent" : null;
+  const reporterName = reporterId ? agentsById.get(reporterId)?.name ?? t("loc.g36.theAgent") : null;
   const requested = report.data?.updateRequested ?? false;
   return (
     <div className={cn("flex flex-col gap-3", className)}>
@@ -103,7 +104,7 @@ export function ResponsibilityStatusBlock({
         <p className="text-sm text-foreground" data-agent-status-message="">{current.message}</p>
         <p className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-muted-foreground">
           <span>{describeStatusAuthor(current, agentsById, now, responsibility.ownerUserId)}</span>
-          {current.outOfDate ? <StaleFlag label="Out of date" /> : null}
+          {current.outOfDate ? <StaleFlag label={t("loc.g36.outOfDate")} /> : null}
         </p>
         {editable && reporterName ? (
           <div className="flex flex-wrap items-center gap-2">
@@ -117,16 +118,16 @@ export function ResponsibilityStatusBlock({
               data-ask-for-update=""
             >
               {ask.isPending ? <Loader2 aria-hidden="true" className="animate-spin" /> : <MessageSquare aria-hidden="true" />}
-              {requested ? `Asked ${reporterName} for an update` : `Ask ${reporterName} for an update`}
+              {requested ? t("loc.g36.askedForUpdate", { name: reporterName }) : t("loc.g36.askForUpdate", { name: reporterName })}
             </Button>
             {ask.error ? (
-              <p role="alert" className="text-xs text-destructive">Couldn’t ask. {describeError(ask.error).body}</p>
+              <p role="alert" className="text-xs text-destructive">{t("loc.g36.couldNotAsk")} {describeError(ask.error).body}</p>
             ) : null}
           </div>
         ) : null}
       </div>
       <div className="flex flex-col gap-1.5 border-t border-border pt-3" data-derived-status="">
-        <span className="text-xs text-muted-foreground">From the number</span>
+        <span className="text-xs text-muted-foreground">{t("loc.g36.fromTheNumber")}</span>
         {derived}
       </div>
     </div>

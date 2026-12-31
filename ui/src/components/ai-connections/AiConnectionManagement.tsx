@@ -1,4 +1,5 @@
 import { Button } from "@/components/ui/button";
+import { t } from "@/i18n";
 
 export function AiConnectionLegacyNotice({
   onAdopt,
@@ -10,15 +11,14 @@ export function AiConnectionLegacyNotice({
   return (
     <div className="flex flex-col gap-3 rounded-lg border border-border p-4">
       <h3 className="text-sm font-semibold">
-        Existing authentication — not managed by Connections
+        {t("loc.g06.legacy.title")}
       </h3>
       <p className="text-sm text-muted-foreground">
-        This agent keeps its current authentication until you choose a managed
-        connection and save.
+        {t("loc.g06.legacy.description")}
       </p>
       {!readOnly && (
         <Button variant="outline" className="self-start" onClick={onAdopt}>
-          Choose a managed connection
+          {t("loc.g06.legacy.chooseManaged")}
         </Button>
       )}
     </div>

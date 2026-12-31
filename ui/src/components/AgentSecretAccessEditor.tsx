@@ -1,4 +1,5 @@
 import { uiStyle } from "@/lib/ui-refresh";
+import { t } from "@/i18n";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { KeyRound, Plus, ServerCog, Trash2, Variable } from "lucide-react";
 import type {
@@ -191,7 +192,7 @@ function DeliveryBadge({ mode }: { mode: "env" | "api" }) {
         variant="outline"
         className={`h-5 gap-1 px-1.5 text-(length:--text-nano) font-normal ${uiStyle("border-sky-500/30 bg-sky-500/10 text-sky-700 dark:text-sky-300", "border-info/30 bg-info-surface text-info")}`}
       >
-        <Variable className="size-3" /> Env var
+        <Variable className="size-3" /> {t("loc.g05.agentSecret.envVar")}
       </Badge>
     );
   }
@@ -200,7 +201,7 @@ function DeliveryBadge({ mode }: { mode: "env" | "api" }) {
       variant="outline"
       className="h-5 gap-1 px-1.5 text-(length:--text-nano) font-normal border-violet-500/30 bg-violet-500/10 text-violet-700 dark:text-violet-300"
     >
-      <ServerCog className="size-3" /> API access
+      <ServerCog className="size-3" /> {t("loc.g05.agentSecret.apiAccess")}
     </Badge>
   );
 }
@@ -374,20 +375,19 @@ export function AgentSecretAccessEditor({
                       className="ml-auto inline-flex items-center gap-1 rounded-md border border-border bg-background px-2 py-0.5 text-(length:--text-micro) font-medium text-foreground transition-colors hover:bg-accent"
                       title={
                         envKeyOccupied
-                          ? `$${suggestedEnvKey} already exists — click to choose a new name or confirm replacement`
-                          : `Bind as $${suggestedEnvKey} under Environment variables`
+                          ? t("loc.g05.agentSecret.envConflictTitle", { envKey: suggestedEnvKey })
+                          : t("loc.g05.agentSecret.bindAsTitle", { envKey: suggestedEnvKey })
                       }
                     >
                       <Variable className="size-3" />
-                      Also bind as env var
+                      {t("loc.g05.agentSecret.alsoBindAsEnvVar")}
                     </button>
                   ) : null}
                 </div>
                 {conflictForRow && onBindAsEnvVar ? (
                   <div className="flex flex-wrap items-center gap-1.5 rounded-md border border-border bg-background px-2 py-1.5 text-(length:--text-micro)">
                     <span className="text-foreground">
-                      <code className="font-mono">${conflictForRow.envKey}</code> already exists under Environment
-                      variables.
+                      <code className="font-mono">${conflictForRow.envKey}</code> {t("loc.g05.agentSecret.envExistsSuffix")}
                     </span>
                     <button
                       type="button"
@@ -401,7 +401,7 @@ export function AgentSecretAccessEditor({
                       }}
                       className="inline-flex items-center rounded-md border border-border bg-muted/40 px-2 py-0.5 font-medium text-foreground transition-colors hover:bg-accent"
                     >
-                      Bind as {conflictForRow.availableEnvKey}
+                      {t("loc.g05.agentSecret.bindAsEnvKey", { envKey: conflictForRow.availableEnvKey })}
                     </button>
                     <button
                       type="button"
@@ -416,14 +416,14 @@ export function AgentSecretAccessEditor({
                       }}
                       className="inline-flex items-center rounded-md border border-destructive/40 bg-destructive/10 px-2 py-0.5 font-medium text-destructive transition-colors hover:bg-destructive/15"
                     >
-                      Replace {conflictForRow.envKey}
+                      {t("loc.g05.agentSecret.replaceEnvKey", { envKey: conflictForRow.envKey })}
                     </button>
                     <button
                       type="button"
                       onClick={() => setPendingEnvConflict(null)}
                       className="ml-auto inline-flex items-center rounded-md px-1.5 py-0.5 text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
                     >
-                      Cancel
+                      {t("common.cancel")}
                     </button>
                   </div>
                 ) : null}
@@ -432,14 +432,14 @@ export function AgentSecretAccessEditor({
           })}
         </div>
       ) : (
-        <p className="text-sm text-muted-foreground">No company secret references are bound to this agent yet.</p>
+        <p className="text-sm text-muted-foreground">{t("loc.g05.agentSecret.noBindings")}</p>
       )}
 
       {/* Pending binding proposals targeting this agent (PAP-14731). */}
       {bindingProposals.length > 0 && onApproveProposal && onRejectProposal ? (
         <div className="space-y-2">
           <div className="text-(length:--text-micro) font-medium uppercase tracking-wide text-muted-foreground">
-            Proposed access
+            {t("loc.g05.agentSecret.proposedAccess")}
           </div>
           {bindingProposals.map((proposal) => {
             const secret = bindingSecretLabel(proposal);
@@ -459,7 +459,7 @@ export function AgentSecretAccessEditor({
                     {secret.pending ? <ProposedBadge /> : null}
                   </div>
                   <p className="flex flex-wrap items-center gap-1 text-muted-foreground">
-                    <span>proposed by {proposal.proposedBy.name}</span>
+                    <span>{t("loc.g05.agentSecret.proposedBy", { name: proposal.proposedBy.name })}</span>
                     <span aria-hidden="true">·</span>
                     <span className="truncate italic">“{proposal.justification}”</span>
                   </p>
@@ -481,11 +481,10 @@ export function AgentSecretAccessEditor({
       <div className="space-y-2">
         <div className="space-y-1">
           <div className="text-(length:--text-micro) font-medium uppercase tracking-wide text-muted-foreground">
-            API access (no env var)
+            {t("loc.g05.agentSecret.apiAccessNoEnvVar")}
           </div>
           <p className="text-(length:--text-micro) text-muted-foreground">
-            Processes and shell scripts will not see <code className="font-mono">$NAME</code> for API-access secrets.
-            To expose a secret as <code className="font-mono">$NAME</code>, bind it under Environment variables above.
+            {t("loc.g05.agentSecret.apiAccessDescription", { name: "$NAME" })}
           </p>
         </div>
         {rows.length > 0 ? (
@@ -511,8 +510,8 @@ export function AgentSecretAccessEditor({
                             if (suggested && suggested !== next) patchRow(row.id, { alias: suggested });
                           }
                         }}
-                        placeholder="ALIAS"
-                        aria-label="Access alias"
+                        placeholder={t("loc.g05.agentSecret.aliasPlaceholder")}
+                        aria-label={t("loc.g05.agentSecret.accessAlias")}
                         disabled={disabled}
                         className={cn(
                           "h-9 font-mono text-sm",
@@ -625,9 +624,9 @@ export function AgentSecretAccessEditor({
                           });
                         }}
                         disabled={disabled || !selectedSecret}
-                        aria-label="Version"
+                        aria-label={t("loc.g05.agentSecret.version")}
                       >
-                        <option value="latest">latest</option>
+                        <option value="latest">{t("loc.g05.agentSecret.versionLatest")}</option>
                         {selectedSecret
                           ? Array.from({ length: Math.max(0, selectedSecret.latestVersion) }, (_, index) => {
                               const version = selectedSecret.latestVersion - index;
@@ -645,7 +644,7 @@ export function AgentSecretAccessEditor({
                       type="button"
                       onClick={() => removeRow(row.id)}
                       disabled={disabled}
-                      aria-label="Remove API access"
+                      aria-label={t("loc.g05.agentSecret.removeApiAccess")}
                       className="mt-1 inline-flex size-7 shrink-0 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-accent hover:text-foreground disabled:pointer-events-none disabled:opacity-50"
                     >
                       <Trash2 className="size-3.5" />
@@ -653,14 +652,14 @@ export function AgentSecretAccessEditor({
                   </div>
                   {aliasLooksLikeSecret ? (
                     <p className="pl-0.5 text-(length:--text-micro) text-destructive">
-                      Looks like a secret value — enter an alias name (e.g. GH_TOKEN), not the token itself
+                      {t("loc.g05.agentSecret.looksLikeSecret")}
                     </p>
                   ) : aliasInvalid ? (
                     <p className="pl-0.5 text-(length:--text-micro) text-destructive">
-                      Invalid alias — use letters, digits and _
+                      {t("loc.g05.agentSecret.invalidAlias")}
                     </p>
                   ) : aliasDuplicate ? (
-                    <p className="pl-0.5 text-(length:--text-micro) text-destructive">Duplicate alias</p>
+                    <p className="pl-0.5 text-(length:--text-micro) text-destructive">{t("loc.g05.agentSecret.duplicateAlias")}</p>
                   ) : null}
                 </div>
               );
@@ -675,12 +674,12 @@ export function AgentSecretAccessEditor({
           className="inline-flex items-center gap-1 rounded-md px-2 py-1 text-xs font-medium text-muted-foreground transition-colors hover:bg-accent hover:text-foreground disabled:pointer-events-none disabled:opacity-50"
         >
           <Plus className="size-3.5" />
-          Add API access
+          {t("loc.g05.agentSecret.addApiAccess")}
         </button>
       </div>
 
       <p className={uiStyle("text-(length:--text-micro) text-muted-foreground/70", "text-(length:--text-micro) text-muted-foreground")}>
-        {deliveryModeDescription("api")} The agent reads them by alias through <code>GET /agents/me/secrets</code>.
+        {deliveryModeDescription("api")} {t("loc.g05.agentSecret.agentReadsByAlias")} <code>GET /agents/me/secrets</code>.
       </p>
     </div>
   );

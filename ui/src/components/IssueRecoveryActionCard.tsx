@@ -1,4 +1,5 @@
 import { uiStyle } from "@/lib/ui-refresh";
+import { t } from "@/i18n";
 import { useMutation } from "@tanstack/react-query";
 import { issuesApi } from "../api/issues";
 import { describeError } from "../api/errors";
@@ -140,30 +141,23 @@ export interface IssueRecoveryActionCardProps {
 }
 
 const KIND_LABEL: Record<IssueRecoveryActionKind, string> = {
-  missing_disposition: "Missing Disposition",
-  deliberate_wait_without_target: "Wait Without A Target",
-  stranded_assigned_issue: "Stranded Task",
-  workspace_validation: "Workspace Validation",
-  configuration_validation: "Configuration Validation",
-  active_run_watchdog: "Active Watchdog",
-  issue_graph_liveness: "Task Needs Next Step",
+  get missing_disposition() { return t("loc.g23.kindMissingDisposition"); },
+  get deliberate_wait_without_target() { return t("loc.g23.kindWaitWithoutTarget"); },
+  get stranded_assigned_issue() { return t("loc.g23.kindStrandedTask"); },
+  get workspace_validation() { return t("loc.g23.kindWorkspaceValidation"); },
+  get configuration_validation() { return t("loc.g23.kindConfigurationValidation"); },
+  get active_run_watchdog() { return t("loc.g23.kindActiveWatchdog"); },
+  get issue_graph_liveness() { return t("loc.g23.kindTaskNeedsNextStep"); },
 };
 
 const KIND_HEADLINE: Record<IssueRecoveryActionKind, string> = {
-  missing_disposition:
-    "This task's run finished, but no next step was chosen. Choose what happens next — try the task again, mark it done, or send it for review.",
-  deliberate_wait_without_target:
-    "This task's last run stopped to wait, but there is no reviewer, blocker, monitor, or approval to wait for. Paperclip is repairing the next step; the task stays with its owner.",
-  stranded_assigned_issue:
-    "Paperclip retried this task's last run, but there is still no queued run, reviewer, blocker, or other next owner. To get it moving, choose what happens next — try the task again, mark it done, or send it for review.",
-  workspace_validation:
-    "Paperclip stopped this run because the task's git workspace could not be validated.",
-  configuration_validation:
-    "Paperclip stopped before dispatching this run because required secret/env bindings are missing.",
-  active_run_watchdog:
-    "The active run has been silent. Recovery is observing without interrupting it.",
-  issue_graph_liveness:
-    "Paperclip could not find a clear next step for this open task. Choose whether to continue work, send it for review, mark it done, or record what is blocking it.",
+  get missing_disposition() { return t("loc.g23.headlineMissingDisposition"); },
+  get deliberate_wait_without_target() { return t("loc.g23.headlineDeliberateWait"); },
+  get stranded_assigned_issue() { return t("loc.g23.headlineStrandedTask"); },
+  get workspace_validation() { return t("loc.g23.headlineWorkspaceValidation"); },
+  get configuration_validation() { return t("loc.g23.headlineConfigurationValidation"); },
+  get active_run_watchdog() { return t("loc.g23.headlineActiveWatchdog"); },
+  get issue_graph_liveness() { return t("loc.g23.headlineIssueGraphLiveness"); },
 };
 
 /** Shared shell for the retry-timing pill so every timing state reads as the same control. */
@@ -180,7 +174,7 @@ const STATE_TONE: Record<RecoveryCardCardState, {
   divider: string;
 }> = {
   needed: {
-    label: "RECOVERY NEEDED",
+    get label() { return t("loc.g23.recoveryNeeded"); },
     containerClass:
       uiStyle("border-amber-300/70 bg-amber-50/85 text-amber-950 dark:border-amber-500/40 dark:bg-amber-500/10 dark:text-amber-100", "border-warning/50 bg-warning-surface text-warning"),
     iconWrapClass: uiStyle("bg-amber-100 text-amber-800 dark:bg-amber-500/20 dark:text-amber-200", "bg-warning-surface text-warning"),
@@ -190,7 +184,7 @@ const STATE_TONE: Record<RecoveryCardCardState, {
     divider: uiStyle("border-amber-300/60 dark:border-amber-500/30", "border-warning/30"),
   },
   in_progress: {
-    label: "RECOVERY IN PROGRESS",
+    get label() { return t("loc.g23.recoveryInProgress"); },
     containerClass:
       uiStyle("border-sky-300/70 bg-sky-50/80 text-sky-950 dark:border-sky-500/40 dark:bg-sky-500/10 dark:text-sky-100", "border-info/50 bg-info-surface text-info"),
     iconWrapClass: uiStyle("bg-sky-100 text-sky-800 dark:bg-sky-500/20 dark:text-sky-200", "bg-info-surface text-info"),
@@ -200,7 +194,7 @@ const STATE_TONE: Record<RecoveryCardCardState, {
     divider: uiStyle("border-sky-300/60 dark:border-sky-500/30", "border-info/30"),
   },
   observe_only: {
-    label: "OBSERVING ACTIVE RUN",
+    get label() { return t("loc.g23.observingActiveRun"); },
     containerClass:
       "border-border bg-muted/40 text-foreground dark:bg-muted/20",
     iconWrapClass: "bg-muted text-foreground/70",
@@ -210,7 +204,7 @@ const STATE_TONE: Record<RecoveryCardCardState, {
     divider: "border-border/70",
   },
   escalated: {
-    label: "RECOVERY ESCALATED",
+    get label() { return t("loc.g23.recoveryEscalated"); },
     containerClass:
       uiStyle("border-red-400/60 bg-red-50/85 text-red-950 dark:border-red-500/40 dark:bg-red-500/10 dark:text-red-100", "border-destructive/30 bg-danger-surface text-destructive"),
     iconWrapClass: uiStyle("bg-red-100 text-red-800 dark:bg-red-500/20 dark:text-red-200", "bg-danger-surface text-destructive"),
@@ -220,7 +214,7 @@ const STATE_TONE: Record<RecoveryCardCardState, {
     divider: uiStyle("border-red-400/50 dark:border-red-500/30", "border-destructive/30"),
   },
   resolved: {
-    label: "RECOVERY RESOLVED",
+    get label() { return t("loc.g23.recoveryResolved"); },
     containerClass:
       uiStyle("border-emerald-300/70 bg-emerald-50/80 text-emerald-950 dark:border-emerald-500/40 dark:bg-emerald-500/10 dark:text-emerald-100", "border-success/50 bg-success-surface text-success"),
     iconWrapClass: uiStyle("bg-emerald-100 text-emerald-800 dark:bg-emerald-500/20 dark:text-emerald-200", "bg-success-surface text-success"),
@@ -232,14 +226,14 @@ const STATE_TONE: Record<RecoveryCardCardState, {
 };
 
 const OUTCOME_LABEL: Record<IssueRecoveryActionOutcome, string> = {
-  restored: "restored",
-  handed_back: "handed back to original owner",
-  owner_completed: "completed by recovery owner",
-  delegated: "delegated to follow-up",
-  false_positive: "false positive",
-  blocked: "blocked",
-  escalated: "escalated",
-  cancelled: "cancelled",
+  get restored() { return t("loc.g23.outcomeRestored"); },
+  get handed_back() { return t("loc.g23.outcomeHandedBack"); },
+  get owner_completed() { return t("loc.g23.outcomeOwnerCompleted"); },
+  get delegated() { return t("loc.g23.outcomeDelegated"); },
+  get false_positive() { return t("loc.g23.outcomeFalsePositive"); },
+  get blocked() { return t("loc.g23.outcomeBlocked"); },
+  get escalated() { return t("loc.g23.outcomeEscalated"); },
+  get cancelled() { return t("loc.g23.outcomeCancelled"); },
 };
 
 function readEvidenceString(value: unknown): string | null {
@@ -406,15 +400,15 @@ const ANCESTRY_BADGE: Record<
   { label: string; className: string }
 > = {
   ancestor: {
-    label: "Forward-only",
+    get label() { return t("loc.g23.ancestryForwardOnly"); },
     className: uiStyle("border-emerald-400/50 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300", "border-success/30 bg-success-surface text-success"),
   },
   diverged: {
-    label: "Diverged",
+    get label() { return t("loc.g23.ancestryDiverged"); },
     className: uiStyle("border-red-400/50 bg-red-500/10 text-red-700 dark:text-red-300", "border-destructive/30 bg-danger-surface text-destructive"),
   },
   unknown: {
-    label: "Ancestry unknown",
+    get label() { return t("loc.g23.ancestryUnknown"); },
     className: "border-border bg-muted/60 text-muted-foreground",
   },
 };
@@ -439,7 +433,7 @@ function BranchFacet({
         {branch ? (
           <code className="truncate font-mono text-xs text-foreground/90">{branch}</code>
         ) : (
-          <span className="text-xs italic text-muted-foreground">detached / unknown</span>
+          <span className="text-xs italic text-muted-foreground">{t("loc.g23.detachedUnknown")}</span>
         )}
       </div>
       <div className="mt-0.5 pl-5 font-mono text-(length:--text-micro) text-muted-foreground">
@@ -467,7 +461,7 @@ function DivergenceDiagnosis({
     >
       <div className="flex flex-wrap items-center gap-2">
         <span className="text-(length:--text-micro) font-semibold uppercase tracking-(--tracking-eyebrow) text-muted-foreground">
-          Divergence diagnosis
+          {t("loc.g23.divergenceDiagnosis")}
         </span>
         <Badge variant="outline"
           data-testid="recovery-ancestry-verdict"
@@ -481,12 +475,12 @@ function DivergenceDiagnosis({
       </div>
       <div className="grid gap-2 sm:grid-cols-2">
         <BranchFacet
-          label="Expected · recorded"
+          label={t("loc.g23.expectedRecorded")}
           branch={divergence.expectedBranch}
           sha={divergence.expectedHeadSha}
         />
         <BranchFacet
-          label="Live · checked out"
+          label={t("loc.g23.liveCheckedOut")}
           branch={divergence.liveBranch}
           sha={divergence.liveHeadSha}
         />
@@ -501,10 +495,12 @@ function DivergenceDiagnosis({
         >
           <Lock className="mt-0.5 h-3.5 w-3.5 shrink-0" aria-hidden />
           <span>
-            Worktree claimed by{" "}
-            <code className="font-mono text-foreground/90">{contentionLabel(divergence.contention)}</code>{" "}
-            {divergence.contention.hasActiveRun ? "(active run)" : "(claim held)"} — the lossless repair
-            can&apos;t run while another workspace holds the live branch.
+            {t("loc.g23.contentionNotice", {
+              claimant: contentionLabel(divergence.contention),
+              state: divergence.contention.hasActiveRun
+                ? t("loc.g23.contentionActiveRun")
+                : t("loc.g23.contentionClaimHeld"),
+            })}
           </span>
         </p>
       ) : null}
@@ -515,7 +511,7 @@ function DivergenceDiagnosis({
 function contentionLabel(contention: WorkspaceContention): string {
   return (
     contention.claimedByIssueIdentifier ??
-    (contention.claimedByIssueId ? `issue ${contention.claimedByIssueId.slice(0, 8)}` : "another task")
+    (contention.claimedByIssueId ? t("loc.g23.issueWithId", { id: contention.claimedByIssueId.slice(0, 8) }) : t("loc.g23.anotherTask"))
   );
 }
 
@@ -553,7 +549,7 @@ function BreakGlassOverride({
           className={uiStyle("border-red-400/60 text-red-700 hover:bg-red-500/10 dark:border-red-500/40 dark:text-red-300", "border-destructive/30 text-destructive hover:bg-destructive/15")}
         >
           <OctagonAlert className="h-3.5 w-3.5" aria-hidden />
-          I&apos;ve verified this — reconcile anyway
+          {t("loc.g23.breakGlassTrigger")}
         </Button>
       </PopoverTrigger>
       <PopoverContent
@@ -568,13 +564,12 @@ function BreakGlassOverride({
             className={`flex items-center gap-1.5 text-(length:--text-micro) font-semibold uppercase tracking-(--tracking-eyebrow) ${uiStyle("text-red-700 dark:text-red-300", "text-destructive")}`}
           >
             <OctagonAlert className="h-3.5 w-3.5" aria-hidden />
-            Break-glass reconciliation
+            {t("loc.g23.breakGlassTitle")}
           </div>
           <p className="text-xs leading-5 text-muted-foreground">
-            This overrides Paperclip&apos;s safety check and points the recorded workspace at the live
-            branch{" "}
-            <span className="font-medium text-foreground/80">without an ancestry proof</span>. Confirm
-            the divergence below and record why before continuing.
+            {t("loc.g23.breakGlassDescriptionPrefix")}
+            <span className="font-medium text-foreground/80">{t("loc.g23.breakGlassWithoutProof")}</span>
+            {t("loc.g23.breakGlassDescriptionSuffix")}
           </p>
         </div>
         <dl
@@ -582,33 +577,33 @@ function BreakGlassOverride({
           className={`space-y-1.5 rounded-md border ${uiStyle("border-red-400/40 bg-red-500/5", "border-destructive/30 bg-danger-surface")} px-2.5 py-2 text-(length:--text-micro)`}
         >
           <div className="flex items-center justify-between gap-2">
-            <dt className="shrink-0 text-muted-foreground">Recorded · expected</dt>
+            <dt className="shrink-0 text-muted-foreground">{t("loc.g23.recordedExpected")}</dt>
             <dd className="min-w-0 truncate font-mono text-foreground/90">
-              {divergence.expectedBranch ?? "detached"}
+              {divergence.expectedBranch ?? t("loc.g23.detached")}
               {expectedSha ? ` @ ${expectedSha}` : ""}
             </dd>
           </div>
           <div className="flex items-center justify-between gap-2">
-            <dt className="shrink-0 text-muted-foreground">Live · checked out</dt>
+            <dt className="shrink-0 text-muted-foreground">{t("loc.g23.liveCheckedOut")}</dt>
             <dd className="min-w-0 truncate font-mono text-foreground/90">
-              {divergence.liveBranch ?? "detached"}
+              {divergence.liveBranch ?? t("loc.g23.detached")}
               {liveSha ? ` @ ${liveSha}` : ""}
             </dd>
           </div>
           <div className="flex items-center justify-between gap-2">
-            <dt className="shrink-0 text-muted-foreground">Ancestry verdict</dt>
+            <dt className="shrink-0 text-muted-foreground">{t("loc.g23.ancestryVerdict")}</dt>
             <dd className="font-medium">{verdictBadge.label}</dd>
           </div>
         </dl>
         <div className="space-y-1">
           <Label htmlFor="recovery-breakglass-reason" className="text-(length:--text-micro) text-muted-foreground">
-            Reason <span className={uiStyle("text-red-600 dark:text-red-400", "text-destructive")}>(required — recorded in the audit log)</span>
+            {t("loc.g23.reasonLabel")} <span className={uiStyle("text-red-600 dark:text-red-400", "text-destructive")}>{t("loc.g23.reasonRequired")}</span>
           </Label>
           <Textarea
             id="recovery-breakglass-reason"
             value={reason}
             onChange={(event) => setReason(event.target.value)}
-            placeholder="e.g. Verified the live branch carries only the intended follow-up commits; safe to adopt."
+            placeholder={t("loc.g23.reasonPlaceholder")}
             className="min-h-20 text-xs"
             data-testid="recovery-breakglass-reason"
             aria-required="true"
@@ -626,7 +621,7 @@ function BreakGlassOverride({
             onConfirm(trimmedReason);
           }}
         >
-          {pending ? "Reconciling…" : "Reconcile anyway (break-glass)"}
+          {pending ? t("loc.g23.reconciling") : t("loc.g23.reconcileAnyway")}
         </Button>
       </PopoverContent>
     </Popover>
@@ -657,8 +652,10 @@ function RepairWorkspace({
   const dirtyCount = divergence.dirtyFileCount;
   const dirtyLabel =
     dirtyCount === null
-      ? "Uncommitted changes"
-      : `${dirtyCount} uncommitted ${dirtyCount === 1 ? "change" : "changes"}`;
+      ? t("loc.g23.uncommittedChanges")
+      : dirtyCount === 1
+        ? t("loc.g23.uncommittedChangeCountSingular", { count: dirtyCount })
+        : t("loc.g23.uncommittedChangeCount", { count: dirtyCount });
   const trigger = (
     <Button
       type="button"
@@ -673,7 +670,7 @@ function RepairWorkspace({
       ) : (
         <Wrench className="h-3.5 w-3.5" aria-hidden />
       )}
-      Repair workspace — quarantine changes &amp; restore branch
+      {t("loc.g23.repairWorkspaceTrigger")}
     </Button>
   );
   if (disabled) {
@@ -705,12 +702,10 @@ function RepairWorkspace({
             className={`flex items-center gap-1.5 text-(length:--text-micro) font-semibold uppercase tracking-(--tracking-eyebrow) ${uiStyle("text-sky-700 dark:text-sky-300", "text-info")}`}
           >
             <Wrench className="h-3.5 w-3.5" aria-hidden />
-            Repair workspace
+            {t("loc.g23.repairWorkspaceTitle")}
           </div>
           <p className="text-xs leading-5 text-muted-foreground">
-            This is lossless — no reason required. Your uncommitted changes are committed onto a fresh
-            rescue branch, then the recorded branch is restored so the task can resume. The live branch
-            is left exactly as it is.
+            {t("loc.g23.repairWorkspaceDescription")}
           </p>
         </div>
         <dl
@@ -718,20 +713,20 @@ function RepairWorkspace({
           className={`space-y-1.5 rounded-md border ${uiStyle("border-sky-400/30 bg-sky-500/5", "border-info/30 bg-info-surface")} px-2.5 py-2 text-(length:--text-micro)`}
         >
           <div className="flex items-center justify-between gap-2">
-            <dt className="shrink-0 text-muted-foreground">Dirty changes</dt>
+            <dt className="shrink-0 text-muted-foreground">{t("loc.g23.dirtyChanges")}</dt>
             <dd data-testid="recovery-repair-dirty-count" className="font-medium text-foreground/90">
               {dirtyLabel}
             </dd>
           </div>
           <div className="flex items-center justify-between gap-2">
-            <dt className="shrink-0 text-muted-foreground">Live branch</dt>
+            <dt className="shrink-0 text-muted-foreground">{t("loc.g23.liveBranch")}</dt>
             <dd className="min-w-0 truncate font-mono text-foreground/90">
-              {divergence.liveBranch ?? "detached"}
-              <span className="ml-1 font-sans text-muted-foreground">(left untouched)</span>
+              {divergence.liveBranch ?? t("loc.g23.detached")}
+              <span className="ml-1 font-sans text-muted-foreground">{t("loc.g23.leftUntouched")}</span>
             </dd>
           </div>
           <div className="flex items-center justify-between gap-2">
-            <dt className="shrink-0 text-muted-foreground">Rescue branch</dt>
+            <dt className="shrink-0 text-muted-foreground">{t("loc.g23.rescueBranch")}</dt>
             <dd
               data-testid="recovery-repair-rescue-branch"
               className="min-w-0 truncate font-mono text-foreground/90"
@@ -741,9 +736,9 @@ function RepairWorkspace({
             </dd>
           </div>
           <div className="flex items-center justify-between gap-2">
-            <dt className="shrink-0 text-muted-foreground">Restore to</dt>
+            <dt className="shrink-0 text-muted-foreground">{t("loc.g23.restoreTo")}</dt>
             <dd className="min-w-0 truncate font-mono text-foreground/90">
-              {divergence.expectedBranch ?? "recorded branch"}
+              {divergence.expectedBranch ?? t("loc.g23.recordedBranch")}
             </dd>
           </div>
         </dl>
@@ -758,7 +753,7 @@ function RepairWorkspace({
             onConfirm();
           }}
         >
-          {pending ? "Repairing…" : "Quarantine changes & restore branch"}
+          {pending ? t("loc.g23.repairing") : t("loc.g23.quarantineAndRestore")}
         </Button>
       </PopoverContent>
     </Popover>
@@ -770,17 +765,17 @@ function readWakePolicySummary(action: IssueRecoveryAction): string | null {
   if (!policy) return null;
   const type = readEvidenceString(policy.type);
   if (!type) return null;
-  if (type === "wake_owner") return "An agent will be asked to choose the next step";
+  if (type === "wake_owner") return t("loc.g23.wakeOwner");
   if (type === "bounded_owner_disposition_repair") {
-    return "Paperclip is retrying the original owner";
+    return t("loc.g23.wakeBoundedOwnerRepair");
   }
-  if (type === "bounded_recovery_owner") return "An agent is choosing the next step";
-  if (type === "board_escalation") return "Waiting for you";
-  if (type === "manual") return "Manual follow-up needed";
-  if (type === "manual_repair_required") return "Needs a fix before Retry";
+  if (type === "bounded_recovery_owner") return t("loc.g23.wakeBoundedRecoveryOwner");
+  if (type === "board_escalation") return t("loc.g23.wakeBoardEscalation");
+  if (type === "manual") return t("loc.g23.wakeManual");
+  if (type === "manual_repair_required") return t("loc.g23.wakeManualRepairRequired");
   if (type === "monitor") {
     const interval = readEvidenceString(policy.intervalLabel);
-    return interval ? `Check scheduled · ${interval}` : "Check scheduled";
+    return interval ? t("loc.g23.wakeMonitorWithInterval", { interval }) : t("loc.g23.wakeMonitor");
   }
   return type.replaceAll("_", " ");
 }
@@ -794,7 +789,7 @@ function formatTimeShort(value: string | Date | null | undefined): string | null
     const diffMs = date.getTime() - now;
     const absMin = Math.round(Math.abs(diffMs) / 60_000);
     if (absMin < 60) {
-      return diffMs >= 0 ? `in ${absMin}m` : `${absMin}m ago`;
+      return diffMs >= 0 ? t("loc.g23.timeInMinutes", { minutes: absMin }) : t("loc.g23.timeMinutesAgo", { minutes: absMin });
     }
     return date.toLocaleString(undefined, {
       month: "short",
@@ -847,7 +842,7 @@ function AgentLink({
     return fallback ? <span>{fallback}</span> : <MissingValue />;
   }
   const agent = agentMap?.get(agentId);
-  const label = agent?.name ?? `agent ${agentId.slice(0, 8)}`;
+  const label = agent?.name ?? t("loc.g23.agentFallbackWithId", { id: agentId.slice(0, 8) });
   if (agent) {
     return (
       <Link
@@ -875,7 +870,7 @@ function RunChip({
   const inner = (
     <>
       <code className="rounded bg-background/80 px-1.5 py-0.5 font-mono text-(length:--text-micro) text-foreground/80">
-        run {short}
+        {t("loc.g23.runLabel", { id: short })}
       </code>
       {status ? (
         <span className="font-sans text-(length:--text-micro) text-muted-foreground">{status}</span>
@@ -913,26 +908,26 @@ function formatTimeAbsolute(value: string | Date | null | undefined): string | n
  */
 function lineageHeadline(lineage: RecoveryRetryLineage): string {
   if (lineage.lane === "native_run") {
-    if (lineage.liveRunId) return "Paperclip is recovering the existing run.";
-    if (lineage.exhausted) return "Paperclip could not recover the existing run within its retry budget. Review the recorded failure before retrying.";
-    if (lineage.retryExpired) return "The retry for the existing run came due and did not start. Review the recorded failure and retry when ready.";
-    if (lineage.nextRetryAt) return "Paperclip has scheduled another attempt to resume the existing run.";
-    return "The existing run still needs recovery. Review the recorded failure before retrying.";
+    if (lineage.liveRunId) return t("loc.g23.lineageNativeRecovering");
+    if (lineage.exhausted) return t("loc.g23.lineageNativeExhausted");
+    if (lineage.retryExpired) return t("loc.g23.lineageNativeRetryExpired");
+    if (lineage.nextRetryAt) return t("loc.g23.lineageNativeScheduled");
+    return t("loc.g23.lineageNativeNeedsRecovery");
   }
   // An attempt that came due and never ran leaves nobody working on this task, even though
   // attempts remain on paper. Say so before any lane wording that ends in "no action needed".
   if (lineage.retryExpired) {
-    return "This task's automatic retry came due and did not run, so nothing is moving it forward right now. Someone must retry it or record the next step.";
+    return t("loc.g23.lineageRetryExpired");
   }
   if (lineage.lane === "source_owner") {
     return lineage.exhausted
-      ? "This task's last run stopped to wait, but nothing was waiting for it. The original owner has used every automatic repair attempt, so the next step needs a decision. The task stays with its owner."
-      : "This task's last run stopped to wait, but nothing was waiting for it. Paperclip is retrying the original owner to record a real next step. The task stays with its owner, and no action is needed yet.";
+      ? t("loc.g23.lineageSourceOwnerExhausted")
+      : t("loc.g23.lineageSourceOwnerRetrying");
   }
   if (lineage.lane === "recovery_owner") {
-    return "The original owner could not record a next step within its retry budget. A recovery owner is now repairing the path only — the task itself still belongs to its original owner.";
+    return t("loc.g23.lineageRecoveryOwner");
   }
-  return "Automatic recovery is exhausted, so a user needs to choose the next step. The task itself still belongs to its original owner.";
+  return t("loc.g23.lineageExhausted");
 }
 
 /** Spent/remaining attempts as pips. The readable count lives beside it in text. */
@@ -963,30 +958,30 @@ const RESOLVE_OPTIONS: Array<{
 }> = [
   {
     outcome: "todo",
-    label: "Try again",
-    description: "Dismiss recovery and return the source task to todo.",
+    get label() { return t("loc.g23.resolveTryAgain"); },
+    get description() { return t("loc.g23.resolveTryAgainDescription"); },
   },
   {
     outcome: "done",
-    label: "Mark task done",
-    description: "Restore by recording the requested work as complete.",
+    get label() { return t("loc.g23.resolveMarkDone"); },
+    get description() { return t("loc.g23.resolveMarkDoneDescription"); },
   },
   {
     outcome: "in_review",
-    label: "Send for review",
-    description: "Hand off to a reviewer with a real review path.",
+    get label() { return t("loc.g23.resolveSendForReview"); },
+    get description() { return t("loc.g23.resolveSendForReviewDescription"); },
   },
   {
     outcome: "false_positive_done",
-    label: "False positive, done",
-    description: "Dismiss recovery and mark the source task complete.",
+    get label() { return t("loc.g23.resolveFalsePositiveDone"); },
+    get description() { return t("loc.g23.resolveFalsePositiveDoneDescription"); },
     destructive: true,
     boardOnly: true,
   },
   {
     outcome: "false_positive_in_review",
-    label: "False positive, review",
-    description: "Dismiss recovery and send the source task for review.",
+    get label() { return t("loc.g23.resolveFalsePositiveReview"); },
+    get description() { return t("loc.g23.resolveFalsePositiveReviewDescription"); },
     destructive: true,
     boardOnly: true,
   },
@@ -1020,14 +1015,14 @@ export function IssueRecoveryActionCard({
 
   const headline = useMemo(() => {
     if (cardState === "resolved" && action.outcome) {
-      return `Recovery resolved as ${OUTCOME_LABEL[action.outcome] ?? action.outcome}.`;
+      return t("loc.g23.recoveryResolvedAs", { outcome: OUTCOME_LABEL[action.outcome] ?? action.outcome });
     }
     if (
       (cardState === "needed" || cardState === "escalated") &&
       action.kind === "active_run_watchdog" &&
       action.ownerType === "board"
     ) {
-      return "This recovery needs a human decision. Review the recorded failure and choose the next step.";
+      return t("loc.g23.recoveryNeedsHumanDecision");
     }
     if (lineage) return lineageHeadline(lineage);
     return KIND_HEADLINE[action.kind] ?? KIND_HEADLINE.missing_disposition;
@@ -1036,9 +1031,9 @@ export function IssueRecoveryActionCard({
   // A lane with no path left must not keep advertising a retry that will never run — whether
   // the budget ran out or the scheduled attempt simply never fired.
   const wakeSummary = lineage?.retryExpired
-    ? "The scheduled retry did not run — a retry or a decision is needed"
+    ? t("loc.g23.wakeScheduledRetryMissed")
     : lineage?.exhausted && !lineage.liveRunId && lineage.lane !== "board"
-    ? "Automatic retries are finished — a decision is needed"
+    ? t("loc.g23.wakeRetriesFinished")
     : readWakePolicySummary(action);
   const evidenceSummary = pickEvidenceSummary(action);
   const sourceRunId = readEvidenceRunId(action, "sourceRunId") ?? readEvidenceRunId(action, "latestRunId");
@@ -1068,11 +1063,11 @@ export function IssueRecoveryActionCard({
   const updatedAtLabel = formatTimeShort(action.updatedAt);
 
   const ariaState = ({
-    needed: "needed",
-    in_progress: "in progress",
-    observe_only: "observing active run",
-    escalated: "escalated",
-    resolved: "resolved",
+    get needed() { return t("loc.g23.ariaStateNeeded"); },
+    get in_progress() { return t("loc.g23.ariaStateInProgress"); },
+    get observe_only() { return t("loc.g23.ariaStateObserveOnly"); },
+    get escalated() { return t("loc.g23.ariaStateEscalated"); },
+    get resolved() { return t("loc.g23.ariaStateResolved"); },
   } satisfies Record<RecoveryCardCardState, string>)[cardState];
 
   const visibleResolveOptions = RESOLVE_OPTIONS.filter((option) => {
@@ -1117,7 +1112,9 @@ export function IssueRecoveryActionCard({
     divergence !== null &&
     divergence.cleanliness === "dirty";
   const repairDisabledReason = repairContention
-    ? `Held by ${contentionLabel(repairContention)}${showReissueAction ? " — re-issue on an isolated workspace instead." : "."}`
+    ? showReissueAction
+      ? t("loc.g23.repairHeldWithReissue", { claimant: contentionLabel(repairContention) })
+      : t("loc.g23.repairHeld", { claimant: contentionLabel(repairContention) })
     : null;
   // When contended, the re-issue is the recommended path, so it takes the primary emphasis and a
   // "Recommended" hint while the repair button is disabled.
@@ -1134,7 +1131,7 @@ export function IssueRecoveryActionCard({
   return (
     <section
       role="status"
-      aria-label={`Recovery action: ${ariaState}`}
+      aria-label={t("loc.g23.recoveryActionAria", { state: ariaState })}
       data-recovery-state={cardState}
       data-recovery-kind={action.kind}
       data-recovery-lane={lineage?.lane}
@@ -1177,7 +1174,7 @@ export function IssueRecoveryActionCard({
       <dl className={cn("border-t bg-background/40 dark:bg-background/20", tone.divider)}>
         {lineage ? (
           <>
-            <MetadataRow label="Task owner">
+            <MetadataRow label={t("loc.g23.taskOwner")}>
               <span
                 className="inline-flex flex-wrap items-center gap-1.5"
                 data-testid="recovery-source-owner"
@@ -1185,12 +1182,12 @@ export function IssueRecoveryActionCard({
                 <AgentLink
                   agentId={sourceOwnerAgentId}
                   agentMap={agentMap}
-                  fallback="unassigned"
+                  fallback={t("loc.g23.unassigned")}
                 />
-                <span className="text-muted-foreground">keeps this task</span>
+                <span className="text-muted-foreground">{t("loc.g23.keepsThisTask")}</span>
               </span>
             </MetadataRow>
-            <MetadataRow label="Recovery owner">
+            <MetadataRow label={t("loc.g23.recoveryOwner")}>
               <span
                 className="inline-flex flex-wrap items-center gap-1.5"
                 data-testid="recovery-recovery-owner"
@@ -1198,28 +1195,28 @@ export function IssueRecoveryActionCard({
                 {lineage.lane === "native_run" && (action.ownerType !== "board" || Boolean(lineage.liveRunId)) ? (
                   <>
                     <span className="font-medium">Paperclip</span>
-                    <span className="text-muted-foreground">recovers the existing run</span>
+                    <span className="text-muted-foreground">{t("loc.g23.recoversExistingRun")}</span>
                   </>
                 ) : recoveryOwnerIsSourceOwner ? (
-                  <span className="font-medium">Original owner — retrying itself</span>
+                  <span className="font-medium">{t("loc.g23.originalOwnerRetrying")}</span>
                 ) : action.ownerType === "agent" && action.ownerAgentId ? (
                   <>
                     <AgentLink agentId={action.ownerAgentId} agentMap={agentMap} />
-                    <span className="text-muted-foreground">repairs the next step only</span>
+                    <span className="text-muted-foreground">{t("loc.g23.repairsNextStepOnly")}</span>
                   </>
                 ) : action.ownerType === "board" ? (
                   <>
-                    <span className="font-medium">User input</span>
-                    <span className="text-muted-foreground">decides the next step only</span>
+                    <span className="font-medium">{t("loc.g23.userInput")}</span>
+                    <span className="text-muted-foreground">{t("loc.g23.decidesNextStepOnly")}</span>
                   </>
                 ) : action.ownerType === "user" && action.ownerUserId ? (
-                  <span className="font-medium">user {action.ownerUserId.slice(0, 6)}</span>
+                  <span className="font-medium">{t("loc.g23.userWithId", { id: action.ownerUserId.slice(0, 6) })}</span>
                 ) : (
-                  <span className="text-muted-foreground">unassigned — pick one to wake them</span>
+                  <span className="text-muted-foreground">{t("loc.g23.unassignedPickOne")}</span>
                 )}
               </span>
             </MetadataRow>
-            <MetadataRow label="Retry progress">
+            <MetadataRow label={t("loc.g23.retryProgress")}>
               <span
                 className="inline-flex flex-wrap items-center gap-x-2 gap-y-1"
                 data-testid="recovery-retry-progress"
@@ -1228,14 +1225,14 @@ export function IssueRecoveryActionCard({
                 data-recovery-max-attempts={lineage.maxAttempts ?? undefined}
               >
                 <AttemptMeter lineage={lineage} />
-                <span>{attemptLabel ?? "Attempts not bounded"}</span>
+                <span>{attemptLabel ?? t("loc.g23.attemptsNotBounded")}</span>
                 {lineage.liveRunId ? (
                   <span
                     className={RETRY_PILL_CLASS}
                     title={formatTimeAbsolute(lineage.nextRetryAt) ?? undefined}
                     data-testid="recovery-next-retry"
                   >
-                    Attempt running now
+                    {t("loc.g23.attemptRunningNow")}
                   </span>
                 ) : lineage.retryExpired ? (
                   // The due time is stated plainly as missed. Rendering it as "Next try 5m
@@ -1246,7 +1243,7 @@ export function IssueRecoveryActionCard({
                     data-testid="recovery-next-retry"
                     data-recovery-retry-expired="true"
                   >
-                    {retryOffset ? `Retry missed ${retryOffset}` : "Retry missed"}
+                    {retryOffset ? t("loc.g23.retryMissedWithOffset", { offset: retryOffset }) : t("loc.g23.retryMissed")}
                   </span>
                 ) : retryOffset ? (
                   <span
@@ -1254,59 +1251,61 @@ export function IssueRecoveryActionCard({
                     title={formatTimeAbsolute(lineage.nextRetryAt) ?? undefined}
                     data-testid="recovery-next-retry"
                   >
-                    {retryOffset === "now" ? "Next try now" : `Next try ${retryOffset}`}
+                    {retryOffset === "now" ? t("loc.g23.nextTryNow") : t("loc.g23.nextTryWithOffset", { offset: retryOffset })}
                   </span>
                 ) : lineage.exhausted ? (
                   <span className={RETRY_PILL_CLASS} data-testid="recovery-next-retry">
-                    Automatic retries used up
+                    {t("loc.g23.automaticRetriesUsedUp")}
                   </span>
                 ) : null}
               </span>
             </MetadataRow>
             {lineage.lane !== "source_owner" && lineage.sourceMaxAttempts !== null ? (
-              <MetadataRow label="Owner retries">
+              <MetadataRow label={t("loc.g23.ownerRetries")}>
                 <span data-testid="recovery-source-attempts">
-                  The original owner used {lineage.sourceAttempt ?? lineage.sourceMaxAttempts} of{" "}
-                  {lineage.sourceMaxAttempts} automatic attempts.
+                  {t("loc.g23.ownerRetriesUsed", {
+                    used: lineage.sourceAttempt ?? lineage.sourceMaxAttempts,
+                    max: lineage.sourceMaxAttempts,
+                  })}
                 </span>
               </MetadataRow>
             ) : null}
           </>
         ) : (
-        <MetadataRow label="Owner">
+        <MetadataRow label={t("loc.g23.owner")}>
           <span className="inline-flex flex-wrap items-center gap-1.5">
             {action.ownerType === "agent" && action.ownerAgentId ? (
               <>
-                <span className="text-muted-foreground">Recovery:</span>
+                <span className="text-muted-foreground">{t("loc.g23.recoveryPrefix")}</span>
                 <AgentLink agentId={action.ownerAgentId} agentMap={agentMap} />
               </>
             ) : action.ownerType === "board" ? (
-              <span className="font-medium">User input</span>
+              <span className="font-medium">{t("loc.g23.userInput")}</span>
             ) : action.ownerType === "user" && action.ownerUserId ? (
-              <span className="font-medium">user {action.ownerUserId.slice(0, 6)}</span>
+              <span className="font-medium">{t("loc.g23.userWithId", { id: action.ownerUserId.slice(0, 6) })}</span>
             ) : action.ownerType === "system" ? (
-              <span className="font-medium">System</span>
+              <span className="font-medium">{t("loc.g23.system")}</span>
             ) : (
-              <span className="text-muted-foreground">unassigned — pick one to wake them</span>
+              <span className="text-muted-foreground">{t("loc.g23.unassignedPickOne")}</span>
             )}
             {action.returnOwnerAgentId ? (
               <>
-                <span className="text-muted-foreground">→ Returns to:</span>
+                <span className="text-muted-foreground">{t("loc.g23.returnsTo")}</span>
                 <AgentLink agentId={action.returnOwnerAgentId} agentMap={agentMap} />
               </>
             ) : null}
           </span>
         </MetadataRow>
         )}
-        <MetadataRow label="Source run">
+        <MetadataRow label={t("loc.g23.sourceRun")}>
           <RunChip runId={sourceRunId} agentId={action.previousOwnerAgentId} />
         </MetadataRow>
         {correctiveRunId ? (
-          <MetadataRow label="Corrective run">
+          <MetadataRow label={t("loc.g23.correctiveRun")}>
             <RunChip runId={correctiveRunId} agentId={action.previousOwnerAgentId} />
           </MetadataRow>
         ) : null}
-        <MetadataRow label="Evidence">
+        <MetadataRow label={t("loc.g23.evidence")}>
           {evidenceSummary ? (
             evidenceSummary.isCode ? (
               <span className={cn("break-words font-mono text-(length:--text-micro) text-foreground/80", ANALYTICS_MASK_CLASS)}>
@@ -1319,28 +1318,28 @@ export function IssueRecoveryActionCard({
             <MissingValue />
           )}
         </MetadataRow>
-        <MetadataRow label="Next action">
+        <MetadataRow label={t("loc.g23.nextAction")}>
           {action.nextAction ? <span><ProviderLimitMessage>{action.nextAction}</ProviderLimitMessage></span> : <MissingValue />}
         </MetadataRow>
-        <MetadataRow label="Follow-up">
+        <MetadataRow label={t("loc.g23.followUp")}>
           <span className="inline-flex flex-wrap items-center gap-1.5">
             {wakeSummary ? <span>{wakeSummary}</span> : <MissingValue />}
             {showAttempt ? (
               <span className="rounded-md border border-border/50 bg-background/60 px-1.5 py-0.5 text-(length:--text-micro) text-muted-foreground">
-                attempt {action.attemptCount} of {action.maxAttempts}
+                {t("loc.g23.attemptOfMax", { attempt: action.attemptCount, max: action.maxAttempts })}
               </span>
             ) : null}
             {showTimeoutInline ? (
               <span className="rounded-md border border-border/50 bg-background/60 px-1.5 py-0.5 text-(length:--text-micro) text-muted-foreground">
-                Times out {formatTimeShort(action.timeoutAt) ?? "soon"}
+                {t("loc.g23.timesOut", { time: formatTimeShort(action.timeoutAt) ?? t("loc.g23.soon") })}
               </span>
             ) : null}
           </span>
         </MetadataRow>
         {cardState === "resolved" && action.outcome ? (
-          <MetadataRow label="Resolution">
+          <MetadataRow label={t("loc.g23.resolution")}>
             <span className={cn("font-medium", tone.labelClass)}>
-              Resolved as {OUTCOME_LABEL[action.outcome]}
+              {t("loc.g23.resolvedAs", { outcome: OUTCOME_LABEL[action.outcome] })}
               {action.resolvedAt ? ` · ${formatTimeShort(action.resolvedAt) ?? ""}` : ""}
             </span>
           </MetadataRow>
@@ -1358,9 +1357,9 @@ export function IssueRecoveryActionCard({
                   size="sm"
                   variant="default"
                   data-testid="recovery-action-resolve-trigger"
-                  aria-label="Resolve recovery"
+                  aria-label={t("loc.g23.resolveRecovery")}
                 >
-                  Resolve…
+                  {t("loc.g23.resolveEllipsis")}
                 </Button>
               </PopoverTrigger>
               <PopoverContent
@@ -1369,7 +1368,7 @@ export function IssueRecoveryActionCard({
                 className="w-72 p-1.5"
               >
                 <div className="px-2 py-1 text-(length:--text-micro) font-semibold uppercase tracking-(--tracking-eyebrow) text-muted-foreground">
-                  Resolve recovery
+                  {t("loc.g23.resolveRecovery")}
                 </div>
                 <div className="flex flex-col">
                   {visibleResolveOptions.map((option) => (
@@ -1405,7 +1404,7 @@ export function IssueRecoveryActionCard({
               ) : (
                 <RefreshCw className="h-3.5 w-3.5" aria-hidden />
               )}
-              Reconcile forward &amp; continue
+              {t("loc.g23.reconcileForwardContinue")}
             </Button>
           ) : null}
           {showRepairAction && divergence ? (
@@ -1433,13 +1432,13 @@ export function IssueRecoveryActionCard({
                   ) : (
                     <GitBranchPlus className="h-3.5 w-3.5" aria-hidden />
                   )}
-                  Re-issue on isolated workspace
+                  {t("loc.g23.reissueOnIsolatedWorkspace")}
                   {reissueRecommended ? (
                     <span
                       data-testid="recovery-reissue-recommended"
                       className="ml-1 rounded-sm bg-background/25 px-1.5 py-0.5 text-(length:--text-nano) font-semibold uppercase tracking-(--tracking-label)"
                     >
-                      Recommended
+                      {t("loc.g23.recommended")}
                     </span>
                   ) : null}
                 </Button>
@@ -1447,27 +1446,26 @@ export function IssueRecoveryActionCard({
               <PopoverContent align="start" sideOffset={6} className="w-80 space-y-3 p-3">
                 <div className="space-y-1">
                   <div className="text-(length:--text-micro) font-semibold uppercase tracking-(--tracking-eyebrow) text-muted-foreground">
-                    Re-issue on isolated workspace
+                    {t("loc.g23.reissueOnIsolatedWorkspace")}
                   </div>
                   <p className="text-xs leading-5 text-muted-foreground">
-                    Creates a fresh copy of this task on an isolated git worktree based on the live
-                    branch. Your current workspace and its commits are left untouched.
+                    {t("loc.g23.reissueDescription")}
                   </p>
                 </div>
                 <dl className="space-y-1 rounded-md border border-border/70 bg-muted/30 px-2.5 py-2 text-(length:--text-micro)">
                   <div className="flex items-center justify-between gap-2">
-                    <dt className="text-muted-foreground">Base ref</dt>
+                    <dt className="text-muted-foreground">{t("loc.g23.baseRef")}</dt>
                     <dd className="min-w-0 truncate font-mono text-foreground/90">{reissueBaseRef}</dd>
                   </div>
                   <div className="flex items-center justify-between gap-2">
-                    <dt className="text-muted-foreground">Recorded</dt>
+                    <dt className="text-muted-foreground">{t("loc.g23.recorded")}</dt>
                     <dd className="min-w-0 truncate font-mono text-foreground/80">
                       {divergence.expectedBranch ?? "—"}
                     </dd>
                   </div>
                   {reissueVerdictBadge ? (
                     <div className="flex items-center justify-between gap-2">
-                      <dt className="text-muted-foreground">Ancestry</dt>
+                      <dt className="text-muted-foreground">{t("loc.g23.ancestry")}</dt>
                       <dd className="font-medium">{reissueVerdictBadge.label}</dd>
                     </div>
                   ) : null}
@@ -1487,7 +1485,7 @@ export function IssueRecoveryActionCard({
                     })
                   }
                 >
-                  {reissuePending ? "Creating…" : "Create isolated re-issue"}
+                  {reissuePending ? t("loc.g23.creating") : t("loc.g23.createIsolatedReissue")}
                 </Button>
               </PopoverContent>
             </Popover>
@@ -1502,11 +1500,11 @@ export function IssueRecoveryActionCard({
           {showResolveActions ? (
             cardState === "observe_only" ? (
               <span className="text-(length:--text-micro) text-muted-foreground">
-                Recovery is observing without interrupting the live run.
+                {t("loc.g23.observingNote")}
               </span>
             ) : (
               <span className="text-(length:--text-micro) text-muted-foreground">
-                The card stays open until an explicit decision is recorded.
+                {t("loc.g23.cardStaysOpenNote")}
               </span>
             )
           ) : null}
@@ -1536,7 +1534,7 @@ export function NativeControllerContainmentRecovery({ issue, canManage, onRecord
   const runId = action?.evidence?.runId;
   const submit = useMutation({ mutationFn: async () => {
     if (!action || typeof runId !== "string" || typeof digest !== "string" || !outcome
-      || !controllerStopped || !providerStopped) throw new Error("Confirm both original-host stops and review the action outcomes.");
+      || !controllerStopped || !providerStopped) throw new Error(t("loc.g23.containmentConfirmError"));
     return issuesApi.resolveRecoveryAction(issue.id, { actionId: action.id, outcome: "restored", sourceIssueStatus: issue.status,
       executionReconciliation: { runId, controllerStopped: true, providerStopped: true,
         controllerAuthorityDigest: digest, actionOutcome: outcome, outcomeEvidence: evidence.trim() } });
@@ -1544,30 +1542,30 @@ export function NativeControllerContainmentRecovery({ issue, canManage, onRecord
   if (!action || action.kind !== "active_run_watchdog" || action.ownerType !== "board"
     || action.cause !== "native_restart_recovery_blocked" || action.evidence?.reason !== "controller_process_space_unverified"
     || !["active", "escalated"].includes(action.status) || typeof digest !== "string") return null;
-  return <section aria-label="Original controller recovery">
-    <h3>Verify the original execution stopped</h3>
-    <p>Paperclip cannot compare process IDs across hosts or kernel sessions. Stop both the controller and provider on the original host before recording evidence. The saved lease must also expire and environment/workspace cleanup must finish. Recording containment does not retry the task.</p>
+  return <section aria-label={t("loc.g23.containmentAriaLabel")}>
+    <h3>{t("loc.g23.containmentHeading")}</h3>
+    <p>{t("loc.g23.containmentDescription")}</p>
     {canManage ? <>
-      <Label><Checkbox checked={controllerStopped} onCheckedChange={value => setControllerStopped(value === true)} /> I verified the original controller stopped on its original host.</Label>
-      <Label><Checkbox checked={providerStopped} onCheckedChange={value => setProviderStopped(value === true)} /> I verified the original provider and its tools stopped on their original host.</Label>
-      <Label>Reviewed external action outcomes
+      <Label><Checkbox checked={controllerStopped} onCheckedChange={value => setControllerStopped(value === true)} /> {t("loc.g23.containmentControllerVerified")}</Label>
+      <Label><Checkbox checked={providerStopped} onCheckedChange={value => setProviderStopped(value === true)} /> {t("loc.g23.containmentProviderVerified")}</Label>
+      <Label>{t("loc.g23.containmentReviewedOutcomes")}
         <NativeSelect value={outcome} onChange={event => {
           const value = event.target.value;
           if (value === "completed" || value === "not_performed" || value === "mixed" || value === "") setOutcome(value);
         }}>
-          <option value="">Select only after reviewing the effects</option>
-          <option value="completed">All completed</option>
-          <option value="not_performed">None performed</option>
-          <option value="mixed">Some completed and some not performed</option>
+          <option value="">{t("loc.g23.containmentOutcomePlaceholder")}</option>
+          <option value="completed">{t("loc.g23.containmentOutcomeCompleted")}</option>
+          <option value="not_performed">{t("loc.g23.containmentOutcomeNotPerformed")}</option>
+          <option value="mixed">{t("loc.g23.containmentOutcomeMixed")}</option>
         </NativeSelect>
       </Label>
-      <Label>Original-host containment evidence and actions that must not be repeated
+      <Label>{t("loc.g23.containmentEvidenceLabel")}
         <Textarea maxLength={12000} value={evidence} onChange={event => setEvidence(event.target.value)} />
       </Label>
-      <p>If any action outcome is still unknown, keep this hold. After evidence and cleanup settle, use the task’s ordinary Retry action separately.</p>
+      <p>{t("loc.g23.containmentUnknownOutcomeNote")}</p>
       <Button disabled={submit.isPending || !controllerStopped || !providerStopped || !outcome || evidence.trim().length < 20}
-        onClick={() => submit.mutate()}>{submit.isPending ? "Recording…" : "Record containment"}</Button>
+        onClick={() => submit.mutate()}>{submit.isPending ? t("loc.g23.recording") : t("loc.g23.recordContainment")}</Button>
       {submit.error && <p role="alert">{describeError(submit.error).body}</p>}
-    </> : <p>A company owner, company administrator, or instance administrator must review this original-host execution.</p>}
+    </> : <p>{t("loc.g23.containmentAdminNote")}</p>}
   </section>;
 }

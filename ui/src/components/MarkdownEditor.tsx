@@ -77,6 +77,7 @@ import { pasteNormalizationPlugin } from "../lib/paste-normalization";
 import { cn } from "../lib/utils";
 import { ANALYTICS_MASK_CLASS } from "@/lib/analytics/privacy";
 import { useEditorAutocomplete, type SlashCommandOption } from "../context/EditorAutocompleteContext";
+import { t } from "@/i18n";
 
 export { issueMentionTitle };
 
@@ -282,7 +283,7 @@ function isSafeMarkdownLinkUrl(url: string): boolean {
 function richEditorErrorMessage(error: unknown): string {
   if (error instanceof Error) return error.message;
   if (typeof error === "string") return error;
-  return "Rich editor failed to render";
+  return t("loc.g27.richEditorFailedToRender");
 }
 
 /**
@@ -903,8 +904,8 @@ export const MarkdownEditor = forwardRef<MarkdownEditorRef, MarkdownEditorProps>
     ? 0
     : Math.max(0, filteredMentions.findIndex(option => option.id === selectedOptionId));
   const searchStatus = taskSearch.failed
-    ? "Couldn’t search tasks. Try typing again."
-    : taskSearch.pending && !filteredMentions.length ? "Searching tasks…" : null;
+    ? t("loc.g27.taskSearchFailed")
+    : taskSearch.pending && !filteredMentions.length ? t("loc.g27.searchingTasks") : null;
 
   const insertMarkdown = useCallback((markdown: string) => {
     if (readOnly) return;
@@ -997,7 +998,7 @@ export const MarkdownEditor = forwardRef<MarkdownEditorRef, MarkdownEditorProps>
           if (!looksEmpty()) return;
           setRichEditorError({
             code: "MDE-EMPTY",
-            message: "Rich editor failed to load content",
+            get message() { return t("loc.g27.richEditorFailedToLoadContent"); },
           });
         }, RICH_EDITOR_EMPTY_CONFIRM_MS);
       }, RICH_EDITOR_EMPTY_CHECK_MS);
@@ -1027,7 +1028,7 @@ export const MarkdownEditor = forwardRef<MarkdownEditorRef, MarkdownEditorProps>
     const imageHandler = hasImageUpload
       ? async (file: File) => {
           const handler = imageUploadHandlerRef.current;
-          if (!handler) throw new Error("No image upload handler");
+          if (!handler) throw new Error(t("loc.g27.noImageUploadHandler"));
           try {
             const src = await handler(file);
             setUploadError(null);
@@ -1054,7 +1055,7 @@ export const MarkdownEditor = forwardRef<MarkdownEditorRef, MarkdownEditorProps>
             }, 100);
             return src;
           } catch (err) {
-            const message = err instanceof Error ? err.message : "Image upload failed";
+            const message = err instanceof Error ? err.message : t("loc.g27.imageUploadFailed");
             setUploadError(message);
             throw err;
           }
@@ -1513,7 +1514,7 @@ export const MarkdownEditor = forwardRef<MarkdownEditorRef, MarkdownEditorProps>
       >
         <div className="flex items-start justify-between gap-3 px-3 pt-2 text-xs text-muted-foreground">
           <p>
-            Rich editor unavailable for this markdown. Showing raw source instead.{" "}
+            {t("loc.g27.richEditorUnavailable")}{" "}
             <span data-testid="markdown-editor-fallback-code" className="font-mono">
               {richEditorError.code}
             </span>
@@ -1529,7 +1530,7 @@ export const MarkdownEditor = forwardRef<MarkdownEditorRef, MarkdownEditorProps>
               setRichEditorError(null);
             }}
           >
-            Retry rich editor
+            {t("loc.g27.retryRichEditor")}
           </button>
         </div>
         <textarea
@@ -1881,27 +1882,27 @@ export const MarkdownEditor = forwardRef<MarkdownEditorRef, MarkdownEditorProps>
                 )}
                 {option.kind === "issue" && (
                   <span className="ml-auto text-(length:--text-nano) uppercase tracking-wide text-muted-foreground">
-                    Task
+                    {t("loc.g27.kindTask")}
                   </span>
                 )}
                 {option.kind === "project" && option.projectId && (
                   <span className="ml-auto text-(length:--text-nano) uppercase tracking-wide text-muted-foreground">
-                    Project
+                    {t("common.project")}
                   </span>
                 )}
                 {option.kind === "user" && (
                   <span className="ml-auto text-(length:--text-nano) uppercase tracking-wide text-muted-foreground">
-                    User
+                    {t("common.user")}
                   </span>
                 )}
                 {option.kind === "skill" && (
                   <span className="ml-auto shrink-0 text-(length:--text-nano) uppercase tracking-wide text-popover-foreground/70">
-                    Skill
+                    {t("loc.g27.kindSkill")}
                   </span>
                 )}
                 {option.kind === "routine" && (
                   <span className="ml-auto text-(length:--text-nano) uppercase tracking-wide text-muted-foreground">
-                    Routine
+                    {t("loc.g27.kindRoutine")}
                   </span>
                 )}
                 {option.kind === "action" && (
@@ -1922,7 +1923,7 @@ export const MarkdownEditor = forwardRef<MarkdownEditorRef, MarkdownEditorProps>
             !bordered && "inset-0 rounded-sm",
           )}
         >
-          Drop {onDropFile ? "file" : "image"} to upload
+          {onDropFile ? t("loc.g27.dropFileToUpload") : t("loc.g27.dropImageToUpload")}
         </div>
       )}
       {uploadError && (

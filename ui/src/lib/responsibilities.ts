@@ -24,15 +24,16 @@ import {
   type ResponsibilityMetricKind,
 } from "@paperclipai/shared";
 import { ApiError } from "@/api/client";
+import { t } from "@/i18n";
 
 /** Display order for status everywhere: what needs you first. */
 export const RESPONSIBILITY_HEALTH_ORDER: readonly ResponsibilityHealth[] = ["behind", "at_risk", "on_track", "not_measured"];
 
 export const RESPONSIBILITY_HEALTH_LABEL: Record<ResponsibilityHealth, string> = {
-  behind: "Behind",
-  at_risk: "At risk",
-  on_track: "On track",
-  not_measured: "Not measured",
+  get behind() { return t("loc.g61.healthBehind"); },
+  get at_risk() { return t("loc.g61.healthAtRisk"); },
+  get on_track() { return t("loc.g61.healthOnTrack"); },
+  get not_measured() { return t("loc.g61.healthNotMeasured"); },
 };
 
 /**
@@ -153,13 +154,13 @@ export function describeMetricReading(metric: ReadableMetric): MetricReading {
 
   if (kind === "yes_no") {
     const value = metric.current === null ? null : metric.current >= 1;
-    const current = value === null ? null : value ? "Yes" : "No";
+    const current = value === null ? null : value ? t("loc.g61.metricYes") : t("loc.g61.metricNo");
     return {
       current,
-      target: "yes",
-      targetLabel: value === true ? "as the bar asks" : "the bar is yes",
+      get target() { return t("loc.g61.metricTargetYes"); },
+      targetLabel: value === true ? t("loc.g61.metricAsBarAsks") : t("loc.g61.metricBarIsYes"),
       progress,
-      summary: `${name}: ${current ? current.toLowerCase() : "no answer yet"}`,
+      get summary() { return t("loc.g61.metricSummaryYesNo", { name, value: current ? current.toLowerCase() : t("loc.g61.metricNoAnswerYet") }); },
       visual: { kind: "yes_no", value },
     };
   }
@@ -170,8 +171,8 @@ export function describeMetricReading(metric: ReadableMetric): MetricReading {
     const current = metric.current === null ? null : formatMetricValue(metric.current, metric.unit);
     if (low === null || high === null || !(high > low)) {
       return {
-        current, target: null, targetLabel: "no range set", progress: null,
-        summary: `${name}: ${current ?? "no reading yet"}, no range set`,
+        current, target: null, get targetLabel() { return t("loc.g61.metricNoRangeSet"); }, progress: null,
+        get summary() { return t("loc.g61.metricSummaryNoRange", { name, current: current ?? t("loc.g61.metricNoReadingYet") }); },
         visual: { kind: "fill", progress: null },
       };
     }
@@ -184,9 +185,9 @@ export function describeMetricReading(metric: ReadableMetric): MetricReading {
     return {
       current,
       target: range,
-      targetLabel: `range ${range}`,
+      get targetLabel() { return t("loc.g61.metricRangeLabel", { range }); },
       progress,
-      summary: `${name}: ${current ?? "no reading yet"}, range ${range}`,
+      get summary() { return t("loc.g61.metricSummaryRange", { name, current: current ?? t("loc.g61.metricNoReadingYet"), range }); },
       visual: { kind: "range", low: at(low), high: at(high), marker: metric.current === null ? null : at(metric.current) },
     };
   }
@@ -197,17 +198,35 @@ export function describeMetricReading(metric: ReadableMetric): MetricReading {
   const visual: MetricVisual = { kind: "fill", progress };
 
   if (current === null) {
-    const targetLabel = target ? (atMost ? `target at most ${target}` : `target ${target}`) : "no target set";
-    return { current: null, target, targetLabel, progress, summary: `${name}: no reading yet, ${targetLabel}`, visual };
+    const targetLabel = target
+      ? (atMost ? t("loc.g61.metricTargetAtMost", { target }) : t("loc.g61.metricTargetValue", { target }))
+      : t("loc.g61.metricNoTargetSet");
+    return {
+      current: null, target, targetLabel, progress,
+      get summary() { return t("loc.g61.metricSummaryNoReading", { name, targetLabel }); },
+      visual,
+    };
   }
   if (target === null) {
-    return { current, target, targetLabel: "no target set", progress, summary: `${name}: ${current}, no target set`, visual };
+    return {
+      current, target, get targetLabel() { return t("loc.g61.metricNoTargetSet"); }, progress,
+      get summary() { return t("loc.g61.metricSummaryNoTarget", { name, current }); },
+      visual,
+    };
   }
   if (atMost) {
-    const targetLabel = `vs. at most ${target}`;
-    return { current, target, targetLabel, progress, summary: `${name}: ${current}, target at most ${target}`, visual };
+    const targetLabel = t("loc.g61.metricVsAtMost", { target });
+    return {
+      current, target, targetLabel, progress,
+      get summary() { return t("loc.g61.metricSummaryAtMost", { name, current, target }); },
+      visual,
+    };
   }
-  return { current, target, targetLabel: `of ${target}`, progress, summary: `${current} of ${target} ${lowerName}`, visual };
+  return {
+    current, target, get targetLabel() { return t("loc.g61.metricOfTarget", { target }); }, progress,
+    get summary() { return t("loc.g61.metricSummaryOfTarget", { current, target, name: lowerName }); },
+    visual,
+  };
 }
 
 /** Whole days between two instants, never negative. */
@@ -218,21 +237,23 @@ export function daysBetween(earlier: Date | string, later: Date): number {
 /** When a reading was taken, as a phrase: "today", "yesterday", "3 days ago", "on Oct 2". */
 export function describeReadingAge(updatedAt: Date | string, now: Date): string {
   const days = daysBetween(updatedAt, now);
-  if (days === 0) return "today";
-  if (days === 1) return "yesterday";
-  if (days < 30) return `${days} days ago`;
+  if (days === 0) return t("loc.g61.ageToday");
+  if (days === 1) return t("loc.g61.ageYesterday");
+  if (days < 30) return t("loc.g61.ageDaysAgo", { days });
   const date = new Date(updatedAt);
-  return `on ${date.toLocaleDateString("en-US", {
-    month: "short",
-    day: "numeric",
-    ...(date.getFullYear() !== now.getFullYear() ? { year: "numeric" as const } : {}),
-  })}`;
+  return t("loc.g61.ageOnDate", {
+    date: date.toLocaleDateString("en-US", {
+      month: "short",
+      day: "numeric",
+      ...(date.getFullYear() !== now.getFullYear() ? { year: "numeric" as const } : {}),
+    }),
+  });
 }
 
 /** The stale flag's words: "Not updated in 16 days". */
 export function describeStale(updatedAt: Date | string, now: Date): string {
   const days = daysBetween(updatedAt, now);
-  return `Not updated in ${days} ${days === 1 ? "day" : "days"}`;
+  return t("loc.g61.notUpdatedInDays", { days });
 }
 
 /** How close (ms) an activity entry must be to `metricUpdatedAt` to be the same reading. */
@@ -259,8 +280,8 @@ export function lastReadingActor(
 }
 
 export const METRIC_DIRECTION_OPTIONS: ReadonlyArray<{ value: ResponsibilityMetricDirection; label: string }> = [
-  { value: "at_least", label: "At least (higher is better)" },
-  { value: "at_most", label: "At most (lower is better)" },
+  { value: "at_least", get label() { return t("loc.g61.metricDirectionAtLeast"); } },
+  { value: "at_most", get label() { return t("loc.g61.metricDirectionAtMost"); } },
 ];
 
 // ---------------------------------------------------------------------------
@@ -425,9 +446,9 @@ export function agentsWorkingUnder(detail: {
 /** "2 tasks, 1 routine" */
 export function describeAgentWork(work: Pick<AgentAtWork, "tasks" | "routines" | "projects">): string {
   const parts: string[] = [];
-  if (work.tasks) parts.push(`${work.tasks} ${work.tasks === 1 ? "task" : "tasks"}`);
-  if (work.routines) parts.push(`${work.routines} ${work.routines === 1 ? "routine" : "routines"}`);
-  if (work.projects) parts.push(`leads ${work.projects} ${work.projects === 1 ? "project" : "projects"}`);
+  if (work.tasks) parts.push(t(work.tasks === 1 ? "loc.g61.taskCountOne" : "loc.g61.taskCountMany", { count: work.tasks }));
+  if (work.routines) parts.push(t(work.routines === 1 ? "loc.g61.routineCountOne" : "loc.g61.routineCountMany", { count: work.routines }));
+  if (work.projects) parts.push(t(work.projects === 1 ? "loc.g61.leadsProjectOne" : "loc.g61.leadsProjectMany", { count: work.projects }));
   return parts.join(", ");
 }
 
@@ -438,13 +459,13 @@ export function describeAgentWork(work: Pick<AgentAtWork, "tasks" | "routines" |
 export type BarField = "standard" | "metricName" | "metricTarget" | "metricCurrent" | "metricUnit" | "metricLow" | "metricHigh";
 
 export const BAR_FIELD_LABEL: Record<BarField, string> = {
-  standard: "the bar",
-  metricName: "what you measure",
-  metricTarget: "a target",
-  metricCurrent: "the current reading",
-  metricUnit: "the unit",
-  metricLow: "a low bound",
-  metricHigh: "a high bound",
+  get standard() { return t("loc.g61.barFieldStandard"); },
+  get metricName() { return t("loc.g61.barFieldMetricName"); },
+  get metricTarget() { return t("loc.g61.barFieldMetricTarget"); },
+  get metricCurrent() { return t("loc.g61.barFieldMetricCurrent"); },
+  get metricUnit() { return t("loc.g61.barFieldMetricUnit"); },
+  get metricLow() { return t("loc.g61.barFieldMetricLow"); },
+  get metricHigh() { return t("loc.g61.barFieldMetricHigh"); },
 };
 
 /** The bar templates in the order the form offers them, with their person-facing names. */
@@ -549,11 +570,11 @@ export function validateBarDraft(draft: BarDraft): BarValidation {
   const high = number("metricHigh");
   if (kind === "percentage" && target !== null && (target < 0 || target > 100)) {
     invalid.push("metricTarget");
-    problems.metricTarget = "A share from 0 to 100";
+    problems.metricTarget = t("loc.g61.barProblemShareRange");
   }
   if (low !== null && high !== null && !(high > low)) {
     invalid.push("metricHigh");
-    problems.metricHigh = "Above the low bound";
+    problems.metricHigh = t("loc.g61.barProblemAboveLowBound");
   }
   let current: number | boolean | null = null;
   if (kind === "yes_no") {
@@ -563,7 +584,7 @@ export function validateBarDraft(draft: BarDraft): BarValidation {
     if (parsed === "invalid") invalid.push("metricCurrent");
     else if (kind === "percentage" && parsed !== null && (parsed < 0 || parsed > 100)) {
       invalid.push("metricCurrent");
-      problems.metricCurrent = "A share from 0 to 100";
+      problems.metricCurrent = t("loc.g61.barProblemShareRange");
     } else current = parsed;
   }
   if (missing.length > 0 || invalid.length > 0) return { ok: false, missing, invalid, problems };
@@ -585,7 +606,7 @@ export function validateBarDraft(draft: BarDraft): BarValidation {
 
 /** How status will be read for a draft ("On track at 90% or more; at risk from 68%"), or null while it is incomplete. */
 export function describeDraftStatusRule(draft: BarDraft): string | null {
-  const checked = validateBarDraft({ ...draft, standard: draft.standard || "-", metricName: draft.metricName || "Value", metricCurrent: "" });
+  const checked = validateBarDraft({ ...draft, standard: draft.standard || "-", metricName: draft.metricName || t("loc.g61.defaultMetricName"), metricCurrent: "" });
   if (!checked.ok) return null;
   const bar = checked.value;
   return responsibilityStatusRule({
@@ -657,7 +678,7 @@ export function isMetricDraftBlank(draft: BarDraft): boolean {
 export function joinFieldLabels(fields: readonly BarField[]): string {
   const labels = fields.map((field) => BAR_FIELD_LABEL[field]);
   if (labels.length <= 1) return labels[0] ?? "";
-  return `${labels.slice(0, -1).join(", ")} and ${labels.at(-1)}`;
+  return t("loc.g61.listAnd", { items: labels.slice(0, -1).join(", "), last: labels.at(-1) });
 }
 
 /**
@@ -683,18 +704,18 @@ export interface DelegationModeOption {
 export const RESPONSIBILITY_DELEGATION_MODE_OPTIONS: readonly DelegationModeOption[] = [
   {
     value: "plan_with_me",
-    title: "Plan it with me",
-    description: "The agent proposes a plan and waits for your approval before doing the work.",
+    get title() { return t("loc.g61.delegationPlanTitle"); },
+    get description() { return t("loc.g61.delegationPlanDescription"); },
   },
   {
     value: "prepare_i_decide",
-    title: "Prepare it, I decide",
-    description: "The agent does the groundwork and brings the decision back to you.",
+    get title() { return t("loc.g61.delegationPrepareTitle"); },
+    get description() { return t("loc.g61.delegationPrepareDescription"); },
   },
   {
     value: "handle_and_tell_me",
-    title: "Handle it and tell me",
-    description: "The agent does it end to end and tells you what it did.",
+    get title() { return t("loc.g61.delegationHandleTitle"); },
+    get description() { return t("loc.g61.delegationHandleDescription"); },
   },
   // "own_from_now_on" is left out: a person gives an agent a task, a routine
   // or a project, never a whole responsibility.
@@ -734,15 +755,15 @@ export function delegationPrefillForReason(
   overdueProjects: readonly ResponsibilityOverdueProject[],
 ): { title: string; projectId: string | null } {
   const project = overdueProjects.find((candidate) => reason.startsWith(`${candidate.name} is `));
-  if (project) return { title: `Get “${project.name}” back on schedule`, projectId: project.id };
+  if (project) return { get title() { return t("loc.g61.getBackOnSchedule", { name: project.name }); }, projectId: project.id };
   return { title: reason, projectId: null };
 }
 
 /** Agent-run share of open work: `agentTasks` of `openTasks`, as a whole percentage. */
 export function agentPoweredShare(agentTasks: number, openTasks: number): { percent: number; label: string } {
-  if (openTasks <= 0) return { percent: 0, label: "No open tasks" };
+  if (openTasks <= 0) return { percent: 0, get label() { return t("loc.g61.noOpenTasks"); } };
   const percent = Math.round((Math.min(agentTasks, openTasks) / openTasks) * 100);
-  return { percent, label: `${agentTasks} of ${openTasks}` };
+  return { percent, get label() { return t("loc.g61.agentOfOpenTasks", { agentTasks, openTasks }); } };
 }
 
 /** Local calendar date as `YYYY-MM-DD`, to compare with target dates. */

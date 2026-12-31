@@ -1,3 +1,4 @@
+import { t } from "@/i18n";
 import { uiStyle } from "@/lib/ui-refresh";
 import { useMemo, useState } from "react";
 import { Eye, EyeOff, Loader2 } from "lucide-react";
@@ -105,17 +106,17 @@ export function SecretPopoverForm({
   );
 
   const nameError = (() => {
-    if (!trimmedName) return touched ? "Name is required" : null;
-    if (!SECRET_NAME_RE.test(trimmedName)) return "Use lowercase letters, digits and _";
+    if (!trimmedName) return touched ? t("loc.g15.nameRequired") : null;
+    if (!SECRET_NAME_RE.test(trimmedName)) return t("loc.g15.nameFormatHelp");
     if (hasNameCollision) {
-      return hasCollisionActions ? null : "A secret with this name already exists";
+      return hasCollisionActions ? null : t("loc.g15.secretAlreadyExists");
     }
     if (existingSecretNameSet.has(normalizedName)) {
-      return "A secret with this name already exists";
+      return t("loc.g15.secretAlreadyExists");
     }
     return null;
   })();
-  const valueError = value.length === 0 ? (touched ? "Value is required" : null) : null;
+  const valueError = value.length === 0 ? (touched ? t("loc.g15.valueRequired") : null) : null;
   const canSubmit = !submitting && !hasNameCollision && trimmedName.length > 0 && value.length > 0 && !nameError;
 
   async function handleSubmit() {
@@ -126,7 +127,7 @@ export function SecretPopoverForm({
     try {
       await onSubmit(trimmedName, value);
     } catch (submitError) {
-      setError(submitError instanceof Error ? submitError.message : "Failed to create secret");
+      setError(submitError instanceof Error ? submitError.message : t("loc.g15.failedCreateSecret"));
       setSubmitting(false);
     }
   }
@@ -138,7 +139,7 @@ export function SecretPopoverForm({
     try {
       await onSelectExisting(matchingSecret);
     } catch (selectError) {
-      setError(selectError instanceof Error ? selectError.message : "Failed to bind existing secret");
+      setError(selectError instanceof Error ? selectError.message : t("loc.g15.failedBindExistingSecret"));
       setSubmitting(false);
     }
   }
@@ -150,13 +151,13 @@ export function SecretPopoverForm({
     try {
       await onRotateExisting(matchingSecret, value);
     } catch (rotateError) {
-      setError(rotateError instanceof Error ? rotateError.message : "Failed to save new secret version");
+      setError(rotateError instanceof Error ? rotateError.message : t("loc.g15.failedSaveNewSecretVersion"));
       setSubmitting(false);
     }
   }
 
-  const ctaLabel = mode === "create" ? "Create & bind" : "Store & bind";
-  const heading = mode === "create" ? "Create secret" : "Store value as secret";
+  const ctaLabel = mode === "create" ? t("loc.g15.createAndBind") : t("loc.g15.storeAndBind");
+  const heading = mode === "create" ? t("loc.g15.createSecret") : t("loc.g15.storeValueAsSecret");
 
   return (
     <div className="w-72 space-y-3">
@@ -164,21 +165,22 @@ export function SecretPopoverForm({
         <PopoverTitle className="text-sm font-medium">{heading}</PopoverTitle>
         {mode === "store" ? (
           <PopoverDescription className="text-(length:--text-micro) text-muted-foreground">
-            Moves the typed value into an encrypted organization secret and binds{" "}
-            <span className="font-mono">{initialName || "this variable"}</span> to it.
+            {t("loc.g15.storeValueDescriptionBefore")}{" "}
+            <span className="font-mono">{initialName || t("loc.g15.thisVariable")}</span>{" "}
+            {t("loc.g15.storeValueDescriptionAfter")}
           </PopoverDescription>
         ) : null}
       </div>
 
       <label className="block space-y-1">
-        <span className="text-(length:--text-micro) font-medium text-muted-foreground">Name</span>
+        <span className="text-(length:--text-micro) font-medium text-muted-foreground">{t("loc.g15.name")}</span>
         <input
           className={cn(fieldClass, nameError && "border-destructive focus-visible:ring-destructive/40")}
           value={name}
           autoFocus
           spellCheck={false}
           placeholder="secret_name"
-          aria-label="Secret name"
+          aria-label={t("loc.g15.secretName")}
           aria-invalid={nameError ? true : undefined}
           onChange={(event) => {
             setName(event.target.value);
@@ -200,8 +202,8 @@ export function SecretPopoverForm({
           {ambiguousMatches.length > 1 ? (
             <>
               <p className="text-(length:--text-micro) text-foreground">
-                Multiple secrets match <span className="font-mono font-medium">{trimmedName}</span> with different
-                casing. Choose which secret to use, or enter a different name:
+                {t("loc.g15.multipleSecretsMatchBefore")} <span className="font-mono font-medium">{trimmedName}</span>{" "}
+                {t("loc.g15.multipleSecretsMatchAfter")}
               </p>
               <div className="flex flex-col gap-1">
                 {ambiguousMatches.map((candidate) => {
@@ -233,16 +235,16 @@ export function SecretPopoverForm({
             <>
               {existingIsActive ? (
                 <p className="text-(length:--text-micro) text-foreground">
-                  <span className="font-mono font-medium">{matchingSecret.name}</span> already exists (v
-                  {matchingSecret.latestVersion}).{" "}
+                  <span className="font-mono font-medium">{matchingSecret.name}</span>{" "}
+                  {t("loc.g15.secretExistsVersion", { version: matchingSecret.latestVersion })}{" "}
                   {canRotateExisting
-                    ? "Reuse it, save this value as a new version, or choose a different name."
-                    : "Reuse it or choose a different name."}
+                    ? t("loc.g15.reuseOrRotateHelp")
+                    : t("loc.g15.reuseOrRenameHelp")}
                 </p>
               ) : (
                 <p className="text-(length:--text-micro) text-foreground">
-                  <span className="font-mono font-medium">{matchingSecret.name}</span> already exists, but it is{" "}
-                  {matchingSecret.status}. Re-enable it in Secrets before reusing it, or choose a different name.
+                  <span className="font-mono font-medium">{matchingSecret.name}</span>{" "}
+                  {t("loc.g15.secretExistsInactive", { status: matchingSecret.status })}
                 </p>
               )}
               <div className="flex flex-wrap gap-1.5">
@@ -254,7 +256,7 @@ export function SecretPopoverForm({
                     onClick={() => void handleUseExisting()}
                     disabled={submitting || !existingIsActive}
                   >
-                    Use existing secret
+                    {t("loc.g15.useExistingSecret")}
                   </Button>
                 ) : null}
                 {canRotateExisting ? (
@@ -265,7 +267,7 @@ export function SecretPopoverForm({
                     disabled={submitting}
                   >
                     {submitting ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : null}
-                    Save as new version
+                    {t("loc.g15.saveAsNewVersion")}
                   </Button>
                 ) : null}
               </div>
@@ -275,7 +277,7 @@ export function SecretPopoverForm({
       ) : null}
 
       <label className="block space-y-1">
-        <span className="text-(length:--text-micro) font-medium text-muted-foreground">Value</span>
+        <span className="text-(length:--text-micro) font-medium text-muted-foreground">{t("loc.g15.value")}</span>
         <div className="relative">
           <input
             className={cn(fieldClass, "pr-8", ANALYTICS_NO_CAPTURE_CLASS, valueError && "border-destructive focus-visible:ring-destructive/40")}
@@ -283,15 +285,15 @@ export function SecretPopoverForm({
             value={value}
             readOnly={mode === "store"}
             spellCheck={false}
-            placeholder={mode === "create" ? "value" : undefined}
-            aria-label="Secret value"
+            placeholder={mode === "create" ? t("loc.g15.valuePlaceholder") : undefined}
+            aria-label={t("loc.g15.secretValue")}
             aria-invalid={valueError ? true : undefined}
             onChange={mode === "create" ? (event) => setValue(event.target.value) : undefined}
           />
           <button
             type="button"
             className="absolute right-1.5 top-1/2 -translate-y-1/2 rounded p-1 text-muted-foreground hover:text-foreground"
-            aria-label={reveal ? "Hide value" : "Show value"}
+            aria-label={reveal ? t("loc.g15.hideValue") : t("loc.g15.showValue")}
             onClick={() => setReveal((prev) => !prev)}
           >
             {reveal ? <EyeOff className="h-3.5 w-3.5" /> : <Eye className="h-3.5 w-3.5" />}
@@ -304,7 +306,7 @@ export function SecretPopoverForm({
 
       <div className="flex items-center justify-end gap-2 pt-0.5">
         <Button type="button" variant="ghost" size="sm" onClick={onCancel} disabled={submitting}>
-          Cancel
+          {t("common.cancel")}
         </Button>
         <Button type="button" size="sm" onClick={() => void handleSubmit()} disabled={!canSubmit}>
           {submitting ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : null}

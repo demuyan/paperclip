@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { t } from "@/i18n";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Dialog, DialogClose, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
@@ -50,25 +51,25 @@ export function RequestPluginDialog({ searchedName }: { searchedName: string }) 
       }
       setOpen(next);
     }}>
-      <DialogTrigger asChild><Button size="sm">Request plugin/tool</Button></DialogTrigger>
+      <DialogTrigger asChild><Button size="sm">{t("loc.g67.requestPluginTool")}</Button></DialogTrigger>
       <DialogContent className={ANALYTICS_MASK_CLASS} showCloseButton={!submission.isPending}>
         {submission.isSuccess ? <>
           <DialogHeader>
-            <DialogTitle>Request submitted</DialogTitle>
+            <DialogTitle>{t("loc.g67.requestSubmitted")}</DialogTitle>
             <DialogDescription>
-              Your request was saved as company task {submission.data.identifier}.
+              {t("loc.g67.requestSavedAsTask", { identifier: submission.data.identifier })}
               {submission.data.pluginAvailabilitySubscription === "subscribed"
-                ? " We’ll email you when this integration is available."
+                ? ` ${t("loc.g67.emailWhenAvailable")}`
                 : submission.data.pluginAvailabilitySubscription === "unavailable"
-                  ? " Email updates weren’t enabled. A verified email is required."
+                  ? ` ${t("loc.g67.emailUpdatesDisabled")}`
                   : null}
             </DialogDescription>
           </DialogHeader>
-          <DialogFooter><DialogClose asChild><Button>Done</Button></DialogClose></DialogFooter>
+          <DialogFooter><DialogClose asChild><Button>{t("common.done")}</Button></DialogClose></DialogFooter>
         </> : <>
         <DialogHeader>
-          <DialogTitle>Request a plugin or tool</DialogTitle>
-          <DialogDescription>Your request will be saved as a company task.</DialogDescription>
+          <DialogTitle>{t("loc.g67.requestPluginOrToolTitle")}</DialogTitle>
+          <DialogDescription>{t("loc.g67.requestSavedDescription")}</DialogDescription>
         </DialogHeader>
         <form className="grid gap-5" onSubmit={(event) => {
           event.preventDefault();
@@ -94,24 +95,24 @@ export function RequestPluginDialog({ searchedName }: { searchedName: string }) 
           });
         }}>
           <div className="grid gap-2">
-            <Label htmlFor="requested-plugin-name">Plugin or tool name</Label>
+            <Label htmlFor="requested-plugin-name">{t("loc.g67.pluginOrToolName")}</Label>
             <Input id="requested-plugin-name" name="name" required={notify} maxLength={240} defaultValue={searchedName.trim()} />
           </div>
           <div className="grid gap-2">
-            <Label htmlFor="requested-plugin-url">Website (optional)</Label>
+            <Label htmlFor="requested-plugin-url">{t("loc.g67.websiteOptional")}</Label>
             <Input id="requested-plugin-url" name="url" type="url" placeholder="https://example.com" />
           </div>
           <div className="flex items-center gap-2">
             <Checkbox id="requested-plugin-notify" checked={notify} onCheckedChange={(checked) => setNotify(checked === true)} />
-            <Label htmlFor="requested-plugin-notify">Email me when this integration is available</Label>
+            <Label htmlFor="requested-plugin-notify">{t("loc.g67.emailWhenIntegrationAvailable")}</Label>
           </div>
           {submission.error && <p role="alert" className="text-sm text-destructive">
-            Couldn’t submit your request. {describeError(submission.error).body}
+            {t("loc.g67.submitRequestFailed", { error: describeError(submission.error).body })}
           </p>}
           <DialogFooter className="flex-row items-center justify-between sm:justify-between">
-            <DialogClose asChild><Button type="button" variant="ghost" disabled={submission.isPending}>Cancel</Button></DialogClose>
+            <DialogClose asChild><Button type="button" variant="ghost" disabled={submission.isPending}>{t("common.cancel")}</Button></DialogClose>
             <Button type="submit" disabled={!selectedCompanyId || submission.isPending}>
-              {submission.isPending ? "Submitting…" : "Submit request"}
+              {submission.isPending ? t("loc.g67.submitting") : t("loc.g67.submitRequest")}
             </Button>
           </DialogFooter>
         </form>

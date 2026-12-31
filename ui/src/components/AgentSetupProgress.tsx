@@ -1,4 +1,5 @@
 import { useEffect, useId, useRef, useState } from "react";
+import { t } from "@/i18n";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { AGENT_SETUP_PROGRESS_LIMITS } from "@paperclipai/shared";
 import type {
@@ -154,7 +155,7 @@ export function useAgentSetupProgress({
     expired,
     error: handoffQuery.error
       ? describeError(handoffQuery.error).body
-      : accountFailed ? "Paperclip couldn’t confirm who is signed in." : null,
+      : accountFailed ? t("loc.g05.agentSetup.couldNotConfirmSignedIn") : null,
     /** A refresh of the checklist failed; the last one stays on screen. */
     refreshError: query.error && progress ? describeError(query.error).body : null,
     retryRefresh: () => { void query.refetch(); },
@@ -191,9 +192,9 @@ const ITEM_GLYPH: Record<AgentSetupProgressItemStatus, string> = {
 };
 const ITEM_LABEL: Record<AgentSetupProgressItemStatus, string | null> = {
   pending: null,
-  in_progress: "In progress",
-  done: "Done",
-  failed: "Failed",
+  get in_progress() { return t("loc.g05.agentSetup.inProgress"); },
+  get done() { return t("loc.g05.agentSetup.done"); },
+  get failed() { return t("loc.g05.agentSetup.failed"); },
 };
 
 export interface AgentSetupProgressPanelProps {
@@ -225,10 +226,10 @@ export function AgentSetupProgressPanel({
   const items = progress?.items ?? [];
   const status = progress?.status ?? "waiting";
   const heading = status === "done"
-    ? `Your agent set up ${subject}`
+    ? t("loc.g05.agentSetup.headingDone", { subject })
     : status === "failed"
-      ? `Your agent couldn’t finish setting up ${subject}`
-      : `Your agent is setting up ${subject}`;
+      ? t("loc.g05.agentSetup.headingFailed", { subject })
+      : t("loc.g05.agentSetup.headingInProgress", { subject });
 
   return (
     <section
@@ -239,14 +240,14 @@ export function AgentSetupProgressPanel({
     >
       <div className="space-y-1">
         <h3 id={headingId} className="text-sm font-medium text-foreground">
-          {expired ? "This setup prompt expired" : heading}
+          {expired ? t("loc.g05.agentSetup.promptExpired") : heading}
         </h3>
         <p className={cn("text-sm text-muted-foreground", ANALYTICS_MASK_CLASS)}>
           {expired
-            ? "Its progress link stopped working before your agent finished. Start again for a new prompt, then give it to your agent."
+            ? t("loc.g05.agentSetup.expiredDescription")
             : status === "waiting"
-            ? "Paste the prompt into your agent. Its steps appear here as it works."
-            : progress?.summary ?? (status === "done" ? "Every step is done." : "Keep your agent running; its steps update here.")}
+            ? t("loc.g05.agentSetup.waitingDescription")
+            : progress?.summary ?? (status === "done" ? t("loc.g05.agentSetup.allDone") : t("loc.g05.agentSetup.keepRunning"))}
         </p>
       </div>
 
@@ -262,27 +263,27 @@ export function AgentSetupProgressPanel({
               </div>
               {ITEM_LABEL[item.status] ? (
                 <span className="shrink-0 text-xs text-muted-foreground">{ITEM_LABEL[item.status]}</span>
-              ) : <span className="sr-only">Not started</span>}
+              ) : <span className="sr-only">{t("loc.g05.agentSetup.notStarted")}</span>}
             </li>
           ))}
         </ol>
       ) : null}
 
       {progress && status !== "waiting" ? (
-        <p className="text-xs text-muted-foreground">Last update {timeAgo(progress.updatedAt)}</p>
+        <p className="text-xs text-muted-foreground">{t("loc.g05.agentSetup.lastUpdate", { time: timeAgo(progress.updatedAt) })}</p>
       ) : null}
       {refreshError ? (
         <p className="flex flex-wrap items-center gap-2 text-xs text-destructive" role="alert">
-          Couldn’t refresh your agent’s progress: {refreshError}
-          {onRetryRefresh ? <Button type="button" variant="outline" size="sm" onClick={onRetryRefresh}>Retry</Button> : null}
+          {t("loc.g05.agentSetup.refreshError", { error: refreshError })}
+          {onRetryRefresh ? <Button type="button" variant="outline" size="sm" onClick={onRetryRefresh}>{t("loc.g05.agentSetup.retry")}</Button> : null}
         </p>
       ) : null}
       {(expired || status === "failed") && onRenew ? (
         <div className="space-y-1">
           {status === "failed" && !expired ? (
-            <p className="text-xs text-muted-foreground">Fix what stopped it, then start again for a new prompt.</p>
+            <p className="text-xs text-muted-foreground">{t("loc.g05.agentSetup.fixThenRestart")}</p>
           ) : null}
-          <Button type="button" variant="outline" size="sm" onClick={onRenew}>Start again</Button>
+          <Button type="button" variant="outline" size="sm" onClick={onRenew}>{t("loc.g05.agentSetup.startAgain")}</Button>
         </div>
       ) : null}
     </section>

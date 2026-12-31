@@ -1,5 +1,6 @@
 import type { CompanySecret, EnvBinding, SecretVersionSelector, UserSecretDefinition } from "@paperclipai/shared";
 import { ENV_VAR_NAME_RE, looksLikeCredentialToken } from "@paperclipai/shared";
+import { t } from "@/i18n";
 
 export type RowSource = "text" | "secret" | "user_secret";
 
@@ -184,18 +185,18 @@ export function validateName(
   if (looksLikeCredentialToken(trimmed)) {
     return {
       level: "error",
-      message: "Looks like a secret value — put the variable name here (e.g. GH_TOKEN) and store the token in Value",
+      get message() { return t("loc.g16.envModel.looksLikeSecret"); },
     };
   }
   if (!ENV_NAME_RE.test(trimmed)) {
-    return { level: "error", message: "Invalid name — use letters, digits and _" };
+    return { level: "error", get message() { return t("loc.g16.envModel.invalidName"); } };
   }
   if (duplicateNames.has(trimmed)) {
-    return { level: "error", message: "Duplicate name" };
+    return { level: "error", get message() { return t("loc.g16.envModel.duplicateName"); } };
   }
   for (const prefix of reservedPrefixes) {
     if (prefix && trimmed.startsWith(prefix)) {
-      return { level: "warn", message: "Reserved prefix — provided automatically and may be overridden" };
+      return { level: "warn", get message() { return t("loc.g16.envModel.reservedPrefix"); } };
     }
   }
   return null;
@@ -233,7 +234,7 @@ export function planSourceSwitch(row: EnvRow, next: RowSource): SourceSwitchPlan
   if (next === row.source) return { kind: "noop" };
   if (next === "secret") {
     if (row.textValue.trim()) {
-      return { kind: "open-store", name: secretNameFromKey(row.name) || "secret", value: row.textValue };
+      return { kind: "open-store", name: secretNameFromKey(row.name) || t("loc.g16.envModel.defaultSecretName"), value: row.textValue };
     }
     return { kind: "to-secret" };
   }
@@ -255,14 +256,14 @@ export function computeRowHealth(row: EnvRow, secrets: readonly CompanySecret[])
     return {
       level: "error",
       kind: "missing",
-      message: "This secret no longer exists — runs will fail until you rebind.",
+      get message() { return t("loc.g16.envModel.secretMissing"); },
     };
   }
   if (secret.status !== "active") {
     return {
       level: "warn",
       kind: "disabled",
-      message: "Runs will fail until re-enabled or rebound.",
+      get message() { return t("loc.g16.envModel.secretDisabled"); },
     };
   }
   return null;
@@ -279,14 +280,14 @@ export function computeUserSecretRowHealth(
     return {
       level: "error",
       kind: "missing",
-      message: "This user secret definition no longer exists — runs will fail until you rebind.",
+      get message() { return t("loc.g16.envModel.userSecretMissing"); },
     };
   }
   if (definition.status !== "active") {
     return {
       level: "warn",
       kind: "disabled",
-      message: "Runs will fail until this user secret definition is re-enabled or rebound.",
+      get message() { return t("loc.g16.envModel.userSecretDisabled"); },
     };
   }
   return null;

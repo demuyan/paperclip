@@ -2,6 +2,7 @@ import {
   agentConfigurationSpec, canonicalAgentConfiguration,
   type AgentConfigurationDocument, type AgentInstructionsFileDetail, type ToolProfileWithDetails, type ToolPolicy,
 } from "@paperclipai/shared";
+import { t } from "@/i18n";
 import { agentsApi } from "../../api/agents";
 import { toolsApi } from "../../api/tools";
 import { chatEndpointsApi } from "../../api/chatEndpoints";
@@ -53,7 +54,7 @@ export async function loadAgentConfiguration(id: string, companyId: string) {
       const [detail, resources, principals] = await Promise.all([
         chatEndpointsApi.get(endpoint.id), chatEndpointsApi.listResources(endpoint.id), chatEndpointsApi.listPrincipals(endpoint.id),
       ]);
-      if (detail.assignedAgentId !== id || detail.companyId !== companyId) throw new Error("Channel ownership changed. Reload configuration.");
+      if (detail.assignedAgentId !== id || detail.companyId !== companyId) throw new Error(t("loc.g57.channelOwnershipChanged"));
       return { detail, resources, principals };
     }),
   ]);

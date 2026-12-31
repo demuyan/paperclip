@@ -5,6 +5,7 @@ import * as React from "react";
 import { lazy, StrictMode, Suspense, useEffect } from "react";
 import * as ReactDOM from "react-dom";
 import { BrowserRouter } from "@/lib/router";
+import { t } from "@/i18n";
 import { QueryClientProvider } from "@tanstack/react-query";
 import { App } from "./App";
 import { AppErrorBoundary } from "./components/AppErrorBoundary";
@@ -152,7 +153,7 @@ function CompanyLinkPreviews({ children }: { children: React.ReactNode }) {
 }
 
 const rootElement = document.getElementById("root");
-if (!rootElement) throw new Error("Paperclip root element is missing");
+if (!rootElement) throw new Error(t("loc.g63.rootElementMissing"));
 
 getOrCreatePaperclipReactRoot(window, rootElement).render(
   <StrictMode>

@@ -82,7 +82,7 @@ function SecretField({
           type="button"
           onClick={() => setVisible((v) => !v)}
           className="absolute left-2 top-1/2 -translate-y-1/2 text-muted-foreground/50 hover:text-muted-foreground transition-colors"
-          aria-label={visible ? `Hide ${label}` : `Show ${label}`}
+          aria-label={visible ? t("loc.g01.hideField", { label }) : t("loc.g01.showField", { label })}
         >
           {visible ? <Eye className="h-3.5 w-3.5" /> : <EyeOff className="h-3.5 w-3.5" />}
         </button>
@@ -167,7 +167,7 @@ export function HermesGatewayConfigFields({
       />
 
       <Field
-        label="Paperclip API URL"
+        label={t("loc.g01.paperclipApiUrl")}
         hint={t("setupFlow.adapters.hermesPaperclipApiUrlHint")}
       >
         <DraftInput

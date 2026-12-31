@@ -97,9 +97,9 @@ export function ChatRecordMutationBadge({
     Exclude<RecordMutationKind, "unchanged">,
     { label: string; cssVar: string }
   > = {
-    created: { label: "New", cssVar: "--status-task-done" },
-    updated: { label: "Edited", cssVar: "--status-task-in_progress" },
-    archived: { label: "Archived", cssVar: "--status-task-cancelled" },
+    created: { get label() { return t("loc.g44.mutationNew"); }, cssVar: "--status-task-done" },
+    updated: { get label() { return t("loc.g44.mutationEdited"); }, cssVar: "--status-task-in_progress" },
+    archived: { get label() { return t("loc.g44.mutationArchived"); }, cssVar: "--status-task-cancelled" },
   };
   const meta = map[mutation];
   return (

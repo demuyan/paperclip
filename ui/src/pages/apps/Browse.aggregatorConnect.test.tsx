@@ -406,7 +406,7 @@ describe("Browse aggregator connect dialog navigation", () => {
 
     await vi.waitFor(() => {
       const dialog = document.querySelector('[role="dialog"]');
-      expect(dialog?.textContent).toContain("Connect Salesforce");
+      expect(dialog?.textContent).toContain("Salesforce を接続");
       expect(findButton(/Composio/, dialog!)).toBeDefined();
     });
 
@@ -429,7 +429,7 @@ describe("Browse aggregator connect dialog navigation", () => {
 
     await vi.waitFor(() => {
       expect(document.querySelector('[role="dialog"]')?.textContent).toContain(
-        "Connect Salesforce through Composio",
+        "Composio 経由で Salesforce を接続",
       );
     });
 
@@ -441,11 +441,11 @@ describe("Browse aggregator connect dialog navigation", () => {
     });
 
     await vi.waitFor(() => {
-      expect(findButton("Connect new account")).toBeDefined();
+      expect(findButton("新しいアカウントを接続")).toBeDefined();
     });
 
     await act(async () => {
-      findButton("Connect new account")!.click();
+      findButton("新しいアカウントを接続")!.click();
     });
 
     expect(`${window.location.pathname}${window.location.search}`).toBe(
@@ -462,18 +462,18 @@ describe("Browse aggregator connect dialog navigation", () => {
 
     await vi.waitFor(() => {
       expect(document.querySelector('[role="dialog"]')?.textContent).toContain(
-        "Connect Salesforce through Composio",
+        "Composio 経由で Salesforce を接続",
       );
     });
 
     await act(async () => {
-      findButton("Back")!.click();
+      findButton("戻る")!.click();
     });
     await vi.waitFor(() => {
-      expect(findButton("Cancel")).toBeDefined();
+      expect(findButton("キャンセル")).toBeDefined();
     });
     await act(async () => {
-      findButton("Cancel")!.click();
+      findButton("キャンセル")!.click();
     });
 
     await vi.waitFor(() => {
@@ -493,10 +493,10 @@ describe("Browse aggregator connect dialog navigation", () => {
       findButton("Salesforce を接続")!.click();
     });
     await vi.waitFor(() => {
-      expect(findButton("Cancel")).toBeDefined();
+      expect(findButton("キャンセル")).toBeDefined();
     });
     await act(async () => {
-      findButton("Cancel")!.click();
+      findButton("キャンセル")!.click();
     });
 
     await vi.waitFor(() => {

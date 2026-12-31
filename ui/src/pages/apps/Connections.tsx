@@ -1,5 +1,5 @@
 import { uiStyle } from "@/lib/ui-refresh";
-import { connectionRemovalToast, GOOGLE_CONTENT_DELETION_NOTICE } from "@/features/connections/googleAccessRemoval";
+import { connectionRemovalToast, googleContentDeletionNotice } from "@/features/connections/googleAccessRemoval";
 import { useAuthorizationWindow } from "@/hooks/useAuthorizationWindow";
 import { isGoogleWorkspaceConnectionConfig, isRetiredComposioConnection, RETIRED_COMPOSIO_MESSAGE } from "@paperclipai/shared";
 import { useEffect, useMemo, useState, type ReactNode } from "react";
@@ -570,7 +570,7 @@ export function Connections() {
               {connectionToDelete && connectionToDelete.remainingConnectionCount > 0
                 ? `この接続の保存済み認証情報は削除され、エージェントはこの接続経由で即座にアクセスできなくなります。${connectionToDelete.appName} には他の有効な接続が ${connectionToDelete.remainingConnectionCount} 件あるため、エージェントは引き続き利用できます。`
                 : "保存済みの認証情報は削除され、エージェントは即座にアクセスできなくなります。後で再接続するには新しいサインインまたはキーが必要です。"}
-              {connectionToDelete?.googleWorkspace ? ` ${GOOGLE_CONTENT_DELETION_NOTICE}` : null}
+              {connectionToDelete?.googleWorkspace ? ` ${googleContentDeletionNotice()}` : null}
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>

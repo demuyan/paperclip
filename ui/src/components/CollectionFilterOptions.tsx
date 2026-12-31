@@ -1,3 +1,4 @@
+import { t } from "@/i18n";
 import { uiStyle } from "@/lib/ui-refresh";
 import { useId, type ReactNode } from "react";
 import { Filter, Search } from "lucide-react";
@@ -12,8 +13,8 @@ import { TruncatedText } from "./TruncatedText";
 export function ToolbarFilterPopover({
   activeCount,
   onClear,
-  label = "Filter",
-  contentLabel = "Filters",
+  label = t("loc.g11.filter"),
+  contentLabel = t("loc.g11.filters"),
   align = "end",
   contentClassName,
   triggerDataAttr,
@@ -38,7 +39,7 @@ export function ToolbarFilterPopover({
             variant="outline"
             size="icon"
             className="design-toolbar-button design-toolbar-icon relative"
-            title={active ? `Filters: ${activeCount}` : "Filter"}
+            title={active ? t("loc.g11.filtersWithCount", { count: activeCount }) : t("loc.g11.filter")}
             aria-label={active ? `${label} (${activeCount})` : label}
             data-active={active}
             {...(triggerDataAttr ? { [triggerDataAttr]: "" } : {})}
@@ -56,10 +57,10 @@ export function ToolbarFilterPopover({
         </PopoverTrigger>
         <PopoverContent align={align} className={cn("p-0", contentClassName)} aria-label={contentLabel}>
           <FlyoutHeader className="flex items-center justify-between">
-            <span>Filters</span>
+            <span>{t("loc.g11.filters")}</span>
             {active && onClear ? (
               <Button type="button" variant="ghost" size="xs" onClick={onClear}>
-                Clear
+                {t("common.clear")}
               </Button>
             ) : null}
           </FlyoutHeader>
@@ -76,7 +77,7 @@ export function FilterGroup({ title, searchLabel, query, onQueryChange, children
     <section className="task-filter-group" aria-labelledby={headingId}>
       <h3 id={headingId}>{title}</h3>
       <div className="task-filter-group-body">
-        {searchLabel ? <div className="task-filter-search"><Search aria-hidden /><Input aria-label={`Search ${searchLabel}`} placeholder={`Search ${searchLabel}...`} value={query} onChange={event => onQueryChange?.(event.target.value)} /></div> : null}
+        {searchLabel ? <div className="task-filter-search"><Search aria-hidden /><Input aria-label={t("loc.g11.searchLabelAria", { label: searchLabel })} placeholder={t("loc.g11.searchLabelPlaceholder", { label: searchLabel })} value={query} onChange={event => onQueryChange?.(event.target.value)} /></div> : null}
         <div className="task-filter-options" data-filter-options={optionsKey}>{children}</div>
       </div>
     </section>

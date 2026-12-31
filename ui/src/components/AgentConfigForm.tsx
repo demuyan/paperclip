@@ -1,4 +1,5 @@
 import { uiStyle } from "@/lib/ui-refresh";
+import { t } from "@/i18n";
 import { preferredLoginEnvironmentId, environmentLoginRequiresAgent, environmentSupportsLoginPty } from "@paperclipai/shared";
 import {
   normalizeSubmittedBrowserCode,
@@ -340,8 +341,8 @@ const openCodeThinkingEffortOptions = [
 
 const cursorModeOptions = [
   { id: "", label: "自動" },
-  { id: "plan", label: "Plan" },
-  { id: "ask", label: "Ask" },
+  { id: "plan", get label() { return t("loc.g03.agentConfigForm.modePlan"); } },
+  { id: "ask", get label() { return t("loc.g03.agentConfigForm.modeAsk"); } },
 ] as const;
 
 const claudeThinkingEffortOptions = [

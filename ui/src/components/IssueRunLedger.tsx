@@ -42,6 +42,7 @@ import {
 } from "./ProviderTraceStatusBadge";
 import { readFromIssueChatBootstrap } from "@/lib/issue-chat-bootstrap";
 import { ANALYTICS_MASK_CLASS, ANALYTICS_WORK_CONTENT_CLASS } from "@/lib/analytics/privacy";
+import { t } from "@/i18n";
 
 type IssueRunLedgerProps = {
   issueId: string;
@@ -101,59 +102,59 @@ type LivenessCopy = {
 
 const LIVENESS_COPY: Record<RunLivenessState, LivenessCopy> = {
   completed: {
-    label: "Completed",
+    get label() { return t("loc.g24.livenessCompleted"); },
     tone: uiStyle("border-emerald-500/30 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300", "border-success/30 bg-success-surface text-success"),
-    description: "Task reached a terminal state.",
+    get description() { return t("loc.g24.livenessCompletedDescription"); },
   },
   advanced: {
-    label: "Advanced",
+    get label() { return t("loc.g24.livenessAdvanced"); },
     tone: "border-cyan-500/30 bg-cyan-500/10 text-cyan-700 dark:text-cyan-300",
-    description: "Run produced concrete evidence of progress.",
+    get description() { return t("loc.g24.livenessAdvancedDescription"); },
   },
   plan_only: {
-    label: "Plan only",
+    get label() { return t("loc.g24.livenessPlanOnly"); },
     tone: uiStyle("border-amber-500/30 bg-amber-500/10 text-amber-700 dark:text-amber-300", "border-warning/30 bg-warning-surface text-warning"),
-    description: "Run described future work without concrete action evidence.",
+    get description() { return t("loc.g24.livenessPlanOnlyDescription"); },
   },
   empty_response: {
-    label: "Empty response",
+    get label() { return t("loc.g24.livenessEmptyResponse"); },
     tone: uiStyle("border-orange-500/30 bg-orange-500/10 text-orange-700 dark:text-orange-300", "border-warning/30 bg-warning-surface text-warning"),
-    description: "Run finished without useful output.",
+    get description() { return t("loc.g24.livenessEmptyResponseDescription"); },
   },
   blocked: {
-    label: "Blocked",
+    get label() { return t("loc.g24.livenessBlocked"); },
     tone: uiStyle("border-yellow-500/30 bg-yellow-500/10 text-yellow-700 dark:text-yellow-300", "border-warning/30 bg-warning-surface text-warning"),
-    description: "Run or task declared a blocker.",
+    get description() { return t("loc.g24.livenessBlockedDescription"); },
   },
   failed: {
-    label: "Failed",
+    get label() { return t("loc.g24.livenessFailed"); },
     tone: uiStyle("border-red-500/30 bg-red-500/10 text-red-700 dark:text-red-300", "border-destructive/30 bg-danger-surface text-destructive"),
-    description: "Run ended unsuccessfully.",
+    get description() { return t("loc.g24.livenessFailedDescription"); },
   },
   needs_followup: {
-    label: "Needs follow-up",
+    get label() { return t("loc.g24.livenessNeedsFollowup"); },
     tone: uiStyle("border-sky-500/30 bg-sky-500/10 text-sky-700 dark:text-sky-300", "border-info/30 bg-info-surface text-info"),
     description:
-      "Run produced useful output but did not prove concrete progress.",
+      t("loc.g24.livenessNeedsFollowupDescription"),
   },
 };
 
 const PENDING_LIVENESS_COPY: LivenessCopy = {
-  label: "Checks after finish",
+  get label() { return t("loc.g24.livenessChecksAfterFinish"); },
   tone: "border-border bg-background text-muted-foreground",
-  description: "Liveness is evaluated after the run finishes.",
+  get description() { return t("loc.g24.livenessChecksAfterFinishDescription"); },
 };
 
 const RETRY_PENDING_LIVENESS_COPY: LivenessCopy = {
-  label: "Retry pending",
+  get label() { return t("loc.g24.livenessRetryPending"); },
   tone: uiStyle("border-blue-500/30 bg-blue-500/10 text-blue-700 dark:text-blue-300", "border-info/30 bg-info-surface text-info"),
-  description: "Paperclip queued an automatic retry that has not started yet.",
+  get description() { return t("loc.g24.livenessRetryPendingDescription"); },
 };
 
 const MISSING_LIVENESS_COPY: LivenessCopy = {
-  label: "No liveness data",
+  get label() { return t("loc.g24.livenessNoData"); },
   tone: "border-border bg-background text-muted-foreground",
-  description: "This run has no persisted liveness classification.",
+  get description() { return t("loc.g24.livenessNoDataDescription"); },
 };
 
 const TERMINAL_CHILD_STATUSES = new Set<Issue["status"]>(["done", "cancelled"]);
@@ -172,15 +173,15 @@ const RUN_OUTPUT_SILENCE_COPY: Partial<
   Record<RunOutputSilenceLevel, RunOutputSilenceCopy>
 > = {
   suspicious: {
-    label: "Output silence",
+    get label() { return t("loc.g24.outputSilence"); },
     tone: uiStyle("border-amber-500/30 bg-amber-500/10 text-amber-700 dark:text-amber-300", "border-warning/30 bg-warning-surface text-warning"),
   },
   critical: {
-    label: "Critical silence",
+    get label() { return t("loc.g24.criticalSilence"); },
     tone: uiStyle("border-red-500/30 bg-red-500/10 text-red-700 dark:text-red-300", "border-destructive/30 bg-danger-surface text-destructive"),
   },
   snoozed: {
-    label: "Silence snoozed",
+    get label() { return t("loc.g24.silenceSnoozed"); },
     tone: "border-cyan-500/30 bg-cyan-500/10 text-cyan-700 dark:text-cyan-300",
   },
 };
@@ -289,7 +290,9 @@ function mergeRuns(
 }
 
 function statusLabel(status: string) {
-  return status.replace(/_/g, " ");
+  const key = `status.${status}`;
+  const translated = t(key);
+  return translated !== key ? translated.toLowerCase() : status.replace(/_/g, " ");
 }
 
 function isActiveRun(run: Pick<LedgerRun, "status" | "isLive">) {
@@ -301,11 +304,11 @@ function runSummary(
   agentMap: ReadonlyMap<string, Pick<Agent, "name">>,
 ) {
   const agentName = compactAgentName(run, agentMap);
-  if (run.status === "running") return `Running now by ${agentName}`;
-  if (run.status === "queued") return `Queued for ${agentName}`;
+  if (run.status === "running") return t("loc.g24.runningNowBy", { agentName });
+  if (run.status === "queued") return t("loc.g24.queuedFor", { agentName });
   if (run.status === "scheduled_retry")
-    return `Automatic retry scheduled for ${agentName}`;
-  return `${statusLabel(run.status)} by ${agentName}`;
+    return t("loc.g24.automaticRetryScheduledFor", { agentName });
+  return t("loc.g24.statusBy", { status: statusLabel(run.status), agentName });
 }
 
 function livenessCopyForRun(run: LedgerRun, hasActiveRetry = false) {
@@ -321,60 +324,62 @@ function stopReasonLabel(run: RunForIssue) {
   const effectiveTimeoutSec = readNumber(result?.effectiveTimeoutSec);
   const timeoutText =
     effectiveTimeoutSec && effectiveTimeoutSec > 0
-      ? `${effectiveTimeoutSec}s timeout`
+      ? t("loc.g24.timeoutDuration", { seconds: effectiveTimeoutSec })
       : null;
 
   if (timeoutFired || stopReason === "timeout") {
-    return timeoutText ? `timeout (${timeoutText})` : "timeout";
+    return timeoutText ? t("loc.g24.timeoutWithDuration", { duration: timeoutText }) : t("loc.g24.stopTimeout");
   }
   if (
     stopReason === "max_turns_exhausted" ||
     stopReason === "turn_limit_exhausted"
   )
-    return "max turns exhausted";
-  if (stopReason === "budget_paused") return "budget paused";
-  if (stopReason === "cancelled") return "cancelled";
-  if (stopReason === "paused") return "paused by a user";
-  if (stopReason === "process_lost") return "process lost";
+    return t("loc.g24.stopMaxTurnsExhausted");
+  if (stopReason === "budget_paused") return t("loc.g24.stopBudgetPaused");
+  if (stopReason === "cancelled") return t("loc.g24.stopCancelled");
+  if (stopReason === "paused") return t("loc.g24.stopPausedByUser");
+  if (stopReason === "process_lost") return t("loc.g24.stopProcessLost");
   if (stopReason === "unmanaged_background_task_stopped")
-    return "unmanaged background task stopped";
+    return t("loc.g24.stopUnmanagedBackgroundTask");
   if (stopReason === "adapter_failed") {
     // Older runs have no recorded cause and keep the plain label.
     const failureCause = normalizeRunFailureCause(run.failureCause);
-    return failureCause ? `adapter failed (${failureCause})` : "adapter failed";
+    return failureCause
+      ? t("loc.g24.stopAdapterFailedWithCause", { cause: failureCause })
+      : t("loc.g24.stopAdapterFailed");
   }
   if (stopReason === "completed")
-    return timeoutText ? `completed (${timeoutText})` : "completed";
+    return timeoutText ? t("loc.g24.stopCompletedWithDuration", { duration: timeoutText }) : t("loc.g24.stopCompleted");
   return timeoutText;
 }
 
 function stopStatusLabel(run: LedgerRun, stopReason: string | null) {
   if (stopReason) return stopReason;
-  if (run.status === "scheduled_retry") return "Retry pending";
-  if (run.status === "queued") return "Waiting to start";
-  if (run.status === "running") return "Still running";
-  if (!run.livenessState) return "Unavailable";
-  return "No stop reason";
+  if (run.status === "scheduled_retry") return t("loc.g24.stopStatusRetryPending");
+  if (run.status === "queued") return t("loc.g24.stopStatusWaitingToStart");
+  if (run.status === "running") return t("loc.g24.stopStatusStillRunning");
+  if (!run.livenessState) return t("common.unavailable");
+  return t("loc.g24.stopStatusNoStopReason");
 }
 
 function lastUsefulActionLabel(run: LedgerRun) {
-  if (run.status === "scheduled_retry") return "Waiting for next attempt";
+  if (run.status === "scheduled_retry") return t("loc.g24.lastActionWaitingNextAttempt");
   if (run.lastUsefulActionAt) return relativeTime(run.lastUsefulActionAt);
-  if (isActiveRun(run)) return "No action recorded yet";
+  if (isActiveRun(run)) return t("loc.g24.lastActionNoActionRecorded");
   if (
     run.livenessState === "plan_only" ||
     run.livenessState === "needs_followup"
   ) {
-    return "No concrete action";
+    return t("loc.g24.lastActionNoConcreteAction");
   }
-  if (run.livenessState === "empty_response") return "No useful output";
-  if (!run.livenessState) return "Unavailable";
-  return "None recorded";
+  if (run.livenessState === "empty_response") return t("loc.g24.lastActionNoUsefulOutput");
+  if (!run.livenessState) return t("common.unavailable");
+  return t("loc.g24.lastActionNoneRecorded");
 }
 
 function continuationLabel(run: LedgerRun) {
   if (!run.continuationAttempt || run.continuationAttempt <= 0) return null;
-  return `Continuation attempt ${run.continuationAttempt}`;
+  return t("loc.g24.continuationAttempt", { attempt: run.continuationAttempt });
 }
 
 function hasExhaustedContinuation(run: RunForIssue) {
@@ -404,12 +409,17 @@ function compactAgentName(
 function formatSilenceAge(ms: number | null | undefined) {
   if (!ms || ms <= 0) return null;
   const totalMinutes = Math.floor(ms / 60_000);
-  if (totalMinutes < 1) return "under 1 minute";
+  if (totalMinutes < 1) return t("loc.g24.silenceUnderOneMinute");
   if (totalMinutes < 60)
-    return `${totalMinutes} minute${totalMinutes === 1 ? "" : "s"}`;
+    return totalMinutes === 1
+      ? t("loc.g24.silenceOneMinute")
+      : t("loc.g24.silenceMinutes", { count: totalMinutes });
   const hours = Math.floor(totalMinutes / 60);
   const minutes = totalMinutes % 60;
-  if (minutes === 0) return `${hours} hour${hours === 1 ? "" : "s"}`;
+  if (minutes === 0)
+    return hours === 1
+      ? t("loc.g24.silenceOneHour")
+      : t("loc.g24.silenceHours", { count: hours });
   return `${hours}h ${minutes}m`;
 }
 
@@ -435,11 +445,11 @@ function canBoardRecordWatchdogDecision(
 
 function watchdogDecisionErrorMessage(error: unknown) {
   if (error instanceof ApiError && error.status === 403) {
-    return "Only a user or the assigned recovery owner can record watchdog decisions";
+    return t("loc.g24.watchdogDecisionForbidden");
   }
   return error instanceof Error && error.message.trim().length > 0
     ? error.message
-    : "Paperclip could not record the watchdog decision.";
+    : t("loc.g24.watchdogDecisionFailed");
 }
 
 export function IssueRunLedger({
@@ -536,7 +546,7 @@ export function IssueRunLedger({
         error instanceof ApiError ? String(error.status) : "error";
       setWatchdogDecisionError(message);
       pushToast({
-        title: "Watchdog decision not recorded",
+        get title() { return t("loc.g24.watchdogDecisionNotRecorded"); },
         body: message,
         tone: "error",
         dedupeKey: `watchdog-decision:${issueId}:${dedupeSuffix}`,
@@ -563,7 +573,7 @@ export function IssueRunLedger({
         companyId,
       );
       if (!("id" in result))
-        throw new Error(result.message ?? "Trace re-run was skipped.");
+        throw new Error(result.message ?? t("loc.g24.traceRerunSkipped"));
       return result;
     },
     onSuccess: () => {
@@ -576,11 +586,11 @@ export function IssueRunLedger({
     },
     onError: (error) =>
       pushToast({
-        title: "Trace re-run not started",
+        get title() { return t("loc.g24.traceRerunNotStarted"); },
         body:
           error instanceof Error
             ? error.message
-            : "Paperclip could not start the trace re-run.",
+            : t("loc.g24.traceRerunFailed"),
         tone: "error",
         dedupeKey: `provider-trace-rerun:${issueId}`,
       }),
@@ -695,18 +705,18 @@ export function IssueRunLedgerContent({
   }, [activityEvents, canRenderActivityEvents, ledgerRuns, recoveryIndex.recoveredByRunId]);
 
   return (
-    <section className="space-y-3" aria-label="Task run ledger">
+    <section className="space-y-3" aria-label={t("loc.g24.taskRunLedger")}>
       <div className="flex items-center justify-between gap-2">
         <div className="min-w-0">
           <h3 className="text-sm font-medium text-muted-foreground">
-            Run ledger
+            {t("loc.g24.runLedger")}
           </h3>
           <p className="text-xs text-muted-foreground">
             {latestRun
               ? runSummary(latestRun, agentMap)
               : issueStatus === "in_progress"
-                ? "Waiting for the first run record."
-                : "No runs linked yet."}
+                ? t("loc.g24.waitingForFirstRunRecord")
+                : t("loc.g24.noRunsLinkedYet")}
           </p>
         </div>
         {latestRun ? (
@@ -714,7 +724,7 @@ export function IssueRunLedgerContent({
             to={`/agents/${latestRun.agentId}/runs/${latestRun.runId}`}
             className="shrink-0 rounded-md border border-border px-2 py-1 text-xs text-muted-foreground hover:text-foreground"
           >
-            Latest run
+            {t("loc.g24.latestRun")}
           </Link>
         ) : null}
       </div>
@@ -722,11 +732,19 @@ export function IssueRunLedgerContent({
       {children.total > 0 ? (
         <div className="rounded-md border border-border/70 px-3 py-2">
           <div className="flex flex-wrap items-center gap-2 text-xs">
-            <span className="font-medium text-foreground">Child work</span>
+            <span className="font-medium text-foreground">{t("loc.g24.childWork")}</span>
             <span className="text-muted-foreground">
               {children.active.length > 0
-                ? `${children.active.length} active, ${children.done} done, ${children.cancelled} cancelled`
-                : `all ${children.total} terminal (${children.done} done, ${children.cancelled} cancelled)`}
+                ? t("loc.g24.childWorkActiveSummary", {
+                    active: children.active.length,
+                    done: children.done,
+                    cancelled: children.cancelled,
+                  })
+                : t("loc.g24.childWorkAllTerminalSummary", {
+                    total: children.total,
+                    done: children.done,
+                    cancelled: children.cancelled,
+                  })}
             </span>
           </div>
           {children.active.length > 0 ? (
@@ -748,7 +766,7 @@ export function IssueRunLedgerContent({
               ))}
               {children.active.length > 4 ? (
                 <span className="rounded-md border border-border px-2 py-1 text-(length:--text-micro) text-muted-foreground">
-                  +{children.active.length - 4} more
+                  {t("loc.g24.moreCount", { count: children.active.length - 4 })}
                 </span>
               ) : null}
             </div>
@@ -767,32 +785,33 @@ export function IssueRunLedgerContent({
         >
           <p className="font-medium">
             {latestSilentRun.outputSilence.level === "critical"
-              ? "Critical output silence"
-              : "Output silence watchdog warning"}
+              ? t("loc.g24.criticalOutputSilence")
+              : t("loc.g24.outputSilenceWatchdogWarning")}
           </p>
           <p className="mt-1">
-            Latest active run has been silent for{" "}
-            {formatSilenceAge(latestSilentRun.outputSilence.silenceAgeMs) ??
-              "an extended period"}
-            .
+            {t("loc.g24.latestRunSilentFor", {
+              age:
+                formatSilenceAge(latestSilentRun.outputSilence.silenceAgeMs) ??
+                t("loc.g24.anExtendedPeriod"),
+            })}
             {latestSilentRun.outputSilence.evaluationIssueIdentifier ? (
               <>
                 {" "}
-                Review{" "}
+                {t("loc.g24.reviewContextPrefix")}{" "}
                 <Link
                   to={`/issues/${latestSilentRun.outputSilence.evaluationIssueIdentifier}`}
                   className="font-medium underline underline-offset-2"
                 >
                   {latestSilentRun.outputSilence.evaluationIssueIdentifier}
                 </Link>{" "}
-                for recovery context.
+                {t("loc.g24.reviewContextSuffix")}
               </>
             ) : null}
           </p>
           <p className="mt-1">
             {latestSilentRun.outputSilence.evaluationIssueIdentifier
-              ? "This signal is informational. Paperclip did not create new delegated recovery work."
-              : "This signal is informational. Paperclip did not create or assign a recovery task."}
+              ? t("loc.g24.informationalDelegatedRecovery")
+              : t("loc.g24.informationalRecoveryTask")}
           </p>
           {onWatchdogDecision && canRecordWatchdogDecisions ? (
             <div className="mt-2 flex flex-wrap gap-1.5">
@@ -809,7 +828,7 @@ export function IssueRunLedgerContent({
                 }
                 disabled={pendingWatchdogDecision != null}
               >
-                Continue monitoring
+                {t("loc.g24.continueMonitoring")}
               </button>
               <button
                 type="button"
@@ -828,7 +847,7 @@ export function IssueRunLedgerContent({
                 }
                 disabled={pendingWatchdogDecision != null}
               >
-                Snooze 1h
+                {t("loc.g24.snoozeOneHour")}
               </button>
               <button
                 type="button"
@@ -844,7 +863,7 @@ export function IssueRunLedgerContent({
                 }
                 disabled={pendingWatchdogDecision != null}
               >
-                Mark false positive
+                {t("loc.g24.markFalsePositive")}
               </button>
             </div>
           ) : null}
@@ -859,8 +878,8 @@ export function IssueRunLedgerContent({
       {feedItems.length === 0 ? (
         <div className="rounded-md border border-dashed border-border px-3 py-3 text-sm text-muted-foreground">
           {renderActivityEvent
-            ? "Runs and activity will appear here once this task has history."
-            : "Historical runs without liveness metadata will appear here once linked to this task."}
+            ? t("loc.g24.emptyRunsAndActivity")
+            : t("loc.g24.emptyHistoricalRuns")}
         </div>
       ) : (
         <div className="space-y-1.5">
@@ -901,21 +920,21 @@ export function IssueRunLedgerContent({
                 className="space-y-1.5 rounded-lg border border-border/60 px-3 py-2 text-xs text-muted-foreground"
               >
                 <div className="flex flex-wrap items-center gap-1.5">
-                  <span className="font-medium text-foreground">Run</span>
+                  <span className="font-medium text-foreground">{t("common.run")}</span>
                   <Link
                     to={`/agents/${run.agentId}/runs/${run.runId}`}
                     className="min-w-0 max-w-full truncate font-mono text-foreground hover:underline"
                   >
                     {run.runId.slice(0, 8)}
                   </Link>
-                  <span>by {agentName}</span>
+                  <span>{t("loc.g24.byAgent", { agentName })}</span>
                   {onBehalfOfLabel ? (
                     <span
                       data-testid="run-on-behalf-of"
                       className="min-w-0 max-w-full truncate text-muted-foreground"
-                      title={`Acting on behalf of ${onBehalfOfLabel}`}
+                      title={t("loc.g24.actingOnBehalfOf", { name: onBehalfOfLabel })}
                     >
-                      on behalf of{" "}
+                      {t("loc.g24.onBehalfOf")}{" "}
                       <span className="text-foreground">{onBehalfOfLabel}</span>
                     </span>
                   ) : null}
@@ -925,7 +944,7 @@ export function IssueRunLedgerContent({
                   {run.isLive && !isWaitingToStart(run) ? (
                     <span className={`inline-flex items-center gap-1 rounded-md border ${uiStyle("border-blue-500/30 bg-blue-500/10 px-1.5 py-0.5 text-(length:--text-micro) text-blue-700 dark:text-blue-300", "border-info/30 bg-info-surface px-1.5 py-0.5 text-(length:--text-micro) text-info")}`}>
                       <span className={uiStyle("h-1.5 w-1.5 rounded-full bg-blue-500", "h-1.5 w-1.5 rounded-full bg-interactive")} />
-                      live
+                      {t("loc.g24.live")}
                     </span>
                   ) : null}
                   <ProviderTraceStatusBadge
@@ -944,7 +963,7 @@ export function IssueRunLedgerContent({
                   </span>
                   {exhausted ? (
                     <span className={uiStyle("rounded-md border border-red-500/30 bg-red-500/10 px-1.5 py-0.5 text-(length:--text-micro) font-medium text-red-700 dark:text-red-300", "rounded-md border border-destructive/30 bg-danger-surface px-1.5 py-0.5 text-(length:--text-micro) font-medium text-destructive")}>
-                      Exhausted
+                      {t("loc.g24.exhausted")}
                     </span>
                   ) : null}
                   {continuation ? (
@@ -982,21 +1001,21 @@ export function IssueRunLedgerContent({
                     className="rounded-md border border-border px-1.5 py-0.5 text-(length:--text-micro) text-foreground hover:bg-accent/40"
                     onClick={() => setInspectedRun(run)}
                   >
-                    Inspect run
+                    {t("loc.g24.inspectRun")}
                   </button>
                 </div>
 
                 <div className="grid gap-2 text-xs text-muted-foreground sm:grid-cols-3">
                   <div className="min-w-0">
-                    <span className="text-foreground">Elapsed</span>{" "}
-                    {duration ?? "unknown"}
+                    <span className="text-foreground">{t("loc.g24.elapsed")}</span>{" "}
+                    {duration ?? t("loc.g24.unknownDuration")}
                   </div>
                   <div className="min-w-0">
-                    <span className="text-foreground">Last useful action</span>{" "}
+                    <span className="text-foreground">{t("loc.g24.lastUsefulAction")}</span>{" "}
                     {lastUsefulActionLabel(run)}
                   </div>
                   <div className="min-w-0">
-                    <span className="text-foreground">Stop</span>{" "}
+                    <span className="text-foreground">{t("common.stop")}</span>{" "}
                     {stopStatusLabel(run, stopReason)}
                   </div>
                 </div>
@@ -1009,7 +1028,7 @@ export function IssueRunLedgerContent({
                     ) : null}
                     {retryState.retryOfRunId ? (
                       <p>
-                        Retry of{" "}
+                        {t("loc.g24.retryOf")}{" "}
                         <Link
                           to={`/agents/${run.agentId}/runs/${retryState.retryOfRunId}`}
                           className="font-mono text-foreground hover:underline"
@@ -1039,7 +1058,7 @@ export function IssueRunLedgerContent({
                           key={`healed:${attempt.runId}`}
                           className="flex flex-wrap items-center gap-1.5 rounded-md border border-border/50 bg-muted/15 px-2.5 py-1.5 text-(length:--text-micro) text-muted-foreground"
                         >
-                          <span>Attempt</span>
+                          <span>{t("loc.g24.attempt")}</span>
                           <Link
                             to={`/agents/${attempt.agentId}/runs/${attempt.runId}`}
                             className="font-mono text-foreground hover:underline"
@@ -1056,7 +1075,7 @@ export function IssueRunLedgerContent({
                             className="rounded-md border border-border px-1.5 py-0.5 text-(length:--text-micro) text-foreground hover:bg-accent/40"
                             onClick={() => setInspectedRun(attempt)}
                           >
-                            Inspect run
+                            {t("loc.g24.inspectRun")}
                           </button>
                         </div>
                       );
@@ -1086,7 +1105,7 @@ export function IssueRunLedgerContent({
                 ) : nextAction ? (
                   <div className="min-w-0 rounded-md bg-accent/40 px-2 py-1.5 text-xs leading-5">
                     <span className="font-medium text-foreground">
-                      Next action:{" "}
+                      {t("loc.g24.nextAction")}{" "}
                     </span>
                     <span className="break-words text-muted-foreground">
                       <ProviderLimitMessage>{nextAction}</ProviderLimitMessage>
@@ -1098,7 +1117,7 @@ export function IssueRunLedgerContent({
           })}
           {feedItems.length > 20 ? (
             <div className="px-3 py-2 text-xs text-muted-foreground">
-              {feedItems.length - 20} older items not shown
+              {t("loc.g24.olderItemsNotShown", { count: feedItems.length - 20 })}
             </div>
           ) : null}
         </div>

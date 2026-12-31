@@ -3,6 +3,7 @@ import type { Issue, Project } from "@paperclipai/shared";
 import { extractProviderIdWithFallback } from "../../lib/model-utils";
 import type { IssueModelLane } from "../../lib/issue-assignee-overrides";
 import { codexReasoningEffortOptions } from "../../lib/codex-reasoning-effort";
+import { t } from "@/i18n";
 
 export function defaultExecutionWorkspaceModeForProject(project: { executionWorkspacePolicy?: { enabled?: boolean; defaultMode?: string | null } | null } | null | undefined) {
   const defaultMode = project?.executionWorkspacePolicy?.enabled ? project.executionWorkspacePolicy.defaultMode : null;
@@ -44,19 +45,19 @@ export function toDateTimeLocalValue(value: string | null | undefined) {
 
 export const ISSUE_THINKING_EFFORT_OPTIONS = {
   claude_local: [
-    { value: "", label: "Default" },
-    { value: "low", label: "Low" },
-    { value: "medium", label: "Medium" },
-    { value: "high", label: "High" },
+    { value: "", get label() { return t("loc.g19.effortDefault"); } },
+    { value: "low", get label() { return t("loc.g19.effortLow"); } },
+    { value: "medium", get label() { return t("loc.g19.effortMedium"); } },
+    { value: "high", get label() { return t("loc.g19.effortHigh"); } },
   ],
   opencode_local: [
-    { value: "", label: "Default" },
-    { value: "minimal", label: "Minimal" },
-    { value: "low", label: "Low" },
-    { value: "medium", label: "Medium" },
-    { value: "high", label: "High" },
-    { value: "xhigh", label: "X-High" },
-    { value: "max", label: "Max" },
+    { value: "", get label() { return t("loc.g19.effortDefault"); } },
+    { value: "minimal", get label() { return t("loc.g19.effortMinimal"); } },
+    { value: "low", get label() { return t("loc.g19.effortLow"); } },
+    { value: "medium", get label() { return t("loc.g19.effortMedium"); } },
+    { value: "high", get label() { return t("loc.g19.effortHigh"); } },
+    { value: "xhigh", get label() { return t("loc.g19.effortXHigh"); } },
+    { value: "max", get label() { return t("loc.g19.effortMax"); } },
   ],
 } as const;
 

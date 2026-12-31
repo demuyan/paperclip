@@ -6,6 +6,7 @@ import { Input } from "@/components/ui/input";
 import { copyTextToClipboard } from "@/lib/clipboard";
 import { Link } from "@/lib/router";
 import { cn } from "@/lib/utils";
+import { t } from "@/i18n";
 
 /**
  * Small pieces the Automation view and the automation proposal card share:
@@ -43,12 +44,12 @@ function CopyField({ label, value }: { label: string; value: string }) {
       <span className="text-xs text-muted-foreground">{label}</span>
       <div className="flex min-w-0 items-center gap-2">
         <Input aria-label={label} value={value} readOnly className="h-8 min-w-0 flex-1 font-mono text-xs" onFocus={(event) => event.currentTarget.select()} />
-        <Button type="button" variant="outline" size="sm" onClick={copy} aria-label={`Copy ${label.toLowerCase()}`}>
+        <Button type="button" variant="outline" size="sm" onClick={copy} aria-label={t("loc.g32.copyLabel", { label })}>
           {copied ? <Check aria-hidden="true" /> : <Copy aria-hidden="true" />}
-          {copied ? "Copied" : "Copy"}
+          {copied ? t("loc.g32.copied") : t("loc.g32.copy")}
         </Button>
       </div>
-      {failed ? <span role="alert" className="text-xs text-destructive">Couldn’t copy; select the text and copy it.</span> : null}
+      {failed ? <span role="alert" className="text-xs text-destructive">{t("loc.g32.copyFailed")}</span> : null}
     </div>
   );
 }
@@ -59,11 +60,11 @@ export function webhookSecuredWords(signingMode: string | null | undefined): str
     case "bearer":
     case null:
     case undefined:
-      return "Each call sends the secret as a bearer token: Authorization: Bearer <secret>.";
+      return t("loc.g32.webhookSecuredBearer");
     case "none":
-      return "Calls are not signed: the address itself is the secret.";
+      return t("loc.g32.webhookSecuredNone");
     default:
-      return "Calls are signed with the secret.";
+      return t("loc.g32.webhookSecuredSigned");
   }
 }
 
@@ -89,20 +90,20 @@ export function WebhookDetails({
   return (
     <div className={cn("flex min-w-0 flex-col gap-3 rounded-md border border-border bg-muted/30 p-3", className)} data-webhook-details="">
       <p className="text-sm text-foreground">
-        Give the other system this address. Each call (POST) starts one run.
+        {t("loc.g32.webhookGiveAddress")}
       </p>
-      <CopyField label="Address to call" value={url} />
+      <CopyField label={t("loc.g32.addressToCall")} value={url} />
       {secret ? (
         <>
-          <CopyField label="Secret" value={secret} />
+          <CopyField label={t("loc.g32.secret")} value={secret} />
           <p className="text-xs text-muted-foreground">
-            Save the secret now: it is shown only this once. {webhookSecuredWords(signingMode)}
+            {t("loc.g32.saveSecretNow")} {webhookSecuredWords(signingMode)}
           </p>
         </>
       ) : (
         <p className="text-xs text-muted-foreground">
-          {webhookSecuredWords(signingMode)} The secret was shown once, when it was set up.
-          {routineHref ? <> You can make a new one from <Link to={routineHref} className="underline underline-offset-4 hover:text-foreground">the automation’s page</Link>.</> : null}
+          {webhookSecuredWords(signingMode)} {t("loc.g32.secretShownOnce")}
+          {routineHref ? <> {t("loc.g32.makeNewFromPrefix")} <Link to={routineHref} className="underline underline-offset-4 hover:text-foreground">{t("loc.g32.theAutomationsPage")}</Link>{t("loc.g32.makeNewFromSuffix")}</> : null}
         </p>
       )}
     </div>

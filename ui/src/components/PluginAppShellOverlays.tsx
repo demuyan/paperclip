@@ -1,3 +1,4 @@
+import { t } from "@/i18n";
 import { useAccountIdentity } from "@/api/companies-query";
 import { useCompany } from "@/context/CompanyContext";
 import { useDialogState } from "@/context/DialogContext";
@@ -38,7 +39,7 @@ function AppShellEntries({
     );
   }
   return (
-    <aside className="plugin-app-shell-overlays" aria-label="Application extensions">
+    <aside className="plugin-app-shell-overlays" aria-label={t("loc.g29.pluginAppShellOverlays.extensionsAria")}>
       {matchingSlots.map((slot) => (
         <PluginSlotMount
           key={`${slot.pluginId}:${slot.pluginVersion}:${slot.id}`}

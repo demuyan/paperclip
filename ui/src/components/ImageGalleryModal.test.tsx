@@ -3,6 +3,7 @@
 import { act as reactAct, type ReactNode } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { t } from "@/i18n";
 import { ImageGalleryModal, type GalleryMediaItem } from "./ImageGalleryModal";
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
@@ -63,7 +64,8 @@ function getZoomStage(): HTMLElement {
 }
 
 function getResetButton(): HTMLButtonElement {
-  const btn = document.body.querySelector<HTMLButtonElement>('button[aria-label^="Reset zoom"]');
+  const prefix = t("imageGallery.resetZoomAria", { percent: "100" }).split("100")[0]!;
+  const btn = document.body.querySelector<HTMLButtonElement>(`button[aria-label^="${prefix}"]`);
   expect(btn).not.toBeNull();
   return btn!;
 }
@@ -80,8 +82,8 @@ describe("ImageGalleryModal zoom & pan", () => {
       />,
     );
 
-    const zoomInBtn = document.body.querySelector<HTMLButtonElement>('button[aria-label="Zoom in"]')!;
-    const zoomOutBtn = document.body.querySelector<HTMLButtonElement>('button[aria-label="Zoom out"]')!;
+    const zoomInBtn = document.body.querySelector<HTMLButtonElement>(`button[aria-label="${t("imageGallery.zoomIn")}"]`)!;
+    const zoomOutBtn = document.body.querySelector<HTMLButtonElement>(`button[aria-label="${t("imageGallery.zoomOut")}"]`)!;
 
     expect(getResetButton().textContent).toBe("100%");
 
@@ -271,7 +273,7 @@ describe("ImageGalleryModal zoom & pan", () => {
     expect(getResetButton().textContent).toBe("200%");
 
     // Switching to next item resets zoom and pan
-    const nextBtn = document.body.querySelector<HTMLButtonElement>('button[aria-label="Next"]')!;
+    const nextBtn = document.body.querySelector<HTMLButtonElement>(`button[aria-label="${t("common.next")}"]`)!;
     await act(() => {
       nextBtn.click();
     });
@@ -308,7 +310,7 @@ describe("ImageGalleryModal zoom & pan", () => {
       />,
     );
 
-    expect(document.body.querySelector('[aria-label="Zoom controls"]')).toBeNull();
+    expect(document.body.querySelector(`[aria-label="${t("imageGallery.zoomControls")}"]`)).toBeNull();
     expect(document.body.querySelector("[data-gallery-zoom-stage]")).toBeNull();
   });
 
@@ -337,13 +339,13 @@ describe("ImageGalleryModal zoom & pan", () => {
       toJSON: () => ({}),
     });
 
-    const openLink = document.body.querySelector<HTMLAnchorElement>('a[title="Open original"]')!;
-    const downloadLink = document.body.querySelector<HTMLAnchorElement>('a[title="Download"]')!;
+    const openLink = document.body.querySelector<HTMLAnchorElement>(`a[title="${t("imageGallery.openOriginal")}"]`)!;
+    const downloadLink = document.body.querySelector<HTMLAnchorElement>(`a[title="${t("imageGallery.download")}"]`)!;
     expect(openLink.getAttribute("href")).toBe("/api/attachments/1/content");
     expect(downloadLink.getAttribute("href")).toBe("/api/attachments/1/content?download=1");
 
     // Zoom in (> 100%) switches preview image to full-resolution original URL while locking fitted base dimensions.
-    const zoomInBtn = document.body.querySelector<HTMLButtonElement>('button[aria-label="Zoom in"]')!;
+    const zoomInBtn = document.body.querySelector<HTMLButtonElement>(`button[aria-label="${t("imageGallery.zoomIn")}"]`)!;
     await act(() => {
       zoomInBtn.click();
     });
@@ -360,7 +362,7 @@ describe("ImageGalleryModal zoom & pan", () => {
     expect(img.style.height).toBe("");
 
     // Zooming out to 80% then crossing above 100% via wheel divides out currentZoom so base size stays 1600x1000.
-    const zoomOutBtn = document.body.querySelector<HTMLButtonElement>('button[aria-label="Zoom out"]')!;
+    const zoomOutBtn = document.body.querySelector<HTMLButtonElement>(`button[aria-label="${t("imageGallery.zoomOut")}"]`)!;
     await act(() => {
       zoomOutBtn.click();
     });

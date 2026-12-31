@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import { useQuery } from "@tanstack/react-query";
+import { t } from "@/i18n";
 import { taskMentionQuery } from "@/lib/mention-pool-query";
 import { ANALYTICS_MASK_CLASS } from "@/lib/analytics/privacy";
 import { paperclipHumanAvatarUrl } from "@/lib/issue-chat-human-author";
@@ -87,8 +88,8 @@ function TaskPreview({ task, directory, preview, refreshFailed }: TaskChipProps)
   const { open, setOpen, link } = preview;
   if (!open || !link) return null;
   const assignee = task.issueAssigneeKey
-    ? directory.get(task.issueAssigneeKey)?.name ?? "Unknown assignee"
-    : "No assignee";
+    ? directory.get(task.issueAssigneeKey)?.name ?? t("loc.g15.unknownAssignee")
+    : t("loc.g15.noAssignee");
   return (
     <Popover open onOpenChange={setOpen}>
       <PopoverAnchor virtualRef={{ current: link }} />
@@ -116,7 +117,7 @@ function TaskPreview({ task, directory, preview, refreshFailed }: TaskChipProps)
         <div data-slot="task-preview-description" className="truncate">{assignee}</div>
         {refreshFailed && (
           <div role="status" className="text-xs text-muted-foreground">
-            Couldn’t refresh. Task details may be out of date.
+            {t("loc.g15.refreshFailedStaleDetails")}
           </div>
         )}
       </PopoverContent>
