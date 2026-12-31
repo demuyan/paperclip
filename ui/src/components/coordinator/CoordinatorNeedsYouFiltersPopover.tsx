@@ -1,6 +1,7 @@
 import { uiStyle } from "@/lib/ui-refresh";
 import { useMemo, useState } from "react";
 import { Filter, Search, User } from "lucide-react";
+import { t, useTranslation } from "@/i18n";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
@@ -10,12 +11,12 @@ import { cn } from "@/lib/utils";
 
 const SEARCHABLE_FILTER_THRESHOLD = 6;
 
-const GROUP_OPTIONS: ReadonlyArray<{ value: NeedsYouGroup; label: string }> = [
-  { value: "type", label: "By type" },
-  { value: "task", label: "By task" },
-  { value: "agent", label: "By agent" },
-  { value: "project", label: "By project" },
-  { value: "none", label: "No grouping" },
+const GROUP_OPTIONS: ReadonlyArray<{ value: NeedsYouGroup; labelKey: string }> = [
+  { value: "type", labelKey: "inbox.filters.byType" },
+  { value: "task", labelKey: "decisionHistory.byTask" },
+  { value: "agent", labelKey: "decisionHistory.byAgent" },
+  { value: "project", labelKey: "decisionHistory.byProject" },
+  { value: "none", labelKey: "decisionHistory.noGrouping" },
 ];
 
 function FilterOptionSearch({
@@ -33,8 +34,8 @@ function FilterOptionSearch({
       <Input
         value={value}
         onChange={(event) => onChange(event.target.value)}
-        placeholder={`Search ${label.toLowerCase()}...`}
-        aria-label={`Search ${label.toLowerCase()}`}
+        placeholder={t("inbox.filters.searchPlaceholder", { label: label.toLowerCase() })}
+        aria-label={t("inbox.filters.search", { label: label.toLowerCase() })}
         className="h-8 pl-7 text-xs"
       />
     </div>
@@ -74,6 +75,7 @@ export function CoordinatorNeedsYouFiltersPopover({
   onGroupByChange,
   onClear,
 }: CoordinatorNeedsYouFiltersPopoverProps) {
+  useTranslation();
   const [assigneeSearch, setAssigneeSearch] = useState("");
   const [agentSearch, setAgentSearch] = useState("");
   const [projectSearch, setProjectSearch] = useState("");
@@ -81,7 +83,7 @@ export function CoordinatorNeedsYouFiltersPopover({
   const resolvedAssigneeOptions = useMemo(() => {
     const base =
       assignee && assignee.startsWith("user:") && !assigneeOptions.some((option) => option.value === assignee)
-        ? [...assigneeOptions, { value: assignee, label: "Someone else" }]
+        ? [...assigneeOptions, { value: assignee, label: t("inbox.assignee.someoneElse") }]
         : assigneeOptions;
     return base.map((option) => ({ ...option, searchKey: option.label.toLocaleLowerCase() }));
   }, [assignee, assigneeOptions]);
@@ -139,8 +141,8 @@ export function CoordinatorNeedsYouFiltersPopover({
           variant="outline"
           size="icon"
           className="design-toolbar-button design-toolbar-icon relative"
-          title={activeFilterCount > 0 ? `Filters: ${activeFilterCount}` : "Filter"}
-          aria-label={activeFilterCount > 0 ? `Filter decisions (${activeFilterCount})` : "Filter decisions"}
+          title={activeFilterCount > 0 ? t("inbox.filters.titleCount", { count: activeFilterCount }) : t("common.filter")}
+          aria-label={activeFilterCount > 0 ? t("inbox.filters.filterDecisionsCount", { count: activeFilterCount }) : t("inbox.filters.filterDecisions")}
           data-active={activeFilterCount > 0 || undefined}
           data-decisions-filter-trigger=""
         >
@@ -158,13 +160,13 @@ export function CoordinatorNeedsYouFiltersPopover({
       </PopoverTrigger>
       <PopoverContent
         collisionPadding={8}
-        aria-label="Filters"
+        aria-label={t("inbox.filters.title")}
         align="end"
         className="w-(--sz-calc-10) max-h-(--sz-calc-9) overflow-y-auto overscroll-contain p-0"
       >
         <div className="space-y-3 p-3">
           <div className="flex items-center justify-between">
-            <span className="text-sm font-medium">Filters</span>
+            <span className="text-sm font-medium">{t("inbox.filters.title")}</span>
             {activeFilterCount > 0 ? (
               <button
                 type="button"
@@ -177,7 +179,7 @@ export function CoordinatorNeedsYouFiltersPopover({
           </div>
 
           <div className="space-y-1.5">
-            <span className="text-xs text-muted-foreground">Group by</span>
+            <span className="text-xs text-muted-foreground">{t("decisionHistory.groupBy")}</span>
             <div className="flex flex-wrap gap-1.5" data-filter-options="group-by">
               {GROUP_OPTIONS.map((option) => {
                 const isActive = groupBy === option.value;
@@ -194,7 +196,7 @@ export function CoordinatorNeedsYouFiltersPopover({
                     )}
                     onClick={() => onGroupByChange(option.value)}
                   >
-                    {option.label}
+                    {t(option.labelKey)}
                   </button>
                 );
               })}
@@ -206,9 +208,9 @@ export function CoordinatorNeedsYouFiltersPopover({
           <div className={cn("grid grid-cols-1 gap-4", showAssigneeFilter ? "md:grid-cols-3" : "md:grid-cols-2")}>
             {showAssigneeFilter && assignee ? (
               <div className="min-w-0 space-y-1">
-                <span className="text-xs text-muted-foreground">Assigned to</span>
+                <span className="text-xs text-muted-foreground">{t("inbox.filters.assignedTo")}</span>
                 {resolvedAssigneeOptions.length > SEARCHABLE_FILTER_THRESHOLD || assigneeSearch.length > 0 ? (
-                  <FilterOptionSearch value={assigneeSearch} onChange={setAssigneeSearch} label="Assignees" />
+                  <FilterOptionSearch value={assigneeSearch} onChange={setAssigneeSearch} label={t("inbox.filters.assignees")} />
                 ) : null}
                 <div data-filter-options="assignee" className="space-y-0.5">
                   {visibleAssignees.length > 0 ? visibleAssignees.map((option) => {
@@ -234,16 +236,16 @@ export function CoordinatorNeedsYouFiltersPopover({
                       </label>
                     );
                   }) : (
-                    <div className="px-2 py-1 text-xs text-muted-foreground">No assignees match.</div>
+                    <div className="px-2 py-1 text-xs text-muted-foreground">{t("inbox.filters.noAssigneesMatch")}</div>
                   )}
                 </div>
               </div>
             ) : null}
 
             <div className="min-w-0 space-y-1">
-              <span className="text-xs text-muted-foreground">Agents</span>
+              <span className="text-xs text-muted-foreground">{t("nav.agents")}</span>
               {agents.length > SEARCHABLE_FILTER_THRESHOLD || agentSearch.length > 0 ? (
-                <FilterOptionSearch value={agentSearch} onChange={setAgentSearch} label="Agents" />
+                <FilterOptionSearch value={agentSearch} onChange={setAgentSearch} label={t("nav.agents")} />
               ) : null}
               <div data-filter-options="agents" className="space-y-0.5">
                 {!agentSearch.trim() ? (
@@ -252,7 +254,7 @@ export function CoordinatorNeedsYouFiltersPopover({
                       checked={!agentFilter}
                       onCheckedChange={() => onAgentChange("")}
                     />
-                    <span className="truncate text-sm">All agents</span>
+                    <span className="truncate text-sm">{t("decisionHistory.allAgents")}</span>
                   </label>
                 ) : null}
                 {visibleAgents.length > 0 ? visibleAgents.map((agent) => {
@@ -268,16 +270,16 @@ export function CoordinatorNeedsYouFiltersPopover({
                   );
                 }) : (
                   <div className="px-2 py-1 text-xs text-muted-foreground">
-                    {agentSearch.trim() ? "No agents match." : "No agents available."}
+                    {agentSearch.trim() ? t("inbox.filters.noAgentsMatch") : t("inbox.filters.noAgentsAvailable")}
                   </div>
                 )}
               </div>
             </div>
 
             <div className="min-w-0 space-y-1">
-              <span className="text-xs text-muted-foreground">Projects</span>
+              <span className="text-xs text-muted-foreground">{t("nav.projects")}</span>
               {projects.length > SEARCHABLE_FILTER_THRESHOLD || projectSearch.length > 0 ? (
-                <FilterOptionSearch value={projectSearch} onChange={setProjectSearch} label="Projects" />
+                <FilterOptionSearch value={projectSearch} onChange={setProjectSearch} label={t("nav.projects")} />
               ) : null}
               <div data-filter-options="projects" className="space-y-0.5">
                 {!projectSearch.trim() ? (
@@ -286,7 +288,7 @@ export function CoordinatorNeedsYouFiltersPopover({
                       checked={!projectFilter}
                       onCheckedChange={() => onProjectChange("")}
                     />
-                    <span className="truncate text-sm">All projects</span>
+                    <span className="truncate text-sm">{t("decisionHistory.allProjects")}</span>
                   </label>
                 ) : null}
                 {visibleProjects.length > 0 ? visibleProjects.map((project) => {
@@ -302,7 +304,7 @@ export function CoordinatorNeedsYouFiltersPopover({
                   );
                 }) : (
                   <div className="px-2 py-1 text-xs text-muted-foreground">
-                    {projectSearch.trim() ? "No projects match." : "No projects available."}
+                    {projectSearch.trim() ? t("inbox.filters.noProjectsMatch") : t("inbox.filters.noProjectsAvailable")}
                   </div>
                 )}
               </div>

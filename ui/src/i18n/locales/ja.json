@@ -703,5 +703,93 @@
   "issueFilters": {
     "approvalStatus": "承認ステータス",
     "category": "カテゴリー"
+  },
+  "inbox": {
+    "folders": {
+      "needs": "要対応",
+      "waiting": "待機中",
+      "history": "履歴",
+      "waitingDescription": "スヌーズした項目と、自動再試行を待っているタスクを確認できます。",
+      "historyDescription": "過去の決定と、失敗した実行のその後を振り返れます。"
+    },
+    "openToReview": "開いて確認",
+    "otherDecisions": "その他の決定事項",
+    "unnamedProject": "名称未設定のプロジェクト",
+    "assignee": {
+      "me": "自分が担当",
+      "all": "すべての担当者",
+      "unassigned": "担当者未定",
+      "company": "会社のアラート",
+      "someoneElse": "ほかのユーザー"
+    },
+    "saveFailed": "決定を保存できませんでした",
+    "artifact": {
+      "showingDetails": "詳細を表示中",
+      "viewDetails": "詳細を表示",
+      "openInSidebarShowing": "サイドバーで開く · 表示中",
+      "openInSidebar": "サイドバーで開く",
+      "open": "{{label}} を開く",
+      "close": "{{label}} を閉じる",
+      "openInSidebarLabel": "{{label}} をサイドバーで開く",
+      "closeInSidebar": "サイドバーの {{label}} を閉じる"
+    },
+    "providerLimit": "プロバイダーの利用上限",
+    "stalledReview": {
+      "title": "このタスクの進め方を選択",
+      "body": "このタスクはレビュー中のままで、担当レビュアーも次の作業もありません。作業に戻す、修正を依頼する、完了にする、のいずれかを選んでください。"
+    },
+    "chooseCompany": "決定事項を表示するには会社を選択してください。",
+    "viewsLabel": "受信箱のビュー",
+    "decisionHistory": "決定履歴",
+    "backToNeedsYou": "要対応に戻る",
+    "searchPlaceholder": "検索…",
+    "view": "表示",
+    "loading": "決定事項を読み込み中…",
+    "sections": {
+      "decisions": "決定事項",
+      "problems": "問題",
+      "updates": "更新"
+    },
+    "summary": {
+      "decisions_one": "決定事項 {{count}} 件",
+      "decisions_other": "決定事項 {{count}} 件",
+      "problems_one": "問題 {{count}} 件",
+      "problems_other": "問題 {{count}} 件",
+      "updates_one": "更新 {{count}} 件",
+      "updates_other": "更新 {{count}} 件"
+    },
+    "empty": {
+      "staleBelow": "現在のカードはありません。古いカードは下にあります。",
+      "snoozedBelow": "アーカイブ済みのカードはありません。スヌーズ中のカードは下にあります。",
+      "noMatch": "これらの条件に一致する未対応の決定事項はありません。",
+      "nothingWaiting": "待機中の項目はありません。",
+      "caughtUpWaiting_one": "すべて対応済みです。{{count}} 件が待機中です。",
+      "caughtUpWaiting_other": "すべて対応済みです。{{count}} 件が待機中です。",
+      "mine": "すべて対応済みです。",
+      "unassigned": "担当者が必要なカードはありません。",
+      "company": "現在、会社のアラートはありません。",
+      "archived": "アーカイブはありません。自分用にアーカイブまたはスヌーズしたカードがここに表示されます。",
+      "all": "未対応のカードは誰にもありません。"
+    },
+    "showMore": "決定事項をさらに表示",
+    "reviewTabs": "開いているレビュー成果物",
+    "closeTab": "{{label}} を閉じる",
+    "noLongerWaiting": "この項目はあなたの対応待ちではなくなりました。",
+    "filters": {
+      "title": "フィルター",
+      "titleCount": "フィルター: {{count}}",
+      "filterDecisions": "決定事項を絞り込む",
+      "filterDecisionsCount": "決定事項を絞り込む({{count}})",
+      "byType": "種類別",
+      "search": "{{label}}を検索",
+      "searchPlaceholder": "{{label}}を検索...",
+      "assignedTo": "担当者",
+      "assignees": "担当者",
+      "noAssigneesMatch": "一致する担当者はいません。",
+      "noAgentsMatch": "一致するエージェントはありません。",
+      "noAgentsAvailable": "利用できるエージェントはありません。",
+      "noProjectsMatch": "一致するプロジェクトはありません。",
+      "noProjectsAvailable": "利用できるプロジェクトはありません。"
+    }
   }
 }

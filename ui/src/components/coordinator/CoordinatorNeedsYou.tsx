@@ -1,3 +1,4 @@
+import { t, useTranslation } from "@/i18n";
 import { uiRefresh } from "@/lib/ui-refresh";
 import { Badge } from "@/components/ui/badge";
 import { InboxLimitCards, InboxProviderLimit } from "./InboxProviderLimit";
@@ -51,21 +52,21 @@ import { CoordinatorDecisionReceipt as Receipt } from "./CoordinatorDecisionRece
 import { CoordinatorTaskMotion } from "./CoordinatorTaskCommitment";
 import { CoordinatorReviewPanel, needsYouArtifact, needsYouArtifactLabel, needsYouMentionedArtifact, type NeedsYouArtifact } from "./CoordinatorReviewPanel";
 import { BlockedTaskCardBody, RecoveryCardBody, ReviewTaskCardBody } from "./NeedsYouCardBodies";
-import { NEEDS_YOU_SECTIONS, NeedsYouAnchor, NeedsYouPanelRow, isPlainPrimaryClick, needsYouSection, type NeedsYouSection } from "./NeedsYouCardKit";
+import { NeedsYouAnchor, NeedsYouPanelRow, isPlainPrimaryClick, needsYouSection, type NeedsYouSection } from "./NeedsYouCardKit";
 import { NeedsYouAudience, NeedsYouReceiptCard, NeedsYouRequester, NeedsYouTaskLink, NeedsYouTypeLabel, needsYouTaskRef } from "./NeedsYouCardParts";
 import { CoordinatorNeedsYouSidePanel, needsYouReviewTab, needsYouReviewTabId, needsYouTabArtifact, type NeedsYouReviewPayload } from "./CoordinatorNeedsYouSidePanel";
 import { ANALYTICS_MASK_CLASS } from "@/lib/analytics/privacy";
 import { cn } from "@/lib/utils";
 
-const inboxFolders: ReadonlyArray<{ value: "needs" | "waiting" | "history"; label: string; description?: string }> = [
-  { value: "needs", label: "Needs attention" },
-  { value: "waiting", label: "Waiting", description: "See what you’ve snoozed and which tasks are waiting for an automatic retry." },
-  { value: "history", label: "History", description: "Look back at past decisions and see what happened to failed runs." },
+const inboxFolders: ReadonlyArray<{ value: "needs" | "waiting" | "history"; labelKey: string; descriptionKey?: string }> = [
+  { value: "needs", labelKey: "inbox.folders.needs" },
+  { value: "waiting", labelKey: "inbox.folders.waiting", descriptionKey: "inbox.folders.waitingDescription" },
+  { value: "history", labelKey: "inbox.folders.history", descriptionKey: "inbox.folders.historyDescription" },
 ];
 
 /** Rule 7: a card that cannot answer inline links to the exact control, named by its verb. */
 function openLabel(item: AttentionItem) {
-  return (item.decisionVerbs ?? []).find((verb) => verb.id === "open_recovery" || verb.id === "inspect")?.label ?? "Open to review";
+  return (item.decisionVerbs ?? []).find((verb) => verb.id === "open_recovery" || verb.id === "inspect")?.label ?? t("inbox.openToReview");
 }
 
 /** Say each thing once (IA4): a quoted excerpt of the title is not a second line. */
@@ -117,14 +118,15 @@ function buildOptimisticReceipt(
 }
 
 const EMPTY_VIEW_TEXT: Record<AttentionPersonalView, string> = {
-  mine: "You're caught up.",
-  unassigned: "No cards need an owner.",
-  company: "No company alerts right now.",
-  archived: "Nothing archived. Cards you archive or snooze for yourself show here.",
-  all: "No open cards for anyone.",
+  mine: "inbox.empty.mine",
+  unassigned: "inbox.empty.unassigned",
+  company: "inbox.empty.company",
+  archived: "inbox.empty.archived",
+  all: "inbox.empty.all",
 };
 
 export function CoordinatorNeedsYou() {
+  useTranslation();
   const { selectedCompanyId } = useCompany();
   const { userId } = useCoordinatorWorkspaceEnabled();
   const { setBreadcrumbs } = useBreadcrumbs();
@@ -450,8 +452,8 @@ export function CoordinatorNeedsYou() {
   const groups = useMemo(() => {
     const result = new Map<string, AttentionItem[]>();
     for (const item of currentItems.slice(0, renderLimit)) {
-      const label = groupBy === "type" ? needsYouSection(item) : groupBy === "task" ? item.relatedIssue?.identifier ?? item.relatedIssue?.title ?? "Other decisions"
-        : groupBy === "agent" ? item.originAgentName ?? "Other agents" : groupBy === "project" ? item.project?.name ?? "No project" : "";
+      const label = groupBy === "type" ? needsYouSection(item) : groupBy === "task" ? item.relatedIssue?.identifier ?? item.relatedIssue?.title ?? t("inbox.otherDecisions")
+        : groupBy === "agent" ? item.originAgentName ?? t("decisionHistory.otherAgents") : groupBy === "project" ? item.project?.name ?? t("toolbars.decisions.noProject") : "";
       result.set(label, [...(result.get(label) ?? []), item]);
     }
     // By type, decisions come before problems (Paper "A · Compact cards").
@@ -471,7 +473,7 @@ export function CoordinatorNeedsYou() {
   const projects = useMemo(() => {
     const entries = inboxProjectOptions(obligations, pendingItems, recentItems);
     if (keptProjectId && !entries.some(([id]) => id === keptProjectId)) {
-      return [...entries, [keptProjectId, keptProjectName || "Unnamed project"] as const];
+      return [...entries, [keptProjectId, keptProjectName || t("inbox.unnamedProject")] as const];
     }
     return entries;
   }, [obligations, pendingItems, recentItems, keptProjectId, keptProjectName]);
@@ -480,15 +482,15 @@ export function CoordinatorNeedsYou() {
     : keepToolbar({ agentId });
   const chooseProject = (id: string) => waitingOpen
     ? setWaitingFilters(current => ({ ...current, projectId: id }))
-    : keepToolbar({ project: id ? { id, name: projects.find(([projectId]) => projectId === id)?.[1] ?? "Unnamed project" } : null });
+    : keepToolbar({ project: id ? { id, name: projects.find(([projectId]) => projectId === id)?.[1] ?? t("inbox.unnamedProject") } : null });
   // Assigned to you, everyone the viewer may see, one person, no owner yet, or company alerts.
   const assigneeOptions = useMemo(() => {
     const people = [...userLabelMap].filter(([id]) => id !== userId).sort(([, a], [, b]) => a.localeCompare(b));
     return [
-      { value: "me" as CoordinatorAssignee, label: "Assigned to you" },
-      ...(mayOpenEveryone ? [{ value: "all" as CoordinatorAssignee, label: "All assignees" }, ...people.map(([id, name]) => ({ value: `user:${id}` as CoordinatorAssignee, label: name }))] : []),
-      { value: "unassigned" as CoordinatorAssignee, label: "No owner yet" },
-      { value: "company" as CoordinatorAssignee, label: "Company alerts" },
+      { value: "me" as CoordinatorAssignee, label: t("inbox.assignee.me") },
+      ...(mayOpenEveryone ? [{ value: "all" as CoordinatorAssignee, label: t("inbox.assignee.all") }, ...people.map(([id, name]) => ({ value: `user:${id}` as CoordinatorAssignee, label: name }))] : []),
+      { value: "unassigned" as CoordinatorAssignee, label: t("inbox.assignee.unassigned") },
+      { value: "company" as CoordinatorAssignee, label: t("inbox.assignee.company") },
     ];
   }, [userLabelMap, userId, mayOpenEveryone]);
   const chooseAssignee = (value: CoordinatorAssignee) => {
@@ -528,7 +530,7 @@ export function CoordinatorNeedsYou() {
   useEffect(() => {
     if (isMobile && reviewPanelOpen && reviewTabs.tabs.length === 0) setReviewPanelOpen(false);
   }, [isMobile, reviewPanelOpen, reviewTabs.tabs.length]);
-  useEffect(() => { setBreadcrumbs([{ label: "Inbox" }]); }, [setBreadcrumbs]);
+  useEffect(() => { setBreadcrumbs([{ label: t("nav.inbox") }]); }, [setBreadcrumbs]);
   useEffect(() => {
     setSettling([]); setReviewPanelOpen(false); resetReviewTabs({ tabs: [], activeTabId: null }); setNow(Date.now()); closePanel();
     return closePanel;
@@ -573,7 +575,7 @@ export function CoordinatorNeedsYou() {
     clearSettlingCard(id);
     if (error !== undefined) {
       toasts?.pushToast({
-        title: "Could not save your decision",
+        title: t("inbox.saveFailed"),
         body: error instanceof Error ? error.message : undefined,
         tone: "error",
       });
@@ -692,8 +694,8 @@ export function CoordinatorNeedsYou() {
       artifactRow
       icon={artifact.kind === "images" ? <ImageIcon /> : <FileText />}
       title={artifact.kind === "document" && !artifact.title ? (artifact.key === "plan" ? "Plan" : documentKeyLabel(artifact.key)) : needsYouArtifactLabel(artifact)}
-      meta={isMobile ? (reviewingOwn ? "Showing details" : "View details") : (reviewingOwn ? "Open in sidebar · Showing" : "Open in sidebar")}
-      label={isMobile ? `${reviewingOwn ? "Close" : "Open"} ${needsYouArtifactLabel(artifact)}` : `${reviewingOwn ? "Close" : "Open"} ${needsYouArtifactLabel(artifact)} in the sidebar`}
+      meta={isMobile ? (reviewingOwn ? t("inbox.artifact.showingDetails") : t("inbox.artifact.viewDetails")) : (reviewingOwn ? t("inbox.artifact.openInSidebarShowing") : t("inbox.artifact.openInSidebar"))}
+      label={t(isMobile ? (reviewingOwn ? "inbox.artifact.close" : "inbox.artifact.open") : (reviewingOwn ? "inbox.artifact.closeInSidebar" : "inbox.artifact.openInSidebarLabel"), { label: needsYouArtifactLabel(artifact) })}
       href={artifactHref}
       data-artifact-row=""
       onOpen={() => reviewingOwn ? closeReviewTab(needsYouReviewTabId(item)) : showReview(item)} /> : null;
@@ -717,7 +719,7 @@ export function CoordinatorNeedsYou() {
     const type = attentionCardType(item);
     const requestContext = (
       <div key="requester" className="flex min-w-0 items-center gap-2">
-        {item.providerLimit ? <span className="text-sm font-medium">Provider usage limit</span> : <NeedsYouTypeLabel item={item} />}
+        {item.providerLimit ? <span className="text-sm font-medium">{t("inbox.providerLimit")}</span> : <NeedsYouTypeLabel item={item} />}
         <NeedsYouRequester item={item} agentMap={agentMap} userLabelMap={userLabelMap} currentUserId={userId} />
         <AttentionHiddenChip item={item} />
         <AttentionStaleChip item={item} />
@@ -765,7 +767,7 @@ export function CoordinatorNeedsYou() {
         onResolved(item, selectedCompanyId);
       }} />
         : decision ? <DecisionResolver companyId={selectedCompanyId!} decisionId={item.subject.id} originIssue={item.relatedIssue} agentMap={agentMap} leading={strictMaskTaskLink} onResolving={(optimistic) => onResolving(item, selectedCompanyId, optimistic)} onResolveFailed={(err) => onResolveFailed(item, selectedCompanyId, err)} onResolved={() => onResolved(item, selectedCompanyId)} />
-        : stalledReview ? <><div className="space-y-1.5"><h2>Choose how this task continues</h2><p className="text-sm text-muted-foreground">This task is still in review with no active reviewer or continuation. Return it to work, request changes, or mark the task done.</p></div><BlockedTaskCardBody item={item} companyId={selectedCompanyId!} agentMap={agentMap} userLabelMap={userLabelMap} leading={taskLink} footerContext={footerContext} onResolving={(optimistic) => onResolving(item, selectedCompanyId, optimistic)} onResolveFailed={() => onResolveFailed(item, selectedCompanyId)} onResolved={() => { if (finishOptimisticResolve(item, selectedCompanyId)) refetchAll(); }} /></>
+        : stalledReview ? <><div className="space-y-1.5"><h2>{t("inbox.stalledReview.title")}</h2><p className="text-sm text-muted-foreground">{t("inbox.stalledReview.body")}</p></div><BlockedTaskCardBody item={item} companyId={selectedCompanyId!} agentMap={agentMap} userLabelMap={userLabelMap} leading={taskLink} footerContext={footerContext} onResolving={(optimistic) => onResolving(item, selectedCompanyId, optimistic)} onResolveFailed={() => onResolveFailed(item, selectedCompanyId)} onResolved={() => { if (finishOptimisticResolve(item, selectedCompanyId)) refetchAll(); }} /></>
         : failedRun ? <>{heading}<FailedRunActions item={item} companyId={selectedCompanyId!} leading={taskLink} footerContext={footerContext} presentation="card" onResolving={(optimistic) => onResolving(item, selectedCompanyId, optimistic)} onResolveFailed={() => onResolveFailed(item, selectedCompanyId)} onResolved={() => { if (finishOptimisticResolve(item, selectedCompanyId)) refetchAll(); }} /></>
         : budget ? <>{heading}<BudgetAlertActions item={item} companyId={selectedCompanyId!} leading={taskLink} footerContext={footerContext} presentation="card" onResolving={(optimistic) => onResolving(item, selectedCompanyId, optimistic)} onResolveFailed={() => onResolveFailed(item, selectedCompanyId)} onResolved={() => { if (finishOptimisticResolve(item, selectedCompanyId)) refetchAll(); }} /></>
         : approval ? <>{heading}<ApprovalResolver item={item} companyId={selectedCompanyId!} toggle={taskLink} footerContext={footerContext} presentation="card" onViewDetails={() => showReview(item)} shareDraft onResolving={(optimistic) => onResolving(item, selectedCompanyId, optimistic)} onResolveFailed={(err) => onResolveFailed(item, selectedCompanyId, err)} onResolved={() => onResolved(item, selectedCompanyId)} /></>
@@ -779,32 +781,32 @@ export function CoordinatorNeedsYou() {
     </CoordinatorTaskMotion>
     </motion.div>;
   };
-  if (!selectedCompanyId) return <p className="text-sm text-muted-foreground">Choose a company to see its decisions.</p>;
+  if (!selectedCompanyId) return <p className="text-sm text-muted-foreground">{t("inbox.chooseCompany")}</p>;
   // Decision history is a view of the main pane (PAP-770), not a side panel
   // that repeats Recent Decisions beside them.
   const activeFolder = inboxFolders.find(({ value }) =>
     value === "needs" ? !waitingOpen && !historyOpen && !archivedView : value === folder);
   const folders = <div className="space-y-2" data-inbox-folders>
-    <nav className="flex gap-1" aria-label="Inbox views">{inboxFolders.map(({ value, label }) => {
+    <nav className="flex gap-1" aria-label={t("inbox.viewsLabel")}>{inboxFolders.map(({ value, labelKey }) => {
       const selected = value === activeFolder?.value;
       return <Button key={value} asChild size="sm" variant={selected ? "secondary" : "ghost"}>
         <Link to={folderHref(value)} aria-current={selected ? "page" : undefined} onClick={(event) => { if (isPlainPrimaryClick(event)) resetFolderSearch(); }}>
-          {label}
+          {t(labelKey)}
           {value === "waiting" && waitingCount
             ? uiRefresh ? <Badge variant="secondary">{waitingCount}</Badge> : ` · ${waitingCount}`
             : null}
         </Link>
       </Button>;
     })}</nav>
-    {activeFolder?.description && <p className="text-sm text-muted-foreground">{activeFolder.description}</p>}
+    {activeFolder?.descriptionKey && <p className="text-sm text-muted-foreground">{t(activeFolder.descriptionKey)}</p>}
   </div>;
   const receipts = feed.data?.receipts ?? mine.data?.receipts ?? [];
-  if (historyOpen) return <section className="coordinator-needs-you w-full space-y-6" aria-label="Decision history" data-coordinator-decision-history>
+  if (historyOpen) return <section className="coordinator-needs-you w-full space-y-6" aria-label={t("inbox.decisionHistory")} data-coordinator-decision-history>
     <DecisionHistoryPanel companyId={selectedCompanyId} agents={agentQuery.data ?? []} userLabelMap={userLabelMap} onReadyChange={handleHistoryReadyChange} afterControls={<>
       {folders}
-      {receipts.length > 0 && <section className="space-y-3"><h2>Updates</h2>{receipts.map(entry => <NeedsYouReceiptCard key={entry.id} receipt={entry} userLabelMap={userLabelMap}
+      {receipts.length > 0 && <section className="space-y-3"><h2>{t("inbox.sections.updates")}</h2>{receipts.map(entry => <NeedsYouReceiptCard key={entry.id} receipt={entry} userLabelMap={userLabelMap}
           onDismiss={receiptActions.dismiss} dismissing={receiptActions.dismissingId === entry.id} />)}</section>}
-      <h1 className="text-2xl font-medium">Decision history</h1>
+      <h1 className="text-2xl font-medium">{t("inbox.decisionHistory")}</h1>
     </>} />
     <InboxRunHistory companyId={selectedCompanyId} userId={userId} />
   </section>;
@@ -813,7 +815,7 @@ export function CoordinatorNeedsYou() {
   const summarySections = (Object.keys(counts) as NeedsYouSection[]).filter(section => counts[section] > 0);
 
   const sectionHeading = (section: NeedsYouSection) => <h2 className="text-base font-medium" data-needs-you-section={section}>
-    {NEEDS_YOU_SECTIONS[section].title}
+    {t(`inbox.sections.${section}`)}
   </h2>;
   const mobileActiveTab = isMobile && reviewPanelOpen
     ? reviewTabs.tabs.find(tab => tab.id === reviewTabs.activeTabId) ?? reviewTabs.tabs[0] ?? null
@@ -825,12 +827,12 @@ export function CoordinatorNeedsYou() {
     ? needsYouTabArtifact(mobileActiveItem, mobileActiveTab.payload)
     : null;
 
-  return <LayoutGroup id="coordinator-decisions"><section ref={sectionRef} className="coordinator-needs-you w-full space-y-6" aria-label="Inbox"
+  return <LayoutGroup id="coordinator-decisions"><section ref={sectionRef} className="coordinator-needs-you w-full space-y-6" aria-label={t("nav.inbox")}
     data-shortcut-hints={cmdHeld ? "cmd" : undefined}
     data-shortcut-platform={isMac ? "mac" : "other"}>
-    {archivedView ? <div className="flex items-center gap-2"><Button asChild variant="ghost" size="icon-sm"><Link to={viewHref(null)} replace aria-label="Back to Needs You"><ArrowLeft className="size-4" /></Link></Button><h1 className="text-2xl font-medium">Archived</h1></div> : null}
-    <div data-canonical-toolbar="inbox" className="design-page-toolbar" role="toolbar" aria-label="Decisions controls">
-      <ToolbarSearch query={query} onQueryChange={setQuery} label="Search decisions" placeholder="Search…" />
+    {archivedView ? <div className="flex items-center gap-2"><Button asChild variant="ghost" size="icon-sm"><Link to={viewHref(null)} replace aria-label={t("inbox.backToNeedsYou")}><ArrowLeft className="size-4" /></Link></Button><h1 className="text-2xl font-medium">{t("common.archived")}</h1></div> : null}
+    <div data-canonical-toolbar="inbox" className="design-page-toolbar" role="toolbar" aria-label={t("toolbars.decisions.controls")}>
+      <ToolbarSearch query={query} onQueryChange={setQuery} label={t("toolbars.decisions.search")} placeholder={t("inbox.searchPlaceholder")} />
       <div className="design-toolbar-actions">
         <div className="design-toolbar-filter">
           <CoordinatorNeedsYouFiltersPopover
@@ -851,11 +853,11 @@ export function CoordinatorNeedsYou() {
           />
         </div>
         <DropdownMenu>
-          <DropdownMenuTrigger asChild><Button variant="ghost" size="sm" data-attention-view-menu>View<ChevronDown className="size-4" /></Button></DropdownMenuTrigger>
+          <DropdownMenuTrigger asChild><Button variant="ghost" size="sm" data-attention-view-menu>{t("inbox.view")}<ChevronDown className="size-4" /></Button></DropdownMenuTrigger>
           <DropdownMenuContent align="end" collisionPadding={8} className="w-(--sz-260px)">
-            <DropdownMenuLabel>View</DropdownMenuLabel>
-            <DropdownMenuItem asChild><Link to={viewHref("archived")} replace>Archived{viewCounts.archived ? ` · ${viewCounts.archived}` : ""}</Link></DropdownMenuItem>
-            <DropdownMenuItem asChild><Link to={folderHref("history")} onClick={(event) => { if (isPlainPrimaryClick(event)) resetFolderSearch(); }}>Decision history</Link></DropdownMenuItem>
+            <DropdownMenuLabel>{t("inbox.view")}</DropdownMenuLabel>
+            <DropdownMenuItem asChild><Link to={viewHref("archived")} replace>{t("common.archived")}{viewCounts.archived ? ` · ${viewCounts.archived}` : ""}</Link></DropdownMenuItem>
+            <DropdownMenuItem asChild><Link to={folderHref("history")} onClick={(event) => { if (isPlainPrimaryClick(event)) resetFolderSearch(); }}>{t("inbox.decisionHistory")}</Link></DropdownMenuItem>
           </DropdownMenuContent>
         </DropdownMenu>
       </div>
@@ -863,22 +865,21 @@ export function CoordinatorNeedsYou() {
     {folders}
     {feed.data && !waitingOpen && summarySections.length > 0 ? <p className="text-sm text-muted-foreground" data-needs-you-summary>
       {summarySections.map((section, index) => {
-        const label = NEEDS_YOU_SECTIONS[section].title.toLocaleLowerCase();
-        return <span key={section}>{index ? " · " : ""}{counts[section]} {counts[section] === 1 ? label.slice(0, -1) : label}</span>;
+        return <span key={section}>{index ? " · " : ""}{t(`inbox.summary.${section}`, { count: counts[section] })}</span>;
       })}
     </p> : null}
-    {feedWaiting ? <p role="status" className="flex items-center gap-2 text-sm text-muted-foreground"><Loader2 className="size-4 animate-spin" />Loading decisions…</p> : null}
+    {feedWaiting ? <p role="status" className="flex items-center gap-2 text-sm text-muted-foreground"><Loader2 className="size-4 animate-spin" />{t("inbox.loading")}</p> : null}
     {feedView.kind === "error" ? <QueryErrorState error={feedView.error} onRetry={feedView.retry} /> : null}
     {!feedWaiting && feedView.kind !== "error" && currentItems.length === 0 && (
       staleItems.length || snoozedItems.length
-        ? <p className="py-8 text-center text-sm text-muted-foreground">{staleItems.length ? "No current cards. Stale cards are below." : "No archived cards. Snoozed cards are below."}</p>
-        : <EmptyState placement="upper" message={pendingItems.length ? "No open decisions match these filters." : waitingOpen ? "Nothing is waiting." : view === "mine" && feed.data?.waitingCount ? `You’re caught up. ${feed.data.waitingCount} ${feed.data.waitingCount === 1 ? "item is" : "items are"} waiting.` : EMPTY_VIEW_TEXT[view]} />
+        ? <p className="py-8 text-center text-sm text-muted-foreground">{staleItems.length ? t("inbox.empty.staleBelow") : t("inbox.empty.snoozedBelow")}</p>
+        : <EmptyState placement="upper" message={pendingItems.length ? t("inbox.empty.noMatch") : waitingOpen ? t("inbox.empty.nothingWaiting") : view === "mine" && feed.data?.waitingCount ? t("inbox.empty.caughtUpWaiting", { count: feed.data.waitingCount }) : t(EMPTY_VIEW_TEXT[view])} />
     )}
-    {groups.map(([label, items], index) => <div key={label} className="space-y-3" role={groupBy === "type" ? "group" : undefined} aria-label={groupBy === "type" ? NEEDS_YOU_SECTIONS[label as NeedsYouSection].title : undefined}>
+    {groups.map(([label, items], index) => <div key={label} className="space-y-3" role={groupBy === "type" ? "group" : undefined} aria-label={groupBy === "type" ? t(`inbox.sections.${label as NeedsYouSection}`) : undefined}>
       {groupBy === "type" ? index > 0 ? sectionHeading(label as NeedsYouSection) : null : label ? <h2 className="text-sm font-medium text-muted-foreground">{label}</h2> : null}
       <InboxLimitCards items={items} renderCard={renderCard} />
     </div>)}
-    {currentItems.length > renderLimit ? <Button variant="outline" onClick={() => setRenderLimit((value) => value + 40)}>Show more decisions</Button> : null}
+    {currentItems.length > renderLimit ? <Button variant="outline" onClick={() => setRenderLimit((value) => value + 40)}>{t("inbox.showMore")}</Button> : null}
     <AttentionStaleGroup items={staleItems} open={staleOpen} onToggle={() => setStaleOpen(open => !open)} onWithdrawAll={closeActions.withdrawAll}
       busy={closeActions.bulkPending} currentUserId={userId} userLabelMap={userLabelMap} titleOf={coordinatorCardTitle}>
       <InboxLimitCards items={staleItems} renderCard={renderCard} />
@@ -897,7 +898,7 @@ export function CoordinatorNeedsYou() {
           <SheetTitle className="truncate text-sm">{mobileActiveTab?.label ?? "Review"}</SheetTitle>
         </SheetHeader>
         {reviewTabs.tabs.length > 1 ? (
-          <div className="flex items-center gap-1 overflow-x-auto border-b border-border px-4 py-2" role="tablist" aria-label="Open review artifacts">
+          <div className="flex items-center gap-1 overflow-x-auto border-b border-border px-4 py-2" role="tablist" aria-label={t("inbox.reviewTabs")}>
             {reviewTabs.tabs.map((tab) => {
               const selected = tab.id === mobileActiveTab?.id;
               return (
@@ -916,7 +917,7 @@ export function CoordinatorNeedsYou() {
                   </button>
                   <button
                     type="button"
-                    aria-label={`Close ${tab.label}`}
+                    aria-label={t("inbox.closeTab", { label: tab.label })}
                     onClick={() => closeReviewTab(tab.id)}
                     className="px-1.5 py-1 text-muted-foreground hover:text-foreground"
                   >
@@ -947,7 +948,7 @@ export function CoordinatorNeedsYou() {
               }}
             />
           ) : (
-            <p className="text-sm text-muted-foreground">This is no longer waiting on you.</p>
+            <p className="text-sm text-muted-foreground">{t("inbox.noLongerWaiting")}</p>
           )}
         </div>
       </SheetContent>

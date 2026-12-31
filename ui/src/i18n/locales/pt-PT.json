@@ -703,5 +703,93 @@
   "issueFilters": {
     "approvalStatus": "Approval status",
     "category": "Category"
+  },
+  "inbox": {
+    "folders": {
+      "needs": "Needs attention",
+      "waiting": "Waiting",
+      "history": "History",
+      "waitingDescription": "See what you’ve snoozed and which tasks are waiting for an automatic retry.",
+      "historyDescription": "Look back at past decisions and see what happened to failed runs."
+    },
+    "openToReview": "Open to review",
+    "otherDecisions": "Other decisions",
+    "unnamedProject": "Unnamed project",
+    "assignee": {
+      "me": "Assigned to you",
+      "all": "All assignees",
+      "unassigned": "No owner yet",
+      "company": "Company alerts",
+      "someoneElse": "Someone else"
+    },
+    "saveFailed": "Could not save your decision",
+    "artifact": {
+      "showingDetails": "Showing details",
+      "viewDetails": "View details",
+      "openInSidebarShowing": "Open in sidebar · Showing",
+      "openInSidebar": "Open in sidebar",
+      "open": "Open {{label}}",
+      "close": "Close {{label}}",
+      "openInSidebarLabel": "Open {{label}} in the sidebar",
+      "closeInSidebar": "Close {{label}} in the sidebar"
+    },
+    "providerLimit": "Provider usage limit",
+    "stalledReview": {
+      "title": "Choose how this task continues",
+      "body": "This task is still in review with no active reviewer or continuation. Return it to work, request changes, or mark the task done."
+    },
+    "chooseCompany": "Choose a company to see its decisions.",
+    "viewsLabel": "Inbox views",
+    "decisionHistory": "Decision history",
+    "backToNeedsYou": "Back to Needs You",
+    "searchPlaceholder": "Search…",
+    "view": "View",
+    "loading": "Loading decisions…",
+    "sections": {
+      "decisions": "Decisions",
+      "problems": "Problems",
+      "updates": "Updates"
+    },
+    "summary": {
+      "decisions_one": "{{count}} decision",
+      "decisions_other": "{{count}} decisions",
+      "problems_one": "{{count}} problem",
+      "problems_other": "{{count}} problems",
+      "updates_one": "{{count}} update",
+      "updates_other": "{{count}} updates"
+    },
+    "empty": {
+      "staleBelow": "No current cards. Stale cards are below.",
+      "snoozedBelow": "No archived cards. Snoozed cards are below.",
+      "noMatch": "No open decisions match these filters.",
+      "nothingWaiting": "Nothing is waiting.",
+      "caughtUpWaiting_one": "You’re caught up. {{count}} item is waiting.",
+      "caughtUpWaiting_other": "You’re caught up. {{count}} items are waiting.",
+      "mine": "You're caught up.",
+      "unassigned": "No cards need an owner.",
+      "company": "No company alerts right now.",
+      "archived": "Nothing archived. Cards you archive or snooze for yourself show here.",
+      "all": "No open cards for anyone."
+    },
+    "showMore": "Show more decisions",
+    "reviewTabs": "Open review artifacts",
+    "closeTab": "Close {{label}}",
+    "noLongerWaiting": "This is no longer waiting on you.",
+    "filters": {
+      "title": "Filters",
+      "titleCount": "Filters: {{count}}",
+      "filterDecisions": "Filter decisions",
+      "filterDecisionsCount": "Filter decisions ({{count}})",
+      "byType": "By type",
+      "search": "Search {{label}}",
+      "searchPlaceholder": "Search {{label}}...",
+      "assignedTo": "Assigned to",
+      "assignees": "Assignees",
+      "noAssigneesMatch": "No assignees match.",
+      "noAgentsMatch": "No agents match.",
+      "noAgentsAvailable": "No agents available.",
+      "noProjectsMatch": "No projects match.",
+      "noProjectsAvailable": "No projects available."
+    }
   }
 }
