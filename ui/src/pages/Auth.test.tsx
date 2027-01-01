@@ -5,13 +5,18 @@ import { flushSync } from "react-dom";
 import { createRoot } from "react-dom/client";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { MemoryRouter, Route, Routes } from "react-router-dom";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
+import { i18n, t } from "@/i18n";
+import { DEFAULT_LOCALE } from "@/i18n/locales";
+
+// These tests assert the English copy, so pin the locale for this file.
+beforeAll(async () => { await i18n.changeLanguage("en"); });
+afterAll(async () => { await i18n.changeLanguage(DEFAULT_LOCALE); });
 import { queryKeys } from "../lib/queryKeys";
 import { AuthPage } from "./Auth";
 import { CliAuthPage } from "./CliAuth";
 import { ApiError } from "../api/client";
 
-import { t } from "@/i18n";
 const getSessionMock = vi.hoisted(() => vi.fn());
 const signInEmailMock = vi.hoisted(() => vi.fn());
 const signUpEmailMock = vi.hoisted(() => vi.fn());
@@ -151,7 +156,7 @@ describe("AuthPage", () => {
   it("fails closed when deployment metadata cannot be loaded", async () => {
     healthMock.mockRejectedValue(new Error("offline"));
     const { root } = await mount();
-    await vi.waitFor(() => expect(container.textContent).toContain("失敗しました: サインイン状態の確認"));
+    await vi.waitFor(() => expect(container.textContent).toContain(t("errorCopy.couldNot", { action: "サインイン状態の確認" })));
     expect(container.querySelector("form")).toBeNull();
     await act(() => root.unmount());
   });

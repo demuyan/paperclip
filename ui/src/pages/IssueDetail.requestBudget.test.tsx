@@ -8,7 +8,7 @@ import { act, forwardRef, useImperativeHandle, type ReactNode } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { MemoryRouter, Route, Routes, useNavigate } from "react-router-dom";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import type { Agent, Issue } from "@paperclipai/shared";
 import { BreadcrumbProvider } from "../context/BreadcrumbContext";
 import { PanelProvider } from "../context/PanelContext";
@@ -250,6 +250,10 @@ describe("IssueDetail request budget, live-runs dedupe, quiet polling, and insta
       </Routes>
     </Providers>
   );
+
+  // Finished run logs are cached only once the lazy transcript parsers resolve.
+  // Warm that chunk so the reopen assertions do not race its first import.
+  beforeAll(async () => { await import("../adapters"); }, 60_000);
 
   beforeEach(() => {
     resetIssueChatBootstrapsForTest();

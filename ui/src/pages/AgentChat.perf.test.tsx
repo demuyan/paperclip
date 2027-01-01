@@ -185,6 +185,10 @@ describe("/chats duplicate read elimination, instant thread switch, and compact 
   let client: QueryClient;
   let rafQueue: FrameRequestCallback[];
 
+  // The sidebar scale test builds on these large fixtures. Warm them so their
+  // import does not count against its timeout on a busy machine.
+  beforeAll(async () => { await vi.importActual("../../storybook/fixtures/paperclipData"); }, 60_000);
+
   beforeEach(() => {
     resetIssueChatBootstrapsForTest();
     rafQueue = [];

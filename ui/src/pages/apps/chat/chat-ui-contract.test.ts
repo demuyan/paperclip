@@ -1,5 +1,11 @@
 import { readFileSync } from "node:fs";
-import { describe, expect, it } from "vitest";
+import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { i18n, t } from "@/i18n";
+import { DEFAULT_LOCALE } from "@/i18n/locales";
+
+// These tests assert the English copy, so pin the locale for this file.
+beforeAll(async () => { await i18n.changeLanguage("en"); });
+afterAll(async () => { await i18n.changeLanguage(DEFAULT_LOCALE); });
 
 function source(relativePath: string) {
   return readFileSync(new URL(relativePath, import.meta.url), "utf8");
@@ -8,7 +14,8 @@ function source(relativePath: string) {
 describe("chat connector UI contract", () => {
   it("describes the close command as a conversation control rather than a task status change", () => {
     const setup = source("./ChatEndpointSetup.tsx");
-    expect(setup).toContain("Close the active chat conversation");
+    expect(setup).toContain('t("loc.g65.teamsCommandCloseDescription")');
+    expect(t("loc.g65.teamsCommandCloseDescription")).toBe("Close the active chat conversation");
     expect(setup).not.toContain("Close the active Paperclip task");
   });
 

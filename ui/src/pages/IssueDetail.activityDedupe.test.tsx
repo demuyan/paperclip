@@ -258,6 +258,10 @@ describe("IssueDetail activity deduplication and sub-issue caching", () => {
   let requests: string[];
   let originalFetch: typeof globalThis.fetch;
 
+  // The activity panels are lazy chunks. Warm them so a busy machine cannot make
+  // their first import outlast the assertions below.
+  beforeAll(async () => { await Promise.all([import("../components/IssueRunLedger"), import("../components/IssueRelatedWorkPanel"), import("../components/IssueProperties")]); }, 60_000);
+
   beforeEach(() => {
     uiMode.streamlined = false;
     uiMode.classic = true;

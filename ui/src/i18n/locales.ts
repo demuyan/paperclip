@@ -4,7 +4,9 @@ import { assertValidLocaleMessages } from "./locale-validation";
 
 export const DEFAULT_LOCALE = "ja" as const;
 
-const localeModules = import.meta.glob("./locales/*.json", {
+// The UI supports Japanese and English only. The files are listed explicitly so
+// that a locale added by an upstream merge is not bundled by accident.
+const localeModules = import.meta.glob(["./locales/en.json", "./locales/ja.json"], {
   eager: true,
   import: "default",
 }) as Record<string, unknown>;

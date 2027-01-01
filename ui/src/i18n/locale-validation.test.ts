@@ -12,8 +12,8 @@ describe("locale validation", () => {
     expect(t("app.missing")).toBe("app.missing");
   });
 
-  it("accepts registered locale files", () => {
-    expect(Object.keys(localeMessages)).toContain("en");
+  it("supports only Japanese and English, and accepts both locale files", () => {
+    expect(Object.keys(localeMessages).sort()).toEqual(["en", "ja"]);
     for (const [locale, messages] of Object.entries(localeMessages)) {
       expect(validateLocaleMessages(messages), locale).toEqual([]);
     }

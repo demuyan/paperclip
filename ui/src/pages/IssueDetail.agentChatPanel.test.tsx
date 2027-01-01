@@ -3,7 +3,7 @@ import { act, type ReactNode } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { MemoryRouter, Route, Routes } from "react-router-dom";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import type { Agent, Issue } from "@paperclipai/shared";
 import { BreadcrumbBar } from "../components/BreadcrumbBar";
 import { BreadcrumbProvider } from "../context/BreadcrumbContext";
@@ -332,6 +332,15 @@ describe("AgentChat desktop side panel toggle", () => {
   let root: Root;
   let client: QueryClient;
   let restoreFetch: () => void;
+
+  // The drawer's panels are lazy chunks. Warm them so a busy machine cannot make
+  // the first render outlast the assertions below.
+  beforeAll(async () => {
+    await Promise.all([
+      import("../components/task-side-panel"),
+      import("@/components/chat/AgentWorkPanels"),
+    ]);
+  }, 60_000);
 
   beforeEach(() => {
     testState.issue = BASE_ISSUE;

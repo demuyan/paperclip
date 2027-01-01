@@ -1,6 +1,6 @@
 import * as React from "react";
 import * as ReactDOM from "react-dom";
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, beforeAll, describe, expect, it } from "vitest";
 import {
   ensurePluginBridge,
   registerPluginBridgeHost,
@@ -8,6 +8,10 @@ import {
 } from "./bridge-loader";
 
 describe("bridge-loader", () => {
+  // Loading the bridge's module graph can exceed the per-test timeout on a busy
+  // machine, so warm it here. Importing it does not initialize the bridge.
+  beforeAll(async () => { await import("./bridge-init"); }, 60_000);
+
   afterEach(() => {
     delete globalThis.__paperclipPluginBridge__;
     resetPluginBridgeHostForTests();

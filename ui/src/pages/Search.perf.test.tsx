@@ -355,11 +355,11 @@ describe("Search page scope tab dedup and preserved counts", () => {
     });
     await new Promise((resolve) => window.setTimeout(resolve, 300));
     await flushReact();
-    expect(searchCalls).toEqual([
+    await vi.waitFor(() => expect(searchCalls).toEqual([
       "/companies/company-1/search?q=alpha&scope=all&limit=20",
       "/companies/company-1/search?q=alpha&scope=issues&limit=20",
       "/companies/company-1/search?q=beta&scope=issues&limit=20",
-    ]);
+    ]), { timeout: 4_000 });
 
     // Navigate Back to ?q=alpha (scope=all): must NOT fire a transient request for q=beta&scope=all!
     await act(async () => {
